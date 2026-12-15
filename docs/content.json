@@ -1,0 +1,84 @@
+{
+  "_如何修改": "直接改下面引号里的中文内容并保存提交，网页约 30 秒后自动更新；注意保留英文双引号和逗号。about 里的 icon 可选：terminal、cube、book、code、spark、heart。",
+  "profile": {
+    "signature": "sysyqy",
+    "serveMotto": "Serve the people",
+    "motto": "一切优秀的作品，皆始于一个敢迈出的开始，绝非一步到位的构想。",
+    "bio": "既然随时都可以开始，那为什么不是现在"
+  },
+  "about": [
+    {
+      "icon": "terminal",
+      "title": "写点顺手的小工具",
+      "desc": "平时电脑和生活里嫌麻烦的事，随手写个脚本或小工具解决，顺便开源出来。"
+    },
+    {
+      "icon": "cube",
+      "title": "折腾 AI 与效率流",
+      "desc": "探索怎么让不同的 AI 工具配合得更稳、更省心，把重复的杂活交给自动化。"
+    },
+    {
+      "icon": "book",
+      "title": "记笔记和踩坑教程",
+      "desc": "把学过的内容、配过的环境和排过的坑整理成清楚的笔记，方便以后自己和别人直接用。"
+    }
+  ],
+  "skills": [
+    {
+      "id": "python",
+      "name": "Python",
+      "cat": "主力语言",
+      "desc": "平时最顺手的语言，用来写自动化小脚本、数据整理和快速验证想法，几十分钟就能跑出原型。",
+      "chips": ["自动化脚本", "数据处理", "原型开发"]
+    },
+    {
+      "id": "powershell",
+      "name": "PowerShell",
+      "cat": "Windows 自动化",
+      "desc": "在 Windows 上做批量文件整理、定时备份和系统排障的主力工具，比手动点点点省事得多。",
+      "chips": ["Windows", "系统排障", "批处理"]
+    },
+    {
+      "id": "shell",
+      "name": "Shell / Bash",
+      "cat": "命令行工具",
+      "desc": "写轻量命令行脚本，配合 macOS 和 Linux 环境跑一键初始化与日常自动化任务。",
+      "chips": ["Linux", "命令行", "跨平台"]
+    },
+    {
+      "id": "web",
+      "name": "HTML / CSS",
+      "cat": "界面与排版",
+      "desc": "喜欢干净耐看的极简排版，常用原生 HTML 与 CSS Grid 搭个人页面和项目介绍页。",
+      "chips": ["极简排版", "响应式", "浅深双主题"]
+    },
+    {
+      "id": "js",
+      "name": "JavaScript",
+      "cat": "前端交互",
+      "desc": "给静态页面加顺滑的小交互、Canvas 背景动效，以及对接 GitHub 等公开接口拉取实时数据。",
+      "chips": ["Canvas", "交互动效", "接口对接"]
+    },
+    {
+      "id": "ai",
+      "name": "AI 协作",
+      "cat": "提效方向",
+      "desc": "把日常开发、排障和文档整理跟各类 AI 工具结合起来，摸索好用、不折腾的协作方式。",
+      "chips": ["智能体协作", "提示词", "工作流"]
+    },
+    {
+      "id": "git",
+      "name": "Git & GitHub",
+      "cat": "代码托管",
+      "desc": "用 Git 管理日常代码与笔记版本，用 GitHub Actions 和 Pages 自动更新与部署静态网站。",
+      "chips": ["版本控制", "自动部署", "静态托管"]
+    },
+    {
+      "id": "docs",
+      "name": "文档与设计",
+      "cat": "表达与沉淀",
+      "desc": "习惯把学到的知识和踩过的坑写成结构清晰的 Markdown 文档，配干净的示意图方便回看。",
+      "chips": ["Markdown", "矢量图", "知识整理"]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# 隐私数据与运行产物隔离
+logs/
+exports/
+.DS_Store
+Thumbs.db
+.env
+.env.*
