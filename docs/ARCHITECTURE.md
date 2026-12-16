@@ -8,7 +8,7 @@
 
 ### 样式模块 `docs/css/`
 
-`docs/index.html` 按下面顺序引入，全部带同一个 `?v=` 版本戳：
+`docs/index.html` 按下面顺序引入前 8 个样式模块；`docs/papers.html` 与 `docs/paper.html` 引入 `tokens.css`、`base.css`、`topbar.css`、`liquid.css` 与 `papers.css`，同样带同一个 `?v=` 版本戳：
 
 - `tokens.css`：全站唯一的设计变量表。浅色、深空暗夜配色、液态玻璃变量、圆角阶梯 `--radius-*`、动效时长阶梯 `--motion-fast: 180ms` / `--motion-mid: 280ms`、动效曲线 `--ease-*`、阴影与组件细部变量都放在这里；`html[data-theme="dark"]` 只在这里改主题色。改动边界：新增或调整颜色、圆角、玻璃、阴影、曲线时改这个文件，不要把色值写进别的 CSS。
 - `base.css`：基础重置、`@font-face`（`../fonts/`）、纸感背景 `.ambient-glow`（平铺 `../assets/paper-grain.png`）、`scrollbar-gutter: stable`、`overflow-x: clip`、`.reveal` 和减弱动效类规则。改动边界：全局排版、字体路径、页面底色、滚动条行为。
@@ -18,6 +18,7 @@
 - `gallery.css`：摄影集 2D 水平长廊、缩略图、全部相册拼图瀑布流（按时间年份分段 / 按分类 / 地图相册切换）、苹果照片风格离线矢量地图与图钉/地点胶囊、全屏灯箱缩放和遮罩进出场。改动边界：照片比例、拼图列数/缝隙、地图面板与地点胶囊、灯箱缩放控件、遮罩透明度与动画。
 - `timeline.css`：「来时路」纵向错落时间轴、中线与节点微光、年度照片小卡网格与移动端单侧布局；进场动画与 `prefers-reduced-motion` 兜底。改动边界：时间轴版式、照片小卡与进场节奏。
 - `sky.css`：首页固定天空背景 `#sky-layer`，包含两层 `.sky-wash` 天色交叉层、静态星点与 4 个慢呼吸亮点、多层 CSS 渐变银河与银道星点、内联月相 SVG（月海、暗面、月晕与月食红月）、日食/月食微晕、4 个流星节点和页脚提示；浅色入夜走淡月雾浅银蓝灰，深色夜空走午夜蓝黑到暖炭黑渐变。改动边界：天空配色、银河层透明度、月亮位置与尺寸、流星关键帧；计算口径见 `docs/SKY_PRINCIPLE.md`。
+- `papers.css`：原理与文库的书架页、通用长文阅读页与共享壳样式。全部颜色引用 `tokens.css` 的 `--paper-*` 与通用变量，不写色值字面量，不使用橘红或砖红；包含书架书册卡（左侧蓝灰书脊、纸纤维层、悬停微倾高光）、分类胶囊、聚焦篇目预览、阅读器固定目录、高亮滑块、极细 `scaleX` 进度轨、首字下沉、行内代码、引用块、表格、蓝灰内联 SVG 图解与手机目录抽屉。实时 `backdrop-filter` 只保留在阅读器顶栏和手机端目录抽屉。改动边界：书架与阅读器版式、蓝灰层次、图表样式；颜色令牌统一在 `tokens.css` 的 `--paper-*` 段维护。
 
 ### 脚本模块 `docs/js/`
 
@@ -38,6 +39,9 @@
 - `lightbox.js`：全屏灯箱独立列表、渐进升清（先缩略图后 `2400px` 大图 `decode()`）、双击/滚轮/按钮缩放、拖拽平移、手机捏合与双指/单指手势、关闭释放图片引用。改动边界：灯箱查看与缩放；关闭时必须调用 `unlockPageScroll("lightbox")` 并清空媒体节点。
 - `social-projects.js`：「我的频道」4 张模拟平台头卡（本地头像、品牌色与小红书徽标）与「开源项目」卡片渲染，按分类筛选、本地预览图、无主页回退、GitHub 快照同步。改动边界：频道卡片与仓库卡片；网络数据由 `activity.js` 提供。
 - `main.js`：入口。同步 `html.reduce-motion`、绑定全局快捷键与刷新按钮（在途锁与最短旋转反馈）、按顺序初始化主题/天空/动态折叠/摄影集/相册/时间轴/灯箱/顶栏、拉取 `content.json` 与 `activity.json`、首屏只吃本地缓存与快照、处理 reveal 观察器和窗口尺寸变化，并在安全来源下注册 `sw.js`。改动边界：初始化顺序和跨模块绑定；新模块从这里接入。
+- `library-shell.js`：文库两页共用的轻量壳。复用主页的 `sysyqy-theme` 本地存储键与 `?theme=` 参数，写 `html[data-theme]`、根底色与 `meta theme-color`，处理主题开关、跨标签页 `storage`、`pageshow` 恢复与 `T` 键切换；用 `requestAnimationFrame` 合并滚动监听，按 `y > 56` / `y <= 20` 切换顶栏 `.is-scrolled`。不引入主页大模块。
+- `papers.js`：书架页入口。读取 `data/papers.json`，按已有文章分类生成「全部 + 分类」胶囊并接入液态玻璃高亮器；渲染书册卡片与右侧/下方聚焦预览，异步加载正文 JSON 提取章节目录并缓存；在细指针设备上用 `transform` 变量实现悬停微倾与高光，离开、取消或失焦立即复位；不往书架塞占位文章。
+- `paper.js`：通用长文阅读器入口。读取 `?slug=`（默认 `site-architecture`），从 `papers.json` 取元信息与上一篇/下一篇，再读取 `contentFile` 渲染正文、首字下沉、代码、提示、表格与内联 SVG 图解；自动生成两位数编号目录，滚动时只更新已读百分比文本、`scaleX` 进度轨、`active` 类与目录高亮滑块的 `transform/height`，滚动期间不读布局；<980px 时目录切换为顶部磨砂抽屉并管理 `inert`、遮罩与 `Esc` 关闭。
 - `sw.js`：轻量 Service Worker。HTML/CSS/JS/JSON 走网络优先（断网回退缓存，不卡版本更新）；`photos/thumbs/` 缩略图与本地字体走缓存优先并设容量上限；其余照片走有上限的缓存优先。升级缓存名即可让旧缓存自然淘汰。改动边界：缓存分层、容量上限与离线回退。
 
 模块之间有少量运行时互相调用（`gallery.js`、`album.js`、`lightbox.js` 之间，以及 `activity.js` 与 `social-projects.js` 之间）。这些调用都必须发生在初始化和事件回调之后，不要在模块顶层互相读 DOM；跨模块的布局变化统一走 `onAppEvent("layout:changed")`，内容渲染后统一走 `onAppEvent("reveals:refresh")`。
@@ -69,6 +73,8 @@
 
 9. 天空与星夜：`?sky=light-night` 浅色夜晚保持冷白浅银蓝灰底与深色标题；`?sky=milkyway` 深色左右留白能辨出柔和银河与三档星点，正文对比度不低于 4.5:1；`?sky=full-moon` 与 `?sky=crescent` 月相几何明显不同，浅深色切换时月亮 `getBoundingClientRect()` 四向差值为 `0px`；普通夜流星首道在 3.5 秒内出现且 60 秒滑动窗不超过 6 道，低于 `?sky=geminids` 的 22 道上限；`window.__sky.getState()` 不产生控制台报错，整页无 `<canvas>`。
 
+10. 原理与文库：`papers.html` 在 1440×900 与 390×844 浅/深四场景下无橘红残留、无横向溢出，书册卡悬停与点击可打断；`paper.html?slug=site-architecture` 渲染 7 节目录与 3 张内联 SVG，滚动时已读百分比从 `0%` 走到 `100%`、高亮滑块跟手、手机端目录抽屉可开关并支持 `Esc`；主站切主题后进入文库两页瞬间同步、不闪白；主页顶栏新增「文库」后 `y=0→200` 宽度收缩不低于 `100px`、高度差 `0px`，关于我切换时 `#gallery` 位移 `0px`；控制台报错与同源 404 均为 `0`。
+
 四套基本视口：`1440×900` 浅色/深色、`390×844` 浅色/深色；每套检查横向溢出 `document.documentElement.scrollWidth - clientWidth === 0`。
 
 ## 提交记录与文案约定
@@ -83,8 +89,21 @@
 - `docs/content.json`：个人资料、关于我 3 张卡片、4 个频道、6 项技能、摄影集索引与 `timeline` 时间轴节点（字段说明见文件内的 `_如何修改`）；页面读取失败时由 `state.js` 的 `DEFAULT_CONTENT` 兜底。`timeline.nodes` 手动文字节点直接追加 `{"date":"2022","title":"标题","text":"一句事实描述"}`；带 `autoYear` 的年度照片节点由导入脚本按实际导入年份自动重建，不要手改 `photos` 数组。
 - `docs/data/map-geo.json`：离线地图相册使用的极简世界陆地与中国省级轮廓矢量（约 47KB，零外网瓦片依赖）。
 - `docs/data/activity.json`：由 `scripts/update-activity.py` 生成，含贡献热力图、30 天趋势、语言、仓库快照和近期动态；贡献按东八区（Asia/Shanghai）日期聚合，公开贡献图不包含私有仓提交。
+- `docs/data/channels.json`：由 `scripts/update-channels.py` 同步的 YouTube、哔哩哔哩、小红书、抖音频道快照；平台失败或字段缺失时保留上一条有效记录，不写 0 或空值。
+- `docs/data/previews.json` 与 `docs/assets/previews/`：由 `scripts/update-previews.py` 用无头浏览器截图并压缩生成的 WebP 预览（单张不超过 120KB），记录仓库名、文件路径与更新时间；没有预览图的项目回退到统一代码头图。
+- `docs/data/papers.json` 与 `docs/data/papers/<slug>.json`：文库索引与正文彻底解耦。索引一条记录对应书架一册书，字段为 `slug`、`title`、`subtitle`、`category`、`date`、`readMinutes`、`summary`、`tags`、`coverAccent`、`contentFile`；正文文件包含 `slug`、`title`、`subtitle`、`summary`、`tags`、`sections`。`category` 可自由新增分类，书架胶囊只按现有文章分类生成，不渲染空分类。
 - `docs/photos/`：大图与 `photos/thumbs/` 缩略图；页面从 `content.json` 读取 `src`、`w`、`h` 和可选 `takenAt`、`year`、`location`、`coords`、`exif`，不要在前端脚本里写死照片列表。
 - `docs/avatars/`：频道头像（YouTube、哔哩哔哩、小红书、抖音 `avatars/douyin.webp`，页面带版本参数，替换同名文件后同步更新 `?v=` 即可生效）。
 - `docs/assets/`：站点图标、头像、项目本地预览图 `previews/` 与静态纸纹 `paper-grain.png`。
 - `docs/fonts/`：Caveat、思源宋体中文子集与 Newsreader 拉丁子集，均为本地 woff2，不请求外部字体。
 - `scripts/import_photos.py`：新照片查重、EXIF 白名单清洗、压缩与索引追加。以后追加照片只需把静态照片（JPG/JPEG/PNG/HEIC/HEIF/WebP，实况视频 `.mov/.mp4` 自动跳过）放进 `docs/photos/Photography/iCloud 照片/`，先 `python scripts/import_photos.py --dry-run` 预览，再正式运行 `python scripts/import_photos.py`；脚本按原始文件名（不区分大小写、兼容扩展名变化）、SHA-256、dHash 三重防重，命中即跳过；读取拍摄时间与原始 GPS 后仅把位置模糊为城市/区县/公开景点名称与中心坐标写入 `content.json`，随后 100% 清除导出 WebP 的 EXIF/GPS。本地台账在 `local_photo_dedup/PHOTO_DEDUP_LOG.md`（配 `dedup_index.json`，已 gitignore，仅本机留存原始文件名与指纹），脱敏指纹映射同步写入 `scripts/photo_hashes.json` 供下次比对；`timeline` 年度照片节点自动按实际年份重建。
+
+## 如何发布一篇新论文或原理文
+
+阅读页不绑定具体文章，书架、分类、目录、阅读时长和上一篇/下一篇都由数据驱动。发布新内容按下面 3 步：
+
+1. 新建 `docs/data/papers/<slug>.json`，文件名使用小写字母、数字和短横线。顶层写 `slug`、`title`、`subtitle`、`summary`、`tags`、`sections`；每个章节包含 `id`、`number`（两位字符串如 `08`）、`title` 与 `blocks` 数组。块类型支持 `p`（段落）、`h3`（小节标题）、`ul`（`items` 字符串数组）、`note`（`title` + 允许少量 HTML 的 `html`）、`code`（`code`）、`table`（`head` 与二维 `rows`）、`figure`（`id`、`title`、`svg`、`caption`）。
+2. 在 `docs/data/papers.json` 的 `papers` 数组追加一条索引，填写 `slug`、`title`、`subtitle`、`category`、`date`（`YYYY-MM-DD`）、`readMinutes`、`summary`、`tags`、`coverAccent`（蓝灰色系十六进制，如 `#426b93`）与 `contentFile`（如 `data/papers/<slug>.json`）。分类可写 `网站原理`、`工程笔记`、`论文与研究` 或其他新名称，书架胶囊会自动收录已有分类。
+3. 打开 `papers.html` 检查书册卡片、分类筛选与聚焦章节预览，再打开 `paper.html?slug=<slug>` 检查目录编号、高亮滑块、已读进度、手机目录抽屉和底部上一篇/下一篇。新文章前后关系按 `papers` 数组顺序自动串联，页码 `NO.` 与首页编号自动递增，不需要改 `paper.html`、`papers.html` 或 JS。
+
+写作时保持平实：写清设计取舍、真实数据与已知局限，不用感叹号煽情，不堆营销词；内联 SVG 只用 `paper-figure-svg` 现有的 `fig-*` 类名与 CSS 变量，保证浅色与深色主题同时可读。改完按“改完必测的防回退清单”第 10 项复查并递增相关 `?v=` 版本戳。

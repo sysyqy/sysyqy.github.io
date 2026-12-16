@@ -2818,3 +2818,24 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-profile
 ::view-transition-new(root) {
   animation: theme-vt-reveal 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* 关于我底部的原理与文库直达入口 */
+.about-library-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 10px;
+  padding: 0 4px;
+}
+
+.about-library-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.footer {
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}

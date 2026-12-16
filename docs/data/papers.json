@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-17",
+  "papers": [
+    {
+      "slug": "site-architecture",
+      "title": "sysyqy.github.io 的设计与实现原理",
+      "subtitle": "一个零后端、离线优先的个人网站，如何在克制、隐私与顺滑之间做取舍",
+      "category": "网站原理",
+      "date": "2026-12-17",
+      "readMinutes": 18,
+      "summary": "从视觉变量、模块拆分与双层缓存，到照片脱敏、摄影长廊和地球视角离线天球，完整记录这个静态网站的结构、关键实现与当前边界。",
+      "tags": ["静态站点", "Service Worker", "性能预算", "隐私", "天球计算"],
+      "coverAccent": "#426b93",
+      "contentFile": "data/papers/site-architecture.json"
+    }
+  ]
+}

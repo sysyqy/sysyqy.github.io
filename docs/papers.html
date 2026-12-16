@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>原理与文库 · sysyqy</title>
+  <meta name="description" content="sysyqy 的原理与文库：收录网站设计原理、工程笔记与论文研究，按书架方式陈列。" />
+  <meta name="theme-color" content="#f3f0ea" id="meta-theme-color" />
+  <meta property="og:title" content="原理与文库 · sysyqy" />
+  <meta property="og:description" content="把设计取舍、实现细节与已知边界写清楚的个人文库。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sysyqy.github.io/papers.html" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(location.search).get("theme");
+        var t = p === "light" || p === "dark" ? p : localStorage.getItem("sysyqy-theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        var color = t === "dark" ? "#0c111b" : "#f3f0ea";
+        document.documentElement.style.backgroundColor = color;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", color);
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("reduce-motion");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217m" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217m" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217m" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217m" />
+  <link rel="stylesheet" href="./css/papers.css?v=20261217m" />
+</head>
+<body class="library-page">
+  <div class="ambient-glow library-ambient" aria-hidden="true"></div>
+
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <a class="brand" href="./index.html" title="回到主页">
+        <span class="library-brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+            <path d="M3.2 4.6h13.6v10.8H3.2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M6.2 13.4 10 6.4l3.8 7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="14.7" cy="5.4" r="1.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="library-brand-name">sysyqy</span>
+        <span class="library-brand-sub">文库</span>
+      </a>
+
+      <nav class="nav-center" id="nav-center" aria-label="主导航">
+        <span class="liquid-thumb nav-glass-pill" id="nav-glass-pill" aria-hidden="true"></span>
+        <a class="nav-link" href="./index.html">主页</a>
+        <a class="nav-link active" href="./papers.html">文库</a>
+        <a class="nav-link" href="./paper.html?slug=site-architecture">原理</a>
+      </nav>
+
+      <div class="nav-right">
+        <a class="icon-btn" href="https://github.com/sysyqy" target="_blank" rel="noopener" aria-label="GitHub" title="前往 GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+        </a>
+        <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="切换到深色模式" title="切换深浅主题（T）">
+          <span class="theme-switch-track" aria-hidden="true">
+            <span class="theme-switch-sky theme-switch-sky-day">
+              <svg class="theme-switch-clouds" viewBox="0 0 54 28" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="theme-cloud-fade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+                    <stop offset="1" stop-color="#ffffff" stop-opacity="0.62"/>
+                  </linearGradient>
+                </defs>
+                <path d="M-2 22c4-5 11-5 15-1 3-5 10-5 13 0 5-3 11-2 14 2 4-2 10-1 13 3v6H-2z" fill="url(#theme-cloud-fade)"/>
+                <path d="M2 26c5-3 11-3 16 0 4-2 10-2 15 0 5-2 11-1 16 2v3H2z" fill="#ffffff" fill-opacity="0.72"/>
+              </svg>
+            </span>
+            <span class="theme-switch-sky theme-switch-sky-night">
+              <svg class="theme-switch-stars" viewBox="0 0 54 28">
+                <circle cx="8.5" cy="8" r="0.85" fill="#ffffff" fill-opacity="0.88"/>
+                <circle cx="18" cy="5.5" r="0.55" fill="#ffffff" fill-opacity="0.65"/>
+                <circle cx="27" cy="10" r="0.7" fill="#ffffff" fill-opacity="0.75"/>
+                <circle cx="35" cy="5" r="0.8" fill="#ffffff" fill-opacity="0.85"/>
+                <circle cx="15" cy="17" r="0.55" fill="#ffffff" fill-opacity="0.5"/>
+                <circle cx="40.5" cy="17" r="0.55" fill="#ffffff" fill-opacity="0.55"/>
+              </svg>
+            </span>
+            <span class="theme-switch-orb">
+              <svg class="theme-orb-sun" viewBox="0 0 20 20">
+                <defs>
+                  <radialGradient id="theme-sun-fill" cx="38%" cy="34%" r="72%">
+                    <stop offset="0" stop-color="#fff6c8"/>
+                    <stop offset="0.55" stop-color="#ffd56a"/>
+                    <stop offset="1" stop-color="#f7b238"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="10" cy="10" r="8.2" fill="#ffe18a" fill-opacity="0.28"/>
+                <circle cx="10" cy="10" r="5.8" fill="url(#theme-sun-fill)"/>
+              </svg>
+              <svg class="theme-orb-moon" viewBox="0 0 20 20">
+                <defs>
+                  <radialGradient id="theme-moon-fill" cx="36%" cy="30%" r="78%">
+                    <stop offset="0" stop-color="#f3f5fa"/>
+                    <stop offset="0.6" stop-color="#cdd3df"/>
+                    <stop offset="1" stop-color="#a6afc0"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="10" cy="10" r="5.9" fill="url(#theme-moon-fill)"/>
+                <circle cx="8.2" cy="8.2" r="1.25" fill="#8e98ac" fill-opacity="0.55"/>
+                <circle cx="12" cy="10.4" r="0.95" fill="#8e98ac" fill-opacity="0.48"/>
+                <circle cx="9.1" cy="12.3" r="0.72" fill="#8e98ac" fill-opacity="0.4"/>
+              </svg>
+            </span>
+          </span>
+        </button>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="页面快捷导航">
+      <span class="liquid-thumb mobile-nav-pill" id="mobile-nav-pill" aria-hidden="true"></span>
+      <a class="mobile-nav-link" href="./index.html">主页</a>
+      <a class="mobile-nav-link active" href="./papers.html">文库</a>
+      <a class="mobile-nav-link" href="./paper.html?slug=site-architecture">原理</a>
+    </nav>
+  </div>
+
+  <main class="papers-main">
+    <header class="papers-hero">
+      <div>
+        <div class="papers-eyebrow">PAPERS &amp; NOTES</div>
+        <h1 class="papers-title">原理与文库</h1>
+        <p class="papers-intro">把网站背后的设计取舍、实现细节和已知边界写清楚。以后大学论文、其他项目的原理说明与工程笔记，也按同一套编号归档在这里。</p>
+      </div>
+      <div class="papers-stats" aria-label="馆藏统计">
+        <span class="papers-stat"><strong id="papers-total">01</strong> 册馆藏</span>
+        <span class="papers-stat"><strong id="papers-categories-count">01</strong> 类主题</span>
+        <span class="papers-stat">持续归档</span>
+      </div>
+    </header>
+
+    <div class="papers-toolbar">
+      <div class="paper-filter" id="paper-filter" role="group" aria-label="按分类筛选">
+        <span class="liquid-thumb paper-filter-pill" id="paper-filter-pill" aria-hidden="true"></span>
+      </div>
+      <div class="papers-count" id="papers-count" aria-live="polite">读取中…</div>
+    </div>
+
+    <div class="papers-shelf-layout">
+      <section class="shelf-panel" aria-label="原理与论文书架">
+        <div class="book-grid" id="book-grid">
+          <div class="papers-empty" id="papers-status">正在读取书架…</div>
+        </div>
+        <div class="shelf-foot">
+          <span>持续归档中 · 下一册整理完毕即上架</span>
+          <span>编号 / 分类 / 摘要 / 阅读时长</span>
+        </div>
+      </section>
+
+      <aside class="paper-focus" aria-label="当前聚焦篇目">
+        <div class="focus-kicker">
+          <span id="focus-no">NO.01</span>
+          <span id="focus-category">网站原理</span>
+        </div>
+        <h2 class="focus-title" id="focus-title">正在读取书架…</h2>
+        <p class="focus-summary" id="focus-summary"></p>
+        <div class="focus-tags" id="focus-tags"></div>
+        <div class="focus-chapters-head">
+          <span class="focus-chapters-label">章节目录预览</span>
+          <span class="focus-chapters-count" id="focus-chapters-count">—</span>
+        </div>
+        <ol class="focus-chapters" id="focus-chapters"></ol>
+        <div class="focus-actions">
+          <a class="btn-paper btn-paper-primary" id="focus-read" href="./paper.html?slug=site-architecture">翻开这一册</a>
+        </div>
+        <div class="focus-slug" id="focus-slug">paper.html?slug=site-architecture</div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="library-footer">
+    <span>© 2026 sysyqy · 原理与文库</span>
+    <div class="library-footer-links">
+      <a href="./index.html">回到主页</a>
+      <a href="./papers.html">原理书架</a>
+      <a href="./paper.html?slug=site-architecture">本站设计与实现原理</a>
+      <a href="https://github.com/sysyqy" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <noscript>
+    <div class="papers-main"><div class="papers-empty">文库需要 JavaScript 读取书架数据，请开启后刷新。</div></div>
+  </noscript>
+
+  <script type="module" src="./js/papers.js?v=20261217m"></script>
+</body>
+</html>

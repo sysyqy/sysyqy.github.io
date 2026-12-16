@@ -211,6 +211,60 @@
   --space-5: 40px;
   --space-6: 48px;
   --space-7: 56px;
+
+  /* 原理与文库：暖纸底上的偏蓝灰阅读色阶 */
+  --paper-bg: var(--bg);
+  --paper-bg-glow:
+    radial-gradient(58% 46% at 12% 0%, rgba(46, 109, 164, 0.11), transparent 72%),
+    radial-gradient(50% 42% at 90% 4%, rgba(102, 127, 158, 0.10), transparent 74%);
+  --paper-fiber:
+    repeating-linear-gradient(90deg, rgba(46, 109, 164, 0.022) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(0deg, rgba(92, 120, 150, 0.018) 0 1px, transparent 1px 7px);
+  --paper-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(248, 246, 241, 0.58) 100%);
+  --paper-card: linear-gradient(160deg, rgba(255, 255, 255, 0.80) 0%, rgba(242, 246, 250, 0.68) 56%, rgba(231, 239, 247, 0.62) 100%);
+  --paper-card-solid: #fbfaf7;
+  --paper-border: rgba(49, 95, 140, 0.16);
+  --paper-border-strong: rgba(49, 95, 140, 0.30);
+  --paper-ink: var(--text);
+  --paper-accent: #315f8c;
+  --paper-accent-strong: #234c75;
+  --paper-accent-soft: rgba(49, 95, 140, 0.10);
+  --paper-accent-wash: rgba(49, 95, 140, 0.055);
+  --paper-cobalt: #3d6ea6;
+  --paper-slate: #5c7896;
+  --paper-slate-soft: rgba(92, 120, 150, 0.16);
+  --paper-shadow: 0 1px 2px rgba(18, 36, 58, 0.04), 0 18px 44px -24px rgba(31, 65, 104, 0.24);
+  --paper-shadow-hover: 0 2px 5px rgba(18, 36, 58, 0.05), 0 30px 60px -26px rgba(31, 65, 104, 0.36);
+  --paper-spine: linear-gradient(180deg, #2c5885 0%, #487aa8 46%, #89a9c4 100%);
+  --paper-cover-veil: linear-gradient(112deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 32%, rgba(49, 95, 140, 0.08) 100%);
+  --paper-glint: radial-gradient(circle at center, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 68%);
+  --paper-shelf: linear-gradient(180deg, rgba(49, 95, 140, 0.07) 0%, rgba(49, 95, 140, 0.015) 44%, rgba(49, 95, 140, 0.13) 100%);
+  --paper-shelf-edge: rgba(49, 95, 140, 0.24);
+  --paper-toc-bg: rgba(248, 246, 241, 0.72);
+  --paper-toc-pill: rgba(49, 95, 140, 0.11);
+  --paper-toc-pill-border: rgba(49, 95, 140, 0.22);
+  --paper-code-bg: rgba(49, 95, 140, 0.075);
+  --paper-code-border: rgba(49, 95, 140, 0.16);
+  --paper-code-text: #244d78;
+  --paper-quote-bg: rgba(49, 95, 140, 0.055);
+  --paper-rule: rgba(49, 95, 140, 0.22);
+  --paper-table-head: rgba(49, 95, 140, 0.08);
+  --paper-table-stripe: rgba(49, 95, 140, 0.03);
+  --paper-fig-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(235, 242, 249, 0.58) 100%);
+  --paper-fig-line: #2f5f8c;
+  --paper-fig-line-soft: rgba(49, 95, 140, 0.32);
+  --paper-fig-fill: rgba(49, 95, 140, 0.10);
+  --paper-fig-fill-2: rgba(108, 142, 177, 0.16);
+  --paper-fig-text: #2b4e73;
+  --paper-dropcap: #2b5d8e;
+  --paper-progress: linear-gradient(90deg, #2e5f8c 0%, #4d83b5 100%);
+  --paper-chip-bg: rgba(49, 95, 140, 0.08);
+  --paper-chip-border: rgba(49, 95, 140, 0.18);
+  --paper-chip-text: #2b567f;
+  --paper-footer: rgba(46, 109, 164, 0.07);
+  --paper-scrim: rgba(18, 28, 42, 0.34);
+  --paper-mark-bg: #315f8c;
+  --paper-mark-fg: #f8fbfe;
 }
 
 /* 浅色入夜（淡月雾浅银蓝灰底）时，时间轴中线与节点用低饱和月灰蓝，保持浅色可读 */
@@ -369,6 +423,60 @@ html[data-theme="dark"] {
   --map-count-text: #171615;
   --map-pin-border: rgba(236, 234, 228, 0.26);
   --map-pin-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(0, 0, 0, 0.30);
+
+  /* 原理与文库：暖炭黑底与清亮钴蓝强调（暗色） */
+  --paper-bg: var(--bg);
+  --paper-bg-glow:
+    radial-gradient(58% 46% at 12% 0%, rgba(78, 126, 178, 0.17), transparent 72%),
+    radial-gradient(50% 42% at 90% 4%, rgba(94, 120, 150, 0.10), transparent 74%);
+  --paper-fiber:
+    repeating-linear-gradient(90deg, rgba(236, 234, 228, 0.018) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(0deg, rgba(236, 234, 228, 0.014) 0 1px, transparent 1px 7px);
+  --paper-surface: linear-gradient(180deg, rgba(35, 34, 33, 0.80) 0%, rgba(26, 26, 28, 0.80) 100%);
+  --paper-card: linear-gradient(160deg, rgba(45, 43, 41, 0.88) 0%, rgba(32, 33, 36, 0.86) 56%, rgba(22, 28, 38, 0.90) 100%);
+  --paper-card-solid: #1d1d1e;
+  --paper-border: rgba(120, 167, 216, 0.16);
+  --paper-border-strong: rgba(120, 167, 216, 0.33);
+  --paper-ink: var(--text);
+  --paper-accent: #8bb7e4;
+  --paper-accent-strong: #b3d2f2;
+  --paper-accent-soft: rgba(120, 167, 216, 0.14);
+  --paper-accent-wash: rgba(120, 167, 216, 0.07);
+  --paper-cobalt: #6da7e8;
+  --paper-slate: #8ea6c0;
+  --paper-slate-soft: rgba(142, 166, 192, 0.18);
+  --paper-shadow: 0 1px 2px rgba(0, 0, 0, 0.30), 0 22px 50px -24px rgba(0, 0, 0, 0.56);
+  --paper-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.36), 0 30px 64px -26px rgba(0, 0, 0, 0.64);
+  --paper-spine: linear-gradient(180deg, #8ab7e3 0%, #46729c 48%, #263c54 100%);
+  --paper-cover-veil: linear-gradient(112deg, rgba(236, 234, 228, 0.07) 0%, rgba(236, 234, 228, 0) 34%, rgba(120, 167, 216, 0.10) 100%);
+  --paper-glint: radial-gradient(circle at center, rgba(176, 210, 244, 0.30) 0%, rgba(176, 210, 244, 0) 68%);
+  --paper-shelf: linear-gradient(180deg, rgba(120, 167, 216, 0.12) 0%, rgba(120, 167, 216, 0.025) 46%, rgba(120, 167, 216, 0.14) 100%);
+  --paper-shelf-edge: rgba(120, 167, 216, 0.24);
+  --paper-toc-bg: rgba(27, 29, 33, 0.72);
+  --paper-toc-pill: rgba(120, 167, 216, 0.14);
+  --paper-toc-pill-border: rgba(120, 167, 216, 0.30);
+  --paper-code-bg: rgba(120, 167, 216, 0.10);
+  --paper-code-border: rgba(120, 167, 216, 0.20);
+  --paper-code-text: #a9c9ec;
+  --paper-quote-bg: rgba(120, 167, 216, 0.075);
+  --paper-rule: rgba(120, 167, 216, 0.28);
+  --paper-table-head: rgba(120, 167, 216, 0.10);
+  --paper-table-stripe: rgba(120, 167, 216, 0.035);
+  --paper-fig-bg: linear-gradient(180deg, rgba(41, 42, 46, 0.82) 0%, rgba(28, 32, 40, 0.78) 100%);
+  --paper-fig-line: #8cb6e2;
+  --paper-fig-line-soft: rgba(140, 182, 226, 0.38);
+  --paper-fig-fill: rgba(120, 167, 216, 0.12);
+  --paper-fig-fill-2: rgba(140, 166, 196, 0.18);
+  --paper-fig-text: #a8c4e1;
+  --paper-dropcap: #8cb8e6;
+  --paper-progress: linear-gradient(90deg, #5d97da 0%, #9cc4ec 100%);
+  --paper-chip-bg: rgba(120, 167, 216, 0.12);
+  --paper-chip-border: rgba(120, 167, 216, 0.22);
+  --paper-chip-text: #9dc2e8;
+  --paper-footer: rgba(120, 167, 216, 0.09);
+  --paper-scrim: rgba(4, 8, 14, 0.56);
+  --paper-mark-bg: #3b6ea6;
+  --paper-mark-fg: #f8fbfe;
 }
 
 @media (hover: none), (pointer: coarse) {
