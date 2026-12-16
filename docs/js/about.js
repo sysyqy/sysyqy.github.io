@@ -310,6 +310,27 @@ export function renderSkills(skills) {
       renderSkillDetail(list, true);
     });
   });
+  if (wrap.dataset.skillKeysBound !== "1") {
+    wrap.dataset.skillKeysBound = "1";
+    wrap.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+      const btn = e.target && e.target.closest ? e.target.closest(".skill-tile") : null;
+      if (!btn) return;
+      const buttons = Array.from(wrap.querySelectorAll(".skill-tile"));
+      const current = buttons.indexOf(btn);
+      if (current < 0) return;
+      e.preventDefault();
+      let next = current;
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (current - 1 + buttons.length) % buttons.length;
+      else if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (current + 1) % buttons.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = buttons.length - 1;
+      const target = buttons[next];
+      if (!target) return;
+      target.focus();
+      target.click();
+    });
+  }
 
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (skillHighlighter) skillHighlighter.refresh(true);

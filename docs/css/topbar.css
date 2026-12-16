@@ -247,6 +247,19 @@
   transform: translateY(0) scale(0.94);
 }
 
+#refresh-btn[aria-busy="true"] {
+  opacity: 0.68;
+  cursor: progress;
+}
+
+#refresh-btn[aria-busy="true"] #refresh-icon {
+  animation: refresh-spin 0.9s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to { transform: rotate(360deg); }
+}
+
 /* 顶栏日夜拨钮：视觉 54×28，按钮本体撑满 54×44 命中区 */
 .theme-switch {
   width: 54px;

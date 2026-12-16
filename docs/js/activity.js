@@ -1,9 +1,11 @@
 import { applySnapshotProjects } from "./social-projects.js";
-import { animateNumber, cleanEventTitle, curateEvents, escapeHtml, formatLocalDateTime, hideTooltip, relativeTime, safeStorageGet, safeStorageSet, showTooltip, trimEndPeriod } from "./utils.js";
+import { animateNumber, cleanEventTitle, curateEvents, escapeHtml, fetchWithTimeout, formatLocalDateTime, hideTooltip, relativeTime, safeStorageGet, safeStorageSet, showTooltip, trimEndPeriod } from "./utils.js";
 import { EVENTS_CACHE_KEY, EVENTS_CACHE_TTL_MS, EVENTS_COLLAPSED, EVENTS_LIMIT, GITHUB_EVENTS_API, GITHUB_USER, MAX_EVENTS_PER_REPO, emitAppEvent, state } from "./state.js";
 import { getCurrentTheme } from "./theme.js";
 import { measureSections } from "./topbar.js";
 let liveApiBlocked = false;
+let activityReqSeq = 0;
+let eventsReqSeq = 0;
 
 export const EVENT_ICONS = {
   push: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></svg>',
@@ -86,20 +88,20 @@ export function renderActivity(data) {
     if (snapEvents.length) renderEvents(snapEvents);
   }
 
-  animateNumber(document.getElementById("kpi-commits"), data.totalCommits ?? 0);
-  animateNumber(document.getElementById("kpi-contribs"), data.totalContributions ?? 0);
-  if (document.getElementById("kpi-stars").textContent === "--") {
-    animateNumber(document.getElementById("kpi-stars"), data.totalStars ?? 0);
-  }
-  if (document.getElementById("kpi-repos").textContent === "--") {
-    animateNumber(document.getElementById("kpi-repos"), data.publicProjects ?? 0);
-  }
-  if (document.getElementById("kpi-forks").textContent === "--") {
-    animateNumber(document.getElementById("kpi-forks"), data.totalForks ?? 0);
-  }
-  if (document.getElementById("kpi-followers").textContent === "--") {
-    animateNumber(document.getElementById("kpi-followers"), data.followers ?? 0);
-  }
+  const kpi = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) animateNumber(el, value);
+  };
+  kpi("kpi-commits", data.totalCommits ?? 0);
+  kpi("kpi-contribs", data.totalContributions ?? 0);
+  const kpiIfPlaceholder = (id, value) => {
+    const el = document.getElementById(id);
+    if (el && el.textContent === "--") animateNumber(el, value);
+  };
+  kpiIfPlaceholder("kpi-stars", data.totalStars ?? 0);
+  kpiIfPlaceholder("kpi-repos", data.publicProjects ?? 0);
+  kpiIfPlaceholder("kpi-forks", data.totalForks ?? 0);
+  kpiIfPlaceholder("kpi-followers", data.followers ?? 0);
   if (data.createdAt) {
     const yr = String(data.createdAt).slice(0, 4);
     const sinceWrap = document.getElementById("profile-since");
@@ -109,7 +111,8 @@ export function renderActivity(data) {
   }
 
   const updExact = formatLocalDateTime(data.updatedAt);
-  document.getElementById("activity-updated").textContent = updExact ? `更新于 ${updExact}` : "同步自 GitHub";
+  const updatedEl = document.getElementById("activity-updated");
+  if (updatedEl) updatedEl.textContent = updExact ? `更新于 ${updExact}` : "同步自 GitHub";
 
   applySnapshotProjects(data);
 
@@ -543,7 +546,7 @@ export function renderEvents(items) {
 export async function fetchLiveEvents() {
   if (liveApiBlocked) throw new Error("events api cached as limited");
   const headers = { Accept: "application/vnd.github+json" };
-  const resp = await fetch(GITHUB_EVENTS_API, { headers });
+  const resp = await fetchWithTimeout(GITHUB_EVENTS_API, { headers });
   if (resp.status === 403 || resp.status === 429) {
     liveApiBlocked = true;
     throw new Error("events api rate limited");
@@ -604,7 +607,7 @@ export async function fetchLiveEvents() {
     if (item.title) return;
     if (!repoFull || !head || liveApiBlocked) return;
     try {
-      const cr = await fetch(`https://api.github.com/repos/${repoFull}/commits/${head}`, { headers });
+      const cr = await fetchWithTimeout(`https://api.github.com/repos/${repoFull}/commits/${head}`, { headers });
       if (cr.status === 403 || cr.status === 429) {
         liveApiBlocked = true;
         return;
@@ -635,6 +638,7 @@ export async function fetchLiveEvents() {
 export async function loadRecentEvents(force = false) {
   const listEl = document.getElementById("events-list");
   if (!listEl) return;
+  const seq = ++eventsReqSeq;
   if (force) liveApiBlocked = false;
   let cached = null;
 
@@ -660,6 +664,7 @@ export async function loadRecentEvents(force = false) {
 
   try {
     const live = await fetchLiveEvents();
+    if (seq !== eventsReqSeq) return;
     if (!live.items.length) throw new Error("no events");
     safeStorageSet(EVENTS_CACHE_KEY, JSON.stringify({
       ts: Date.now(),
@@ -675,8 +680,10 @@ export async function loadRecentEvents(force = false) {
     }
     return;
   } catch {
+    if (seq !== eventsReqSeq) return;
     // 匿名访问 403/429 或网络失败：静默降级，不向界面暴露报错
   }
+  if (seq !== eventsReqSeq) return;
 
   if (!state.activity && activityPromise) {
     try {
@@ -685,6 +692,7 @@ export async function loadRecentEvents(force = false) {
       // 忽略，继续尝试缓存
     }
   }
+  if (seq !== eventsReqSeq) return;
   const fallbackRaw = state.activity && Array.isArray(state.activity.recentEvents) ? state.activity.recentEvents : [];
   const fallback = fallbackRaw.map(normalizeStoredEvent).filter(Boolean);
   if (fallback.length) {
@@ -719,15 +727,20 @@ export function refreshEventTimes() {
 
 export let activityPromise = null;
 export function loadActivity() {
+  const seq = ++activityReqSeq;
   activityPromise = (async () => {
     try {
-      const resp = await fetch("data/activity.json", { cache: "no-store" });
+      const resp = await fetchWithTimeout("data/activity.json", { cache: "no-store" });
       if (!resp.ok) throw new Error("activity load failed");
       const data = await resp.json();
+      if (seq !== activityReqSeq) return data;
       renderActivity(data);
       return data;
     } catch {
-      document.getElementById("heatmap-summary").textContent = "数据同步中";
+      if (seq === activityReqSeq) {
+        const summary = document.getElementById("heatmap-summary");
+        if (summary) summary.textContent = "数据同步中";
+      }
       return null;
     }
   })();

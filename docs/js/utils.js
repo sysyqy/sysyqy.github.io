@@ -32,6 +32,16 @@ export function safeSessionSet(key, value) {
   }
 }
 
+export async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const CATEGORY_RULES = [
   { name: "AI 与效率", topics: ["ai", "ai-workflow", "agent", "agents", "llm", "prompt", "prompt-engineering", "claude-code", "codex", "antigravity"] },
   { name: "小工具", topics: ["tool", "tools", "cli", "script", "scripts", "utility", "desktop", "automation", "windows"] },

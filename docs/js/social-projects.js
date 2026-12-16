@@ -1,5 +1,5 @@
 import { readableLangColor, renderNow } from "./activity.js";
-import { animateNumber, bindSpotlight, classifyRepo, escapeHtml, formatLocalDateTime, formatRepoSize, safeSessionGet, safeSessionSet, safeStorageGet, safeStorageSet, showToast } from "./utils.js";
+import { animateNumber, bindSpotlight, classifyRepo, escapeHtml, fetchWithTimeout, formatLocalDateTime, formatRepoSize, safeSessionGet, safeSessionSet, safeStorageGet, safeStorageSet, showToast } from "./utils.js";
 import { CACHE_KEY, CACHE_TTL_MS, COLLAPSE_LIMIT, DEFAULT_CONTENT, EXCLUDE_REPOS, FEATURED_REPOS, GITHUB_REPOS_API, GITHUB_USER, REPOS_CACHE_KEY, REPOS_CACHE_TTL_MS, REPO_PREVIEWS, emitAppEvent, state } from "./state.js";
 import { measureSections } from "./topbar.js";
 import { createLiquidHighlighter } from "./liquid.js";
@@ -207,7 +207,7 @@ export function writeReposCache(repos) {
 }
 
 export async function fetchLiveRepos() {
-  const resp = await fetch(GITHUB_REPOS_API, {
+  const resp = await fetchWithTimeout(GITHUB_REPOS_API, {
     headers: { Accept: "application/vnd.github+json" },
     cache: "no-store"
   });
@@ -223,7 +223,7 @@ export async function fetchLiveRepos() {
 }
 
 export async function fetchLiveUser() {
-  const resp = await fetch(`https://api.github.com/users/${GITHUB_USER}`, {
+  const resp = await fetchWithTimeout(`https://api.github.com/users/${GITHUB_USER}`, {
     headers: { Accept: "application/vnd.github+json" },
     cache: "no-store"
   });
@@ -253,7 +253,10 @@ export function applyUserProfile(user) {
   }
 }
 
+let githubLoadSeq = 0;
+
 export async function loadGitHub(force = false) {
+  const seq = ++githubLoadSeq;
   const icon = document.getElementById("refresh-icon");
   if (icon) {
     icon.style.transition = "transform 0.6s linear";
@@ -288,6 +291,7 @@ export async function loadGitHub(force = false) {
     if (!cachedUser || force) tasks.push(fetchLiveUser());
 
     const results = await Promise.allSettled(tasks);
+    if (seq !== githubLoadSeq) return;
     results.forEach((result) => {
       if (result.status !== "fulfilled") return;
       const value = result.value || {};
@@ -302,8 +306,10 @@ export async function loadGitHub(force = false) {
         safeSessionSet(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: { user: value.user } }));
       }
     });
+    if (seq !== githubLoadSeq) return;
     if (force) showToast(liveReposOk ? "已刷新最新项目与数据" : "已展示本地同步快照");
   } catch {
+    if (seq !== githubLoadSeq) return;
     if (!state.repos.length && state.activity) applySnapshotProjects(state.activity);
     if (force) showToast("已展示本地同步快照");
   }

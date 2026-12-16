@@ -1,5 +1,5 @@
 import { getFilteredGallery, getGalleryByFilter, getGalleryRawRatio, getGalleryThumbSrc, isGalleryPreloadedReady, pauseGalleryAuto, preloadGalleryImage, restartGalleryAuto, setGalleryIndex, setGalleryThumbsOpen, updateGalleryStage } from "./gallery.js";
-import { syncGalleryWallCurrent } from "./album.js";
+import { setGalleryBackgroundInert, syncGalleryWallCurrent } from "./album.js";
 import { escapeHtml, pad2, prefersReducedMotion } from "./utils.js";
 import { lockPageScroll, state, unlockPageScroll } from "./state.js";
 let lightboxLoadToken = 0;
@@ -345,6 +345,7 @@ export function openLightbox(index, options = {}) {
     state.lightboxLastFocus = activeEl && activeEl.closest && activeEl.closest(".gallery-shot")
       ? activeEl
       : document.querySelector(".gallery-shot.is-active");
+    setGalleryBackgroundInert(true);
   }
   state.lightboxOpen = true;
   if (!fromWall) updateGalleryStage();
@@ -398,6 +399,7 @@ export function closeLightbox() {
       }
       return;
     }
+    setGalleryBackgroundInert(false);
     const focusTarget = document.querySelector(".gallery-shot.is-active") || lastFocus;
     if (focusTarget && typeof focusTarget.focus === "function") {
       try { focusTarget.focus({ preventScroll: true }); } catch (err) { focusTarget.focus(); }
@@ -702,6 +704,24 @@ export function initLightbox() {
     } else if (e.key === "0") {
       e.preventDefault();
       setLightboxZoom(1, null, null, true);
+    } else if (e.key === "Tab") {
+      const focusables = Array.from(lb.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter((el) => !el.hidden && el.getClientRects().length > 0);
+      if (!focusables.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const lastEl = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !lb.contains(document.activeElement)) {
+          e.preventDefault();
+          lastEl.focus();
+        }
+      } else if (document.activeElement === lastEl || !lb.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 }

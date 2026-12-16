@@ -20,7 +20,7 @@
 入口是 `index.html` 里的 `<script type="module" src="./js/main.js?v=...">`。
 
 - `state.js`：共享常量（GitHub 用户名、缓存键、每页数量、默认内容）、`state` 对象、`lockPageScroll()` / `unlockPageScroll()`（引用计数 + `scrollbar-gutter` 兼容）以及轻量事件总线 `onAppEvent()` / `emitAppEvent()`。改动边界：跨模块共享状态、滚动锁、缓存键；不要把具体 DOM 渲染写进来。
-- `utils.js`：安全存储、分类规则、提交标题清洗（去 `feat:` 等前缀与内部词）、HTML 转义、时间/体积/语言格式化、`prefersReducedMotion()`、`pad2()`、`relativeTime()`、`bindSpotlight()`、`animateNumber()`、`createImagePreloadCache()`（LRU 预加载）。改动边界：纯函数和通用工具。
+- `utils.js`：安全存储、分类规则、提交标题清洗（去 `feat:` 等前缀与内部词）、HTML 转义、时间/体积/语言格式化、`prefersReducedMotion()`、`pad2()`、`relativeTime()`、`bindSpotlight()`、`animateNumber()`、`createImagePreloadCache()`（LRU 预加载）、`fetchWithTimeout()`（统一 8 秒超时）。改动边界：纯函数和通用工具。
 - `theme.js`：读取 URL `?theme=` / 本地保存 / 系统偏好，写 `data-theme` 与 `meta theme-color`，协调日夜拨钮与 View Transitions 圆形扩散，处理连点与互斥。改动边界：主题状态与切换动画；颜色值仍来自 `tokens.css`。
 - `topbar.js`：全站唯一的 `window` 滚动监听（`passive: true` + `requestAnimationFrame` 合并）。缓存章节位置、摄影集区间与手机导航坐标，负责顶栏 `.is-scrolled`、导航高亮、滚动进度和回顶按钮；`ResizeObserver` 只在布局变化时重新测量。改动边界：滚动阈值、导航高亮、滚动计算；不要在别处再挂 `scroll` 监听。
 - `liquid.js`：通用液态玻璃分段控制器 `createLiquidHighlighter(container, pill, itemSelector)`，负责轻点直达、按下放大、拖滑预览、移出回弹与单击抑制；测量结果缓存，只在 `layout:changed` 或 `refresh()` 时重算。改它时所有分段条（顶栏、关于我、技能、摄影集、全部相册、开源项目）会一起生效。

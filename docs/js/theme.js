@@ -30,7 +30,7 @@ function applyTheme(theme) {
   if (metaThemeColor) metaThemeColor.setAttribute("content", THEME_COLOR[theme] || THEME_COLOR.light);
   if (themeBtn) {
     themeBtn.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
-    themeBtn.setAttribute("aria-label", "深色模式");
+    themeBtn.setAttribute("aria-label", theme === "dark" ? "切换到浅色模式" : "切换到深色模式");
   }
 }
 

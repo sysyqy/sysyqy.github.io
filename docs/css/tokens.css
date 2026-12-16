@@ -48,11 +48,12 @@
 
   --text: #1d1d1f;
   --text-secondary: #48484c;
-  --text-muted: #6e6e73;
+  --text-muted: #66666b;
 
   /* 克制耐看的雾蓝主题色 */
   --accent: #2e6da4;
   --accent-rgb: 46, 109, 164;
+  --lang-default-rgb: 46, 109, 164;
   --accent-soft: rgba(46, 109, 164, 0.10);
   --accent-border: rgba(46, 109, 164, 0.26);
   --sig-color: #2a639b;
@@ -226,9 +227,10 @@ html[data-theme="dark"] {
 
   --text: #eceae4;
   --text-secondary: #9e9a92;
-  --text-muted: #7f7a72;
+  --text-muted: #938e86;
   --accent: #78a7d8;
   --accent-rgb: 120, 167, 216;
+  --lang-default-rgb: 120, 167, 216;
   --accent-soft: rgba(120, 167, 216, 0.14);
   --accent-border: rgba(120, 167, 216, 0.32);
   --sig-color: #4e93e6;

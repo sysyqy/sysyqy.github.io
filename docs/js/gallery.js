@@ -157,6 +157,27 @@ export function renderGalleryFilters() {
     const pill = host.querySelector("#gallery-filter-pill");
     galleryFilterHighlighter = createLiquidHighlighter(host, pill, ".gallery-filter");
   }
+  if (host.dataset.filterKeysBound !== "1") {
+    host.dataset.filterKeysBound = "1";
+    host.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      const btn = e.target && e.target.closest ? e.target.closest(".gallery-filter") : null;
+      if (!btn) return;
+      const buttons = Array.from(host.querySelectorAll(".gallery-filter"));
+      const current = buttons.indexOf(btn);
+      if (current < 0) return;
+      e.preventDefault();
+      let next = current;
+      if (e.key === "ArrowLeft") next = (current - 1 + buttons.length) % buttons.length;
+      else if (e.key === "ArrowRight") next = (current + 1) % buttons.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = buttons.length - 1;
+      const target = buttons[next];
+      if (!target) return;
+      target.focus();
+      target.click();
+    });
+  }
   syncGalleryFilterButtons();
 
   host.querySelectorAll(".gallery-filter").forEach((btn) => {

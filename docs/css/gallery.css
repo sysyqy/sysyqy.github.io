@@ -1387,3 +1387,14 @@ html[data-theme="dark"] .gallery-wall-item:hover {
     font-size: 10.5px;
   }
 }
+
+@media (hover: none), (pointer: coarse) {
+  .lightbox-zoom-btn {
+    height: 40px;
+    min-width: 40px;
+  }
+
+  .lightbox-zoom-btn.lightbox-zoom-reset {
+    min-width: 44px;
+  }
+}

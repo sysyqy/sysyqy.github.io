@@ -233,6 +233,7 @@ document.addEventListener("keydown", (e) => {
   const t = e.target;
   if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
   if (e.key === "t" || e.key === "T") {
+    if (state.lightboxOpen || state.galleryWallOpen) return;
     e.preventDefault();
     if (e.repeat) return;
     const next = getCurrentTheme() === "dark" ? "light" : "dark";
@@ -258,10 +259,17 @@ window.addEventListener("resize", () => {
 
 const refreshBtn = document.getElementById("refresh-btn");
 if (refreshBtn) {
-  refreshBtn.addEventListener("click", () => {
-    loadGitHub(true);
-    loadActivity();
-    loadRecentEvents(true);
+  let refreshBusy = false;
+  refreshBtn.addEventListener("click", async () => {
+    if (refreshBusy) return;
+    refreshBusy = true;
+    refreshBtn.setAttribute("aria-busy", "true");
+    try {
+      await Promise.allSettled([loadGitHub(true), loadActivity(), loadRecentEvents(true)]);
+    } finally {
+      refreshBusy = false;
+      refreshBtn.removeAttribute("aria-busy");
+    }
   });
 }
 
