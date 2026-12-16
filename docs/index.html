@@ -22,8 +22,8 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./style.css?v=20261216f" />
-  <script src="./app.js?v=20261216f" defer></script>
+  <link rel="stylesheet" href="./style.css?v=20261216g" />
+  <script src="./app.js?v=20261216g" defer></script>
 </head>
 <body>
   <div id="scroll-progress" aria-hidden="true"></div>
@@ -166,10 +166,6 @@
                 <span class="panel-stat num" id="heatmap-summary">近一年贡献统计中…</span>
               </div>
               <div class="heatmap-head-right">
-                <span class="sync-badge" title="GitHub Actions 每 3 小时自动同步一次">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                  每 3 小时自动同步
-                </span>
                 <div class="heatmap-legend" aria-hidden="true">
                   <span>少</span>
                   <span class="legend-sq" style="background:var(--hm-0);"></span>
@@ -224,68 +220,33 @@
             <div class="panel-head">
               <div class="panel-title-wrap">
                 <h3 class="panel-title">近期开发动态</h3>
-                <span class="live-badge" id="events-source-badge">
-                  <span class="live-dot" aria-hidden="true"></span>
-                  <span id="events-source-text">实时同步</span>
-                </span>
               </div>
-              <a class="panel-stat" href="https://github.com/sysyqy" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="panel-stat panel-link" href="https://github.com/sysyqy" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
             </div>
-            <ul class="event-list" id="events-list" aria-live="polite">
+            <ul class="event-list is-collapsed" id="events-list" aria-live="polite">
               <li class="event-empty">正在同步公开动态…</li>
             </ul>
+            <div class="events-foot">
+              <button type="button" class="events-more" id="events-toggle" aria-expanded="false" aria-controls="events-list" hidden>展开更多动态</button>
+            </div>
           </article>
 
-          <!-- 最新动态：Now -->
-          <article class="card activity-now-card" aria-label="近期在忙">
+          <!-- 最新动态：近期实况 -->
+          <article class="card activity-now-card">
             <div class="panel-head">
-              <div class="panel-title-wrap">
-                <h3 class="panel-title">Now</h3>
-              </div>
-              <span class="panel-stat">正在推进的事</span>
+              <h3 class="panel-title">近期实况</h3>
             </div>
-            <ol class="now-timeline" id="now-timeline"></ol>
+            <ol class="now-timeline" id="now-timeline"><li class="now-empty">正在同步近期项目…</li></ol>
           </article>
         </div>
       </section>
 
-      <!-- 关于我：紧凑横向卡片轨 + 底部折叠技能抽屉 -->
+      <!-- 关于我：3 张可原地展开卡片 -->
       <section id="about" class="section" aria-label="关于我">
         <div class="section-head">
           <h2 class="section-title">关于我</h2>
         </div>
         <div id="about-cards" class="grid about-grid" aria-live="polite"></div>
-
-        <div class="card skills-drawer" id="skills-drawer">
-          <button type="button" class="skills-drawer-toggle" id="skills-drawer-toggle" aria-expanded="false" aria-controls="skills-drawer-panel">
-            <span class="skills-drawer-label">
-              <span class="skills-drawer-glyph" aria-hidden="true">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7L3 12l5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg>
-              </span>
-              <span id="skills-drawer-text">展开技能与工具 · 8 项</span>
-            </span>
-            <svg class="drawer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-          <div class="skills-drawer-panel" id="skills-drawer-panel" aria-hidden="true" inert>
-            <div class="skills-drawer-inner">
-              <div class="skills-drawer-content">
-                <div class="skills-drawer-grid">
-                  <div class="skills-grid-card">
-                    <div id="skill-tiles" class="skill-tiles"></div>
-                  </div>
-                  <aside class="skills-detail-card" aria-live="polite">
-                    <div class="skill-detail-body" id="skill-detail-body">
-                      <div class="skill-detail-cat" id="skill-detail-cat"></div>
-                      <h3 class="skill-detail-name" id="skill-detail-name"></h3>
-                      <p class="skill-detail-desc" id="skill-detail-desc"></p>
-                      <div class="skill-chips" id="skill-detail-chips"></div>
-                    </div>
-                  </aside>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- 摄影集：3D 叠卡 + 液态玻璃控制条 + 进度滑轨 + 胶片缩略图 -->

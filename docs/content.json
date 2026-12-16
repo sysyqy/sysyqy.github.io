@@ -1,5 +1,5 @@
 {
-  "_如何修改": "直接改下面引号里的中文内容并保存提交，网页约 30 秒后自动更新；注意保留英文双引号和逗号。about 里的 icon 可选：camera、terminal、cube、book、code、spark、heart；gallery 里每条填 src（如 photos/Photography/photo-01.webp）、category（鸟类摄影 / 风光人文）、title、实际宽高 w / h，可选 exif（camera、lens、focal、aperture、shutter、iso，只写有值的安全字段）。",
+  "_如何修改": "直接改下面引号里的中文内容并保存提交，网页约 30 秒后自动更新；注意保留英文双引号和逗号。about 里可填 icon（camera、terminal、book、code、spark、heart）、简介与详情字段，photography 的 directions 写拍摄方向，awards 数组可逐条填写 {year, title, note} 记录真实奖项与经历，notes 的 topics 写笔记主题；skills 为 6 项编程与脚本工具；gallery 每条填 src、category、title、实际宽高 w / h，可选 exif。",
   "profile": {
     "signature": "sysyqy",
     "serveMotto": "Serve the people",
@@ -8,50 +8,59 @@
   },
   "about": [
     {
+      "id": "photography",
       "icon": "camera",
       "title": "摄影与影像",
-      "desc": "拍鸟，也拍城市和山野里的光影"
+      "desc": "拍鸟，也拍城市和山野里的光影",
+      "intro": "常带一支长焦在林子和水边等鸟，也会在清晨和傍晚拍城市与山野的光线",
+      "directionsTitle": "拍摄方向与记录",
+      "directions": [
+        {
+          "name": "鸟类摄影",
+          "desc": "记录湿地、林地与城市公园里的鸟类行为和季节变化"
+        },
+        {
+          "name": "风光与人文",
+          "desc": "拍清晨傍晚的天气、山野层次和街区的日常片段"
+        }
+      ],
+      "awards": [],
+      "link": {
+        "label": "查看摄影集",
+        "href": "#gallery"
+      }
     },
     {
+      "id": "tools",
       "icon": "terminal",
       "title": "写点顺手的小工具",
-      "desc": "嫌重复操作麻烦，随手写点 Python 和脚本解决"
+      "desc": "嫌重复操作麻烦，随手写点 Python 和脚本解决",
+      "intro": "主要用脚本处理文件整理、批量任务和网页小功能"
     },
     {
-      "icon": "cube",
-      "title": "折腾 AI 与效率流",
-      "desc": "把不同 AI 工具和日常工作流串起来，少做重复劳动"
-    },
-    {
+      "id": "notes",
       "icon": "book",
       "title": "记笔记和踩坑教程",
-      "desc": "把配环境和踩过的坑记成笔记，留着自查"
-    }
-  ],
-  "updates": [
-    {
-      "date": "2026.12",
-      "tag": "进行中",
-      "title": "打磨 Afterglow 朝霞晚霞物理预报引擎",
-      "desc": "把云量、气溶胶与大气散射模型串起来，持续校准朝霞与晚霞的预报效果。"
-    },
-    {
-      "date": "2026.12",
-      "tag": "上线",
-      "title": "升级个人主页与多平台频道聚合",
-      "desc": "重做极简毛玻璃界面，加入实时 GitHub 动态与各平台内容入口。"
-    },
-    {
-      "date": "2026.12",
-      "tag": "折腾",
-      "title": "整理 AI 多工具协作流",
-      "desc": "让不同 AI 工具共用同一份规则与记忆，把重复的杂活交给自动化。"
-    },
-    {
-      "date": "2026.11",
-      "tag": "沉淀",
-      "title": "归档常用脚本与踩坑笔记",
-      "desc": "把顺手写的小工具和排障过程整理成可以直接复用的教程。"
+      "desc": "把配环境和踩过的坑记成笔记，留着自查",
+      "intro": "遇到配置问题和排障过程会顺手记下来，整理成可以回看的步骤",
+      "topics": [
+        {
+          "title": "排障与踩坑记录",
+          "desc": "记录问题现象、排查过程和最后生效的处理方式"
+        },
+        {
+          "title": "Markdown 整理",
+          "desc": "用 Markdown 归档命令、配置片段和操作步骤"
+        },
+        {
+          "title": "文档与示意图",
+          "desc": "给笔记和项目页面配简洁的示意图与结构说明"
+        }
+      ],
+      "link": {
+        "label": "查看开源项目",
+        "href": "#projects"
+      }
     }
   ],
   "socials": [
@@ -782,89 +791,67 @@
     {
       "id": "python",
       "name": "Python",
-      "cat": "主力语言",
-      "desc": "平时最顺手的语言，用来写自动化小脚本、数据整理和快速验证想法，几十分钟就能跑出原型。",
+      "cat": "自动化脚本",
+      "desc": "处理文件整理、数据清洗和公开接口抓取",
       "chips": [
-        "自动化脚本",
+        "文件整理",
         "数据处理",
-        "原型开发"
+        "接口抓取"
       ]
     },
     {
       "id": "powershell",
       "name": "PowerShell",
-      "cat": "Windows 自动化",
-      "desc": "在 Windows 上做批量文件整理、定时备份和系统排障的主力工具，比手动点点点省事得多。",
+      "cat": "Windows 命令行",
+      "desc": "批量整理文件、检查系统状态和处理计划任务",
       "chips": [
-        "Windows",
-        "系统排障",
-        "批处理"
+        "批处理",
+        "系统检查",
+        "任务计划"
       ]
     },
     {
       "id": "shell",
       "name": "Shell / Bash",
-      "cat": "命令行工具",
-      "desc": "写轻量命令行脚本，配合 macOS 和 Linux 环境跑一键初始化与日常自动化任务。",
+      "cat": "命令行",
+      "desc": "在 Linux 和 macOS 上写初始化、备份与定时任务脚本",
       "chips": [
-        "Linux",
-        "命令行",
+        "初始化",
+        "日志处理",
         "跨平台"
       ]
     },
     {
       "id": "web",
       "name": "HTML / CSS",
-      "cat": "界面与排版",
-      "desc": "喜欢干净耐看的极简排版，常用原生 HTML 与 CSS Grid 搭个人页面和项目介绍页。",
+      "cat": "页面排版",
+      "desc": "用原生 HTML 和 CSS 搭静态页面、响应式布局与深浅主题",
       "chips": [
-        "极简排版",
+        "语义结构",
         "响应式",
-        "浅深双主题"
+        "双主题"
       ]
     },
     {
       "id": "js",
       "name": "JavaScript",
       "cat": "前端交互",
-      "desc": "给静态页面加顺滑的小交互、Canvas 背景动效，以及对接 GitHub 等公开接口拉取实时数据。",
+      "desc": "写页面交互、Canvas 绘制和公开接口的数据同步",
       "chips": [
+        "DOM 交互",
         "Canvas",
-        "交互动效",
-        "接口对接"
-      ]
-    },
-    {
-      "id": "ai",
-      "name": "AI 协作",
-      "cat": "提效方向",
-      "desc": "把日常开发、排障和文档整理跟各类 AI 工具结合起来，摸索好用、不折腾的协作方式。",
-      "chips": [
-        "智能体协作",
-        "提示词",
-        "工作流"
+        "接口请求"
       ]
     },
     {
       "id": "git",
       "name": "Git & GitHub",
-      "cat": "代码托管",
-      "desc": "用 Git 管理日常代码与笔记版本，用 GitHub Actions 和 Pages 自动更新与部署静态网站。",
+      "cat": "版本管理",
+      "desc": "用 Git 管理代码版本，用 GitHub Pages 与 Actions 部署站点",
       "chips": [
-        "版本控制",
-        "自动部署",
-        "静态托管"
-      ]
-    },
-    {
-      "id": "docs",
-      "name": "文档与设计",
-      "cat": "表达与沉淀",
-      "desc": "习惯把学到的知识和踩过的坑写成结构清晰的 Markdown 文档，配干净的示意图方便回看。",
-      "chips": [
-        "Markdown",
-        "矢量图",
-        "知识整理"
+        "提交管理",
+        "Actions",
+        "Pages"
       ]
     }
   ]

@@ -2,18 +2,20 @@
 """同步 GitHub 公开数据到 docs/data/activity.json。
 
 - 有 GITHUB_TOKEN 时：拉取 GraphQL 贡献热力图、趋势曲线、语言分布与公开项目快照；
-- 任意情况下（含本地无 Token）：通过公开 REST 接口拉取全部公开仓库并写入 activity.json 的 repos 字段，
-  同时刷新项目兜底快照与汇总数字，供前端实时同步与国内秒开使用。
+- 任意情况下（含本地无 Token）：通过公开 REST 接口拉取全部公开仓库；REST 限流时改用各仓库 commits.atom
+  汇总跨仓库公开动态并清洗提交标题，写入 activity.json 供前端即时渲染与国内秒开使用。
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -21,6 +23,44 @@ USERNAME = os.environ.get("GH_USERNAME", "sysyqy")
 EXCLUDE_PROJECTS = {"sysyqy", "sysyqy.github.io"}
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_FILE = REPO_ROOT / "docs" / "data" / "activity.json"
+EVENTS_LIMIT = 24
+MAX_EVENTS_PER_REPO = 10
+EVENT_FOLD_WINDOW = timedelta(minutes=45)
+COMMIT_PREFIX_RE = re.compile(
+    r"^(?:feat|fix|docs|chore|style|refactor|perf|test|build|ci|revert)(?:\([^)]*\))?!?:\s*",
+    re.I,
+)
+PRIVATE_TITLE_RE = re.compile(
+    r"(?:隐私|泄露|备份位置|改写历史|遗留问题|取证脚本|第\s*\d+\s*回合|"
+    r"版块[一二三四五六\d]+|收官|丝滑化|脱敏|鸟库|spade)",
+    re.I,
+)
+CLEAN_EVENT_TITLE = "优化页面细节与代码维护"
+EVENT_EN_MAP = {
+    "initial release": "发布初始版本",
+    "initial commit": "创建初始提交",
+    "first commit": "创建初始提交",
+    "update readme": "更新项目说明",
+    "update readme.md": "更新项目说明",
+    "add readme": "补充项目说明",
+    "sync profile repositories": "同步个人简介仓库列表",
+}
+EVENT_EN_PREFIX = [
+    (re.compile(r"^redesign layout\b", re.I), "重做页面布局、动效与摄影集"),
+    (re.compile(r"^add live activity timeline\b", re.I), "新增动态时间线与频道卡片并优化体验"),
+    (re.compile(r"^polish topbar scroll motion\b", re.I), "优化顶栏滚动与微交互"),
+    (re.compile(r"^align scrolled topbar width\b", re.I), "调整滚动顶栏宽度与卡片对齐"),
+    (re.compile(r"^add smooth scroll shrink animation\b", re.I), "为顶栏加入滚动收缩动画"),
+    (re.compile(r"^rewrite 3d starfield\b", re.I), "重写星空渲染、天空色调与品牌标识"),
+    (re.compile(r"^interactive timeline, settings drawer\b", re.I), "新增交互时间线、设置抽屉、收藏与导出"),
+    (re.compile(r"^show real city names on map pick\b", re.I), "优化地图城市名称、影像接缝与防抖"),
+    (re.compile(r"^offload globe compute\b", re.I), "将地球计算移至 Web Worker 并优化夜间瓦片"),
+    (re.compile(r"^correct raymarch geometry\b", re.I), "修正光线步进几何、降水边界与界面细节"),
+    (re.compile(r"^improve weather data accuracy\b", re.I), "提升气象数据精度、星空预渲染与 AQI 分级"),
+    (re.compile(r"^import\b", re.I), "导入项目初始文件"),
+    (re.compile(r"^update readme\b", re.I), "更新项目说明"),
+    (re.compile(r"^add readme\b", re.I), "补充项目说明"),
+]
 
 LEVEL_MAP = {
     "NONE": 0,
@@ -222,6 +262,126 @@ def github_get_json(url: str, token: str):
         return json.loads(resp.read().decode("utf-8"))
 
 
+def clean_commit_title(raw: str) -> str:
+    """剥离规范前缀，过滤或改写内部排障词，并把常见英文模板提交转成自然中文。"""
+    text = re.sub(r"\s+", " ", str(raw or "")).strip()
+    if not text:
+        return ""
+    prev = None
+    while prev != text:
+        prev = text
+        text = COMMIT_PREFIX_RE.sub("", text).strip()
+    if PRIVATE_TITLE_RE.search(text):
+        return CLEAN_EVENT_TITLE
+    lower = text.lower()
+    if lower in EVENT_EN_MAP:
+        return EVENT_EN_MAP[lower]
+    for pattern, zh in EVENT_EN_PREFIX:
+        if pattern.search(lower):
+            return zh
+    if not re.search(r"[\u3400-\u9fff]", text):
+        if re.match(r"^(update|bump)\b", lower):
+            return "更新项目内容"
+        if re.match(r"^(add|create|introduce)\b", lower):
+            return "补充项目功能"
+        if re.match(r"^(fix|resolve|correct)\b", lower):
+            return "修复项目问题"
+        if re.match(r"^(remove|delete|drop|clean)\b", lower):
+            return "清理冗余内容"
+        if re.match(r"^(rewrite|redesign)\b", lower):
+            return "重写项目功能"
+        if re.match(r"^(improve|optimize|polish|refine|tune)\b", lower):
+            return "优化使用体验"
+        return "更新项目内容"
+    return text
+
+
+def event_time_value(ev: dict) -> float:
+    text = str((ev or {}).get("time") or "").strip()
+    if not text:
+        return 0.0
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def event_time_dt(ev: dict) -> datetime | None:
+    text = str((ev or {}).get("time") or "").strip()
+    if not text:
+        return None
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def curate_events(items: list[dict], limit: int = EVENTS_LIMIT) -> list[dict]:
+    """跨仓库均衡：单仓限量、45 分钟内同类更新折叠、清洗后的同名项去重。"""
+    cleaned: list[dict] = []
+    for raw in items or []:
+        if not isinstance(raw, dict):
+            continue
+        repo = str(raw.get("repo") or "").split("/")[-1]
+        if not repo:
+            continue
+        item = dict(raw)
+        item["repo"] = repo
+        item["title"] = clean_commit_title(item.get("title") or "")
+        cleaned.append(item)
+
+    cleaned.sort(key=event_time_value, reverse=True)
+    seen_url: set[str] = set()
+    seen_title: set[str] = set()
+    repo_counts: dict[str, int] = {}
+    last_by_repo_type: dict[str, tuple[dict, datetime | None]] = {}
+    selected: list[dict] = []
+
+    for ev in cleaned:
+        url_key = str(ev.get("url") or f"{ev['repo']}|{ev.get('time', '')}|{ev.get('title', '')}")
+        if url_key in seen_url:
+            continue
+        title_key = f"{ev['repo']}|{ev.get('title', '')}"
+        if title_key in seen_title:
+            continue
+        repo_count = repo_counts.get(ev["repo"], 0)
+        if repo_count >= MAX_EVENTS_PER_REPO:
+            continue
+        type_key = f"{ev['repo']}|{ev.get('type') or 'push'}"
+        last = last_by_repo_type.get(type_key)
+        when = event_time_dt(ev)
+        if last and when and last[1] and abs(when - last[1]) <= EVENT_FOLD_WINDOW:
+            last[0]["_fold"] = int(last[0].get("_fold") or 1) + 1
+            seen_url.add(url_key)
+            continue
+        copy = dict(ev)
+        copy["_fold"] = 1
+        selected.append(copy)
+        last_by_repo_type[type_key] = (copy, when)
+        seen_url.add(url_key)
+        seen_title.add(title_key)
+        repo_counts[ev["repo"]] = repo_count + 1
+
+    result: list[dict] = []
+    for ev in selected[:limit]:
+        fold = int(ev.pop("_fold", 1) or 1)
+        detail = str(ev.get("detail") or "")
+        if fold > 1 and "次提交" not in detail:
+            ev["detail"] = " · ".join(bit for bit in [detail, f"{fold} 次更新"] if bit)
+        result.append(ev)
+    return result
+
+
+def load_prev_activity() -> dict:
+    if not OUT_FILE.exists():
+        return {}
+    try:
+        prev = json.loads(OUT_FILE.read_text(encoding="utf-8"))
+        return prev if isinstance(prev, dict) else {}
+    except Exception:
+        return {}
+
+
 def normalize_public_repo(repo: dict) -> dict:
     """只保留公开仓库的安全字段，供前端项目列表与预览图使用。"""
     name = str(repo.get("name") or "")
@@ -352,54 +512,27 @@ def write_activity(payload: dict) -> None:
     )
 
 
-def update_repos_snapshot(token: str) -> tuple[bool, list[dict]]:
-    """公开 REST 同步仓库快照；已有 activity.json 时保留历史贡献数据。"""
-    try:
-        repos = fetch_public_repos(token)
-    except Exception as exc:
-        print(f"WARN: 拉取公开仓库失败 ({exc})，保留现有仓库快照。", file=sys.stderr)
-        return False, []
-
-    projects = projects_from_repos(repos)
-    prev = {}
-    if OUT_FILE.exists():
-        try:
-            prev = json.loads(OUT_FILE.read_text(encoding="utf-8"))
-            if not isinstance(prev, dict):
-                prev = {}
-        except Exception:
-            prev = {}
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    prev["username"] = USERNAME
-    prev["repos"] = repos
-    prev["reposUpdatedAt"] = now
-    prev["projects"] = projects
-    prev["publicProjects"] = len(projects)
-    prev["totalStars"] = sum(p["stars"] for p in projects)
-    prev["totalForks"] = sum(p["forks"] for p in projects)
-    if not prev.get("updatedAt"):
-        prev["updatedAt"] = now
-    write_activity(prev)
-    print(
-        f"OK: repos snapshot updated | repos={len(repos)} projects={len(projects)} "
-        f"stars={prev['totalStars']} forks={prev['totalForks']}"
-    )
-    return True, repos
-
-
-def fetch_public_events(token: str, limit: int = 6) -> list[dict]:
-    """拉取公开 events，筛出 Push/Create/Release 并规整为前端统一结构。"""
+def fetch_public_events(token: str, limit: int = EVENTS_LIMIT) -> list[dict]:
+    """拉取公开 events，按仓库均衡取样并补拉提交说明，再统一清洗。"""
     raw = github_get_json(
-        f"https://api.github.com/users/{USERNAME}/events/public?per_page=20", token
+        f"https://api.github.com/users/{USERNAME}/events/public?per_page=100", token
     )
     if not isinstance(raw, list):
         return []
-    picked = [
-        ev
-        for ev in raw
-        if isinstance(ev, dict)
-        and ev.get("type") in ("PushEvent", "CreateEvent", "ReleaseEvent")
-    ][:limit]
+
+    repo_counts: dict[str, int] = {}
+    picked: list[dict] = []
+    for ev in raw:
+        if not isinstance(ev, dict):
+            continue
+        if ev.get("type") not in ("PushEvent", "CreateEvent", "ReleaseEvent"):
+            continue
+        repo_full = ((ev.get("repo") or {}).get("name")) or ""
+        count = repo_counts.get(repo_full, 0)
+        if count >= MAX_EVENTS_PER_REPO:
+            continue
+        repo_counts[repo_full] = count + 1
+        picked.append(ev)
 
     events: list[dict] = []
     for ev in picked:
@@ -472,7 +605,7 @@ def fetch_public_events(token: str, limit: int = 6) -> list[dict]:
                 "url": url,
             }
 
-        else:  # ReleaseEvent
+        elif etype == "ReleaseEvent":
             rel = payload.get("release") or {}
             tag = str(rel.get("tag_name") or "").strip()
             name = str(rel.get("name") or "").strip()
@@ -494,23 +627,122 @@ def fetch_public_events(token: str, limit: int = 6) -> list[dict]:
 
         if item:
             events.append(item)
-        if len(events) >= limit:
-            break
-    return events
+
+    return curate_events(events, limit)
+
+
+def fetch_repo_commit_events(repos: list[dict], limit: int = EVENTS_LIMIT) -> list[dict]:
+    """REST 限流时的兜底：读取各公开仓库 commits.atom，不经 API 配额。"""
+    public_repos = [
+        r for r in (repos or [])
+        if isinstance(r, dict) and r.get("name") and not r.get("fork") and not r.get("archived")
+    ]
+    public_repos.sort(
+        key=lambda r: str(r.get("pushed_at") or r.get("updated_at") or ""), reverse=True
+    )
+    ns = {"atom": "http://www.w3.org/2005/Atom"}
+    events: list[dict] = []
+    for repo in public_repos[:12]:
+        name = str(repo["name"])
+        url = f"https://github.com/{USERNAME}/{name}/commits.atom"
+        root = None
+        last_exc = None
+        for _ in range(2):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 sysyqy-site-sync"})
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    root = ET.fromstring(resp.read())
+                break
+            except Exception as exc:
+                last_exc = exc
+        if root is None:
+            print(f"WARN: 读取 {name} commits.atom 失败 ({last_exc})", file=sys.stderr)
+            continue
+        feed_title = " ".join((root.findtext("atom:title", default="", namespaces=ns) or "").split())
+        branch = ""
+        if ":" in feed_title:
+            branch = feed_title.rsplit(":", 1)[-1].strip()
+        for entry in root.findall("atom:entry", ns):
+            title = " ".join((entry.findtext("atom:title", default="", namespaces=ns) or "").split())
+            updated = (entry.findtext("atom:updated", default="", namespaces=ns) or "").strip()
+            link_el = entry.find("atom:link", ns)
+            link = link_el.attrib.get("href", "") if link_el is not None else ""
+            if not title or not link:
+                continue
+            events.append(
+                {
+                    "type": "push",
+                    "kind": "推送",
+                    "repo": name,
+                    "title": title,
+                    "detail": branch,
+                    "time": updated,
+                    "url": link,
+                }
+            )
+    return curate_events(events, limit)
+
+
+def update_activity_snapshot(token: str) -> bool:
+    """无 Token 或 GraphQL 失败时刷新公开仓库与近期动态，其余贡献历史保持不动。"""
+    prev = load_prev_activity()
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    repos: list[dict] | None = None
+    try:
+        repos = fetch_public_repos(token)
+    except Exception as exc:
+        print(f"WARN: 拉取公开仓库失败 ({exc})，保留现有仓库快照。", file=sys.stderr)
+
+    if not repos:
+        prev_repos = prev.get("repos") or []
+        repos = [r for r in prev_repos if isinstance(r, dict)]
+
+    events: list[dict] = []
+    if token:
+        try:
+            events = fetch_public_events(token, EVENTS_LIMIT)
+        except Exception as exc:
+            print(f"WARN: 拉取公开 events 失败 ({exc})，改用 commits.atom 汇总。", file=sys.stderr)
+    else:
+        print("INFO: 未设置 Token，近期动态改用 commits.atom 汇总。", file=sys.stderr)
+    if not events:
+        events = fetch_repo_commit_events(repos, EVENTS_LIMIT)
+    if not events:
+        events = curate_events(prev.get("recentEvents") or [], EVENTS_LIMIT)
+
+    prev["username"] = USERNAME
+    prev["recentEvents"] = events
+    prev["eventsUpdatedAt"] = now
+    if repos:
+        projects = projects_from_repos(repos)
+        prev["repos"] = repos
+        prev["reposUpdatedAt"] = now
+        prev["projects"] = projects
+        prev["publicProjects"] = len(projects)
+        prev["totalStars"] = sum(p["stars"] for p in projects)
+        prev["totalForks"] = sum(p["forks"] for p in projects)
+    prev["updatedAt"] = now
+    write_activity(prev)
+    print(
+        f"OK: snapshot updated | repos={len(repos)} events={len(events)} "
+        f"eventRepos={len({e.get('repo') for e in events})}"
+    )
+    return bool(events or repos)
 
 
 def main() -> int:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
     if not token:
-        print("INFO: GITHUB_TOKEN 未设置，使用公开 REST 更新仓库快照。", file=sys.stderr)
-        ok, _ = update_repos_snapshot("")
+        print("INFO: GITHUB_TOKEN 未设置，使用公开接口更新仓库与近期动态。", file=sys.stderr)
+        ok = update_activity_snapshot("")
         return 0 if (ok or OUT_FILE.exists()) else 1
 
     try:
         user = fetch_graphql(token)
     except (urllib.error.URLError, RuntimeError, KeyError) as exc:
-        print(f"WARN: 拉取 GraphQL 失败 ({exc})，改用公开 REST 更新仓库快照。", file=sys.stderr)
-        ok, _ = update_repos_snapshot(token)
+        print(f"WARN: 拉取 GraphQL 失败 ({exc})，改用公开接口更新仓库与近期动态。", file=sys.stderr)
+        ok = update_activity_snapshot(token)
         return 0 if (ok or OUT_FILE.exists()) else 1
 
     cc = user["contributionsCollection"]
@@ -523,14 +755,16 @@ def main() -> int:
         public_repos = repos_from_graphql_nodes(repo_nodes)
 
     try:
-        recent_events = fetch_public_events(token)
+        recent_events = fetch_public_events(token, EVENTS_LIMIT)
     except Exception as exc:
-        print(f"WARN: 拉取公开 events 失败 ({exc})，沿用现有 recentEvents。", file=sys.stderr)
+        print(f"WARN: 拉取公开 events 失败 ({exc})，改用 commits.atom 汇总。", file=sys.stderr)
         recent_events = []
+    if not recent_events:
+        recent_events = fetch_repo_commit_events(public_repos, EVENTS_LIMIT)
     if not recent_events and OUT_FILE.exists():
         try:
             prev_data = json.loads(OUT_FILE.read_text(encoding="utf-8"))
-            recent_events = prev_data.get("recentEvents") or []
+            recent_events = curate_events(prev_data.get("recentEvents") or [], EVENTS_LIMIT)
         except Exception:
             recent_events = []
 
@@ -573,6 +807,7 @@ def main() -> int:
                 prev["projects"] = projects
                 prev["languages"] = languages
                 prev["recentEvents"] = recent_events
+                prev["eventsUpdatedAt"] = now_iso
                 prev["repos"] = public_repos
                 prev["reposUpdatedAt"] = now_iso
                 prev["updatedAt"] = now_iso
@@ -607,6 +842,7 @@ def main() -> int:
         "projects": projects,
         "repos": public_repos,
         "recentEvents": recent_events,
+        "eventsUpdatedAt": now_iso,
         "weeks": weeks,
     }
 

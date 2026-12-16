@@ -1,7 +1,7 @@
 const GITHUB_USER = "sysyqy";
 const EXCLUDE_REPOS = new Set(["sysyqy", "sysyqy.github.io"]);
 const CACHE_KEY = "sysyqy-gh-v9";
-const EVENTS_CACHE_KEY = "sysyqy-events-v3";
+const EVENTS_CACHE_KEY = "sysyqy-events-v4";
 const REPOS_CACHE_KEY = "sysyqy-repos-v1";
 const CACHE_TTL_MS = 60 * 1000;
 const REPOS_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -9,8 +9,11 @@ const EVENTS_CACHE_TTL_MS = 5 * 60 * 1000;
 const FEATURED_REPOS = ["afterglow"];
 let liveApiBlocked = false;
 const COLLAPSE_LIMIT = 4;
-const EVENTS_LIMIT = 6;
-const GITHUB_EVENTS_API = `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=20`;
+const EVENTS_LIMIT = 24;
+const EVENTS_COLLAPSED = 5;
+const MAX_EVENTS_PER_REPO = 10;
+const EVENT_FOLD_WINDOW_MS = 45 * 60 * 1000;
+const GITHUB_EVENTS_API = `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=100`;
 const GITHUB_REPOS_API = `https://api.github.com/users/${GITHUB_USER}/repos?type=owner&sort=updated&per_page=100`;
 
 /* 隐私模式 / 内置浏览器下 storage 可能直接抛错，统一安全读写 */
@@ -68,9 +71,7 @@ const SKILL_ICONS = {
   shell: '<path d="M5 7l5 5-5 5M12 17h7"/>',
   web: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>',
   js: '<path d="M8 7L3 12l5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/>',
-  ai: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
   git: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v2.5c0 2 2 3 6 3s6-1 6-3V8.5M12 14v1.5"/>',
-  docs: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>'
 };
 
 const GITHUB_MARK_SOLID_16 = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>';
@@ -95,12 +96,116 @@ const EVENT_ICONS = {
   release: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg>'
 };
 
-const TAG_TONES = {
-  "进行中": "is-progress",
-  "上线": "is-live",
-  "折腾": "is-tinker",
-  "沉淀": "is-note"
+const COMMIT_PREFIX_RE = /^(?:feat|fix|docs|chore|style|refactor|perf|test|build|ci|revert)(?:\([^)]*\))?!?:\s*/i;
+const PRIVATE_TITLE_RE = /(?:隐私|泄露|备份位置|改写历史|遗留问题|取证脚本|第\s*\d+\s*回合|版块[一二三四五六\d]+|收官|丝滑化|脱敏|鸟库|spade)/i;
+const CLEAN_EVENT_TITLE = "优化页面细节与代码维护";
+const EVENT_EN_MAP = {
+  "initial release": "发布初始版本",
+  "initial commit": "创建初始提交",
+  "first commit": "创建初始提交",
+  "update readme": "更新项目说明",
+  "update readme.md": "更新项目说明",
+  "add readme": "补充项目说明",
+  "sync profile repositories": "同步个人简介仓库列表"
 };
+const EVENT_EN_PREFIX = [
+  [/^redesign layout\b/, "重做页面布局、动效与摄影集"],
+  [/^add live activity timeline\b/, "新增动态时间线与频道卡片并优化体验"],
+  [/^polish topbar scroll motion\b/, "优化顶栏滚动与微交互"],
+  [/^align scrolled topbar width\b/, "调整滚动顶栏宽度与卡片对齐"],
+  [/^add smooth scroll shrink animation\b/, "为顶栏加入滚动收缩动画"],
+  [/^rewrite 3d starfield\b/, "重写星空渲染、天空色调与品牌标识"],
+  [/^interactive timeline, settings drawer\b/, "新增交互时间线、设置抽屉、收藏与导出"],
+  [/^show real city names on map pick\b/, "优化地图城市名称、影像接缝与防抖"],
+  [/^offload globe compute\b/, "将地球计算移至 Web Worker 并优化夜间瓦片"],
+  [/^correct raymarch geometry\b/, "修正光线步进几何、降水边界与界面细节"],
+  [/^improve weather data accuracy\b/, "提升气象数据精度、星空预渲染与 AQI 分级"],
+  [/^import\b/, "导入项目初始文件"],
+  [/^update readme\b/, "更新项目说明"],
+  [/^add readme\b/, "补充项目说明"]
+];
+
+function cleanEventTitle(raw) {
+  let text = String(raw || "").replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  let prev = "";
+  while (prev !== text) {
+    prev = text;
+    text = text.replace(COMMIT_PREFIX_RE, "").trim();
+  }
+  if (PRIVATE_TITLE_RE.test(text)) return CLEAN_EVENT_TITLE;
+  const lower = text.toLowerCase();
+  if (EVENT_EN_MAP[lower]) return EVENT_EN_MAP[lower];
+  for (const [re, zh] of EVENT_EN_PREFIX) {
+    if (re.test(lower)) return zh;
+  }
+  if (!/[\u3400-\u9fff]/.test(text)) {
+    if (/^(update|bump)\b/.test(lower)) return "更新项目内容";
+    if (/^(add|create|introduce)\b/.test(lower)) return "补充项目功能";
+    if (/^(fix|resolve|correct)\b/.test(lower)) return "修复项目问题";
+    if (/^(remove|delete|drop|clean)\b/.test(lower)) return "清理冗余内容";
+    if (/^(rewrite|redesign)\b/.test(lower)) return "重写项目功能";
+    if (/^(improve|optimize|polish|refine|tune)\b/.test(lower)) return "优化使用体验";
+    return "更新项目内容";
+  }
+  return text;
+}
+
+function eventTimeValue(ev) {
+  const v = Date.parse((ev && ev.time) || "");
+  return Number.isNaN(v) ? 0 : v;
+}
+
+/* 跨仓库均衡：单仓限流、相近推送折叠、清洗后的同名项去重 */
+function curateEvents(items, limit = EVENTS_LIMIT) {
+  const cleaned = (Array.isArray(items) ? items : [])
+    .filter((ev) => ev && typeof ev === "object")
+    .map((ev) => Object.assign({}, ev, {
+      repo: String(ev.repo || "").split("/").pop(),
+      title: cleanEventTitle(ev.title || "")
+    }))
+    .filter((ev) => ev.repo);
+  const sorted = cleaned.sort((a, b) => eventTimeValue(b) - eventTimeValue(a));
+  const seenUrl = new Set();
+  const seenTitle = new Set();
+  const repoCounts = new Map();
+  const lastByRepoType = new Map();
+  const selected = [];
+
+  for (const ev of sorted) {
+    const urlKey = ev.url || `${ev.repo}|${ev.time}|${ev.title}`;
+    if (seenUrl.has(urlKey)) continue;
+    const foldKey = `${ev.repo}|${ev.title}`;
+    if (seenTitle.has(foldKey)) continue;
+    const repoCount = repoCounts.get(ev.repo) || 0;
+    if (repoCount >= MAX_EVENTS_PER_REPO) continue;
+    const typeKey = `${ev.repo}|${ev.type || "push"}`;
+    const last = lastByRepoType.get(typeKey);
+    const timeValue = eventTimeValue(ev);
+    if (last && timeValue && last.time && Math.abs(last.time - timeValue) <= EVENT_FOLD_WINDOW_MS) {
+      last.item._fold = (last.item._fold || 1) + 1;
+      last.time = Math.min(last.time, timeValue);
+      seenUrl.add(urlKey);
+      continue;
+    }
+    const copy = Object.assign({}, ev, { _fold: 1 });
+    selected.push(copy);
+    lastByRepoType.set(typeKey, { item: copy, time: timeValue });
+    seenUrl.add(urlKey);
+    seenTitle.add(foldKey);
+    repoCounts.set(ev.repo, repoCount + 1);
+  }
+
+  return selected.map((ev) => {
+    const fold = ev._fold || 1;
+    const out = Object.assign({}, ev);
+    delete out._fold;
+    if (fold > 1 && !/次提交/.test(out.detail || "")) {
+      out.detail = [out.detail, `${fold} 次更新`].filter(Boolean).join(" · ");
+    }
+    return out;
+  }).slice(0, limit);
+}
 
 const DEFAULT_CONTENT = {
   profile: {
@@ -111,50 +216,38 @@ const DEFAULT_CONTENT = {
   },
   about: [
     {
+      id: "photography",
       icon: "camera",
       title: "摄影与影像",
-      desc: "拍鸟，也拍城市和山野里的光影"
+      desc: "拍鸟，也拍城市和山野里的光影",
+      intro: "常带一支长焦在林子和水边等鸟，也会在清晨和傍晚拍城市与山野的光线",
+      directionsTitle: "拍摄方向与记录",
+      directions: [
+        { name: "鸟类摄影", desc: "记录湿地、林地与城市公园里的鸟类行为和季节变化" },
+        { name: "风光与人文", desc: "拍清晨傍晚的天气、山野层次和街区的日常片段" }
+      ],
+      awards: [],
+      link: { label: "查看摄影集", href: "#gallery" }
     },
     {
+      id: "tools",
       icon: "terminal",
       title: "写点顺手的小工具",
-      desc: "嫌重复操作麻烦，随手写点 Python 和脚本解决"
+      desc: "嫌重复操作麻烦，随手写点 Python 和脚本解决",
+      intro: "主要用脚本处理文件整理、批量任务和网页小功能"
     },
     {
-      icon: "cube",
-      title: "折腾 AI 与效率流",
-      desc: "把不同 AI 工具和日常工作流串起来，少做重复劳动"
-    },
-    {
+      id: "notes",
       icon: "book",
       title: "记笔记和踩坑教程",
-      desc: "把配环境和踩过的坑记成笔记，留着自查"
-    }
-  ],
-  updates: [
-    {
-      date: "2026.12",
-      tag: "进行中",
-      title: "打磨 Afterglow 朝霞晚霞物理预报引擎",
-      desc: "把云量、气溶胶与大气散射模型串起来，持续校准朝霞与晚霞的预报效果。"
-    },
-    {
-      date: "2026.12",
-      tag: "上线",
-      title: "升级个人主页与多平台频道聚合",
-      desc: "重做极简毛玻璃界面，加入实时 GitHub 动态与各平台内容入口。"
-    },
-    {
-      date: "2026.12",
-      tag: "折腾",
-      title: "整理 AI 多工具协作流",
-      desc: "让不同 AI 工具共用同一份规则与记忆，把重复的杂活交给自动化。"
-    },
-    {
-      date: "2026.11",
-      tag: "沉淀",
-      title: "归档常用脚本与踩坑笔记",
-      desc: "把顺手写的小工具和排障过程整理成可以直接复用的教程。"
+      desc: "把配环境和踩过的坑记成笔记，留着自查",
+      intro: "遇到配置问题和排障过程会顺手记下来，整理成可以回看的步骤",
+      topics: [
+        { title: "排障与踩坑记录", desc: "记录问题现象、排查过程和最后生效的处理方式" },
+        { title: "Markdown 整理", desc: "用 Markdown 归档命令、配置片段和操作步骤" },
+        { title: "文档与示意图", desc: "给笔记和项目页面配简洁的示意图与结构说明" }
+      ],
+      link: { label: "查看开源项目", href: "#projects" }
     }
   ],
   socials: [
@@ -193,14 +286,12 @@ const DEFAULT_CONTENT = {
   ],
   gallery: [],
   skills: [
-    { id: "python", name: "Python", cat: "主力语言", desc: "平时最顺手的语言，用来写自动化小脚本、数据整理和快速验证想法，几十分钟就能跑出原型。", chips: ["自动化脚本", "数据处理", "原型开发"] },
-    { id: "powershell", name: "PowerShell", cat: "Windows 自动化", desc: "在 Windows 上做批量文件整理、定时备份和系统排障的主力工具，比手动点点点省事得多。", chips: ["Windows", "系统排障", "批处理"] },
-    { id: "shell", name: "Shell / Bash", cat: "命令行工具", desc: "写轻量命令行脚本，配合 macOS 和 Linux 环境跑一键初始化与日常自动化任务。", chips: ["Linux", "命令行", "跨平台"] },
-    { id: "web", name: "HTML / CSS", cat: "界面与排版", desc: "喜欢干净耐看的极简排版，常用原生 HTML 与 CSS Grid 搭个人页面和项目介绍页。", chips: ["极简排版", "响应式", "浅深双主题"] },
-    { id: "js", name: "JavaScript", cat: "前端交互", desc: "给静态页面加顺滑的小交互、Canvas 背景动效，以及对接 GitHub 等公开接口拉取实时数据。", chips: ["Canvas", "交互动效", "接口对接"] },
-    { id: "ai", name: "AI 协作", cat: "提效方向", desc: "把日常开发、排障和文档整理跟各类 AI 工具结合起来，摸索好用、不折腾的协作方式。", chips: ["智能体协作", "提示词", "工作流"] },
-    { id: "git", name: "Git & GitHub", cat: "代码托管", desc: "用 Git 管理日常代码与笔记版本，用 GitHub Actions 和 Pages 自动更新与部署静态网站。", chips: ["版本控制", "自动部署", "静态托管"] },
-    { id: "docs", name: "文档与设计", cat: "表达与沉淀", desc: "习惯把学到的知识和踩过的坑写成结构清晰的 Markdown 文档，配干净的示意图方便回看。", chips: ["Markdown", "矢量图", "知识整理"] }
+    { id: "python", name: "Python", cat: "自动化脚本", desc: "处理文件整理、数据清洗和公开接口抓取", chips: ["文件整理", "数据处理", "接口抓取"] },
+    { id: "powershell", name: "PowerShell", cat: "Windows 命令行", desc: "批量整理文件、检查系统状态和处理计划任务", chips: ["批处理", "系统检查", "任务计划"] },
+    { id: "shell", name: "Shell / Bash", cat: "命令行", desc: "在 Linux 和 macOS 上写初始化、备份与定时任务脚本", chips: ["初始化", "日志处理", "跨平台"] },
+    { id: "web", name: "HTML / CSS", cat: "页面排版", desc: "用原生 HTML 和 CSS 搭静态页面、响应式布局与深浅主题", chips: ["语义结构", "响应式", "双主题"] },
+    { id: "js", name: "JavaScript", cat: "前端交互", desc: "写页面交互、Canvas 绘制和公开接口的数据同步", chips: ["DOM 交互", "Canvas", "接口请求"] },
+    { id: "git", name: "Git & GitHub", cat: "版本管理", desc: "用 Git 管理代码版本，用 GitHub Pages 与 Actions 部署站点", chips: ["提交管理", "Actions", "Pages"] }
   ]
 };
 
@@ -208,6 +299,10 @@ const state = {
   content: DEFAULT_CONTENT,
   activity: null,
   repos: [],
+  publicRepos: [],
+  events: [],
+  eventsExpanded: false,
+  activeAboutId: null,
   projectsSource: "",
   activeCategory: "all",
   activeSkillId: "python",
@@ -320,7 +415,6 @@ function renderContent() {
   renderNow();
   renderGallery();
   renderSocial();
-  updateSkillsDrawerLabel();
   observeReveals();
   measureSections();
 
@@ -332,10 +426,129 @@ function renderContent() {
   renderSkillDetail(skills, false);
 }
 
-/* 关于我：桌面 4 列等宽紧凑网格 / 平板与手机 2×2 四宫格 */
+/* 关于我：3 张可原地互斥展开的卡片 */
+const ABOUT_ARROW = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+const ABOUT_CHEVRON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+let aboutLayoutTimer = null;
+let skillHighlighter = null;
+
 function getAboutItems() {
   const c = state.content || DEFAULT_CONTENT;
   return Array.isArray(c.about) && c.about.length > 0 ? c.about : DEFAULT_CONTENT.about;
+}
+
+function trimEndPeriod(value) {
+  return String(value || "").replace(/\s+/g, " ").trim().replace(/[。.\s]+$/g, "");
+}
+
+function aboutLinkHtml(link) {
+  if (!link || !link.href || !link.label) return "";
+  return `<div class="about-panel-foot"><a class="about-link" href="${escapeHtml(link.href)}"><span>${escapeHtml(link.label)}</span>${ABOUT_ARROW}</a></div>`;
+}
+
+function aboutRecordsHtml(item) {
+  const directions = Array.isArray(item.directions) ? item.directions : [];
+  const awards = Array.isArray(item.awards) ? item.awards : [];
+  const directionHtml = directions
+    .filter((d) => d && (d.name || d.desc))
+    .map((d) => `
+      <li class="about-direction">
+        <span class="about-direction-name">${escapeHtml(d.name || "")}</span>
+        <span class="about-direction-desc">${escapeHtml(trimEndPeriod(d.desc || ""))}</span>
+      </li>
+    `).join("");
+  const awardHtml = awards
+    .filter((a) => a && (a.title || a.note || a.year))
+    .map((a) => {
+      const head = [a.year, a.title].filter(Boolean).join(" · ");
+      return `
+        <li class="about-direction">
+          <span class="about-direction-name">${escapeHtml(head)}</span>
+          <span class="about-direction-desc">${escapeHtml(trimEndPeriod(a.note || ""))}</span>
+        </li>
+      `;
+    }).join("");
+  return `
+    <div class="about-subcard">
+      <p class="about-subcard-title">${escapeHtml(item.directionsTitle || "拍摄方向与记录")}</p>
+      ${directionHtml ? `<ul class="about-direction-list">${directionHtml}</ul>` : ""}
+      ${awardHtml ? `<div class="about-awards"><p class="about-awards-title">奖项与经历</p><ul class="about-direction-list">${awardHtml}</ul></div>` : ""}
+    </div>
+  `;
+}
+
+function aboutPanelHtml(item, index) {
+  const intro = trimEndPeriod(item.intro || "");
+  if (item.id === "photography") {
+    return `
+      ${intro ? `<p class="about-panel-lead">${escapeHtml(intro)}</p>` : ""}
+      ${aboutRecordsHtml(item)}
+      ${aboutLinkHtml(item.link)}
+    `;
+  }
+  if (item.id === "tools") {
+    return `
+      ${intro ? `<p class="about-panel-lead">${escapeHtml(intro)}</p>` : ""}
+      <div class="skill-tiles" id="skill-tiles" role="group" aria-label="常用工具"></div>
+      <div class="skills-detail-card">
+        <div class="skill-detail-body" id="skill-detail-body" role="tabpanel">
+          <span class="skill-detail-cat" id="skill-detail-cat"></span>
+          <h4 class="skill-detail-name" id="skill-detail-name"></h4>
+          <p class="skill-detail-desc" id="skill-detail-desc"></p>
+          <div class="skill-detail-chips" id="skill-detail-chips"></div>
+        </div>
+      </div>
+    `;
+  }
+  const topics = Array.isArray(item.topics) ? item.topics : [];
+  const topicHtml = topics
+    .filter((x) => x && (x.title || x.desc))
+    .map((x) => `
+      <li class="about-direction">
+        <span class="about-direction-name">${escapeHtml(x.title || "")}</span>
+        <span class="about-direction-desc">${escapeHtml(trimEndPeriod(x.desc || ""))}</span>
+      </li>
+    `).join("");
+  return `
+    ${intro ? `<p class="about-panel-lead">${escapeHtml(intro)}</p>` : ""}
+    ${topicHtml ? `<div class="about-subcard"><p class="about-subcard-title">笔记与文档</p><ul class="about-direction-list">${topicHtml}</ul></div>` : ""}
+    ${aboutLinkHtml(item.link)}
+  `;
+}
+
+function setAboutPanelOpen(card, open) {
+  const toggle = card.querySelector(".about-toggle");
+  const panel = card.querySelector(".about-panel");
+  card.classList.toggle("is-open", open);
+  if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  if (panel) {
+    panel.setAttribute("aria-hidden", open ? "false" : "true");
+    panel.inert = !open;
+    if (open) panel.removeAttribute("inert");
+    else panel.setAttribute("inert", "");
+  }
+}
+
+function scheduleAboutLayoutSync() {
+  clearTimeout(aboutLayoutTimer);
+  aboutLayoutTimer = setTimeout(() => {
+    measureSections();
+    if (skillHighlighter) skillHighlighter.refresh(true);
+  }, 470);
+}
+
+function toggleAboutCard(card) {
+  const wrap = document.getElementById("about-cards");
+  if (!wrap || !card) return;
+  const willOpen = !card.classList.contains("is-open");
+  wrap.querySelectorAll(".about-card").forEach((other) => {
+    setAboutPanelOpen(other, other === card && willOpen);
+  });
+  state.activeAboutId = willOpen ? card.dataset.aboutId || null : null;
+  requestAnimationFrame(() => {
+    measureSections();
+  });
+  scheduleAboutLayoutSync();
 }
 
 function renderAbout() {
@@ -346,57 +559,39 @@ function renderAbout() {
   if (state.renderSigs.about === sig) return;
   state.renderSigs.about = sig;
 
-  wrap.innerHTML = items.map((item) => {
+  wrap.innerHTML = items.map((item, index) => {
     const iconPath = ABOUT_ICONS[item.icon] || ABOUT_ICONS.spark;
-    const desc = String(item.desc || "").replace(/[。.\s]+$/g, "");
+    const desc = trimEndPeriod(item.desc || "");
+    const panelId = `about-panel-${index}`;
+    const toggleId = `about-toggle-${index}`;
     return `
-      <article class="card about-card" tabindex="0">
-        <span class="about-icon-wrap" aria-hidden="true">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPath}</svg>
-        </span>
-        <div class="about-text">
-          <h3 class="about-title">${escapeHtml(item.title || "")}</h3>
-          <p class="about-desc">${escapeHtml(desc)}</p>
+      <article class="card about-card" data-about-id="${escapeHtml(item.id || "")}">
+        <button type="button" class="about-toggle" id="${toggleId}" aria-expanded="false" aria-controls="${panelId}">
+          <span class="about-icon-wrap" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPath}</svg>
+          </span>
+          <span class="about-text">
+            <span class="about-title">${escapeHtml(item.title || "")}</span>
+            <span class="about-desc">${escapeHtml(desc)}</span>
+          </span>
+          <span class="about-chevron" aria-hidden="true">${ABOUT_CHEVRON}</span>
+        </button>
+        <div class="about-panel" id="${panelId}" role="region" aria-labelledby="${toggleId}" aria-hidden="true" inert>
+          <div class="about-panel-inner">
+            <div class="about-panel-content">${aboutPanelHtml(item, index)}</div>
+          </div>
         </div>
       </article>
     `;
   }).join("");
 
-  observeReveals();
-}
-
-function updateSkillsDrawerLabel() {
-  const text = document.getElementById("skills-drawer-text");
-  const drawer = document.getElementById("skills-drawer");
-  if (!text) return;
-  const c = state.content || DEFAULT_CONTENT;
-  const skills = Array.isArray(c.skills) && c.skills.length > 0 ? c.skills : DEFAULT_CONTENT.skills;
-  const open = drawer && drawer.classList.contains("open");
-  text.textContent = `${open ? "收起" : "展开"}技能与工具 · ${skills.length} 项`;
-}
-
-function initSkillsDrawer() {
-  const drawer = document.getElementById("skills-drawer");
-  const toggle = document.getElementById("skills-drawer-toggle");
-  const panel = document.getElementById("skills-drawer-panel");
-  if (!drawer || !toggle || !panel) return;
-  toggle.addEventListener("click", () => {
-    const open = !drawer.classList.contains("open");
-    drawer.classList.toggle("open", open);
-    toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    panel.setAttribute("aria-hidden", open ? "false" : "true");
-    if ("inert" in panel) panel.inert = !open;
-    updateSkillsDrawerLabel();
-    if (open && skillHighlighter) {
-      requestAnimationFrame(() => {
-        skillHighlighter.refresh(true);
-        setTimeout(() => skillHighlighter && skillHighlighter.refresh(false), 80);
-      });
-    }
+  wrap.querySelectorAll(".about-card").forEach((card) => {
+    const toggle = card.querySelector(".about-toggle");
+    if (!toggle) return;
+    toggle.addEventListener("click", () => toggleAboutCard(card));
   });
+  state.activeAboutId = null;
 }
-
-let skillHighlighter = null;
 
 function renderSkills(skills) {
   const list = skills || (state.content.skills || DEFAULT_CONTENT.skills);
@@ -412,10 +607,10 @@ function renderSkills(skills) {
   } else {
     state.renderSigs.skills = sig;
     wrap.innerHTML = `<span class="liquid-thumb skill-glass-pill" id="skill-glass-pill" aria-hidden="true"></span>` + list.map((s) => {
-      const active = s.id === state.activeSkillId ? "active" : "";
+      const active = s.id === state.activeSkillId;
       const iconPath = SKILL_ICONS[s.id] || ABOUT_ICONS.code;
       return `
-        <button type="button" class="skill-tile ${active}" data-skill-id="${escapeHtml(s.id)}">
+        <button type="button" class="skill-tile ${active ? "active" : ""}" data-skill-id="${escapeHtml(s.id)}" aria-pressed="${active ? "true" : "false"}">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPath}</svg>
           <span>${escapeHtml(s.name)}</span>
         </button>
@@ -431,7 +626,11 @@ function renderSkills(skills) {
     btn.addEventListener("click", () => {
       if (state.activeSkillId === btn.dataset.skillId) return;
       state.activeSkillId = btn.dataset.skillId;
-      wrap.querySelectorAll(".skill-tile").forEach((b) => b.classList.toggle("active", b === btn));
+      wrap.querySelectorAll(".skill-tile").forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
       if (skillHighlighter) skillHighlighter.move(btn, false);
       renderSkillDetail(list, true);
     });
@@ -466,27 +665,62 @@ function renderSkillDetail(skills, animate = false) {
   }
 }
 
-/* 近期在忙 · Now 竖向时间线 */
+/* 近期实况：直接跟随公开仓库的最近更新时间 */
+function findLatestRepoEvent(repoName) {
+  const pools = [state.events, (state.activity && state.activity.recentEvents) || []];
+  for (const pool of pools) {
+    for (const ev of pool) {
+      if (!ev) continue;
+      const repo = String(ev.repo || "").split("/").pop();
+      if (repo !== repoName) continue;
+      const title = cleanEventTitle(ev.title || "");
+      if (title) return title;
+    }
+  }
+  return "";
+}
+
 function renderNow() {
-  const c = state.content || DEFAULT_CONTENT;
-  const updates = Array.isArray(c.updates) && c.updates.length > 0 ? c.updates : DEFAULT_CONTENT.updates;
   const timeline = document.getElementById("now-timeline");
   if (!timeline) return;
-  const sig = JSON.stringify(updates);
+  const raw = (Array.isArray(state.publicRepos) && state.publicRepos.length ? state.publicRepos : state.repos) || [];
+  const repos = raw
+    .filter((r) => r && r.name && !r.fork && !r.archived)
+    .map((r) => ({
+      name: r.name,
+      url: String(r.html_url || r.url || `https://github.com/${GITHUB_USER}/${r.name}`),
+      desc: trimEndPeriod(r.description != null ? r.description : (r.desc || "")),
+      updatedAt: String(r.pushed_at || r.updated_at || r.updatedAt || r.updated || "")
+    }))
+    .sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
+  const items = repos.slice(0, 4).map((r) => Object.assign({}, r, {
+    status: r.desc || findLatestRepoEvent(r.name) || "公开仓库"
+  }));
+  const sig = JSON.stringify(items);
   if (state.renderSigs.now === sig) return;
   state.renderSigs.now = sig;
-  timeline.innerHTML = updates.map((u) => {
-    const tag = String(u.tag || "进展");
-    const tone = TAG_TONES[tag] || "";
+  if (!items.length) {
+    timeline.innerHTML = `<li class="now-empty">正在同步近期项目…</li>`;
+    return;
+  }
+  timeline.innerHTML = items.map((r) => {
+    const exact = formatLocalDateTime(r.updatedAt);
+    const rel = relativeTime(r.updatedAt);
+    const dateText = [exact ? exact.slice(0, 10) : "", rel].filter(Boolean).join(" · ");
+    const titleText = [r.name, exact].filter(Boolean).join(" · ");
     return `
       <li class="now-item">
         <span class="now-node" aria-hidden="true"></span>
-        <div class="now-row">
-          <span class="now-date num">${escapeHtml(u.date || "")}</span>
-          <span class="now-tag ${tone}">${escapeHtml(tag)}</span>
-        </div>
-        <h4 class="now-title">${escapeHtml(u.title || "")}</h4>
-        ${u.desc ? `<p class="now-desc">${escapeHtml(u.desc)}</p>` : ""}
+        <a class="now-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener" title="${escapeHtml(titleText)}">
+          <span class="now-row">
+            <span class="now-title">${escapeHtml(r.name)}</span>
+            <span class="now-meta">
+              <span class="now-date num" title="${escapeHtml(exact)}">${escapeHtml(dateText)}</span>
+              <span class="now-ext" aria-hidden="true">↗</span>
+            </span>
+          </span>
+          <span class="now-desc">${escapeHtml(r.status)}</span>
+        </a>
       </li>
     `;
   }).join("");
@@ -507,8 +741,18 @@ let galleryWheelAcc = 0;
 let galleryWheelLockUntil = 0;
 let galleryWheelResetTimer = null;
 const galleryPreloadCache = new Map();
+const GALLERY_PRELOAD_MAX = 8;
 const GALLERY_WINDOW_RADIUS = 3;
 let lightboxLoadToken = 0;
+let galleryMotionTimer = null;
+
+function markGalleryMotion(duration = 620) {
+  const stage = document.getElementById("gallery-stage");
+  if (!stage) return;
+  stage.classList.add("is-animating");
+  clearTimeout(galleryMotionTimer);
+  galleryMotionTimer = setTimeout(() => stage.classList.remove("is-animating"), duration);
+}
 
 function getGalleryList() {
   const c = state.content || DEFAULT_CONTENT;
@@ -674,13 +918,37 @@ function buildGalleryStage(animateSwap = false) {
   }
 }
 
+function releasePreloadImage(img) {
+  if (!img) return;
+  img.onload = null;
+  img.onerror = null;
+  img.src = "";
+}
+
+function clearGalleryPreloadCache() {
+  galleryPreloadCache.forEach((img) => releasePreloadImage(img));
+  galleryPreloadCache.clear();
+}
+
 function preloadGalleryImage(src) {
   const url = String(src || "").trim();
-  if (!url || galleryPreloadCache.has(url)) return;
+  if (!url) return;
+  if (galleryPreloadCache.has(url)) {
+    const hit = galleryPreloadCache.get(url);
+    galleryPreloadCache.delete(url);
+    galleryPreloadCache.set(url, hit);
+    return;
+  }
   const img = new Image();
-  galleryPreloadCache.set(url, img);
   img.decoding = "async";
   img.src = url;
+  galleryPreloadCache.set(url, img);
+  while (galleryPreloadCache.size > GALLERY_PRELOAD_MAX) {
+    const oldestKey = galleryPreloadCache.keys().next().value;
+    const oldImg = galleryPreloadCache.get(oldestKey);
+    galleryPreloadCache.delete(oldestKey);
+    releasePreloadImage(oldImg);
+  }
   if (typeof img.decode === "function") {
     img.decode().catch(() => {});
   }
@@ -818,6 +1086,7 @@ function updateGalleryStage() {
   });
   updateGalleryProgress(n, cur);
   updateGalleryThumbsActive(cur);
+  markGalleryMotion(650);
   preloadGalleryNeighbors();
 }
 
@@ -839,7 +1108,7 @@ function renderGallery() {
   const sig = JSON.stringify(list);
   if (state.renderSigs.gallery === sig) return;
   state.renderSigs.gallery = sig;
-  galleryPreloadCache.clear();
+  clearGalleryPreloadCache();
   if (!GALLERY_FILTERS.some((f) => f.key === state.galleryFilter)) state.galleryFilter = "all";
   state.galleryIndex = 0;
   setGalleryThumbsOpen(false);
@@ -929,6 +1198,7 @@ function initGallery() {
     if (active) active.classList.remove("is-dragging");
     stage.style.setProperty("--gallery-drag-x", "0px");
     stage.style.setProperty("--gallery-drag-ry", "0deg");
+    markGalleryMotion(560);
     if (!moved) return;
     state.gallerySuppressClick = true;
     setTimeout(() => { state.gallerySuppressClick = false; }, 120);
@@ -1148,6 +1418,19 @@ function renderLightboxExif(item) {
   box.hidden = false;
 }
 
+function releaseLightboxMedia() {
+  const media = document.getElementById("lightbox-media");
+  if (!media) return;
+  media.querySelectorAll("img").forEach((img) => {
+    img.onload = null;
+    img.onerror = null;
+    img.src = "";
+    img.removeAttribute("src");
+  });
+  media.replaceChildren();
+  media.style.removeProperty("--lb-ratio");
+}
+
 function renderLightbox() {
   const items = state.galleryList && state.galleryList.length ? state.galleryList : getFilteredGallery();
   const total = items.length;
@@ -1157,6 +1440,7 @@ function renderLightbox() {
   const item = items[idx] || {};
   const media = document.getElementById("lightbox-media");
   if (media) {
+    releaseLightboxMedia();
     media.style.setProperty("--lb-ratio", getGalleryRawRatio(item).toFixed(4));
     const thumbSrc = getGalleryThumbSrc(item) || String(item.src || "").trim();
     const fullSrc = String(item.src || "").trim() || thumbSrc;
@@ -1239,6 +1523,7 @@ function closeLightbox() {
   lb.classList.remove("open");
   lb.setAttribute("aria-hidden", "true");
   document.documentElement.classList.remove("lightbox-open");
+  releaseLightboxMedia();
   ["lightbox-prev", "lightbox-next"].forEach((id) => {
     const btn = document.getElementById(id);
     if (btn) btn.disabled = false;
@@ -1373,9 +1658,8 @@ function renderActivity(data) {
   if (!state.eventsLive) {
     const snapEvents = (Array.isArray(data.recentEvents) ? data.recentEvents : [])
       .map(normalizeStoredEvent)
-      .filter(Boolean)
-      .slice(0, EVENTS_LIMIT);
-    if (snapEvents.length) renderEvents(snapEvents, "fallback");
+      .filter(Boolean);
+    if (snapEvents.length) renderEvents(snapEvents);
   }
 
   animateNumber(document.getElementById("kpi-commits"), data.totalCommits ?? 0);
@@ -1401,7 +1685,7 @@ function renderActivity(data) {
   }
 
   const updExact = formatLocalDateTime(data.updatedAt);
-  document.getElementById("activity-updated").textContent = updExact ? `更新于 ${updExact}` : "每 3 小时自动同步";
+  document.getElementById("activity-updated").textContent = updExact ? `更新于 ${updExact}` : "同步自 GitHub";
 
   applySnapshotProjects(data);
 
@@ -1793,24 +2077,39 @@ function normalizeStoredEvent(ev) {
   };
 }
 
-function renderEvents(items, mode = "live") {
+function syncEventsListState() {
+  const listEl = document.getElementById("events-list");
+  const toggle = document.getElementById("events-toggle");
+  const total = state.events.length;
+  if (listEl) {
+    listEl.classList.toggle("is-collapsed", !state.eventsExpanded);
+    listEl.classList.toggle("is-expanded", state.eventsExpanded);
+  }
+  if (toggle) {
+    toggle.hidden = total <= EVENTS_COLLAPSED;
+    toggle.textContent = state.eventsExpanded ? "收起" : "展开更多动态";
+    toggle.setAttribute("aria-expanded", state.eventsExpanded ? "true" : "false");
+  }
+}
+
+function renderEvents(items) {
   const listEl = document.getElementById("events-list");
   if (!listEl) return;
-  const badge = document.getElementById("events-source-badge");
-  const badgeText = document.getElementById("events-source-text");
-  if (badge) badge.classList.toggle("is-fallback", mode !== "live");
-  if (badgeText) badgeText.textContent = mode === "live" ? "实时同步" : "定时快照";
+  const curated = curateEvents(items, EVENTS_LIMIT);
+  state.events = curated;
+  renderNow();
 
-  if (!items.length) {
+  if (!curated.length) {
     listEl.innerHTML = `<li class="event-empty">暂无公开动态，<a href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">去 GitHub 看看</a></li>`;
+    syncEventsListState();
     return;
   }
 
-  listEl.innerHTML = items.map((ev) => {
+  listEl.innerHTML = curated.map((ev) => {
     const kind = ev.kind || "动态";
     const kindKey = ev.type || "push";
     const icon = EVENT_ICONS[kindKey] || EVENT_ICONS.push;
-    const title = ev.title || (kindKey === "push" ? "推送了新的提交" : "更新了仓库");
+    const title = cleanEventTitle(ev.title || (kindKey === "push" ? "推送了新的提交" : "更新了仓库"));
     const detail = ev.detail ? `<span class="event-detail">${escapeHtml(ev.detail)}</span>` : "";
     const exact = formatLocalDateTime(ev.time);
     return `
@@ -1826,10 +2125,12 @@ function renderEvents(items, mode = "live") {
             <span class="event-title">${escapeHtml(title)}</span>
           </span>
           <span class="event-time num" data-time="${escapeHtml(ev.time || "")}" title="${escapeHtml(exact)}">${escapeHtml(relativeTime(ev.time))}</span>
+          <span class="event-ext" aria-hidden="true">↗</span>
         </a>
       </li>
     `;
   }).join("");
+  syncEventsListState();
 }
 
 async function fetchLiveEvents() {
@@ -1852,9 +2153,18 @@ async function fetchLiveEvents() {
     const n = Number(p.size) || (Array.isArray(p.commits) ? p.commits.length : 0) || 1;
     todayPushCount += n;
   });
-  const picked = rawList
-    .filter((ev) => ev && (ev.type === "PushEvent" || ev.type === "CreateEvent" || ev.type === "ReleaseEvent"))
-    .slice(0, EVENTS_LIMIT);
+
+  // 按仓库先各取最近若干条，避免单个活跃仓库占满第一批提交请求
+  const repoCounts = new Map();
+  const picked = [];
+  rawList.forEach((ev) => {
+    if (!ev || !["PushEvent", "CreateEvent", "ReleaseEvent"].includes(ev.type)) return;
+    const repoFull = (ev.repo && ev.repo.name) || "";
+    const count = repoCounts.get(repoFull) || 0;
+    if (count >= MAX_EVENTS_PER_REPO) return;
+    repoCounts.set(repoFull, count + 1);
+    picked.push(ev);
+  });
 
   if (!state.activity && activityPromise) {
     try {
@@ -1906,8 +2216,10 @@ async function fetchLiveEvents() {
     if (item.type === "push" && !item.title) item.title = "推送了新的提交";
   });
 
+  const snapshotItems = snapEvents.map(normalizeStoredEvent).filter(Boolean);
+  const merged = curateEvents(mapped.map((x) => x.item).concat(snapshotItems), EVENTS_LIMIT);
   return {
-    items: mapped.map((x) => x.item).slice(0, EVENTS_LIMIT),
+    items: merged,
     todayPushCount,
     todayKey
   };
@@ -1926,7 +2238,7 @@ async function loadRecentEvents(force = false) {
         cached = JSON.parse(cachedRaw);
         if (cached && Date.now() - cached.ts < EVENTS_CACHE_TTL_MS && Array.isArray(cached.items) && cached.items.length) {
           state.eventsLive = true;
-          renderEvents(cached.items, "live");
+          renderEvents(cached.items);
           if (cached.todayKey === localDateKey(new Date())) {
             state.liveTodayPushCount = Number(cached.todayPushCount) || 0;
             if (state.liveTodayPushCount > 0) applyLiveTodayHeatmap(state.liveTodayPushCount);
@@ -1949,7 +2261,7 @@ async function loadRecentEvents(force = false) {
       todayKey: live.todayKey
     }));
     state.eventsLive = true;
-    renderEvents(live.items, "live");
+    renderEvents(live.items);
     state.liveTodayPushCount = Number(live.todayPushCount) || 0;
     if (live.todayKey === localDateKey(new Date()) && state.liveTodayPushCount > 0) {
       applyLiveTodayHeatmap(state.liveTodayPushCount);
@@ -1967,16 +2279,28 @@ async function loadRecentEvents(force = false) {
     }
   }
   const fallbackRaw = state.activity && Array.isArray(state.activity.recentEvents) ? state.activity.recentEvents : [];
-  const fallback = fallbackRaw.map(normalizeStoredEvent).filter(Boolean).slice(0, EVENTS_LIMIT);
+  const fallback = fallbackRaw.map(normalizeStoredEvent).filter(Boolean);
   if (fallback.length) {
-    renderEvents(fallback, "fallback");
+    renderEvents(fallback);
     return;
   }
   if (cached && Array.isArray(cached.items) && cached.items.length) {
-    renderEvents(cached.items, "fallback");
+    renderEvents(cached.items);
     return;
   }
-  renderEvents([], "fallback");
+  renderEvents([]);
+}
+
+function initEventsToggle() {
+  const toggle = document.getElementById("events-toggle");
+  const listEl = document.getElementById("events-list");
+  if (!toggle || !listEl) return;
+  toggle.addEventListener("click", () => {
+    state.eventsExpanded = !state.eventsExpanded;
+    syncEventsListState();
+    if (!state.eventsExpanded) listEl.scrollTop = 0;
+    measureSections();
+  });
 }
 
 function refreshEventTimes() {
@@ -2063,6 +2387,19 @@ function applyProjects(rawList, source, animate = true) {
   if (!Array.isArray(rawList) || !rawList.length) return false;
   const sourceRank = PROJECT_SOURCE_RANK[source] || 0;
   if (sourceRank < (PROJECT_SOURCE_RANK[state.projectsSource] || 0)) return false;
+  const publicRepos = rawList
+    .filter((r) => r && typeof r === "object" && r.name && !r.fork && !r.archived && !r.private)
+    .map((r) => ({
+      name: String(r.name),
+      url: String(r.html_url || r.url || `https://github.com/${GITHUB_USER}/${r.name}`),
+      description: String(r.description != null ? r.description : (r.desc || "")),
+      pushed_at: String(r.pushed_at || r.pushedAt || ""),
+      updated_at: String(r.updated_at || r.updatedAt || "")
+    }));
+  if (publicRepos.length) {
+    state.publicRepos = publicRepos;
+    renderNow();
+  }
   const projects = sortProjects(rawList.map(normalizeProjectRecord).filter(Boolean));
   if (!projects.length) return false;
   state.projectsSource = source;
@@ -2363,9 +2700,10 @@ document.getElementById("refresh-btn").addEventListener("click", () => {
 });
 
 const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+const coarsePointer = window.matchMedia("(hover: none), (pointer: coarse)").matches;
 
 function bindSpotlight(scope = document) {
-  if (!fineHover) return;
+  if (!fineHover || coarsePointer) return;
   scope.querySelectorAll(".card").forEach((card) => {
     if (card.dataset.spotBound) return;
     card.dataset.spotBound = "1";
@@ -2555,6 +2893,7 @@ function createLiquidHighlighter(container, pill, itemSelector) {
   let lastY = 0;
   let hasMoved = false;
   let glideTimer = null;
+  let settleTimer = null;
   if (!container || !pill) {
     return { move() {}, refresh() {} };
   }
@@ -2571,6 +2910,8 @@ function createLiquidHighlighter(container, pill, itemSelector) {
       lastX = x;
       lastY = y;
       hasMoved = true;
+      clearTimeout(settleTimer);
+      pill.style.removeProperty("will-change");
       pill.style.transition = "none";
       pill.style.width = `${w}px`;
       pill.style.height = `${h}px`;
@@ -2591,6 +2932,9 @@ function createLiquidHighlighter(container, pill, itemSelector) {
     pill.classList.remove("gliding");
     void pill.offsetWidth;
     pill.classList.add("gliding");
+    pill.style.willChange = "transform, width, height";
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => pill.style.removeProperty("will-change"), 620);
 
     pill.style.width = `${w}px`;
     pill.style.height = `${h}px`;
@@ -2857,6 +3201,7 @@ function markRevealed(el) {
     finishReveal(el);
   };
   el.addEventListener("transitionend", done);
+  el.style.willChange = "opacity, transform";
   el.classList.add("is-visible");
   setTimeout(() => {
     if (finished) return;
@@ -2964,7 +3309,7 @@ window.addEventListener("resize", () => {
   }, 120);
 }, { passive: true });
 
-initSkillsDrawer();
+initEventsToggle();
 initGallery();
 initLightbox();
 applyTheme(currentTheme);
