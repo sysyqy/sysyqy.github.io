@@ -80,11 +80,25 @@ const SKILL_ICONS = {
 
 const GITHUB_MARK_SOLID_16 = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>';
 
-const SOCIAL_ICONS = {
-  youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M21.6 7.2a2.7 2.7 0 00-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 002.4 7.2 28.4 28.4 0 002 12a28.4 28.4 0 00.4 4.8 2.7 2.7 0 001.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 001.9-1.9A28.4 28.4 0 0022 12a28.4 28.4 0 00-.4-4.8zM10 8.7v6.6l5.7-3.3L10 8.7z"/></svg>',
-  bilibili: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M17.3 3.5a1 1 0 011.4 1.4L17 6.6h.5A4.5 4.5 0 0122 11.1v3.7a4.5 4.5 0 01-4.5 4.5h-11A4.5 4.5 0 012 14.8v-3.7a4.5 4.5 0 014.5-4.5H7L5.3 4.9a1 1 0 011.4-1.4l2.8 2.9h5l2.8-2.9zM8 10.4a1.3 1.3 0 00-1.3 1.3v1.6a1.3 1.3 0 002.6 0v-1.6A1.3 1.3 0 008 10.4zm8 0a1.3 1.3 0 00-1.3 1.3v1.6a1.3 1.3 0 002.6 0v-1.6A1.3 1.3 0 0016 10.4z"/></svg>',
-  xiaohongshu: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="6"/><text x="12" y="16.1" text-anchor="middle" font-size="10.8" font-weight="700" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#ffffff">红</text></svg>',
-  douyin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 01-3.9-1.25v6.1a5.95 5.95 0 11-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 102 2.81V3h2.95z"/></svg>'
+const SOCIAL_LOGOS = {
+  youtube: '<svg viewBox="0 0 28 20" fill="none" aria-hidden="true"><rect x="0.5" y="0.5" width="27" height="19" rx="5" fill="#FF0033"/><path d="M11.4 6.2 19.2 10l-7.8 3.8V6.2z" fill="#ffffff"/></svg>',
+  bilibili: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 5h12a3.5 3.5 0 0 1 3.5 3.5v5.8a3.5 3.5 0 0 1-3.5 3.5H6a3.5 3.5 0 0 1-3.5-3.5V8.5A3.5 3.5 0 0 1 6 5Zm2.9 3.6a1.3 1.3 0 0 1 1.3 1.3v2.2a1.3 1.3 0 1 1-2.6 0V9.9a1.3 1.3 0 0 1 1.3-1.3Zm6.2 0a1.3 1.3 0 0 1 1.3 1.3v2.2a1.3 1.3 0 1 1-2.6 0V9.9a1.3 1.3 0 0 1 1.3-1.3Z"/><path d="M7.3 3.2 9.6 5M16.7 3.2 14.4 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  xiaohongshu: '<svg viewBox="0 0 52 22" fill="none" aria-hidden="true"><text x="26" y="15.2" text-anchor="middle" font-size="11.2" font-weight="800" letter-spacing="0.2" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans SC, sans-serif" fill="#ffffff">小红书</text></svg>',
+  douyin: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="#25F4EE" transform="translate(-0.85 -0.45)"/><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="#FE2C55" transform="translate(0.85 0.45)"/><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="currentColor"/></svg>'
+};
+
+const SOCIAL_WATERMARKS = {
+  youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28.4 28.4 0 0 0 2 12a28.4 28.4 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28.4 28.4 0 0 0 22 12a28.4 28.4 0 0 0-.4-4.8zM10 8.7v6.6l5.7-3.3L10 8.7z"/></svg>',
+  bilibili: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 5h12a3.5 3.5 0 0 1 3.5 3.5v5.8a3.5 3.5 0 0 1-3.5 3.5H6a3.5 3.5 0 0 1-3.5-3.5V8.5A3.5 3.5 0 0 1 6 5Zm2.9 3.6a1.3 1.3 0 0 1 1.3 1.3v2.2a1.3 1.3 0 1 1-2.6 0V9.9a1.3 1.3 0 0 1 1.3-1.3Zm6.2 0a1.3 1.3 0 0 1 1.3 1.3v2.2a1.3 1.3 0 1 1-2.6 0V9.9a1.3 1.3 0 0 1 1.3-1.3Z"/></svg>',
+  xiaohongshu: '<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><rect x="7" y="31" width="82" height="34" rx="10" stroke="currentColor" stroke-width="3"/><text x="48" y="55.2" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="1.4" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans SC, sans-serif" fill="currentColor">小红书</text></svg>',
+  douyin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z"/></svg>'
+};
+
+const SOCIAL_AVATARS = {
+  youtube: { src: "avatars/youtube.webp", fallback: "assets/avatar.png" },
+  bilibili: { src: "avatars/bilibili.webp", fallback: "assets/avatar.png" },
+  xiaohongshu: { src: "avatars/xiaohongshu.webp", fallback: "assets/avatar.png" },
+  douyin: { src: "assets/avatar.png", fallback: "assets/avatar.png" }
 };
 
 const SOCIAL_NAMES = {
@@ -303,7 +317,7 @@ const state = {
   publicRepos: [],
   events: [],
   eventsExpanded: false,
-  activeAboutId: null,
+  activeAboutId: "photography",
   projectsSource: "",
   activeCategory: "all",
   activeSkillId: "python",
@@ -417,34 +431,51 @@ function renderContent() {
     if (compSpan) compSpan.textContent = p.company;
   }
 
+  const skills = Array.isArray(c.skills) && c.skills.length > 0 ? c.skills : DEFAULT_CONTENT.skills;
+  ensureActiveSkill(skills);
   renderAbout();
   renderNow();
   renderGallery();
   renderSocial();
   observeReveals();
   measureSections();
-
-  const skills = Array.isArray(c.skills) && c.skills.length > 0 ? c.skills : DEFAULT_CONTENT.skills;
-  if (!skills.some((s) => s.id === state.activeSkillId)) {
-    state.activeSkillId = skills[0].id;
-  }
   renderSkills(skills);
   renderSkillDetail(skills, false);
 }
 
-/* 关于我：3 张可原地互斥展开的卡片 */
+/* 关于我：3 张等宽切换卡 + 固定高度详情面板 */
 const ABOUT_ARROW = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
-const ABOUT_CHEVRON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-let aboutLayoutTimer = null;
+let aboutTabHighlighter = null;
 let skillHighlighter = null;
+let aboutPanelToken = 0;
+let skillDetailToken = 0;
+let aboutSwitchTimer = null;
+let skillDetailTimer = null;
 
 function getAboutItems() {
   const c = state.content || DEFAULT_CONTENT;
   return Array.isArray(c.about) && c.about.length > 0 ? c.about : DEFAULT_CONTENT.about;
 }
 
+function getSkills() {
+  const c = state.content || DEFAULT_CONTENT;
+  return Array.isArray(c.skills) && c.skills.length > 0 ? c.skills : DEFAULT_CONTENT.skills;
+}
+
 function trimEndPeriod(value) {
   return String(value || "").replace(/\s+/g, " ").trim().replace(/[。.\s]+$/g, "");
+}
+
+function ensureActiveAbout(items) {
+  if (!items.some((item) => item && item.id === state.activeAboutId)) {
+    state.activeAboutId = items[0] ? items[0].id : null;
+  }
+}
+
+function ensureActiveSkill(skills) {
+  if (!skills.some((item) => item && item.id === state.activeSkillId)) {
+    state.activeSkillId = skills[0] ? skills[0].id : null;
+  }
 }
 
 function aboutLinkHtml(link) {
@@ -522,88 +553,151 @@ function aboutPanelHtml(item, index) {
   `;
 }
 
-function setAboutPanelOpen(card, open) {
-  const toggle = card.querySelector(".about-toggle");
-  const panel = card.querySelector(".about-panel");
-  card.classList.toggle("is-open", open);
-  if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
-  if (panel) {
-    panel.setAttribute("aria-hidden", open ? "false" : "true");
-    panel.inert = !open;
-    if (open) panel.removeAttribute("inert");
-    else panel.setAttribute("inert", "");
+function updateAboutPanel(animate = true) {
+  const items = getAboutItems();
+  ensureActiveAbout(items);
+  const index = Math.max(0, items.findIndex((item) => item && item.id === state.activeAboutId));
+  const item = items[index];
+  const panel = document.getElementById("about-panel");
+  const view = document.getElementById("about-panel-view");
+  if (!item || !panel || !view) return;
+
+  const tabsEl = document.getElementById("about-tabs");
+  const activeBtn = tabsEl
+    ? Array.from(tabsEl.querySelectorAll(".about-tab")).find((btn) => btn.dataset.aboutId === item.id)
+    : null;
+  if (activeBtn) panel.setAttribute("aria-labelledby", activeBtn.id);
+
+  const apply = () => {
+    view.innerHTML = aboutPanelHtml(item, index);
+    if (item.id === "tools") {
+      const skills = getSkills();
+      ensureActiveSkill(skills);
+      renderSkills(skills);
+      renderSkillDetail(skills, false);
+    }
+  };
+
+  clearTimeout(aboutSwitchTimer);
+  const token = ++aboutPanelToken;
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!animate || reduceMotion) {
+    view.classList.remove("is-leaving", "is-entering");
+    apply();
+    return;
   }
+
+  view.classList.remove("is-entering");
+  view.classList.add("is-leaving");
+  aboutSwitchTimer = setTimeout(() => {
+    if (token !== aboutPanelToken) return;
+    apply();
+    view.classList.remove("is-leaving");
+    view.classList.add("is-entering");
+    void view.offsetWidth;
+    requestAnimationFrame(() => {
+      if (token === aboutPanelToken) view.classList.remove("is-entering");
+    });
+  }, 110);
 }
 
-function scheduleAboutLayoutSync() {
-  clearTimeout(aboutLayoutTimer);
-  aboutLayoutTimer = setTimeout(() => {
-    measureSections();
-    if (skillHighlighter) skillHighlighter.refresh(true);
-  }, 470);
-}
-
-function toggleAboutCard(card) {
-  const wrap = document.getElementById("about-cards");
-  if (!wrap || !card) return;
-  const willOpen = !card.classList.contains("is-open");
-  wrap.querySelectorAll(".about-card").forEach((other) => {
-    setAboutPanelOpen(other, other === card && willOpen);
+function selectAboutTab(target, { focus = false, animate = true } = {}) {
+  const items = getAboutItems();
+  const index = typeof target === "number" ? target : items.findIndex((item) => item && item.id === target);
+  if (index < 0 || index >= items.length) return;
+  const item = items[index];
+  const tabsEl = document.getElementById("about-tabs");
+  if (!tabsEl) return;
+  const buttons = Array.from(tabsEl.querySelectorAll(".about-tab"));
+  const next = buttons[index];
+  const changed = state.activeAboutId !== item.id;
+  state.activeAboutId = item.id;
+  buttons.forEach((btn, i) => {
+    const on = i === index;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+    btn.tabIndex = on ? 0 : -1;
   });
-  state.activeAboutId = willOpen ? card.dataset.aboutId || null : null;
-  requestAnimationFrame(() => {
-    measureSections();
-  });
-  scheduleAboutLayoutSync();
+  if (aboutTabHighlighter && next) aboutTabHighlighter.move(next, false);
+  if (focus && next) next.focus();
+  if (changed || !document.getElementById("about-panel-view")) {
+    updateAboutPanel(animate && changed);
+  }
 }
 
 function renderAbout() {
   const items = getAboutItems();
   const wrap = document.getElementById("about-cards");
   if (!wrap) return;
+  ensureActiveAbout(items);
   const sig = JSON.stringify(items);
-  if (state.renderSigs.about === sig) return;
+  if (state.renderSigs.about === sig && wrap.querySelector(".about-tabs")) return;
   state.renderSigs.about = sig;
 
-  wrap.innerHTML = items.map((item, index) => {
-    const iconPath = ABOUT_ICONS[item.icon] || ABOUT_ICONS.spark;
-    const desc = trimEndPeriod(item.desc || "");
-    const panelId = `about-panel-${index}`;
-    const toggleId = `about-toggle-${index}`;
-    return `
-      <article class="card about-card" data-about-id="${escapeHtml(item.id || "")}">
-        <button type="button" class="about-toggle" id="${toggleId}" aria-expanded="false" aria-controls="${panelId}">
-          <span class="about-icon-wrap" aria-hidden="true">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPath}</svg>
-          </span>
-          <span class="about-text">
-            <span class="about-title">${escapeHtml(item.title || "")}</span>
-            <span class="about-desc">${escapeHtml(desc)}</span>
-          </span>
-          <span class="about-chevron" aria-hidden="true">${ABOUT_CHEVRON}</span>
-        </button>
-        <div class="about-panel" id="${panelId}" role="region" aria-labelledby="${toggleId}" aria-hidden="true" inert>
-          <div class="about-panel-inner">
-            <div class="about-panel-content">${aboutPanelHtml(item, index)}</div>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
+  const activeIndex = Math.max(0, items.findIndex((item) => item && item.id === state.activeAboutId));
+  wrap.innerHTML = `
+    <div class="about-tabs" id="about-tabs" role="tablist" aria-label="关于我分类">
+      <span class="liquid-thumb about-tab-pill" id="about-tab-pill" aria-hidden="true"></span>
+      ${items.map((item, index) => {
+        const iconPath = ABOUT_ICONS[item.icon] || ABOUT_ICONS.spark;
+        const desc = trimEndPeriod(item.desc || "");
+        const active = index === activeIndex;
+        return `
+          <button type="button" role="tab" class="about-tab ${active ? "active" : ""}" id="about-tab-${index}" data-about-id="${escapeHtml(item.id || "")}" data-about-index="${index}" aria-selected="${active ? "true" : "false"}" aria-controls="about-panel" tabindex="${active ? "0" : "-1"}">
+            <span class="about-tab-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPath}</svg>
+            </span>
+            <span class="about-tab-copy">
+              <span class="about-tab-title">${escapeHtml(item.title || "")}</span>
+              <span class="about-tab-desc">${escapeHtml(desc)}</span>
+            </span>
+          </button>
+        `;
+      }).join("")}
+    </div>
+    <div class="about-panel" id="about-panel" role="tabpanel" aria-labelledby="about-tab-${activeIndex}">
+      <div class="about-panel-view" id="about-panel-view"></div>
+    </div>
+  `;
 
-  wrap.querySelectorAll(".about-card").forEach((card) => {
-    const toggle = card.querySelector(".about-toggle");
-    if (!toggle) return;
-    toggle.addEventListener("click", () => toggleAboutCard(card));
+  const tabsEl = document.getElementById("about-tabs");
+  const tabPill = document.getElementById("about-tab-pill");
+  aboutTabHighlighter = createLiquidHighlighter(tabsEl, tabPill, ".about-tab");
+
+  tabsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest ? e.target.closest(".about-tab") : null;
+    if (!btn) return;
+    selectAboutTab(Number(btn.dataset.aboutIndex), { animate: true });
   });
-  state.activeAboutId = null;
+
+  tabsEl.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    const btn = e.target.closest ? e.target.closest(".about-tab") : null;
+    if (!btn) return;
+    const buttons = Array.from(tabsEl.querySelectorAll(".about-tab"));
+    const current = buttons.indexOf(btn);
+    if (current < 0) return;
+    e.preventDefault();
+    let next = current;
+    if (e.key === "ArrowLeft") next = (current - 1 + buttons.length) % buttons.length;
+    else if (e.key === "ArrowRight") next = (current + 1) % buttons.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = buttons.length - 1;
+    selectAboutTab(next, { focus: true, animate: true });
+  });
+
+  updateAboutPanel(false);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (aboutTabHighlighter) aboutTabHighlighter.refresh(true);
+  }));
   observeReveals();
 }
 
 function renderSkills(skills) {
-  const list = skills || (state.content.skills || DEFAULT_CONTENT.skills);
+  const list = skills || getSkills();
   const wrap = document.getElementById("skill-tiles");
   if (!wrap) return;
+  ensureActiveSkill(list);
   const sig = JSON.stringify(list.map((s) => [s.id, s.name]));
   if (state.renderSigs.skills === sig && wrap.querySelector(".skill-tile")) {
     const activeBtn = wrap.querySelector(".skill-tile.active");
@@ -649,27 +743,46 @@ function renderSkills(skills) {
 }
 
 function renderSkillDetail(skills, animate = false) {
-  const list = skills || (state.content.skills || DEFAULT_CONTENT.skills);
+  const list = skills || getSkills();
   const s = list.find((x) => x.id === state.activeSkillId) || list[0];
   if (!s) return;
   const body = document.getElementById("skill-detail-body");
-  const updateText = () => {
-    document.getElementById("skill-detail-cat").textContent = s.cat || "";
-    document.getElementById("skill-detail-name").textContent = s.name || "";
-    document.getElementById("skill-detail-desc").textContent = s.desc || "";
-    document.getElementById("skill-detail-chips").innerHTML = (s.chips || [])
+  const catEl = document.getElementById("skill-detail-cat");
+  const nameEl = document.getElementById("skill-detail-name");
+  const descEl = document.getElementById("skill-detail-desc");
+  const chipsEl = document.getElementById("skill-detail-chips");
+  if (!body || !catEl || !nameEl || !descEl || !chipsEl) return;
+
+  const apply = () => {
+    catEl.textContent = s.cat || "";
+    nameEl.textContent = s.name || "";
+    descEl.textContent = s.desc || "";
+    chipsEl.innerHTML = (s.chips || [])
       .map((c) => `<span class="chip">${escapeHtml(c)}</span>`)
       .join("");
   };
-  if (animate && body) {
-    body.classList.add("switching");
-    setTimeout(() => {
-      updateText();
-      body.classList.remove("switching");
-    }, 120);
-  } else {
-    updateText();
+
+  clearTimeout(skillDetailTimer);
+  const token = ++skillDetailToken;
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!animate || reduceMotion) {
+    body.classList.remove("is-leaving", "is-entering");
+    apply();
+    return;
   }
+
+  body.classList.remove("is-entering");
+  body.classList.add("is-leaving");
+  skillDetailTimer = setTimeout(() => {
+    if (token !== skillDetailToken) return;
+    apply();
+    body.classList.remove("is-leaving");
+    body.classList.add("is-entering");
+    void body.offsetWidth;
+    requestAnimationFrame(() => {
+      if (token === skillDetailToken) body.classList.remove("is-entering");
+    });
+  }, 100);
 }
 
 /* 近期实况：直接跟随公开仓库的最近更新时间 */
@@ -2258,7 +2371,7 @@ function initLightbox() {
   });
 }
 
-/* 我的频道：无头像宽卡，整卡直达 */
+/* 我的频道：模拟平台主页头卡 + 真 Logo 与头像 */
 function renderSocial() {
   const c = state.content || DEFAULT_CONTENT;
   const list = Array.isArray(c.socials) && c.socials.length > 0 ? c.socials : DEFAULT_CONTENT.socials;
@@ -2270,27 +2383,50 @@ function renderSocial() {
 
   grid.innerHTML = list.map((s) => {
     const brand = String(s.brand || "link");
-    const icon = SOCIAL_ICONS[brand] || SOCIAL_ICONS.youtube;
+    const logo = SOCIAL_LOGOS[brand] || SOCIAL_LOGOS.youtube;
+    const watermark = SOCIAL_WATERMARKS[brand] || SOCIAL_WATERMARKS.youtube;
     const name = s.name || SOCIAL_NAMES[brand] || brand;
     const handle = String(s.handle || "sysyqy").replace(/^@/, "");
     const url = s.url || "#";
     const desc = String(s.desc || "").replace(/\s+/g, " ").trim();
+    const avatar = SOCIAL_AVATARS[brand] || SOCIAL_AVATARS.douyin;
+    // 小红书直接用三字徽章作为主标识，避免平台名重复出现
+    const nameHtml = brand === "xiaohongshu" ? "" : `<span class="social-name">${escapeHtml(name)}</span>`;
     return `
       <a class="card card-interactive social-card" data-brand="${escapeHtml(brand)}" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(name)} · @${escapeHtml(handle)}">
-        <span class="social-head">
-          <span class="social-icon" aria-hidden="true">${icon}</span>
-          <span class="social-id">
-            <span class="social-name">${escapeHtml(name)}</span>
-            <span class="social-handle">@${escapeHtml(handle)}</span>
-          </span>
-          <span class="social-arrow" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
-          </span>
+        <span class="social-cover" aria-hidden="true">
+          <span class="social-cover-mark">${watermark}</span>
         </span>
-        <span class="social-desc">${escapeHtml(desc)}</span>
+        <span class="social-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </span>
+        <span class="social-body">
+          <span class="social-identity">
+            <span class="social-avatar-frame">
+              <img class="social-avatar" src="${escapeHtml(avatar.src)}" data-fallback="${escapeHtml(avatar.fallback)}" alt="${escapeHtml(name)} 头像" width="60" height="60" loading="lazy" decoding="async" />
+            </span>
+            <span class="social-id">
+              <span class="social-name-row">
+                ${nameHtml}
+                <span class="social-logo" data-logo="${escapeHtml(brand)}" aria-hidden="true">${logo}</span>
+              </span>
+              <span class="social-handle">@${escapeHtml(handle)}</span>
+            </span>
+          </span>
+          <span class="social-desc">${escapeHtml(desc)}</span>
+        </span>
       </a>
     `;
   }).join("");
+
+  grid.querySelectorAll(".social-avatar").forEach((img) => {
+    img.addEventListener("error", () => {
+      const fallback = img.dataset.fallback || "assets/avatar.png";
+      if (img.dataset.fallbackApplied === "1" || img.getAttribute("src") === fallback) return;
+      img.dataset.fallbackApplied = "1";
+      img.src = fallback;
+    });
+  });
 
   bindSpotlight(grid);
   observeReveals();
@@ -3201,6 +3337,8 @@ async function loadGitHub(force = false) {
   }
 }
 
+let projectFilterHighlighter = null;
+
 function renderToolbar() {
   const toolbar = document.getElementById("works-toolbar");
   const cats = Array.from(new Set(state.repos.map((r) => r.category)));
@@ -3210,19 +3348,46 @@ function renderToolbar() {
 
   const pillsEl = document.getElementById("filter-pills");
   const items = [{ id: "all", label: "全部" }, ...cats.map((c) => ({ id: c, label: c }))];
-  pillsEl.innerHTML = items.map((it) => {
-    const active = state.activeCategory === it.id ? "active" : "";
-    return `<button type="button" class="pill ${active}" data-cat="${escapeHtml(it.id)}">${escapeHtml(it.label)}</button>`;
-  }).join("");
+  if (!items.some((it) => it.id === state.activeCategory)) {
+    state.activeCategory = "all";
+  }
+  const sig = JSON.stringify(items);
+
+  if (pillsEl.dataset.sig !== sig) {
+    pillsEl.dataset.sig = sig;
+    pillsEl.innerHTML = `<span class="liquid-thumb project-filter-pill" id="project-filter-pill" aria-hidden="true"></span>` + items.map((it) => {
+      const active = state.activeCategory === it.id;
+      return `<button type="button" class="pill ${active ? "active" : ""}" data-cat="${escapeHtml(it.id)}" aria-pressed="${active ? "true" : "false"}">${escapeHtml(it.label)}</button>`;
+    }).join("");
+    const pill = pillsEl.querySelector("#project-filter-pill");
+    projectFilterHighlighter = createLiquidHighlighter(pillsEl, pill, ".pill");
+    pillsEl.querySelectorAll("[data-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.cat || "all";
+        if (state.activeCategory === next) return;
+        state.activeCategory = next;
+        state.expanded = false;
+        renderToolbar();
+        renderProjects();
+      });
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (projectFilterHighlighter) projectFilterHighlighter.refresh(true);
+    }));
+    return;
+  }
 
   pillsEl.querySelectorAll("[data-cat]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.activeCategory = btn.dataset.cat || "all";
-      state.expanded = false;
-      renderToolbar();
-      renderProjects();
-    });
+    const on = btn.dataset.cat === state.activeCategory;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  const activeBtn = Array.from(pillsEl.querySelectorAll("[data-cat]")).find((btn) => btn.dataset.cat === state.activeCategory);
+  if (projectFilterHighlighter && activeBtn) {
+    requestAnimationFrame(() => {
+      if (projectFilterHighlighter) projectFilterHighlighter.move(activeBtn, false);
+    });
+  }
 }
 
 function hexToRgbTriplet(hex) {
@@ -3711,7 +3876,8 @@ function animateNumber(el, target) {
 const REVEAL_CLASSES = ["reveal-head", "reveal-card", "reveal-stage", "reveal-fade"];
 const REVEAL_GRID_SELECTORS = [
   "#activity .grid > .card",
-  "#about-cards > .about-card",
+  "#about-cards .about-tab",
+  "#about-cards > .about-panel",
   "#social-grid > .social-card",
   "#projects-grid > .repo-card"
 ];
@@ -3912,7 +4078,9 @@ window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     setActiveNav(activeSection, true);
+    if (aboutTabHighlighter) aboutTabHighlighter.refresh(true);
     if (skillHighlighter) skillHighlighter.refresh(true);
+    if (projectFilterHighlighter) projectFilterHighlighter.refresh(true);
     if (mobileNavHighlighter) mobileNavHighlighter.refresh(true);
     measureSections();
     requestAnimationFrame(applyScrollState);
@@ -3931,6 +4099,9 @@ measureSections();
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => {
     setActiveNav(activeSection, true);
+    if (aboutTabHighlighter) aboutTabHighlighter.refresh(true);
+    if (skillHighlighter) skillHighlighter.refresh(true);
+    if (projectFilterHighlighter) projectFilterHighlighter.refresh(true);
     if (mobileNavHighlighter) mobileNavHighlighter.refresh(true);
     measureSections();
   });

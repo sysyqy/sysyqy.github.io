@@ -22,8 +22,8 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./style.css?v=20261216m" />
-  <script src="./app.js?v=20261216m" defer></script>
+  <link rel="stylesheet" href="./style.css?v=20261217b" />
+  <script src="./app.js?v=20261217b" defer></script>
 </head>
 <body>
   <div id="scroll-progress" aria-hidden="true"></div>
@@ -201,7 +201,11 @@
       <!-- 活跃动态：热力图 + 近 30 天趋势曲线 + 常用代码语言 + 最新动态 -->
       <section id="activity" class="section" aria-label="活跃动态">
         <div class="section-head">
-          <h2 class="section-title">活跃动态</h2>
+          <div class="section-heading">
+            <span class="section-eyebrow">ACTIVITY</span>
+            <h2 class="section-title">活跃动态</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
           <span class="section-sub num" id="activity-updated">同步自 GitHub</span>
         </div>
 
@@ -288,18 +292,26 @@
         </div>
       </section>
 
-      <!-- 关于我：3 张可原地展开卡片 -->
+      <!-- 关于我：3 张切换卡 + 固定高度详情面板 -->
       <section id="about" class="section" aria-label="关于我">
         <div class="section-head">
-          <h2 class="section-title">关于我</h2>
+          <div class="section-heading">
+            <span class="section-eyebrow">ABOUT</span>
+            <h2 class="section-title">关于我</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
         </div>
-        <div id="about-cards" class="grid about-grid" aria-live="polite"></div>
+        <div id="about-cards" class="about-shell" aria-live="polite"></div>
       </section>
 
       <!-- 摄影集：纯 2D 原比例水平长廊 + 液态玻璃控制条 + 进度滑轨 + 胶片缩略图 -->
       <section id="gallery" class="section" aria-label="摄影集">
         <div class="section-head gallery-head">
-          <h2 class="section-title">摄影集</h2>
+          <div class="section-heading">
+            <span class="section-eyebrow">GALLERY</span>
+            <h2 class="section-title">摄影集</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
           <div class="gallery-head-tools">
             <div class="gallery-filters" id="gallery-filters" role="tablist" aria-label="摄影分类切换"></div>
             <button type="button" class="gallery-wall-open" id="gallery-wall-open" aria-haspopup="dialog" aria-controls="gallery-wall" title="打开全部相册">
@@ -344,7 +356,11 @@
       <!-- 我的频道 -->
       <section id="social" class="section" aria-label="我的频道">
         <div class="section-head">
-          <h2 class="section-title">我的频道</h2>
+          <div class="section-heading">
+            <span class="section-eyebrow">CHANNELS</span>
+            <h2 class="section-title">我的频道</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
         </div>
         <div id="social-grid" class="grid"></div>
       </section>
@@ -352,7 +368,11 @@
       <!-- 开源项目 -->
       <section id="projects" class="section" aria-label="开源项目">
         <div class="section-head">
-          <h2 class="section-title">开源项目</h2>
+          <div class="section-heading">
+            <span class="section-eyebrow">PROJECTS</span>
+            <h2 class="section-title">开源项目</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
           <button id="refresh-btn" class="icon-btn" type="button" title="刷新 GitHub 实时数据" aria-label="刷新项目">
             <svg id="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 11a8 8 0 10-2.3 5.6"/>
