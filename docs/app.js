@@ -1,8 +1,10 @@
 const GITHUB_USER = "sysyqy";
 const EXCLUDE_REPOS = new Set(["sysyqy", "sysyqy.github.io"]);
 const CACHE_KEY = "sysyqy-gh-v9";
-const EVENTS_CACHE_KEY = "sysyqy-events-v2";
+const EVENTS_CACHE_KEY = "sysyqy-events-v3";
 const CACHE_TTL_MS = 60 * 1000;
+const EVENTS_CACHE_TTL_MS = 5 * 60 * 1000;
+let liveApiBlocked = false;
 const COLLAPSE_LIMIT = 4;
 const EVENTS_LIMIT = 6;
 const GITHUB_EVENTS_API = `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=20`;
@@ -100,33 +102,29 @@ const DEFAULT_CONTENT = {
   profile: {
     signature: "sysyqy",
     serveMotto: "Serve the people",
-    motto: "一切优秀的作品，皆始于一个敢迈出的开始，绝非一步到位的构想。",
+    motto: "一切优秀的作品  皆始于一个敢迈出的开始\n绝非一步到位的构想",
     bio: "既然随时都可以开始，那为什么不是现在"
   },
   about: [
     {
       icon: "camera",
       title: "摄影与影像",
-      desc: "周末背着相机往山里和江边跑，拍鸟也拍城市里的光影与烟火气；每次按快门前想清楚取景、光线和参数，回来再把后期思路顺手记下来。",
-      chips: ["鸟类摄影", "风光人文"]
+      desc: "拍鸟，也拍城市和山野里的光影"
     },
     {
       icon: "terminal",
       title: "写点顺手的小工具",
-      desc: "电脑和生活里嫌麻烦的事，随手用 Python 或 PowerShell 写个脚本解决，从批量整理文件到定时备份，跑顺了就开源出来给同样需要的人用。",
-      chips: ["Python 脚本", "Windows 自动化"]
+      desc: "嫌重复操作麻烦，随手写点 Python 和脚本解决"
     },
     {
       icon: "cube",
       title: "折腾 AI 与效率流",
-      desc: "摸索怎么让不同的 AI 工具配合得更稳、更省心，把规则、记忆和重复劳动交给自动流程，把精力留给真正要动脑的部分。",
-      chips: ["AI 协作", "自动化流程"]
+      desc: "把不同 AI 工具和日常工作流串起来，少做重复劳动"
     },
     {
       icon: "book",
       title: "记笔记和踩坑教程",
-      desc: "把学过的内容、配过的环境和排过的坑整理成结构清楚的 Markdown 笔记与教程，方便以后自己回看，也希望能帮到遇到同样问题的人。",
-      chips: ["Markdown 笔记", "踩坑教程"]
+      desc: "把配环境和踩过的坑记成笔记，留着自查"
     }
   ],
   updates: [
@@ -288,8 +286,22 @@ function renderContent() {
   document.getElementById("brand-name").textContent = p.signature;
   document.getElementById("hero-signature").textContent = p.signature;
   document.getElementById("hero-serve").textContent = p.serveMotto;
-  const mottoSvg = document.getElementById("hero-motto-svg");
-  if (mottoSvg) mottoSvg.setAttribute("aria-label", p.motto || "");
+  const mottoEl = document.getElementById("hero-motto");
+  if (mottoEl) {
+    const rawMotto = String(p.motto || "").trim();
+    let mottoLines = rawMotto.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+    if (mottoLines.length === 1) {
+      const splitAt = rawMotto.indexOf("绝非");
+      if (splitAt > 0) {
+        mottoLines = [rawMotto.slice(0, splitAt), rawMotto.slice(splitAt)];
+      }
+    }
+    if (mottoLines.length) {
+      mottoEl.innerHTML = mottoLines
+        .map((line) => `<span class="hero-motto-line">${escapeHtml(line.replace(/[，,。.\s]+$/g, "")).replace(/ {2}/g, "&nbsp;&nbsp;")}</span>`)
+        .join("");
+    }
+  }
   document.getElementById("profile-name").textContent = p.signature;
   document.getElementById("profile-bio").textContent = p.bio;
   document.getElementById("footer-copy").textContent = `${p.signature} · ${p.serveMotto}`;
@@ -315,78 +327,116 @@ function renderContent() {
   renderSkillDetail(skills, false);
 }
 
-/* 关于我：紧凑 4 列卡片 + 从左到右错峰滑入 */
+/* 关于我：紧凑横向卡片轨（桌面鼠标拖拽阻尼 + 触控板横滑；手机原生 scroll-snap 卡轨） */
 function getAboutItems() {
   const c = state.content || DEFAULT_CONTENT;
   return Array.isArray(c.about) && c.about.length > 0 ? c.about : DEFAULT_CONTENT.about;
 }
 
-let aboutObserver = null;
+function initAboutDrag(wrap) {
+  if (!wrap || wrap.dataset.dragBound === "1") return;
+  wrap.dataset.dragBound = "1";
+  let dragging = false;
+  let moved = false;
+  let pointerId = null;
+  let startX = 0;
+  let startScroll = 0;
+  let targetScroll = 0;
+  let raf = null;
 
-function playAboutCards() {
-  const cards = Array.from(document.querySelectorAll("#about-cards .about-card"));
-  if (!cards.length) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) {
-    cards.forEach((el) => {
-      el.style.removeProperty("transition-delay");
-      el.classList.add("about-in");
-    });
-    return;
-  }
-  const clearDelay = (el) => {
-    el.style.removeProperty("transition-delay");
-    el.removeEventListener("transitionend", onEnd);
+  const snapToCard = (position) => {
+    if (window.matchMedia("(max-width: 640px)").matches) return;
+    const card = wrap.querySelector(".about-card");
+    if (!card) return;
+    const step = card.offsetWidth + 14;
+    const origin = card.offsetLeft;
+    const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+    const desired = Math.max(0, Math.min(max, typeof position === "number" ? position : wrap.scrollLeft));
+    const candidates = [origin];
+    for (let x = origin + step; x < max - step * 0.35; x += step) candidates.push(x);
+    if (max - origin > 4) candidates.push(max);
+    let best = candidates[0];
+    for (const x of candidates) {
+      if (Math.abs(x - desired) < Math.abs(best - desired)) best = x;
+    }
+    const left = Math.max(0, Math.min(max, best));
+    wrap.scrollTo({ left, behavior: reducedMotion ? "auto" : "smooth" });
   };
-  const onEnd = (e) => {
-    if (e && e.target !== e.currentTarget) return;
-    clearDelay(e.currentTarget);
-  };
-  cards.forEach((el, idx) => {
-    el.classList.remove("about-in");
-    el.style.transitionDelay = `${idx * 70}ms`;
-  });
-  const wrap = document.getElementById("about-cards");
-  if (wrap) void wrap.offsetWidth;
-  cards.forEach((el, idx) => {
-    el.classList.add("about-in");
-    el.addEventListener("transitionend", onEnd);
-    // 兜底：过渡被跳过或中断时也清理延迟，避免 hover 发粘
-    setTimeout(() => clearDelay(el), 640 + idx * 70);
-  });
-}
 
-function initAboutReveal() {
-  const wrap = document.getElementById("about-cards");
-  if (!wrap) return;
-  const start = () => {
-    state.revealedSections.add("about");
-    requestAnimationFrame(() => requestAnimationFrame(playAboutCards));
+  const stopDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = null;
+    }
+    if (moved) {
+      const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+      const settled = Math.max(0, Math.min(max, targetScroll));
+      snapToCard(settled);
+      requestAnimationFrame(() => wrap.classList.remove("dragging"));
+    } else {
+      wrap.classList.remove("dragging");
+    }
   };
-  if (reducedMotion || typeof IntersectionObserver === "undefined" || state.revealedSections.has("about")) {
-    playAboutCards();
-    return;
-  }
-  if (aboutObserver) aboutObserver.disconnect();
-  const rect = wrap.getBoundingClientRect();
-  if (rect.top < window.innerHeight - 36 && rect.bottom > 0) {
-    start();
-    return;
-  }
-  aboutObserver = new IntersectionObserver((entries, obs) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      obs.unobserve(entry.target);
-      start();
-    });
-  }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
-  aboutObserver.observe(wrap);
+
+  wrap.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    if (wrap.scrollWidth <= wrap.clientWidth + 1) return;
+    dragging = true;
+    moved = false;
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startScroll = wrap.scrollLeft;
+    targetScroll = startScroll;
+    wrap.classList.add("dragging");
+    if (wrap.setPointerCapture) {
+      try { wrap.setPointerCapture(e.pointerId); } catch {}
+    }
+    e.preventDefault();
+  });
+
+  wrap.addEventListener("pointermove", (e) => {
+    if (!dragging || e.pointerId !== pointerId) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 3) moved = true;
+    if (!moved) return;
+    const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+    let next = startScroll - dx;
+    if (next < 0) next *= 0.45;
+    else if (next > max) next = max + (next - max) * 0.45;
+    targetScroll = next;
+    if (!raf) {
+      const tick = () => {
+        raf = null;
+        if (!dragging) return;
+        const cur = wrap.scrollLeft;
+        const clampedTarget = Math.max(0, Math.min(max, targetScroll));
+        const diff = clampedTarget - cur;
+        if (Math.abs(diff) > 0.5) {
+          wrap.scrollLeft = cur + diff * 0.34;
+          raf = requestAnimationFrame(tick);
+        } else {
+          wrap.scrollLeft = clampedTarget;
+        }
+      };
+      raf = requestAnimationFrame(tick);
+    }
+  });
+
+  const onRelease = (e) => {
+    if (e && e.pointerId !== pointerId) return;
+    stopDrag();
+  };
+
+  wrap.addEventListener("pointerup", onRelease);
+  wrap.addEventListener("pointercancel", onRelease);
+  wrap.addEventListener("lostpointercapture", onRelease);
 }
 
 function renderAbout() {
   const items = getAboutItems();
   const wrap = document.getElementById("about-cards");
-  const sub = document.getElementById("about-sub");
   if (!wrap) return;
   const sig = JSON.stringify(items);
   if (state.renderSigs.about === sig) return;
@@ -394,24 +444,22 @@ function renderAbout() {
 
   wrap.innerHTML = items.map((item) => {
     const iconPath = ABOUT_ICONS[item.icon] || ABOUT_ICONS.spark;
-    const chips = (Array.isArray(item.chips) ? item.chips : [])
-      .slice(0, 2)
-      .map((ch) => `<span class="chip">${escapeHtml(ch)}</span>`)
-      .join("");
+    const desc = String(item.desc || "").replace(/[。.\s]+$/g, "");
     return `
-      <article class="card about-card">
+      <article class="card about-card" tabindex="0">
         <span class="about-icon-wrap" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPath}</svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPath}</svg>
         </span>
-        <h3 class="about-title">${escapeHtml(item.title || "")}</h3>
-        <p class="about-desc">${escapeHtml(item.desc || "")}</p>
-        ${chips ? `<div class="about-chips">${chips}</div>` : ""}
+        <div class="about-text">
+          <h3 class="about-title">${escapeHtml(item.title || "")}</h3>
+          <p class="about-desc">${escapeHtml(desc)}</p>
+        </div>
       </article>
     `;
   }).join("");
 
-  if (sub) sub.textContent = `${items.length} 个切面`;
-  initAboutReveal();
+  initAboutDrag(wrap);
+  observeReveals();
 }
 
 function updateSkillsDrawerLabel() {
@@ -436,31 +484,59 @@ function initSkillsDrawer() {
     panel.setAttribute("aria-hidden", open ? "false" : "true");
     if ("inert" in panel) panel.inert = !open;
     updateSkillsDrawerLabel();
+    if (open && skillHighlighter) {
+      requestAnimationFrame(() => {
+        skillHighlighter.refresh(true);
+        setTimeout(() => skillHighlighter && skillHighlighter.refresh(false), 80);
+      });
+    }
   });
 }
+
+let skillHighlighter = null;
 
 function renderSkills(skills) {
   const list = skills || (state.content.skills || DEFAULT_CONTENT.skills);
   const wrap = document.getElementById("skill-tiles");
-  wrap.innerHTML = list.map((s) => {
-    const active = s.id === state.activeSkillId ? "active" : "";
-    const iconPath = SKILL_ICONS[s.id] || ABOUT_ICONS.code;
-    return `
-      <button type="button" class="skill-tile ${active}" data-skill-id="${escapeHtml(s.id)}">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPath}</svg>
-        <span>${escapeHtml(s.name)}</span>
-      </button>
-    `;
-  }).join("");
+  if (!wrap) return;
+  const sig = JSON.stringify(list.map((s) => [s.id, s.name]));
+  if (state.renderSigs.skills === sig && wrap.querySelector(".skill-tile")) {
+    const activeBtn = wrap.querySelector(".skill-tile.active");
+    if (activeBtn && activeBtn.dataset.skillId === state.activeSkillId && skillHighlighter) {
+      requestAnimationFrame(() => skillHighlighter && skillHighlighter.refresh(false));
+      return;
+    }
+  } else {
+    state.renderSigs.skills = sig;
+    wrap.innerHTML = `<span class="liquid-thumb skill-glass-pill" id="skill-glass-pill" aria-hidden="true"></span>` + list.map((s) => {
+      const active = s.id === state.activeSkillId ? "active" : "";
+      const iconPath = SKILL_ICONS[s.id] || ABOUT_ICONS.code;
+      return `
+        <button type="button" class="skill-tile ${active}" data-skill-id="${escapeHtml(s.id)}">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPath}</svg>
+          <span>${escapeHtml(s.name)}</span>
+        </button>
+      `;
+    }).join("");
+    const pill = wrap.querySelector("#skill-glass-pill");
+    skillHighlighter = createLiquidHighlighter(wrap, pill, ".skill-tile");
+  }
 
   wrap.querySelectorAll(".skill-tile").forEach((btn) => {
+    if (btn.dataset.skillBound === "1") return;
+    btn.dataset.skillBound = "1";
     btn.addEventListener("click", () => {
       if (state.activeSkillId === btn.dataset.skillId) return;
       state.activeSkillId = btn.dataset.skillId;
-      renderSkills(list);
+      wrap.querySelectorAll(".skill-tile").forEach((b) => b.classList.toggle("active", b === btn));
+      if (skillHighlighter) skillHighlighter.move(btn, false);
       renderSkillDetail(list, true);
     });
   });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (skillHighlighter) skillHighlighter.refresh(true);
+  }));
 }
 
 function renderSkillDetail(skills, animate = false) {
@@ -996,7 +1072,7 @@ function renderActivity(data) {
   }
 
   const updExact = formatLocalDateTime(data.updatedAt);
-  document.getElementById("activity-updated").textContent = updExact ? `更新于 ${updExact}` : "同步自 GitHub";
+  document.getElementById("activity-updated").textContent = updExact ? `更新于 ${updExact}` : "每 3 小时自动同步";
 
   if (!state.repos.length && Array.isArray(data.projects) && data.projects.length > 0) {
     state.repos = data.projects.map((p) => Object.assign({}, p, {
@@ -1037,7 +1113,7 @@ function renderHeatmap(data) {
   state.heatmapBoost = 0;
 
   document.getElementById("heatmap-summary").innerHTML =
-    `共 <strong>${total}</strong> 次贡献`;
+    `近一年贡献 <strong>${total}</strong> 次`;
   document.getElementById("hm-commits").textContent = `${data.totalCommits ?? 0} 次`;
   document.getElementById("hm-streak").textContent = `${data.currentStreak ?? 0} 天`;
   document.getElementById("hm-best").textContent = best.count > 0 ? `${best.count} 次 (${best.date.slice(5)})` : "0 次";
@@ -1111,7 +1187,7 @@ function renderHeatmap(data) {
       activeCell.classList.remove("hovered");
       activeCell = null;
     }
-    hoverHint.textContent = "移至方块查看当日记录";
+    hoverHint.textContent = "热力图：近一年每日贡献";
     hideTooltip();
   };
 
@@ -1176,7 +1252,7 @@ function renderTrendCurve(data) {
   const activeDays = series.filter((d) => (Number(d.count) || 0) > 0).length;
 
   document.getElementById("curve-summary").innerHTML =
-    `共 <strong>${total30}</strong> 次 · 活跃 ${activeDays} 天`;
+    `近 30 天公开动态 <strong>${total30}</strong> 次 · 活跃 ${activeDays} 天`;
 
   const W = 540, H = 154;
   const padL = 32, padR = 14, padT = 16, padB = 26;
@@ -1254,7 +1330,7 @@ function renderTrendCurve(data) {
   svg.onpointerleave = () => {
     guide.setAttribute("visibility", "hidden");
     dot.setAttribute("visibility", "hidden");
-    hint.textContent = "近 30 天走势";
+    hint.textContent = "公开动态走势";
     hideTooltip();
   };
 }
@@ -1402,7 +1478,7 @@ function renderEvents(items, mode = "live") {
   const badge = document.getElementById("events-source-badge");
   const badgeText = document.getElementById("events-source-text");
   if (badge) badge.classList.toggle("is-fallback", mode !== "live");
-  if (badgeText) badgeText.textContent = mode === "live" ? "实时同步" : "离线快照";
+  if (badgeText) badgeText.textContent = mode === "live" ? "实时同步" : "定时快照";
 
   if (!items.length) {
     listEl.innerHTML = `<li class="event-empty">暂无公开动态，<a href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">去 GitHub 看看</a></li>`;
@@ -1436,8 +1512,13 @@ function renderEvents(items, mode = "live") {
 }
 
 async function fetchLiveEvents() {
+  if (liveApiBlocked) throw new Error("events api cached as limited");
   const headers = { Accept: "application/vnd.github+json" };
   const resp = await fetch(GITHUB_EVENTS_API, { headers });
+  if (resp.status === 403 || resp.status === 429) {
+    liveApiBlocked = true;
+    throw new Error("events api rate limited");
+  }
   if (!resp.ok) throw new Error("events api failed");
   const raw = await resp.json();
   const rawList = Array.isArray(raw) ? raw : [];
@@ -1483,9 +1564,13 @@ async function fetchLiveEvents() {
       if (!item.title && snapshotTitles.has(item.url)) item.title = snapshotTitles.get(item.url);
     }
     if (item.title) return;
-    if (!repoFull || !head) return;
+    if (!repoFull || !head || liveApiBlocked) return;
     try {
       const cr = await fetch(`https://api.github.com/repos/${repoFull}/commits/${head}`, { headers });
+      if (cr.status === 403 || cr.status === 429) {
+        liveApiBlocked = true;
+        return;
+      }
       if (!cr.ok) return;
       const cj = await cr.json();
       const msg = String((cj.commit && cj.commit.message) || "").split("\n")[0].trim();
@@ -1510,13 +1595,15 @@ async function fetchLiveEvents() {
 async function loadRecentEvents(force = false) {
   const listEl = document.getElementById("events-list");
   if (!listEl) return;
+  if (force) liveApiBlocked = false;
+  let cached = null;
 
   if (!force) {
     try {
-      const cachedRaw = safeSessionGet(EVENTS_CACHE_KEY);
+      const cachedRaw = safeStorageGet(EVENTS_CACHE_KEY);
       if (cachedRaw) {
-        const cached = JSON.parse(cachedRaw);
-        if (cached && Date.now() - cached.ts < CACHE_TTL_MS && Array.isArray(cached.items) && cached.items.length) {
+        cached = JSON.parse(cachedRaw);
+        if (cached && Date.now() - cached.ts < EVENTS_CACHE_TTL_MS && Array.isArray(cached.items) && cached.items.length) {
           renderEvents(cached.items, "live");
           if (cached.todayKey === localDateKey(new Date())) {
             state.liveTodayPushCount = Number(cached.todayPushCount) || 0;
@@ -1533,7 +1620,7 @@ async function loadRecentEvents(force = false) {
   try {
     const live = await fetchLiveEvents();
     if (!live.items.length) throw new Error("no events");
-    safeSessionSet(EVENTS_CACHE_KEY, JSON.stringify({
+    safeStorageSet(EVENTS_CACHE_KEY, JSON.stringify({
       ts: Date.now(),
       items: live.items,
       todayPushCount: live.todayPushCount,
@@ -1546,19 +1633,27 @@ async function loadRecentEvents(force = false) {
     }
     return;
   } catch {
-    // 实时接口失败或限流：回退 activity.json 里的 recentEvents 快照
+    // 匿名访问 403/429 或网络失败：静默降级，不向界面暴露报错
   }
 
   if (!state.activity && activityPromise) {
     try {
       await activityPromise;
     } catch {
-      // 忽略，直接渲染空态
+      // 忽略，继续尝试缓存
     }
   }
   const fallbackRaw = state.activity && Array.isArray(state.activity.recentEvents) ? state.activity.recentEvents : [];
   const fallback = fallbackRaw.map(normalizeStoredEvent).filter(Boolean).slice(0, EVENTS_LIMIT);
-  renderEvents(fallback, "fallback");
+  if (fallback.length) {
+    renderEvents(fallback, "fallback");
+    return;
+  }
+  if (cached && Array.isArray(cached.items) && cached.items.length) {
+    renderEvents(cached.items, "fallback");
+    return;
+  }
+  renderEvents([], "fallback");
 }
 
 function refreshEventTimes() {
@@ -1578,7 +1673,7 @@ function loadActivity() {
       renderActivity(data);
       return data;
     } catch {
-      document.getElementById("heatmap-summary").textContent = "暂未加载到贡献数据";
+      document.getElementById("heatmap-summary").textContent = "数据同步中";
       return null;
     }
   })();
@@ -1824,48 +1919,80 @@ function bindSpotlight(scope = document) {
   });
 }
 
+/* 通用液态玻璃滑动高亮组件：顶栏导航与技能选中态共用；后续摄影分类栏 / 手机导航可直接复用 */
+function createLiquidHighlighter(container, pill, itemSelector) {
+  let lastX = 0;
+  let lastY = 0;
+  let hasMoved = false;
+  let glideTimer = null;
+  if (!container || !pill) {
+    return { move() {}, refresh() {} };
+  }
+
+  const move = (target, instant = false) => {
+    if (!target) return;
+    const w = target.offsetWidth;
+    const h = target.offsetHeight;
+    if (w <= 0 || h <= 0) return;
+    const x = target.offsetLeft;
+    const y = target.offsetTop;
+
+    if (instant || !hasMoved) {
+      lastX = x;
+      lastY = y;
+      hasMoved = true;
+      pill.style.transition = "none";
+      pill.style.width = `${w}px`;
+      pill.style.height = `${h}px`;
+      pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      pill.classList.add("ready");
+      void pill.offsetWidth;
+      pill.style.transition = "";
+      return;
+    }
+
+    const travel = Math.abs(x - lastX) + Math.abs(y - lastY);
+    lastX = x;
+    lastY = y;
+    const stretchX = 1 + Math.min(0.18, travel / 760);
+    const squashY = Math.max(0.88, 1 - (stretchX - 1) * 0.6);
+
+    pill.classList.add("ready");
+    pill.classList.remove("gliding");
+    void pill.offsetWidth;
+    pill.classList.add("gliding");
+
+    pill.style.width = `${w}px`;
+    pill.style.height = `${h}px`;
+    pill.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${stretchX.toFixed(3)}, ${squashY.toFixed(3)})`;
+    clearTimeout(glideTimer);
+    glideTimer = setTimeout(() => {
+      pill.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1, 1)`;
+    }, 180);
+  };
+
+  const refresh = (instant = false) => {
+    const target = container.querySelector(`${itemSelector}.active`) || container.querySelector(itemSelector);
+    if (!target) return;
+    move(target, instant || !pill.classList.contains("ready"));
+  };
+
+  return { move, refresh };
+}
+
+window.SysyqyLiquidSegmented = { create: createLiquidHighlighter };
+
 /* 真实液态玻璃弹性液滴滑动导航 */
 const navLinks = Array.from(document.querySelectorAll(".nav-link"));
 const navPill = document.getElementById("nav-glass-pill");
-const sectionIds = ["home", "about", "gallery", "social", "projects", "activity"];
+const navCenter = document.getElementById("nav-center");
+const sectionIds = ["home", "activity", "about", "gallery", "social", "projects"];
 let activeSection = "home";
 let scrollLockUntil = 0;
-let glideTimer = null;
-let lastPillX = 0;
+const navHighlighter = createLiquidHighlighter(navCenter, navPill, ".nav-link");
 
 function moveGlassPill(targetLink, instant = false) {
-  if (!navPill || !targetLink) return;
-  const x = targetLink.offsetLeft;
-  const w = targetLink.offsetWidth;
-  if (w <= 0) return;
-
-  if (instant) {
-    lastPillX = x;
-    navPill.style.transition = "none";
-    navPill.style.width = `${w}px`;
-    navPill.style.transform = `translateX(${x}px)`;
-    navPill.classList.add("ready");
-    void navPill.offsetWidth;
-    navPill.style.transition = "";
-    return;
-  }
-
-  const travel = Math.abs(x - lastPillX);
-  lastPillX = x;
-  const stretchX = 1 + Math.min(0.22, travel / 680);
-  const squashY = Math.max(0.86, 1 - (stretchX - 1) * 0.6);
-
-  navPill.classList.add("ready");
-  navPill.classList.remove("gliding");
-  void navPill.offsetWidth;
-  navPill.classList.add("gliding");
-
-  navPill.style.width = `${w}px`;
-  navPill.style.transform = `translateX(${x}px) scaleX(${stretchX.toFixed(3)}) scaleY(${squashY.toFixed(3)})`;
-  clearTimeout(glideTimer);
-  glideTimer = setTimeout(() => {
-    navPill.style.transform = `translateX(${x}px) scaleX(1) scaleY(1)`;
-  }, 170);
+  navHighlighter.move(targetLink, instant);
 }
 
 function setActiveNav(id, instant = false) {
@@ -2094,7 +2221,7 @@ const revealObserver = (reducedMotion || typeof IntersectionObserver === "undefi
     }, { threshold: 0.01, rootMargin: "0px 0px -28px 0px" });
 
 function observeReveals() {
-  ["gallery", "social", "projects", "activity"].forEach((id) => {
+  ["about", "activity", "gallery", "social", "projects"].forEach((id) => {
     const sec = document.getElementById(id);
     if (!sec) return;
     const items = [];
@@ -2171,6 +2298,7 @@ window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     setActiveNav(activeSection, true);
+    if (skillHighlighter) skillHighlighter.refresh(true);
     measureSections();
   }, 120);
 }, { passive: true });

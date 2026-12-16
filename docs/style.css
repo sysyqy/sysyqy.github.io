@@ -1,13 +1,19 @@
-/* 英文手写签名：只用本机手写字体回退，零外链阻塞；用 size-adjust 对齐字号度量 */
+/* 顶部签名：开源 Caveat 本地子集（仅 sysyqy + Serve the people），预加载零外链阻塞 */
 @font-face {
-  font-family: "Sig Script";
-  src: local("Segoe Script"), local("SegoeScript"), local("Ink Free"), local("InkFree"), local("Lucida Handwriting"), local("Snell Roundhand"), local("Bradley Hand"), local("Segoe Print"), local("Brush Script MT"), local("Comic Sans MS");
-  font-weight: 600 700;
+  font-family: "Caveat";
+  src: url("./fonts/caveat-sig.woff2") format("woff2");
+  font-weight: 400 700;
   font-style: normal;
-  size-adjust: 96%;
-  ascent-override: 92%;
-  descent-override: 24%;
-  line-gap-override: 0%;
+  font-display: swap;
+}
+
+/* Hero 箴言：霞鹜文楷本地子集（仅该句用字），真实文字渲染、Retina 清晰、自动适配深浅色 */
+@font-face {
+  font-family: "LXGW WenKai Motto";
+  src: url("./fonts/wenkai-motto.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 :root {
@@ -76,7 +82,8 @@
   /* 字体：正文走系统原生无衬线，签名走本机手写体回退 */
   --font-serif: "Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
-  --font-script: "Sig Script", "Segoe Script", "Ink Free", "Snell Roundhand", "Bradley Hand", "Segoe Print", cursive;
+  --font-script: "Caveat", "Segoe Script", "Bradley Hand", cursive;
+  --font-motto: "LXGW WenKai Motto", "Kaiti SC", "STKaiti", "KaiTi", serif;
 
   /* 统一圆角阶梯 */
   --radius-xs: 8px;
@@ -408,12 +415,12 @@ html[data-theme="dark"] .topbar.is-scrolled {
   overflow: hidden;
 }
 
-.nav-glass-pill {
+/* 通用液态玻璃滑动指示块：顶栏导航、技能选中态共用，后续摄影分类/手机导航可直接复用 */
+.liquid-thumb {
   position: absolute;
-  top: 4px;
+  top: 0;
   left: 0;
-  height: calc(100% - 8px);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--glass-pill-bg);
   border: 1px solid var(--glass-pill-border);
   box-shadow: var(--glass-pill-shadow);
@@ -424,26 +431,27 @@ html[data-theme="dark"] .topbar.is-scrolled {
   opacity: 0;
   overflow: hidden;
   transform-origin: center center;
-  will-change: transform, width;
+  will-change: transform, width, height;
   transition:
-    transform 0.5s cubic-bezier(0.22, 1.24, 0.36, 1),
-    width 0.44s cubic-bezier(0.22, 1.2, 0.36, 1),
+    transform 0.5s var(--ease-apple),
+    width 0.44s var(--ease-apple),
+    height 0.44s var(--ease-apple),
     opacity 0.2s ease;
 }
 
 /* 液态玻璃上方高光弧面 */
-.nav-glass-pill::before {
+.liquid-thumb::before {
   content: "";
   position: absolute;
   inset: 1px 4px auto 4px;
   height: 46%;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--glass-pill-sheen);
   pointer-events: none;
 }
 
 /* 滑动时扫过液滴的折射流光 */
-.nav-glass-pill::after {
+.liquid-thumb::after {
   content: "";
   position: absolute;
   inset: -40% auto -40% -65%;
@@ -452,16 +460,20 @@ html[data-theme="dark"] .topbar.is-scrolled {
   transform: translateX(0) skewX(-18deg);
   opacity: 0;
   pointer-events: none;
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  transition: transform 0.52s var(--ease-apple), opacity 0.25s ease;
 }
 
-.nav-glass-pill.ready {
+.liquid-thumb.ready {
   opacity: 1;
 }
 
-.nav-glass-pill.gliding::after {
+.liquid-thumb.gliding::after {
   opacity: 0.9;
   transform: translateX(310%) skewX(-18deg);
+}
+
+.nav-glass-pill {
+  border-radius: var(--radius-pill);
 }
 
 .nav-link {
@@ -632,7 +644,7 @@ html[data-theme="dark"] .topbar.is-scrolled {
 .reveal-item {
   opacity: 0;
   transform: translateX(-14px);
-  transition: opacity 0.55s ease, transform 0.62s var(--ease-apple);
+  transition: opacity 0.52s var(--ease-apple), transform 0.62s var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
@@ -663,11 +675,11 @@ html[data-theme="dark"] .topbar.is-scrolled {
   min-height: 332px;
 }
 
-/* 固定签名占位高度并配合本机手写回退字体，首屏零跳变、不裁切下伸笔画 */
+/* 固定签名占位高度 + 本机预加载 Caveat 子集，原版 97fabdf 视觉、首屏零 FOUT 跳变、不裁切下伸笔画 */
 .hero-sig-box {
   height: 134px;
   overflow: visible;
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
 
 .hero-title {
@@ -691,18 +703,24 @@ html[data-theme="dark"] .topbar.is-scrolled {
   padding-bottom: 4px;
 }
 
+/* 箴言：现代手写楷书本地子集，字号克制（桌面 22px / 手机 16.5px），两行舒展无标点 */
 .hero-motto {
-  max-width: 442px;
+  max-width: 540px;
   margin-bottom: var(--space-4);
+  font-family: var(--font-motto);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.68;
+  letter-spacing: 0.015em;
   color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.hero-motto svg {
+.hero-motto-line {
   display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  color: currentColor;
+  white-space: nowrap;
 }
 
 .hero-actions {
@@ -918,82 +936,103 @@ html[data-theme="dark"] .topbar.is-scrolled {
   font-size: 12.5px;
 }
 
-/* 关于我：紧凑 4 列卡片 + 从左到右错峰滑入 + 底部折叠技能抽屉 */
+/* 关于我：紧凑横向卡片轨（桌面可拖拽 / 触控板横滑；手机 82% 卡宽露出下一张） */
 .about-grid {
-  justify-content: flex-start;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 14px;
   align-items: stretch;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 2px 2px 10px;
+  margin: -2px -2px -10px;
+  cursor: grab;
+  touch-action: pan-y pan-x;
+  -webkit-overflow-scrolling: touch;
+}
+
+.about-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.about-grid.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.about-grid.dragging .about-card {
+  pointer-events: none;
 }
 
 .about-card {
-  grid-column: span 3;
+  flex: 0 0 calc((100% - 42px) / 3.15);
+  min-width: 0;
+  scroll-snap-align: start;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: flex-start;
+  gap: 13px;
   text-align: left;
-  padding: 22px 22px 20px;
-  min-height: 222px;
-  opacity: 0;
-  transform: translateX(-14px);
-  transition: opacity 0.55s ease, transform 0.62s var(--ease-apple);
-  will-change: opacity, transform;
-}
-
-.about-card.about-in {
-  opacity: 1;
-  transform: translateX(0);
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  transition: background-color 0.28s ease, border-color 0.24s ease, box-shadow 0.28s ease, transform 0.34s var(--ease-apple);
 }
 
 .about-card:hover {
   border-color: var(--hairline-strong);
   box-shadow: var(--card-shadow-hover);
+  transform: translateY(-3px);
 }
 
 .about-icon-wrap {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
   background: var(--accent-soft);
   color: var(--accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
-  box-shadow: 0 6px 18px rgba(46, 109, 164, 0.10);
-  transition: transform 0.4s var(--ease-apple), background-color 0.3s ease;
+  margin-bottom: 0;
+  box-shadow: 0 5px 14px rgba(46, 109, 164, 0.09);
+  transition: transform 0.36s var(--ease-apple), background-color 0.3s ease;
 }
 
 .about-card:hover .about-icon-wrap {
-  transform: translateY(-2px) scale(1.04);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.about-text {
+  min-width: 0;
+  flex: 1;
 }
 
 .about-title {
   font-family: var(--font-sans);
-  font-size: 17.5px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.3;
-  margin-bottom: 8px;
+  line-height: 1.35;
+  margin-bottom: 4px;
   color: var(--text);
 }
 
 .about-desc {
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--text-secondary);
-  line-height: 1.7;
-}
-
-.about-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 14px;
+  line-height: 1.55;
 }
 
 /* 内置默认收起的技能与工具抽屉 */
 .skills-drawer {
-  margin-top: 16px;
+  margin-top: 12px;
   padding: 0;
   border-radius: var(--radius-lg);
 }
@@ -1004,7 +1043,7 @@ html[data-theme="dark"] .topbar.is-scrolled {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 15px 24px;
+  padding: 12px 20px;
   border: 0;
   background: transparent;
   color: var(--text-secondary);
@@ -1076,7 +1115,7 @@ html[data-theme="dark"] .topbar.is-scrolled {
 }
 
 .skills-drawer-content {
-  padding: 4px 24px 24px;
+  padding: 2px 20px 18px;
   opacity: 0;
   transform: translateY(-6px);
   transition: opacity 0.3s ease, transform 0.42s var(--ease-apple);
@@ -1090,7 +1129,7 @@ html[data-theme="dark"] .topbar.is-scrolled {
 .skills-drawer-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 
 .skills-grid-card,
@@ -1101,14 +1140,18 @@ html[data-theme="dark"] .topbar.is-scrolled {
 }
 
 /* 活跃动态：热力图 + 趋势曲线 + 语言分布 */
+#activity .grid {
+  gap: 14px;
+}
+
 .activity-heatmap-card {
   grid-column: span 12;
-  padding: var(--space-3) var(--space-4);
+  padding: 20px 24px;
 }
 
 .activity-curve-card {
   grid-column: span 7;
-  padding: var(--space-3) var(--space-4);
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1116,7 +1159,7 @@ html[data-theme="dark"] .topbar.is-scrolled {
 
 .activity-lang-card {
   grid-column: span 5;
-  padding: var(--space-3) var(--space-4);
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1124,11 +1167,11 @@ html[data-theme="dark"] .topbar.is-scrolled {
 
 .panel-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .panel-title-wrap {
@@ -1202,9 +1245,9 @@ html[data-theme="dark"] .topbar.is-scrolled {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 14px;
-  padding-top: 12px;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid var(--hairline);
   font-size: 12.5px;
   color: var(--text-muted);
@@ -1347,52 +1390,58 @@ html[data-theme="dark"] .topbar.is-scrolled {
 /* 技能与工具 */
 .skills-grid-card {
   grid-column: span 7;
-  padding: var(--space-3);
+  padding: 14px;
 }
 
 .skills-detail-card {
   grid-column: span 5;
-  padding: var(--space-4);
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
 .skill-tiles {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
+}
+
+.skill-glass-pill {
+  z-index: 0;
 }
 
 .skill-tile {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 14px 8px;
-  border-radius: 14px;
+  gap: 6px;
+  padding: 11px 6px;
+  border-radius: 12px;
   border: 1px solid var(--hairline);
-  background: var(--surface-subtle);
+  background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.22s ease, border-color 0.22s ease, transform 0.28s var(--ease-apple);
 }
 
 .skill-tile:hover {
   color: var(--text);
   border-color: var(--hairline-strong);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .skill-tile.active {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
   color: var(--accent);
-  box-shadow: 0 2px 10px rgba(46, 109, 164, 0.12);
+  border-color: transparent;
 }
 
 .skill-detail-body {
@@ -1425,8 +1474,8 @@ html[data-theme="dark"] .topbar.is-scrolled {
   font-family: var(--font-sans);
   font-size: 14px;
   color: var(--text-secondary);
-  line-height: 1.72;
-  margin-bottom: 16px;
+  line-height: 1.68;
+  margin-bottom: 12px;
 }
 
 .skill-chips {
@@ -1738,15 +1787,15 @@ html[data-theme="dark"] .topbar.is-scrolled {
 /* 最新动态：近期开发动态 + 近期在忙 · Now */
 .activity-events-card {
   grid-column: span 7;
-  padding: var(--space-3) var(--space-4);
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  min-height: 296px;
+  min-height: 280px;
 }
 
 .activity-now-card {
   grid-column: span 5;
-  padding: var(--space-3) var(--space-4);
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
 }
@@ -2905,7 +2954,7 @@ html[data-theme="dark"] .lightbox-media {
   .card::before {
     display: none;
   }
-  .card-interactive:hover, .skill-tile:hover, .repo-card:hover {
+  .card-interactive:hover, .skill-tile:hover, .repo-card:hover, .about-card:hover {
     transform: none;
   }
   .social-card:hover .sp-window,
@@ -2916,8 +2965,12 @@ html[data-theme="dark"] .lightbox-media {
 }
 
 @media (max-width: 1024px) {
+  .about-grid {
+    scroll-snap-type: x mandatory;
+    cursor: default;
+  }
   .about-card {
-    grid-column: span 6;
+    flex-basis: 38%;
   }
 }
 
@@ -2988,7 +3041,7 @@ html[data-theme="dark"] .lightbox-media {
   .activity-now-card,
   .repo-card,
   .repo-card.solo {
-    padding: 20px 16px;
+    padding: 18px 16px;
   }
   .activity-events-card {
     min-height: 240px;
@@ -2999,22 +3052,34 @@ html[data-theme="dark"] .lightbox-media {
   .social-preview {
     height: 138px;
   }
+  .about-grid {
+    gap: 12px;
+    scroll-snap-type: x mandatory;
+    cursor: default;
+    padding: 2px 0 10px;
+    margin: -2px 0 -10px;
+  }
   .about-card {
-    grid-column: span 12;
-    min-height: 0;
-    padding: 18px 18px 16px;
+    flex: 0 0 82%;
+    padding: 14px 15px;
+    scroll-snap-align: start;
+  }
+  .hero-motto {
+    max-width: 100%;
+    font-size: 16.5px;
+    line-height: 1.72;
   }
   .skills-drawer-toggle {
-    padding: 14px 16px;
+    padding: 11px 14px;
   }
   .skills-drawer-content {
-    padding: 4px 16px 18px;
+    padding: 2px 14px 14px;
   }
   .skills-grid-card {
-    padding: 16px;
+    padding: 12px;
   }
   .skills-detail-card {
-    padding: 20px 18px;
+    padding: 16px 14px;
   }
   .gallery-stage {
     height: 340px;
