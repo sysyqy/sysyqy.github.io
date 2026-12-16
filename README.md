@@ -2,25 +2,27 @@
 
 `sysyqy` 的个人主页静态站点，线上地址：https://sysyqy.github.io/
 
-页面使用原生 HTML、CSS 和 JavaScript，没有前端构建步骤。推送到 `main` 后由 GitHub Actions 部署到 GitHub Pages，并按计划同步 GitHub 公开数据。
+页面使用原生 HTML、CSS 和 ES Module，没有前端构建步骤。推送到 `main` 后由 GitHub Actions 部署到 GitHub Pages，并按计划同步 GitHub 公开数据。
 
 ## 页面模块
 
 按页面从上到下的顺序，当前包含 6 个板块：
 
 - **首屏名片**：展示签名、简介、头像与 GitHub 统计（星标、提交、项目、年度贡献、分支、关注者）。
-- **活跃动态与近期实况**：近一年贡献热力图、近 30 天公开动态趋势、常用代码语言、近期开发动态，以及跟随公开仓库最近更新时间的「近期实况」。
-- **关于我与技术工具**：三张可原地展开的介绍卡片（摄影、小工具、笔记），下方是 6 项工具与技能切换及对应详情。
-- **摄影集与全部相册**：3D 叠卡轮播，支持分类筛选（全部 / 鸟类摄影 / 风光人文）、滚轮与拖拽切换、自动轮转、胶片缩略图、全部相册墙（当前 46 张）和显示拍摄参数的灯箱。
-- **我的频道**：YouTube、哔哩哔哩、小红书、抖音四个外部频道卡片，显示账号名与公开简介。
+- **活跃动态与近期实况**：近一年贡献热力图、近 30 天公开动态趋势、常用代码语言、近期开发动态，以及跟随公开仓库最近更新时间的「近期实况」。动态标题会去掉规范前缀与内部词，折叠区支持展开与收起。
+- **关于我与技术工具**：三张固定高度的「关于我」主卡（摄影、小工具、笔记）原地切换，面板下方是 6 项工具与技能切换及对应详情。
+- **摄影集与全部相册**：纯 2D 水平原比例长廊，支持分类筛选（全部 / 鸟类摄影 / 风光人文）、跟手拖拽、滚轮切换、自动轮转、胶片缩略图、全部相册墙（当前 46 张，按真实宽高排成原比例拼图瀑布流）和带缩放、拖拽平移与拍摄参数的灯箱。
+- **我的频道**：YouTube、哔哩哔哩、小红书、抖音四个外部频道卡片，使用本地头像与平台头卡样式，显示账号名与公开简介。
 - **开源项目**：按分类展示公开仓库的语言、协议、星标、分支、更新时间与体积；有独立线上主页的项目使用本地预览图，其余仓库显示统一的代码头图，支持点击卡片打开仓库或单独打开「在线演示 / 源码」。
 
 ## 技术架构与数据流
 
-- **静态前端**：`docs/index.html` 负责页面结构，`docs/style.css` 负责样式、深浅主题与响应式布局，`docs/app.js` 负责内容渲染、主题切换、摄影集交互和 GitHub 数据同步。
-- **内容配置**：`docs/content.json` 保存个人资料、关于我 3 张卡片、频道卡片、技能列表和摄影集索引。页面启动时读取该文件，读取失败时沿用 `app.js` 内置的兜底内容。
+- **静态前端**：`docs/index.html` 负责页面结构，按顺序并行引入 `docs/css/` 下 6 个样式模块（`tokens`、`base`、`topbar`、`liquid`、`sections`、`gallery`），入口脚本是原生 ES Module `docs/js/main.js`。脚本按职责拆到 12 个模块：`state`、`utils`、`theme`、`topbar`、`liquid`、`activity`、`about`、`gallery`、`album`、`lightbox`、`social-projects`、`main`。各模块的边界和改动约定见 `docs/ARCHITECTURE.md`。
+- **设计变量与滚动调度**：颜色、圆角、液态玻璃、阴影和动效曲线集中在 `docs/css/tokens.css`；顶栏、导航高亮、滚动进度和回顶按钮共用 `docs/js/topbar.js` 里唯一的 `passive` 滚动监听，通过 `requestAnimationFrame` 合并，并在布局变化时用 `ResizeObserver` 重新测量，滚动期间不读取布局。
+- **内容配置**：`docs/content.json` 保存个人资料、关于我 3 张卡片、频道卡片、技能列表和摄影集索引。页面启动时读取该文件，读取失败时沿用 `docs/js/state.js` 中的兜底内容。
 - **本地字体**：`docs/fonts/` 存放裁剪后的 Caveat、思源宋体子集和 Newsreader 拉丁子集（woff2），由 `@font-face` 引用并预加载，不请求 Google Fonts。
-- **摄影集双轨资源**：`docs/photos/bird/` 与 `docs/photos/Photography/` 存放大图（长边不超过 2400px、单张不超过 1MB）；`docs/photos/thumbs/` 下对应目录存放同名缩略图（长边不超过 960px、单张不超过 200KB）。图片均为 WebP，路径和宽高记录在 `docs/content.json` 的 `gallery` 中。
+- **纸感与材质**：页面纸感来自平铺的静态纹理 `docs/assets/paper-grain.png`，不再用全屏 SVG 滤镜实时渲染；实时毛玻璃只保留在顶栏、液态玻璃滑块、相册与灯箱等弹出层，主内容卡片使用半透明玻璃底与内高光描边。
+- **摄影集双轨资源**：`docs/photos/bird/` 与 `docs/photos/Photography/` 存放大图（长边不超过 2400px、单张不超过 1MB）；`docs/photos/thumbs/` 下对应目录存放同名缩略图（长边不超过 960px、单张不超过 200KB）。图片均为 WebP，路径和宽高记录在 `docs/content.json` 的 `gallery` 中。相册网格只请求 `thumbs/`，灯箱打开时先铺缩略图、后台解码大图后原地替换。
 - **数据同步脚本**：`scripts/update-activity.py` 通过 GitHub GraphQL API 和公开 REST 接口生成 `docs/data/activity.json`，包含贡献热力图、近 30 天趋势、语言分布、公开仓库快照和近期动态；`scripts/import_photos.py` 在本地完成新照片查重、元数据清洗、压缩与索引追加。
 - **自动部署**：`.github/workflows/pages.yml` 在推送到 `main`、定时计划、手动触发和 `repository_dispatch` 时运行，先执行 `python3 scripts/update-activity.py`，再把 `docs/` 上传为 Pages 产物并部署。
 
@@ -33,8 +35,27 @@
 │       └── pages.yml              # 定时同步数据并部署 docs/ 到 GitHub Pages
 ├── docs/                          # GitHub Pages 发布目录
 │   ├── index.html                 # 页面结构、元信息与弹层
-│   ├── style.css                  # 全站样式、深浅主题与响应式布局
-│   ├── app.js                     # 内容渲染、交互、实时数据与缓存降级
+│   ├── ARCHITECTURE.md            # 样式/脚本模块职责、设计变量与维护约定
+│   ├── css/
+│   │   ├── tokens.css             # 浅色/暗夜设计变量、圆角、玻璃、阴影与动效曲线
+│   │   ├── base.css               # 重置、字体、纸感背景、滚动条与通用工具类
+│   │   ├── topbar.css             # 顶栏、导航、日夜拨钮、主题圆形扩散
+│   │   ├── liquid.css             # 液态玻璃分段轨道与长按拖滑透镜
+│   │   ├── sections.css           # 各内容板块、关于我、频道与开源项目
+│   │   └── gallery.css            # 摄影集长廊、全部相册瀑布流与灯箱
+│   ├── js/
+│   │   ├── main.js                # ES Module 入口与初始化顺序
+│   │   ├── state.js               # 共享状态、默认内容、滚动锁与事件总线
+│   │   ├── utils.js               # 工具函数、文本清洗与图片预加载缓存
+│   │   ├── theme.js               # 深浅主题与 View Transitions 协调
+│   │   ├── topbar.js              # 单滚动监听与顶栏/导航/进度调度
+│   │   ├── liquid.js              # 通用液态玻璃分段控制器
+│   │   ├── activity.js            # 活跃动态、热力图、趋势与近期实况
+│   │   ├── about.js               # 关于我 3 卡与 6 项技能切换
+│   │   ├── gallery.js             # 2D 摄影长廊、拖拽、轮转与预加载
+│   │   ├── album.js               # 全部相册弹窗与拼图瀑布流
+│   │   ├── lightbox.js            # 全屏灯箱、缩放平移与渐进升清
+│   │   └── social-projects.js     # 我的频道与开源项目渲染
 │   ├── content.json               # 个人资料、关于我、频道、技能与摄影集配置
 │   ├── data/
 │   │   └── activity.json          # 贡献热力图、趋势、语言、仓库与动态快照
@@ -52,10 +73,11 @@
 │   │   ├── avatar.png             # 站点头像
 │   │   ├── favicon.png            # 站点图标
 │   │   ├── apple-touch-icon.png   # iOS 主屏图标
+│   │   ├── paper-grain.png        # 平铺纸感微纹理
 │   │   └── previews/
 │   │       ├── afterglow.webp     # afterglow 主页本地预览图
 │   │       └── ai-workflow.webp   # ai-workflow 主页本地预览图
-│   ├── avatars/                   # 早期频道头像文件，页面当前未引用，暂保留
+│   ├── avatars/                   # 频道头像：YouTube、哔哩哔哩、小红书（抖音用站点头像，douyin.webp 留存备用）
 │   ├── .nojekyll                  # 关闭 GitHub Pages 的 Jekyll 处理
 │   ├── robots.txt
 │   └── sitemap.xml
@@ -74,7 +96,7 @@
 python -m http.server 8080 -d docs
 ```
 
-然后打开 http://localhost:8080/ 。不要直接双击 `docs/index.html` 用 `file://` 打开：浏览器会拦截页面通过 `fetch` 读取 `content.json`、`data/activity.json` 等本地文件的请求，页面只能退回内置文案，也看不到照片索引与活动数据。
+然后打开 http://localhost:8080/ 。不要直接双击 `docs/index.html` 用 `file://` 打开：浏览器会拦截页面通过 `fetch` 读取 `content.json`、`data/activity.json` 等本地文件的请求，也会阻止本地 ES Module 加载，页面只能退回内置文案，也看不到照片索引与活动数据。
 
 ## 内容维护与新增照片
 
@@ -82,8 +104,8 @@ python -m http.server 8080 -d docs
 
 - `profile`：签名、口号、两行箴言与简介。
 - `about`：3 张卡片（`photography`、`tools`、`notes`），可填 `title`、`desc`、`intro`、`icon` 以及各自的 `directions`、`awards`、`topics`、`link`。
-- `socials`：4 个频道卡片的 `brand`、`name`、`handle`、`url`、`desc`；页面不读取头像字段。
-- `skills`：6 项工具与技能的 `name`、`cat`、`desc`、`chips`。
+- `socials`：4 个频道卡片的 `brand`、`name`、`handle`、`url`、`desc`；卡片头像按品牌读取 `docs/avatars/` 与站点头像，不读取 `content.json` 的头像字段。
+- `skills`：6 项工具与技能的 `id`、`name`、`cat`、`desc`、`chips`。
 - `gallery`：每张照片的 `src`、`category`、`title`、实际宽高 `w` / `h`，以及可选的 `exif` 拍摄参数。
 
 新增摄影作品时，把待导入的原图放进一个目录，使用 `scripts/import_photos.py` 处理（需要 Python 3 与 Pillow）：
@@ -134,5 +156,6 @@ python scripts/import_photos.py photos-to-import --category 风光人文
 
 ## 兼容性与许可
 
-- 桌面与移动端均有响应式布局，支持浅色 / 深色主题、跟随系统主题、`prefers-reduced-motion` 减少动效，以及键盘操作（`Esc` 关闭弹层、左右方向键切换照片、`T` 切换主题）。
+- 桌面与移动端均有响应式布局，支持浅色 / 暖暗夜主题、跟随系统主题、`prefers-reduced-motion` 减少动效，以及键盘操作（`Esc` 关闭弹层或退出缩放、左右方向键切换照片、`T` 切换主题）。
+- 改动样式或脚本前先读 `docs/ARCHITECTURE.md`；每次修改后按其中的必测清单检查顶栏、弹窗零左偏、关于我零跳动、摄影集无白边、弱网回退与隐私扫描。
 - 仓库未附带单独的 LICENSE 文件；页面中的摄影作品、个人文案、头像与频道素材版权归作者所有，未经许可请勿转载或用于商业用途。

@@ -1,0 +1,494 @@
+import { readableLangColor, renderNow } from "./activity.js";
+import { animateNumber, bindSpotlight, classifyRepo, escapeHtml, formatLocalDateTime, formatRepoSize, safeSessionGet, safeSessionSet, safeStorageGet, safeStorageSet, showToast } from "./utils.js";
+import { CACHE_KEY, CACHE_TTL_MS, COLLAPSE_LIMIT, DEFAULT_CONTENT, EXCLUDE_REPOS, FEATURED_REPOS, GITHUB_REPOS_API, GITHUB_USER, REPOS_CACHE_KEY, REPOS_CACHE_TTL_MS, REPO_PREVIEWS, emitAppEvent, state } from "./state.js";
+import { measureSections } from "./topbar.js";
+import { createLiquidHighlighter } from "./liquid.js";
+export const GITHUB_MARK_SOLID_16 = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>';
+
+export const SOCIAL_LOGOS = {
+  youtube: '<svg viewBox="0 0 28 20" fill="none" aria-hidden="true"><rect x="0.5" y="0.5" width="27" height="19" rx="5" fill="#FF0033"/><path d="M11.4 6.2 19.2 10l-7.8 3.8V6.2z" fill="#ffffff"/></svg>',
+  bilibili: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 5h12a3.5 3.5 0 0 1 3.5 3.5v5.8a3.5 3.5 0 0 1-3.5 3.5H6a3.5 3.5 0 0 1-3.5-3.5V8.5A3.5 3.5 0 0 1 6 5Zm2.9 3.6a1.3 1.3 0 0 1 1.3 1.3v2.2a1.3 1.3 0 1 1-2.6 0V9.9a1.3 1.3 0 0 1 1.3-1.3Zm6.2 0a1.3 1.3 0 0 1 1.3 1.3v2.2a1.3 1.3 0 1 1-2.6 0V9.9a1.3 1.3 0 0 1 1.3-1.3Z"/><path d="M7.3 3.2 9.6 5M16.7 3.2 14.4 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  xiaohongshu: '<svg viewBox="0 0 52 22" fill="none" aria-hidden="true"><text x="26" y="15.2" text-anchor="middle" font-size="11.2" font-weight="800" letter-spacing="0.2" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans SC, sans-serif" fill="#ffffff">小红书</text></svg>',
+  douyin: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="#25F4EE" transform="translate(-0.85 -0.45)"/><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="#FE2C55" transform="translate(0.85 0.45)"/><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="currentColor"/></svg>'
+};
+
+export const SOCIAL_WATERMARKS = {
+  youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28.4 28.4 0 0 0 2 12a28.4 28.4 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28.4 28.4 0 0 0 22 12a28.4 28.4 0 0 0-.4-4.8zM10 8.7v6.6l5.7-3.3L10 8.7z"/></svg>',
+  bilibili: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 5h12a3.5 3.5 0 0 1 3.5 3.5v5.8a3.5 3.5 0 0 1-3.5 3.5H6a3.5 3.5 0 0 1-3.5-3.5V8.5A3.5 3.5 0 0 1 6 5Zm2.9 3.6a1.3 1.3 0 0 1 1.3 1.3v2.2a1.3 1.3 0 1 1-2.6 0V9.9a1.3 1.3 0 0 1 1.3-1.3Zm6.2 0a1.3 1.3 0 0 1 1.3 1.3v2.2a1.3 1.3 0 1 1-2.6 0V9.9a1.3 1.3 0 0 1 1.3-1.3Z"/></svg>',
+  xiaohongshu: '<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><rect x="7" y="31" width="82" height="34" rx="10" stroke="currentColor" stroke-width="3"/><text x="48" y="55.2" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="1.4" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans SC, sans-serif" fill="currentColor">小红书</text></svg>',
+  douyin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z"/></svg>'
+};
+
+export const SOCIAL_AVATARS = {
+  youtube: { src: "avatars/youtube.webp", fallback: "assets/avatar.png" },
+  bilibili: { src: "avatars/bilibili.webp", fallback: "assets/avatar.png" },
+  xiaohongshu: { src: "avatars/xiaohongshu.webp", fallback: "assets/avatar.png" },
+  douyin: { src: "assets/avatar.png", fallback: "assets/avatar.png" }
+};
+
+export const SOCIAL_NAMES = {
+  youtube: "YouTube",
+  bilibili: "哔哩哔哩",
+  xiaohongshu: "小红书",
+  douyin: "抖音"
+};
+
+/* 我的频道：模拟平台主页头卡 + 真 Logo 与头像 */
+export function renderSocial() {
+  const c = state.content || DEFAULT_CONTENT;
+  const list = Array.isArray(c.socials) && c.socials.length > 0 ? c.socials : DEFAULT_CONTENT.socials;
+  const grid = document.getElementById("social-grid");
+  if (!grid) return;
+  const sig = JSON.stringify(list);
+  if (state.renderSigs.social === sig) return;
+  state.renderSigs.social = sig;
+
+  grid.innerHTML = list.map((s) => {
+    const brand = String(s.brand || "link");
+    const logo = SOCIAL_LOGOS[brand] || SOCIAL_LOGOS.youtube;
+    const watermark = SOCIAL_WATERMARKS[brand] || SOCIAL_WATERMARKS.youtube;
+    const name = s.name || SOCIAL_NAMES[brand] || brand;
+    const handle = String(s.handle || "sysyqy").replace(/^@/, "");
+    const url = s.url || "#";
+    const desc = String(s.desc || "").replace(/\s+/g, " ").trim();
+    const avatar = SOCIAL_AVATARS[brand] || SOCIAL_AVATARS.douyin;
+    // 小红书直接用三字徽章作为主标识，避免平台名重复出现
+    const nameHtml = brand === "xiaohongshu" ? "" : `<span class="social-name">${escapeHtml(name)}</span>`;
+    return `
+      <a class="card card-interactive social-card" data-brand="${escapeHtml(brand)}" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(name)} · @${escapeHtml(handle)}">
+        <span class="social-cover" aria-hidden="true">
+          <span class="social-cover-mark">${watermark}</span>
+        </span>
+        <span class="social-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </span>
+        <span class="social-body">
+          <span class="social-identity">
+            <span class="social-avatar-frame">
+              <img class="social-avatar" src="${escapeHtml(avatar.src)}" data-fallback="${escapeHtml(avatar.fallback)}" alt="${escapeHtml(name)} 头像" width="60" height="60" loading="lazy" decoding="async" />
+            </span>
+            <span class="social-id">
+              <span class="social-name-row">
+                ${nameHtml}
+                <span class="social-logo" data-logo="${escapeHtml(brand)}" aria-hidden="true">${logo}</span>
+              </span>
+              <span class="social-handle">@${escapeHtml(handle)}</span>
+            </span>
+          </span>
+          <span class="social-desc">${escapeHtml(desc)}</span>
+        </span>
+      </a>
+    `;
+  }).join("");
+
+  grid.querySelectorAll(".social-avatar").forEach((img) => {
+    img.addEventListener("error", () => {
+      const fallback = img.dataset.fallback || "assets/avatar.png";
+      if (img.dataset.fallbackApplied === "1" || img.getAttribute("src") === fallback) return;
+      img.dataset.fallbackApplied = "1";
+      img.src = fallback;
+    });
+  });
+
+  bindSpotlight(grid);
+  emitAppEvent("reveals:refresh");
+}
+
+export function normalizeHomepageUrl(raw) {
+  const text = String(raw || "").trim();
+  if (!text) return "";
+  if (/^https?:\/\//i.test(text)) return text;
+  if (text.startsWith("//")) return `https:${text}`;
+  return `https://${text}`;
+}
+
+export function normalizeProjectRecord(r) {
+  if (!r || typeof r !== "object" || !r.name || typeof r.name !== "string") return null;
+  if (r.fork || r.archived || r.private || EXCLUDE_REPOS.has(r.name)) return null;
+  const licenseObj = r.license && typeof r.license === "object" ? r.license : null;
+  const license = typeof r.license === "string"
+    ? r.license
+    : (licenseObj && licenseObj.spdx_id && licenseObj.spdx_id !== "NOASSERTION" ? licenseObj.spdx_id : "");
+  const desc = String(r.description != null ? r.description : (r.desc != null ? r.desc : "")).trim();
+  const updatedAt = String(r.pushed_at || r.updated_at || r.updatedAt || r.updated || "");
+  const topics = Array.isArray(r.topics) ? r.topics.filter(Boolean).map(String) : [];
+  return {
+    name: r.name,
+    url: String(r.html_url || r.url || `https://github.com/${GITHUB_USER}/${r.name}`),
+    homepage: normalizeHomepageUrl(r.homepage),
+    preview: String(r.preview || "").trim(),
+    desc,
+    language: String(r.language || ""),
+    stars: Number(r.stargazers_count != null ? r.stargazers_count : r.stars) || 0,
+    forks: Number(r.forks_count != null ? r.forks_count : r.forks) || 0,
+    openIssues: Number(r.open_issues_count != null ? r.open_issues_count : r.openIssues) || 0,
+    sizeKb: Number(r.size != null ? r.size : r.sizeKb) || 0,
+    license,
+    updated: updatedAt.slice(0, 10),
+    updatedAt,
+    createdAt: String(r.created_at || r.createdAt || ""),
+    topics,
+    category: classifyRepo({ name: r.name, description: desc, topics })
+  };
+}
+
+export function repoTimeValue(project) {
+  const t = Date.parse(project.updatedAt || project.updated || "");
+  return Number.isNaN(t) ? 0 : t;
+}
+
+export function sortProjects(list) {
+  return list.sort((a, b) => {
+    const ia = FEATURED_REPOS.indexOf(a.name);
+    const ib = FEATURED_REPOS.indexOf(b.name);
+    const ra = ia === -1 ? 999 : ia;
+    const rb = ib === -1 ? 999 : ib;
+    if (ra !== rb) return ra - rb;
+    return repoTimeValue(b) - repoTimeValue(a) || b.stars - a.stars;
+  });
+}
+
+export const PROJECT_SOURCE_RANK = { snapshot: 1, cache: 2, live: 3 };
+
+export function applyProjects(rawList, source, animate = true) {
+  if (!Array.isArray(rawList) || !rawList.length) return false;
+  const sourceRank = PROJECT_SOURCE_RANK[source] || 0;
+  if (sourceRank < (PROJECT_SOURCE_RANK[state.projectsSource] || 0)) return false;
+  const publicRepos = rawList
+    .filter((r) => r && typeof r === "object" && r.name && !r.fork && !r.archived && !r.private)
+    .map((r) => ({
+      name: String(r.name),
+      url: String(r.html_url || r.url || `https://github.com/${GITHUB_USER}/${r.name}`),
+      description: String(r.description != null ? r.description : (r.desc || "")),
+      pushed_at: String(r.pushed_at || r.pushedAt || ""),
+      updated_at: String(r.updated_at || r.updatedAt || "")
+    }));
+  if (publicRepos.length) {
+    state.publicRepos = publicRepos;
+    renderNow();
+  }
+  const projects = sortProjects(rawList.map(normalizeProjectRecord).filter(Boolean));
+  if (!projects.length) return false;
+  state.projectsSource = source;
+  state.repos = projects;
+  const cats = new Set(projects.map((r) => r.category));
+  if (state.activeCategory !== "all" && !cats.has(state.activeCategory)) state.activeCategory = "all";
+  const totalStars = projects.reduce((sum, r) => sum + r.stars, 0);
+  const totalForks = projects.reduce((sum, r) => sum + r.forks, 0);
+  animateNumber(document.getElementById("kpi-stars"), totalStars);
+  animateNumber(document.getElementById("kpi-forks"), totalForks);
+  animateNumber(document.getElementById("kpi-repos"), projects.length);
+  renderToolbar();
+  renderProjects(animate);
+  return true;
+}
+
+export function applySnapshotProjects(data) {
+  if (!data) return false;
+  if (Array.isArray(data.repos) && data.repos.length) return applyProjects(data.repos, "snapshot", false);
+  if (Array.isArray(data.projects) && data.projects.length) return applyProjects(data.projects, "snapshot", false);
+  return false;
+}
+
+export function readReposCache() {
+  const raw = safeStorageGet(REPOS_CACHE_KEY);
+  if (!raw) return null;
+  try {
+    const cached = JSON.parse(raw);
+    if (cached && Array.isArray(cached.data) && Date.now() - Number(cached.ts || 0) < REPOS_CACHE_TTL_MS) return cached.data;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function writeReposCache(repos) {
+  safeStorageSet(REPOS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: repos }));
+}
+
+export async function fetchLiveRepos() {
+  const resp = await fetch(GITHUB_REPOS_API, {
+    headers: { Accept: "application/vnd.github+json" },
+    cache: "no-store"
+  });
+  if (resp.status === 403 || resp.status === 429) {
+    const err = new Error("rate-limited");
+    err.silent = true;
+    throw err;
+  }
+  if (!resp.ok) throw new Error(`repos ${resp.status}`);
+  const data = await resp.json();
+  if (!Array.isArray(data)) throw new Error("bad repos payload");
+  return { repos: data };
+}
+
+export async function fetchLiveUser() {
+  const resp = await fetch(`https://api.github.com/users/${GITHUB_USER}`, {
+    headers: { Accept: "application/vnd.github+json" },
+    cache: "no-store"
+  });
+  if (resp.status === 403 || resp.status === 429) {
+    const err = new Error("rate-limited");
+    err.silent = true;
+    throw err;
+  }
+  if (!resp.ok) throw new Error(`user ${resp.status}`);
+  return { user: await resp.json() };
+}
+
+export function applyUserProfile(user) {
+  if (!user || typeof user !== "object") return;
+  if (typeof user.followers === "number") {
+    animateNumber(document.getElementById("kpi-followers"), user.followers);
+  }
+  if (user.created_at) {
+    const sinceWrap = document.getElementById("profile-since");
+    const sinceSpan = sinceWrap ? sinceWrap.querySelector("span") : null;
+    if (sinceSpan) sinceSpan.textContent = `${String(user.created_at).slice(0, 4)}年加入GitHub`;
+    if (sinceWrap) sinceWrap.title = `加入于 ${formatLocalDateTime(user.created_at)}`;
+  }
+  if (user.company) {
+    const compSpan = document.querySelector("#profile-company span");
+    if (compSpan) compSpan.textContent = user.company;
+  }
+}
+
+export async function loadGitHub(force = false) {
+  const icon = document.getElementById("refresh-icon");
+  if (icon) {
+    icon.style.transition = "transform 0.6s linear";
+    icon.style.transform = "rotate(360deg)";
+    setTimeout(() => { icon.style.transition = "none"; icon.style.transform = "rotate(0deg)"; }, 620);
+  }
+
+  let liveReposOk = false;
+  try {
+    const tasks = [];
+    const cachedRepos = force ? null : readReposCache();
+    if (cachedRepos && cachedRepos.length) {
+      applyProjects(cachedRepos, "cache", false);
+    }
+    if (!cachedRepos || force) tasks.push(fetchLiveRepos());
+
+    let cachedUser = null;
+    if (!force) {
+      const cachedRaw = safeSessionGet(CACHE_KEY);
+      if (cachedRaw) {
+        try {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && Date.now() - cached.ts < CACHE_TTL_MS && cached.data && cached.data.user) {
+            cachedUser = cached.data.user;
+            applyUserProfile(cachedUser);
+          }
+        } catch {
+          cachedUser = null;
+        }
+      }
+    }
+    if (!cachedUser || force) tasks.push(fetchLiveUser());
+
+    const results = await Promise.allSettled(tasks);
+    results.forEach((result) => {
+      if (result.status !== "fulfilled") return;
+      const value = result.value || {};
+      if (Array.isArray(value.repos)) {
+        if (applyProjects(value.repos, "live", true)) {
+          liveReposOk = true;
+          writeReposCache(value.repos);
+        }
+      }
+      if (value.user) {
+        applyUserProfile(value.user);
+        safeSessionSet(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: { user: value.user } }));
+      }
+    });
+    if (force) showToast(liveReposOk ? "已刷新最新项目与数据" : "已展示本地同步快照");
+  } catch {
+    if (!state.repos.length && state.activity) applySnapshotProjects(state.activity);
+    if (force) showToast("已展示本地同步快照");
+  }
+}
+
+export let projectFilterHighlighter = null;
+
+export function renderToolbar() {
+  const toolbar = document.getElementById("works-toolbar");
+  const cats = Array.from(new Set(state.repos.map((r) => r.category)));
+  const show = cats.length >= 2 || state.repos.length >= 3;
+  toolbar.classList.toggle("visible", show);
+  if (!show) return;
+
+  const pillsEl = document.getElementById("filter-pills");
+  const items = [{ id: "all", label: "全部" }, ...cats.map((c) => ({ id: c, label: c }))];
+  if (!items.some((it) => it.id === state.activeCategory)) {
+    state.activeCategory = "all";
+  }
+  const sig = JSON.stringify(items);
+
+  if (pillsEl.dataset.sig !== sig) {
+    pillsEl.dataset.sig = sig;
+    pillsEl.innerHTML = `<span class="liquid-thumb project-filter-pill" id="project-filter-pill" aria-hidden="true"></span>` + items.map((it) => {
+      const active = state.activeCategory === it.id;
+      return `<button type="button" class="pill ${active ? "active" : ""}" data-cat="${escapeHtml(it.id)}" aria-pressed="${active ? "true" : "false"}">${escapeHtml(it.label)}</button>`;
+    }).join("");
+    const pill = pillsEl.querySelector("#project-filter-pill");
+    projectFilterHighlighter = createLiquidHighlighter(pillsEl, pill, ".pill");
+    pillsEl.querySelectorAll("[data-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.cat || "all";
+        if (state.activeCategory === next) return;
+        state.activeCategory = next;
+        state.expanded = false;
+        renderToolbar();
+        renderProjects();
+      });
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (projectFilterHighlighter) projectFilterHighlighter.refresh(true);
+    }));
+    return;
+  }
+
+  pillsEl.querySelectorAll("[data-cat]").forEach((btn) => {
+    const on = btn.dataset.cat === state.activeCategory;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const activeBtn = Array.from(pillsEl.querySelectorAll("[data-cat]")).find((btn) => btn.dataset.cat === state.activeCategory);
+  if (projectFilterHighlighter && activeBtn) {
+    requestAnimationFrame(() => {
+      if (projectFilterHighlighter) projectFilterHighlighter.move(activeBtn, false);
+    });
+  }
+}
+
+export function hexToRgbTriplet(hex) {
+  const h = String(hex || "").replace("#", "");
+  if (h.length === 6) {
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    if (!Number.isNaN(r + g + b)) return `${r}, ${g}, ${b}`;
+  }
+  return "46, 109, 164";
+}
+
+export function renderProjects(animate = true) {
+  const grid = document.getElementById("projects-grid");
+  const filtered = state.repos.filter((r) => state.activeCategory === "all" || r.category === state.activeCategory);
+  const visible = state.expanded ? filtered : filtered.slice(0, COLLAPSE_LIMIT);
+  const soloClass = visible.length === 1 ? "solo" : (visible.length === 2 ? "pair" : "");
+
+  if (!visible.length) {
+    grid.innerHTML = `<div class="card card-sm repo-card solo" style="cursor:default;min-height:110px;padding:24px;justify-content:center;align-items:center;color:var(--text-muted);">暂时没有读到公开项目，点刷新按钮再试一次</div>`;
+    return;
+  }
+
+  const cardsHtml = visible.map((p) => {
+    const starLit = p.stars > 0 ? "star-lit" : "";
+    const primaryUrl = p.url;
+    const updatedExact = formatLocalDateTime(p.updatedAt || p.updated);
+    const createdExact = formatLocalDateTime(p.createdAt);
+    const timeTitle = createdExact ? `创建于 ${createdExact}，更新于 ${updatedExact}` : `更新于 ${updatedExact}`;
+    const langDotColor = readableLangColor(p.language, "#2e6da4");
+    const langRgb = hexToRgbTriplet(langDotColor);
+    const previewUrl = p.preview || REPO_PREVIEWS[p.name] || "";
+    const descText = p.desc || "暂无仓库简介";
+
+    return `
+      <article class="card repo-card ${soloClass}" data-href="${escapeHtml(primaryUrl)}" role="link" tabindex="0" aria-label="${escapeHtml(p.name)}，点击打开 GitHub 仓库">
+        <div class="repo-preview" style="--lang-color:${escapeHtml(langDotColor)};--lang-rgb:${langRgb};">
+          <div class="repo-preview-fallback" aria-hidden="true">
+            <span class="repo-fallback-code">&lt;/&gt;</span>
+            <span class="repo-fallback-meta">
+              <span class="repo-fallback-name">${escapeHtml(p.name)}</span>
+              ${p.language ? `<span class="repo-fallback-lang"><span class="repo-fallback-dot"></span>${escapeHtml(p.language)}</span>` : ""}
+            </span>
+            <span class="repo-fallback-lines"><span></span><span></span><span></span></span>
+          </div>
+          ${previewUrl ? `<img class="repo-preview-img" src="${escapeHtml(previewUrl)}" alt="" loading="lazy" decoding="async" draggable="false" onload="this.classList.add('loaded')" onerror="this.remove()" />` : ""}
+        </div>
+        <div class="repo-body">
+          <div class="project-top">
+            <div class="badge-group">
+              <span class="badge accent">${escapeHtml(p.category)}</span>
+              ${p.language ? `<span class="badge"><span class="badge-dot" style="background:${escapeHtml(langDotColor)};"></span>${escapeHtml(p.language)}</span>` : ""}
+              ${p.license ? `<span class="badge">${escapeHtml(p.license)}</span>` : ""}
+            </div>
+          </div>
+          <h3 class="project-name">${escapeHtml(p.name)}</h3>
+          <p class="project-desc">${escapeHtml(descText)}</p>
+        </div>
+        <div class="repo-bottom">
+          <div class="repo-meta-line num">
+            <span class="stat-item muted" title="${escapeHtml(timeTitle)}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>更新于 ${escapeHtml(updatedExact)}</span>
+            </span>
+            <span class="stat-item muted" title="仓库体积">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.2L12 13l8.7-4.8M12 13v9"/></svg>
+              <span>${formatRepoSize(p.sizeKb)}</span>
+            </span>
+          </div>
+          <div class="repo-footer">
+            <div class="repo-stats num">
+              <span class="stat-item ${starLit}" title="星标数">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>
+                <span>${p.stars}</span>
+              </span>
+              <span class="stat-item" title="分支数">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v2.5c0 2 2 3 6 3s6-1 6-3V8.5M12 14v1.5"/></svg>
+                <span>${p.forks}</span>
+              </span>
+              <span class="stat-item" title="讨论与议题">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 01-12.4 7.5L4 20.5l1.2-4.2A8.5 8.5 0 1121 12z"/></svg>
+                <span>${p.openIssues}</span>
+              </span>
+            </div>
+            <div class="repo-actions">
+              ${p.homepage ? `<a class="repo-demo-btn" href="${escapeHtml(p.homepage)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} 在线演示"><span>在线演示</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : ""}
+              <a class="repo-source-btn" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} GitHub 源码">
+                ${GITHUB_MARK_SOLID_16}
+                <span>源码</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  const toggleHtml = filtered.length > COLLAPSE_LIMIT
+    ? `<div class="expand-wrap"><button id="toggle-expand" class="btn btn-ghost btn-sm" type="button">${state.expanded ? "收起项目列表" : `展开其余 ${filtered.length - COLLAPSE_LIMIT} 个项目`}</button></div>`
+    : "";
+
+  grid.innerHTML = cardsHtml + toggleHtml;
+  bindSpotlight(grid);
+  emitAppEvent("reveals:refresh");
+  measureSections();
+
+  grid.querySelectorAll(".repo-card[data-href]").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      window.open(card.dataset.href, "_blank", "noopener");
+    });
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        window.open(card.dataset.href, "_blank", "noopener");
+      }
+    });
+  });
+
+  const expandBtn = document.getElementById("toggle-expand");
+  if (expandBtn) {
+    expandBtn.addEventListener("click", () => {
+      state.expanded = !state.expanded;
+      renderProjects();
+    });
+  }
+}
+
+export function refreshProjectHighlighter(instant = false) {
+  if (projectFilterHighlighter) projectFilterHighlighter.refresh(instant);
+}

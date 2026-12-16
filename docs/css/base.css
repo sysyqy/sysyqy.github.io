@@ -1,0 +1,277 @@
+/* 顶部签名：开源 Caveat 本地子集（仅 sysyqy + Serve the people） */
+@font-face {
+  font-family: "Caveat";
+  src: url("../fonts/caveat-sig.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 思源宋体本地子集：只保留箴言与六个板块标题用到的字 */
+@font-face {
+  font-family: "Noto Serif SC Subset";
+  src: url("../fonts/serif-cn-subset.woff2") format("woff2");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Newsreader 拉丁子集：英文标题与装饰词 */
+@font-face {
+  font-family: "Newsreader";
+  src: url("../fonts/newsreader-latin-subset.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 主题切换：不支持圆形扩散或处于互斥场景时只走底色过渡 */
+html {
+  background-color: var(--bg);
+  color-scheme: light;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.28s ease;
+}
+
+html[data-theme="dark"] {
+  background-color: var(--bg);
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  padding-bottom: env(safe-area-inset-bottom);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+/* 静态纸感微光底：极淡氛围渐变 + 轻噪点，无动画无交互 */
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 46% at 8% 0%, var(--ambient-blue), transparent 72%),
+    radial-gradient(52% 44% at 92% 2%, var(--ambient-lavender), transparent 74%),
+    radial-gradient(68% 54% at 50% 104%, var(--ambient-peach), transparent 72%);
+}
+
+.ambient-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain-opacity);
+  background-image: url("../assets/paper-grain.png");
+  background-repeat: repeat;
+  background-size: 128px 128px;
+  pointer-events: none;
+}
+
+/* 背景区、顶栏导航、按钮、标签胶囊、统计数据与图表标签、摄影集舞台及控制条禁止误选文字；简介与正文说明保持可复制 */
+.ambient-glow,
+.topbar-wrap,
+.topbar,
+.brand,
+.nav-center,
+.nav-link,
+.icon-btn,
+.btn,
+.pill,
+.chip,
+.badge,
+.section-sub,
+.section-title,
+.card h2,
+.card h3,
+.hero-sig-box,
+.hero-motto,
+.kpi-grid,
+.profile-meta,
+#heatmap-svg,
+#curve-svg,
+.heatmap-foot,
+.heatmap-head-right,
+.heatmap-legend,
+.curve-hint,
+.lang-list,
+.lang-bar,
+.mini-pills,
+.gallery-filters,
+.gallery-stage,
+.gallery-controls,
+.gallery-status,
+.gallery-ctrl,
+.gallery-progress,
+.gallery-thumbs,
+.gallery-thumb,
+.lightbox,
+.to-top,
+#to-top,
+.panel-stat {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* 触控统一：按钮/链接/卡片禁用双击缩放延迟与系统点击高亮 */
+a,
+button,
+[role="button"],
+[role="link"],
+.card,
+.pill,
+.chip,
+.badge,
+.kpi-cell,
+.brand,
+.icon-btn,
+.social-card,
+.repo-card,
+.about-tab,
+.skill-tile,
+.gallery-filter,
+.gallery-thumb,
+.gallery-ctrl,
+.gallery-status,
+.mobile-nav-link,
+.to-top,
+.lightbox-close,
+.lightbox-nav,
+.lightbox-backdrop,
+.lightbox,
+.lightbox-figure,
+.lightbox-caption {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 主容器 */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3) 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.grid > * {
+  min-width: 0;
+}
+
+.section {
+  margin-bottom: var(--space-7);
+  scroll-margin-top: 96px;
+}
+
+@media (max-width: 768px) {
+.section {
+    scroll-margin-top: 130px;
+  }
+
+.page {
+    padding: 26px 18px 0;
+  }
+}
+
+@media (max-width: 640px) {
+.page {
+    padding: var(--space-3) 14px 0;
+  }
+}
+
+/* 差异化进场：只在进入视口前挂初始态，播放完移除类名与内联提示 */
+.reveal-head {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.42s var(--ease-apple), transform 0.46s var(--ease-apple);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-card {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.46s var(--ease-apple), transform 0.52s var(--ease-apple);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-stage {
+  opacity: 0;
+  transform: scale(0.975);
+  transition: opacity 0.46s var(--ease-apple), transform 0.56s var(--ease-apple);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-fade {
+  opacity: 0;
+  transition: opacity 0.44s var(--ease-apple);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-head.is-revealed,
+.reveal-card.is-revealed,
+.reveal-fade.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-stage.is-revealed {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* 系统开启“减弱动效”时由入口脚本挂到 html 上，用更高特异性覆盖动画 */
+html.reduce-motion {
+  scroll-behavior: auto;
+}
+
+html.reduce-motion.reduce-motion.reduce-motion.reduce-motion *,
+html.reduce-motion.reduce-motion.reduce-motion.reduce-motion *::before,
+html.reduce-motion.reduce-motion.reduce-motion.reduce-motion *::after {
+  transition: none;
+  animation: none;
+}
+
+html.reduce-motion.reduce-motion.reduce-motion.reduce-motion .reveal-head,
+html.reduce-motion.reduce-motion.reduce-motion.reduce-motion .reveal-card,
+html.reduce-motion.reduce-motion.reduce-motion.reduce-motion .reveal-stage,
+html.reduce-motion.reduce-motion.reduce-motion.reduce-motion .reveal-fade {
+  opacity: 1;
+  transform: none;
+}

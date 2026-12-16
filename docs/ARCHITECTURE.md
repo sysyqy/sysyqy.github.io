@@ -1,0 +1,77 @@
+# 前端结构与维护说明
+
+这个仓库没有打包器，也不需要安装前端依赖。`docs/` 直接作为 GitHub Pages 的发布目录，页面用原生 HTML、CSS 和 ES Module 运行。本地预览必须通过 HTTP 服务打开（例如 `python -m http.server 8080 -d docs`），直接双击 `index.html` 会因为浏览器的 `file://` 跨源限制读不到 `content.json` 和 `data/activity.json`。
+
+## 目录与职责
+
+### 样式模块 `docs/css/`
+
+`docs/index.html` 按下面顺序引入，全部带同一个 `?v=` 版本戳：
+
+- `tokens.css`：全站唯一的设计变量表。浅色、暖暗夜配色、液态玻璃变量、圆角阶梯 `--radius-*`、动效曲线 `--ease-*`、阴影与组件细部变量都放在这里；`html[data-theme="dark"]` 只在这里改主题色。改动边界：新增或调整颜色、圆角、玻璃、阴影、曲线时改这个文件，不要把色值写进别的 CSS。
+- `base.css`：基础重置、`@font-face`（`../fonts/`）、纸感背景 `.ambient-glow`（平铺 `../assets/paper-grain.png`）、`scrollbar-gutter: stable`、`overflow-x: clip`、`.reveal` 和减弱动效类规则。改动边界：全局排版、字体路径、页面底色、滚动条行为。
+- `topbar.css`：顶栏、桌面与手机导航、滚动进度条、日夜拨钮、View Transitions 圆形扩散、手机回顶按钮。改动边界：导航条位置与材质、主题开关样式；顶栏滚动阈值与类切换在 `js/topbar.js`。
+- `liquid.css`：液态玻璃分段轨道 `.liquid-seg`、透镜 `.liquid-thumb`、按压态 `.is-pressing`、`.is-lens-target` 与落位态 `.is-settling`。改动边界：吸附放大比例、玻璃高光、触控行为（保留 `touch-action: pan-y`）。
+- `sections.css`：板块标题、Hero 名片、活跃动态热力图/趋势/语言/近期动态、近期实况、关于我切换面板、频道头卡、开源项目卡片、页脚。页面主内容卡片不使用实时 `backdrop-filter`，统一走 `--content-card-*`；需要真实毛玻璃的只有顶栏、液态透镜、弹出面板、灯箱和少量悬浮控件。
+- `gallery.css`：摄影集 2D 水平长廊、进度条、缩略图、全部相册拼图瀑布流、全屏灯箱缩放和遮罩进出场。改动边界：照片比例、拼图列数/缝隙、灯箱缩放控件、遮罩透明度与动画。
+
+### 脚本模块 `docs/js/`
+
+入口是 `index.html` 里的 `<script type="module" src="./js/main.js?v=...">`。
+
+- `state.js`：共享常量（GitHub 用户名、缓存键、每页数量、默认内容）、`state` 对象、`lockPageScroll()` / `unlockPageScroll()`（引用计数 + `scrollbar-gutter` 兼容）以及轻量事件总线 `onAppEvent()` / `emitAppEvent()`。改动边界：跨模块共享状态、滚动锁、缓存键；不要把具体 DOM 渲染写进来。
+- `utils.js`：安全存储、分类规则、提交标题清洗（去 `feat:` 等前缀与内部词）、HTML 转义、时间/体积/语言格式化、`prefersReducedMotion()`、`pad2()`、`relativeTime()`、`bindSpotlight()`、`animateNumber()`、`createImagePreloadCache()`（LRU 预加载）。改动边界：纯函数和通用工具。
+- `theme.js`：读取 URL `?theme=` / 本地保存 / 系统偏好，写 `data-theme` 与 `meta theme-color`，协调日夜拨钮与 View Transitions 圆形扩散，处理连点与互斥。改动边界：主题状态与切换动画；颜色值仍来自 `tokens.css`。
+- `topbar.js`：全站唯一的 `window` 滚动监听（`passive: true` + `requestAnimationFrame` 合并）。缓存章节位置、摄影集区间与手机导航坐标，负责顶栏 `.is-scrolled`、导航高亮、滚动进度和回顶按钮；`ResizeObserver` 只在布局变化时重新测量。改动边界：滚动阈值、导航高亮、滚动计算；不要在别处再挂 `scroll` 监听。
+- `liquid.js`：通用液态玻璃分段控制器 `createLiquidHighlighter(container, pill, itemSelector)`，负责轻点直达、按下放大、拖滑预览、移出回弹与单击抑制；测量结果缓存，只在 `layout:changed` 或 `refresh()` 时重算。改它时所有分段条（顶栏、关于我、技能、摄影集、全部相册、开源项目）会一起生效。
+- `activity.js`：读取并合并 `data/activity.json` 快照、公开 GitHub 用户/仓库/事件接口与本地缓存；渲染贡献热力图、近 30 天趋势、语言条、近期开发动态（清洗标题、折叠滑区），维护右侧「近期实况」并响应刷新。改动边界：活动数据、图表、动态列表和折叠状态；不要在这里操作摄影集或主题。
+- `about.js`：「关于我」3 张主卡与 6 项技能的切换、固定高度面板、技能详情与液态高亮器刷新。改动边界：卡片切换、子切换、焦点与键盘导航；切换后由 `emitAppEvent("reveals:refresh")` 通知入场动画。
+- `gallery.js`：摄影集过滤、2D 水平长廊（`translate3d`）、跟手拖拽、横向滚轮判定、空闲轮转、进度条、缩略图条、弱网主图优先与预加载包装。改动边界：长廊结构、手势、过滤、预加载策略。
+- `album.js`：「全部相册」弹窗的打开/关闭过渡、背景 `inert`、分类切换淡出淡入、JS 最短列优先拼图瀑布流、缩略图加载占位与滚动锁。改动边界：相册弹窗排版与动效；照片数据只读，不改 `docs/photos/`。
+- `lightbox.js`：全屏灯箱独立列表、渐进升清（先缩略图后 `2400px` 大图 `decode()`）、双击/滚轮/按钮缩放、拖拽平移、手机捏合与双指/单指手势、关闭释放图片引用。改动边界：灯箱查看与缩放；关闭时必须调用 `unlockPageScroll("lightbox")` 并清空媒体节点。
+- `social-projects.js`：「我的频道」4 张模拟平台头卡（本地头像、品牌色与小红书徽标）与「开源项目」卡片渲染，按分类筛选、本地预览图、无主页回退、GitHub 快照同步。改动边界：频道卡片与仓库卡片；网络数据由 `activity.js` 提供。
+- `main.js`：入口。同步 `html.reduce-motion`、绑定全局快捷键与刷新按钮、按顺序初始化主题/动态折叠/摄影集/相册/灯箱/顶栏、拉取 `content.json` 与 `activity.json`、处理 reveal 观察器和窗口尺寸变化。改动边界：初始化顺序和跨模块绑定；新模块从这里接入。
+
+模块之间有少量运行时互相调用（`gallery.js`、`album.js`、`lightbox.js` 之间，以及 `activity.js` 与 `social-projects.js` 之间）。这些调用都必须发生在初始化和事件回调之后，不要在模块顶层互相读 DOM；跨模块的布局变化统一走 `onAppEvent("layout:changed")`，内容渲染后统一走 `onAppEvent("reveals:refresh")`。
+
+## 设计变量与性能约定
+
+- 颜色、玻璃、阴影、圆角、动效曲线只写在 `tokens.css`。其他 CSS 文件里不写主题色字面量，也不再为暗色模式单独覆盖组件颜色；暗色通过变量切换。深浅色差异较大时在 `tokens.css` 的 `html[data-theme="dark"]` 补同名字段。
+- 禁止用 `!important` 覆盖布局或动效冲突。需要提高优先级时用更具体的上下文选择器或调整声明顺序。
+- 页面滚动期间不调用 `getBoundingClientRect()`、`offsetTop` 等布局读取；区间坐标只在 `measureSections()`、`ResizeObserver`、字体就绪和显式 `refresh()` 时更新。滚动回调只做数字比较和类名/`transform` 写入。
+- 纸感纹理使用静态 `docs/assets/paper-grain.png` 平铺，不要重新引入全屏 SVG `feTurbulence` 滤镜。
+- `backdrop-filter` 只保留在顶栏、液态玻璃滑块、相册/灯箱/弹出层与少量小控件上；内容流的大卡片用半透明底 + 顶部内高光 + 轻阴影（`--content-card-*`）。
+- 不要写 `transition: all`，也不要给常驻元素留静态 `will-change`；只对实际参与动画的 `transform` / `opacity` 做过渡。
+- 液态玻璃、弹窗、灯箱的测量缓存和滚动锁都依赖 `index.html` 中现有的 `id` / `data-*` 钩子。改 DOM 结构时同步检查对应 JS 模块。
+
+## 改完必测的防回退清单
+
+每次改动后至少做下面检查，并在本地 HTTP 服务下用无头浏览器或真机过一遍：
+
+1. 语法检查：`node --check docs/js/*.js`，以及 `python -m py_compile scripts/*.py`。
+2. 顶栏滚动：滚到 `y=200` 只切 `.is-scrolled` 材质，宽、高、左右位置不变；回到顶部恢复；`html` 与 `body` 的 `overflow-x: clip` 生效，页面无横向滚动条。
+3. 弹窗零左偏：桌面 15px 滚动条下打开/关闭「全部相册」与灯箱，`main.getBoundingClientRect().left` 在打开期间与关闭后都不位移（关闭后差值为 `0px`）；导航与主题切换不被滚动锁带偏。
+4. 「关于我」零跳动：桌面与手机分别切换 3 张主卡和 6 项技能，`#gallery` 顶部垂直位移必须为 `0px`。
+5. 摄影集与相册：2D 长廊无重叠、无白边、无原生进度条；相册分类为 46 / 33 / 13 张，桌面 4 列 12px 缝、手机 2 列 8px 缝；每张卡片宽高比与 `content.json` 的 `w/h` 一致；网格只请求 `photos/thumbs/`；切换分类有淡出淡入过渡；关闭后 `aria-hidden="true"` 且 `inert`。
+6. 灯箱：打开先铺缩略图再换 `2400px` 大图，快速连切 5 次不出现空白帧；双击、滚轮、`+ / - / 1:1` 按钮与手机捏合都能缩放，放大后拖拽不越界、手机横向滑动被锁在平移；关闭后媒体节点为空、`img` 引用清空、滚动锁释放。
+7. 弱网与数据：本地快照先渲染，GitHub 接口 403/429 时不弹错并回退缓存；开源项目不请求 `opengraph.githubassets.com`；频道头像与小红书三字标正常；控制台 JS 报错 `0`、同源 404 为 `0`。
+8. 隐私扫描：提交前扫描改动文件，不能出现本机盘符绝对路径、系统用户目录名、私有邮箱、Token 或 `docs/content.json` 之外的个人敏感信息；确认 `docs/photos/` 未被改动，`docs/avatars/` 仍存在。
+
+四套基本视口：`1440×900` 浅色/深色、`390×844` 浅色/深色；每套检查横向溢出 `document.documentElement.scrollWidth - clientWidth === 0`。
+
+## 提交记录与文案约定
+
+- 提交标题用简短自然的中文，直接写做了什么，不带 `feat:`、`fix:`、`chore:` 等前缀。例如：`拆分样式与脚本模块，修复滚动卡顿并重调暗夜视觉`。
+- 不写内部流程用语、排障术语或营销腔套话。提交说明和文档只写改动范围、原因与验证方式。
+- 代码注释保持短句，解释为什么这么做，不复述代码本身。
+- 面向访客的文案（`index.html`、`content.json`、`README.md`、本文件）保持平实，不出现本机路径、账号缓存键、调试开关和未证实的描述。
+
+## 资源与脚本边界
+
+- `docs/content.json`：个人资料、关于我 3 张卡片、4 个频道、6 项技能和摄影集索引（字段说明见文件内的 `_如何修改`）；页面读取失败时由 `state.js` 的 `DEFAULT_CONTENT` 兜底。
+- `docs/data/activity.json`：由 `scripts/update-activity.py` 生成，含贡献热力图、30 天趋势、语言、仓库快照和近期动态。
+- `docs/photos/`：大图与 `photos/thumbs/` 缩略图；页面从 `content.json` 读取 `src`、`w`、`h` 和可选 `exif`，不要在前端脚本里写死照片列表。
+- `docs/avatars/`：频道头像（YouTube、哔哩哔哩、小红书；抖音使用 `assets/avatar.png`，`douyin.webp` 留存备用）。
+- `docs/assets/`：站点图标、头像、项目本地预览图 `previews/` 与静态纸纹 `paper-grain.png`。
+- `docs/fonts/`：Caveat、思源宋体中文子集与 Newsreader 拉丁子集，均为本地 woff2，不请求外部字体。
+- `scripts/import_photos.py`：新照片查重、EXIF 白名单清洗、压缩与索引追加；运行前先 `--dry-run` 预览，脚本不改动原图目录，也不改动未指定的旧索引项。
