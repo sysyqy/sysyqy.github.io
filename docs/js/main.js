@@ -37,6 +37,7 @@ import {
 } from "./gallery.js";
 import { initGalleryWall } from "./album.js";
 import { initLightbox } from "./lightbox.js";
+import { initTimeline, renderTimeline } from "./timeline.js";
 import {
   renderSocial,
   loadGitHub,
@@ -196,6 +197,7 @@ function renderContent() {
   const skills = Array.isArray(c.skills) && c.skills.length > 0 ? c.skills : DEFAULT_CONTENT.skills;
   ensureActiveSkill(skills);
   renderAbout();
+  renderTimeline();
   renderNow();
   renderGallery();
   renderSocial();
@@ -286,6 +288,7 @@ initEventsToggle();
 initGallery();
 initGalleryWall();
 initLightbox();
+initTimeline();
 bindSpotlight(document);
 initTopbar();
 renderContent();

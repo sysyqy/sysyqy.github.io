@@ -132,6 +132,35 @@
   --gallery-wall-item-shadow-dark: inset 0 0 0 1px var(--glass-highlight), 0 1px 2px rgba(0, 0, 0, 0.20);
   --gallery-wall-item-hover-shadow-dark: 0 8px 22px rgba(0, 0, 0, 0.32), inset 0 0 0 1px var(--accent-border);
 
+  /* 来时路时间轴（浅色） */
+  --timeline-line: linear-gradient(180deg, rgba(46, 109, 164, 0.34) 0%, rgba(46, 109, 164, 0.14) 58%, rgba(46, 109, 164, 0) 100%);
+  --timeline-dot-bg: rgba(255, 255, 255, 0.94);
+  --timeline-dot-border: rgba(46, 109, 164, 0.46);
+  --timeline-dot-glow: rgba(46, 109, 164, 0.16);
+  --timeline-year-chip-bg: rgba(46, 109, 164, 0.08);
+  --timeline-year-chip-border: rgba(46, 109, 164, 0.18);
+  --timeline-year-chip-text: var(--accent);
+  --timeline-photo-veil: linear-gradient(180deg, rgba(10, 14, 22, 0) 40%, rgba(10, 14, 22, 0.68) 100%);
+  --timeline-photo-ring: rgba(255, 255, 255, 0.78);
+  --timeline-photo-shadow: 0 8px 20px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
+
+  /* 离线矢量地图相册（浅色） */
+  --map-ocean-a: #eef3f8;
+  --map-ocean-b: #e4ebf3;
+  --map-land: #f8f5ef;
+  --map-land-stroke: rgba(72, 72, 76, 0.16);
+  --map-china: rgba(255, 255, 255, 0.82);
+  --map-china-stroke: rgba(46, 109, 164, 0.42);
+  --map-marker-ring: rgba(46, 109, 164, 0.34);
+  --map-marker-glow: rgba(46, 109, 164, 0.16);
+  --map-control-bg: rgba(255, 255, 255, 0.84);
+  --map-control-border: rgba(255, 255, 255, 0.92);
+  --map-control-shadow: 0 6px 18px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.06);
+  --map-count-bg: #2e6da4;
+  --map-count-text: #ffffff;
+  --map-pin-border: rgba(255, 255, 255, 0.94);
+  --map-pin-shadow: 0 8px 22px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.06);
+
   /* 日夜拨钮插画与组件专用色 */
   --theme-track-border: rgba(15, 23, 42, 0.14);
   --theme-track-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12), 0 1px 0 rgba(255, 255, 255, 0.62);
@@ -181,6 +210,14 @@
   --space-5: 40px;
   --space-6: 48px;
   --space-7: 56px;
+}
+
+/* 浅色入夜（天色系统压暗底图）时，时间轴中线与节点改用柔和月光蓝，避免融进夜空底 */
+html:not([data-theme="dark"])[data-sky-night="1"] {
+  --timeline-line: linear-gradient(180deg, rgba(202, 216, 236, 0.52) 0%, rgba(186, 202, 224, 0.22) 58%, rgba(186, 202, 224, 0) 100%);
+  --timeline-dot-bg: #3d4047;
+  --timeline-dot-border: rgba(214, 224, 238, 0.72);
+  --timeline-dot-glow: rgba(186, 204, 228, 0.18);
 }
 
 html[data-theme="dark"] {
@@ -303,6 +340,35 @@ html[data-theme="dark"] {
   --badge-on-image-bg: rgba(17, 16, 15, 0.62);
   --badge-on-image-bg-hover: rgba(17, 16, 15, 0.78);
   --progress-thumb-bg: rgba(236, 234, 228, 0.62);
+
+  /* 来时路时间轴（暗色） */
+  --timeline-line: linear-gradient(180deg, rgba(120, 167, 216, 0.44) 0%, rgba(120, 167, 216, 0.16) 58%, rgba(120, 167, 216, 0) 100%);
+  --timeline-dot-bg: #262421;
+  --timeline-dot-border: rgba(120, 167, 216, 0.64);
+  --timeline-dot-glow: rgba(120, 167, 216, 0.20);
+  --timeline-year-chip-bg: rgba(120, 167, 216, 0.12);
+  --timeline-year-chip-border: rgba(120, 167, 216, 0.28);
+  --timeline-year-chip-text: var(--accent);
+  --timeline-photo-veil: linear-gradient(180deg, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.72) 100%);
+  --timeline-photo-ring: rgba(236, 234, 228, 0.16);
+  --timeline-photo-shadow: 0 8px 20px rgba(0, 0, 0, 0.36), 0 1px 2px rgba(0, 0, 0, 0.24);
+
+  /* 离线矢量地图相册（暗色） */
+  --map-ocean-a: #1d2228;
+  --map-ocean-b: #171b20;
+  --map-land: #2b2926;
+  --map-land-stroke: rgba(236, 234, 228, 0.12);
+  --map-china: rgba(54, 52, 48, 0.88);
+  --map-china-stroke: rgba(120, 167, 216, 0.48);
+  --map-marker-ring: rgba(120, 167, 216, 0.48);
+  --map-marker-glow: rgba(120, 167, 216, 0.22);
+  --map-control-bg: rgba(42, 40, 37, 0.86);
+  --map-control-border: rgba(236, 234, 228, 0.18);
+  --map-control-shadow: 0 6px 18px rgba(0, 0, 0, 0.36), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --map-count-bg: #78a7d8;
+  --map-count-text: #171615;
+  --map-pin-border: rgba(236, 234, 228, 0.26);
+  --map-pin-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(0, 0, 0, 0.30);
 }
 
 @media (hover: none), (pointer: coarse) {

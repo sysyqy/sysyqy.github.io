@@ -295,7 +295,7 @@ export function renderLightbox() {
   if (idxEl) idxEl.textContent = `${pad2(idx + 1)} / ${pad2(total)}`;
   if (titleEl) titleEl.textContent = item.title || "未命名作品";
   if (metaEl) metaEl.textContent = item.w && item.h ? `${item.w} × ${item.h}` : "";
-  if (locEl) locEl.textContent = item.category || "";
+  if (locEl) locEl.textContent = [item.category, item.takenAt ? String(item.takenAt).replace(/-/g, ".") : "", item.location].filter(Boolean).join(" · ");
   renderLightboxExif(item);
   if (state.lightboxSource === "wall") syncGalleryWallCurrent(idx);
   ["lightbox-prev", "lightbox-next"].forEach((id) => {
@@ -324,7 +324,7 @@ export function openLightbox(index, options = {}) {
   if (resetLightboxGestures) resetLightboxGestures();
   const fromWall = options.source === "wall" && state.galleryWallOpen;
   const items = fromWall
-    ? (Array.isArray(options.list) && options.list.length ? options.list : getGalleryByFilter(state.galleryWallFilter))
+    ? (Array.isArray(options.list) && options.list.length ? options.list : (state.galleryWallItems && state.galleryWallItems.length ? state.galleryWallItems : getGalleryByFilter(state.galleryWallFilter)))
     : (state.galleryList && state.galleryList.length ? state.galleryList : getFilteredGallery());
   if (!items.length) return;
   const safeIndex = Math.max(0, Math.min(items.length - 1, Number(index) || 0));

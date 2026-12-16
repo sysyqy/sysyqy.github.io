@@ -1398,3 +1398,493 @@ html[data-theme="dark"] .gallery-wall-item:hover {
     min-width: 48px;
   }
 }
+
+/* 全部相册新视图：视图切换、年份分段、离线矢量地图相册与地点胶囊 */
+.gallery-wall-filters[hidden],
+.map-album[hidden] {
+  display: none;
+}
+
+.gallery-wall-modes .gallery-filter,
+.gallery-wall-filters .gallery-filter {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.gallery-wall-group {
+  margin-bottom: 24px;
+}
+
+.gallery-wall-group:last-child {
+  margin-bottom: 4px;
+}
+
+.gallery-wall-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 2px 11px;
+}
+
+.gallery-wall-group-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.gallery-wall-group-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.gallery-wall-group-rule {
+  flex: 1;
+  height: 1px;
+  min-width: 24px;
+  background: var(--hairline);
+  align-self: center;
+}
+
+.gallery-wall-empty {
+  padding: 28px 4px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* 苹果照片风格离线矢量地图相册 */
+.map-album {
+  position: relative;
+  margin: 4px 2px 22px;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.18s ease, transform 0.22s var(--ease-apple);
+}
+
+.map-album.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -4px, 0) scale(0.994);
+  pointer-events: none;
+}
+
+.map-album.is-entering {
+  animation: map-album-in 0.26s var(--ease-apple) both;
+}
+
+@keyframes map-album-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.map-album-frame {
+  position: relative;
+  height: 360px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  background: linear-gradient(145deg, var(--map-ocean-a) 0%, var(--map-ocean-b) 100%);
+  box-shadow: var(--content-card-shadow);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+}
+
+.map-album-frame.is-dragging {
+  cursor: grabbing;
+}
+
+.map-album-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-world {
+  fill: var(--map-land);
+  stroke: var(--map-land-stroke);
+  stroke-width: 0.8px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-china {
+  fill: var(--map-china);
+  stroke: var(--map-china-stroke);
+  stroke-width: 0.9px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-album-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.map-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 16px;
+  border: 1.5px solid var(--map-pin-border);
+  background: var(--glass-surface-hover);
+  box-shadow: var(--map-pin-shadow);
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.map-pin:hover {
+  box-shadow: var(--map-pin-shadow), 0 0 0 3px var(--map-marker-glow);
+}
+
+.map-pin:active {
+  filter: brightness(0.96);
+}
+
+.map-pin.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--map-pin-shadow);
+}
+
+.map-pin:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.map-pin-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 95% at 28% 18%, var(--gallery-placeholder-glow), transparent 62%),
+    linear-gradient(145deg, var(--gallery-placeholder-a) 0%, var(--gallery-placeholder-b) 100%);
+}
+
+.map-pin-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  transition: transform 0.34s var(--ease-apple);
+}
+
+.map-pin:hover .map-pin-thumb img {
+  transform: scale(1.06);
+}
+
+.map-pin-count {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--map-count-bg);
+  color: var(--map-count-text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+.map-album-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.map-control {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1px solid var(--map-control-border);
+  background: var(--map-control-bg);
+  box-shadow: var(--map-control-shadow);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform 0.22s var(--ease-bounce), background-color 0.2s ease;
+}
+
+.map-control:hover {
+  background: var(--glass-surface-hover);
+}
+
+.map-control:active {
+  transform: scale(0.94);
+}
+
+.map-control:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.map-control-reset {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.map-album-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-track);
+  border: 1px solid var(--glass-track-border);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.map-album-frame.is-map-failed::after {
+  content: "地图数据暂时无法读取";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  background: var(--map-ocean-a);
+  z-index: 4;
+}
+
+.map-album-places {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-track);
+  border: 1px solid var(--glass-track-border);
+  box-shadow: var(--glass-track-shadow);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  isolation: isolate;
+}
+
+.map-album-places::-webkit-scrollbar {
+  display: none;
+}
+
+.map-place-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px 0 12px;
+  font-size: 12px;
+}
+
+.map-place-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.map-place-pill.active .map-place-count {
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .gallery-wall-modes .gallery-filter,
+  .gallery-wall-filters .gallery-filter {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .gallery-wall-modes {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .gallery-wall-modes::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-wall-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 8px;
+    column-gap: 8px;
+    justify-content: initial;
+  }
+
+  .gallery-wall-modes {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .gallery-wall-close {
+    grid-column: 2;
+    grid-row: 1;
+    width: 44px;
+    height: 44px;
+  }
+
+  .gallery-wall-filters {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .gallery-wall-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-wall-group {
+    margin-bottom: 18px;
+  }
+
+  .gallery-wall-group-title {
+    font-size: 18px;
+  }
+
+  .map-album {
+    margin: 2px 0 16px;
+  }
+
+  .map-album-frame {
+    height: 300px;
+    border-radius: var(--radius-md);
+  }
+
+  .map-album-hint {
+    display: none;
+  }
+
+  .map-album-places {
+    margin-top: 10px;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .map-place-pill {
+    height: 44px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+
+  .map-control {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .gallery-wall-backdrop {
+    background: var(--bg);
+  }
+
+  .map-control,
+  .map-album-hint {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .map-pin:hover {
+    box-shadow: var(--map-pin-shadow);
+  }
+
+  .map-pin:hover .map-pin-thumb img {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-album,
+  .map-pin,
+  .map-control,
+  .map-pin-thumb img {
+    transition: none;
+  }
+
+  .map-album.is-entering {
+    animation: none;
+  }
+}
+
+html.reduce-motion .map-album.is-entering {
+  animation: none;
+}
+
+html.reduce-motion .map-album,
+html.reduce-motion .map-pin,
+html.reduce-motion .map-control {
+  transition: none;
+}

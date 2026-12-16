@@ -25,14 +25,15 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217h" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217h" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217h" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217h" />
-  <link rel="stylesheet" href="./css/sections.css?v=20261217h" />
-  <link rel="stylesheet" href="./css/gallery.css?v=20261217h" />
-  <link rel="stylesheet" href="./css/sky.css?v=20261217h" />
-  <script type="module" src="./js/main.js?v=20261217h"></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217j" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217j" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217j" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217j" />
+  <link rel="stylesheet" href="./css/sections.css?v=20261217j" />
+  <link rel="stylesheet" href="./css/gallery.css?v=20261217j" />
+  <link rel="stylesheet" href="./css/timeline.css?v=20261217j" />
+  <link rel="stylesheet" href="./css/sky.css?v=20261217j" />
+  <script type="module" src="./js/main.js?v=20261217j"></script>
 </head>
 <body>
   <div id="sky-layer" class="sky-layer" aria-hidden="true">
@@ -67,6 +68,7 @@
         <a class="nav-link active" href="#home">首页</a>
         <a class="nav-link" href="#activity">动态</a>
         <a class="nav-link" href="#about">关于</a>
+        <a class="nav-link" href="#timeline">来时路</a>
         <a class="nav-link" href="#gallery">摄影</a>
         <a class="nav-link" href="#social">频道</a>
         <a class="nav-link" href="#projects">项目</a>
@@ -137,6 +139,7 @@
       <a class="mobile-nav-link active" href="#home">首页</a>
       <a class="mobile-nav-link" href="#activity">动态</a>
       <a class="mobile-nav-link" href="#about">关于</a>
+      <a class="mobile-nav-link" href="#timeline">来时路</a>
       <a class="mobile-nav-link" href="#gallery">摄影</a>
       <a class="mobile-nav-link" href="#social">频道</a>
       <a class="mobile-nav-link" href="#projects">项目</a>
@@ -326,6 +329,18 @@
         <div id="about-cards" class="about-shell" aria-live="polite"></div>
       </section>
 
+      <!-- 来时路：个人时间轴（手动里程碑 + 年度照片节点） -->
+      <section id="timeline" class="section timeline-section" aria-label="来时路">
+        <div class="section-head">
+          <div class="section-heading">
+            <span class="section-eyebrow">TIMELINE</span>
+            <h2 class="section-title">来时路</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div id="timeline-track" class="timeline-track" role="list" aria-live="polite"></div>
+      </section>
+
       <!-- 摄影集：纯 2D 原比例水平长廊 + 液态玻璃控制条 + 进度滑轨 + 胶片缩略图 -->
       <section id="gallery" class="section" aria-label="摄影集">
         <div class="section-head gallery-head">
@@ -431,13 +446,27 @@
           </div>
         </div>
         <div class="gallery-wall-tools">
-          <div class="gallery-filters gallery-wall-filters" id="gallery-wall-filters" role="tablist" aria-label="相册墙分类切换"></div>
+          <div class="gallery-filters gallery-wall-modes" id="gallery-wall-modes" role="tablist" aria-label="相册墙视图切换"></div>
+          <div class="gallery-filters gallery-wall-filters" id="gallery-wall-filters" role="tablist" aria-label="相册墙分类切换" hidden></div>
           <button type="button" class="gallery-wall-close" id="gallery-wall-close" aria-label="关闭全部相册" title="关闭（Esc）">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
       </div>
       <div class="gallery-wall-scroll" id="gallery-wall-scroll" tabindex="-1">
+        <div id="gallery-map-panel" class="map-album" hidden aria-hidden="true">
+          <div class="map-album-frame" id="map-album-frame">
+            <svg id="map-album-svg" class="map-album-svg" aria-hidden="true"></svg>
+            <div id="map-album-pins" class="map-album-pins"></div>
+            <div class="map-album-controls" role="group" aria-label="地图缩放与平移">
+              <button type="button" class="map-control" id="map-zoom-in" aria-label="放大地图" title="放大">+</button>
+              <button type="button" class="map-control" id="map-zoom-out" aria-label="缩小地图" title="缩小">−</button>
+              <button type="button" class="map-control map-control-reset" id="map-reset" aria-label="重置地图视图" title="回到全部地点">全图</button>
+            </div>
+            <span class="map-album-hint" id="map-album-hint">滚轮缩放 · 拖拽平移 · 点击图钉筛选地点</span>
+          </div>
+          <div class="map-album-places" id="map-album-places" role="tablist" aria-label="地点筛选"></div>
+        </div>
         <div class="gallery-wall-grid" id="gallery-wall-grid"></div>
       </div>
     </div>

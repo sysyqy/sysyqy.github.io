@@ -562,6 +562,17 @@ html[data-theme="dark"] .theme-orb-moon {
 .topbar-wrap {
     padding: 10px 14px 8px;
   }
+
+.mobile-nav-link {
+    padding: 7px 9px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 400px) {
+.mobile-nav-link {
+    padding: 7px 8px;
+  }
 }
 
 @keyframes theme-vt-reveal {

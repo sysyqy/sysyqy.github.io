@@ -7,10 +7,10 @@
   font-display: swap;
 }
 
-/* 思源宋体本地子集：只保留箴言与六个板块标题用到的字 */
+/* 思源宋体本地子集：只保留箴言与各板块标题用到的字 */
 @font-face {
   font-family: "Noto Serif SC Subset";
-  src: url("../fonts/serif-cn-subset.woff2") format("woff2");
+  src: url("../fonts/serif-cn-subset.woff2?v=20261217j") format("woff2");
   font-weight: 500 600;
   font-style: normal;
   font-display: swap;

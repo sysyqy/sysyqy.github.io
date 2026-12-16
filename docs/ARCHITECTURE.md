@@ -15,7 +15,8 @@
 - `topbar.css`：顶栏、桌面与手机导航、滚动进度条、日夜拨钮、View Transitions 圆形扩散、手机回顶按钮。改动边界：导航条位置与材质、主题开关样式；顶栏滚动阈值与类切换在 `js/topbar.js`。
 - `liquid.css`：液态玻璃分段轨道 `.liquid-seg`、透镜 `.liquid-thumb`、按压态 `.is-pressing`、`.is-lens-target` 与落位态 `.is-settling`。改动边界：吸附放大比例、玻璃高光、触控行为（保留 `touch-action: pan-y`）。
 - `sections.css`：板块标题、Hero 名片、活跃动态热力图/趋势/语言/近期动态、近期实况、关于我切换面板、频道头卡、开源项目卡片、页脚。页面主内容卡片不使用实时 `backdrop-filter`，统一走 `--content-card-*`；需要真实毛玻璃的只有顶栏、液态透镜、弹出面板、灯箱和少量悬浮控件。
-- `gallery.css`：摄影集 2D 水平长廊、进度条、缩略图、全部相册拼图瀑布流、全屏灯箱缩放和遮罩进出场。改动边界：照片比例、拼图列数/缝隙、灯箱缩放控件、遮罩透明度与动画。
+- `gallery.css`：摄影集 2D 水平长廊、进度条、缩略图、全部相册拼图瀑布流（按时间年份分段 / 按分类 / 地图相册切换）、苹果照片风格离线矢量地图与图钉/地点胶囊、全屏灯箱缩放和遮罩进出场。改动边界：照片比例、拼图列数/缝隙、地图面板与地点胶囊、灯箱缩放控件、遮罩透明度与动画。
+- `timeline.css`：「来时路」纵向错落时间轴、中线与节点微光、年度照片小卡网格与移动端单侧布局；进场动画与 `prefers-reduced-motion` 兜底。改动边界：时间轴版式、照片小卡与进场节奏。
 
 ### 脚本模块 `docs/js/`
 
@@ -29,10 +30,12 @@
 - `activity.js`：读取并合并 `data/activity.json` 快照、公开 GitHub 用户/仓库/事件接口与本地缓存；贡献日期统一按 UTC+8 聚合；渲染贡献热力图、近 30 天趋势、语言条、近期开发动态（清洗标题、折叠滑区），维护右侧「近期实况」并响应刷新。所有 GitHub 请求带 `AbortController` 与递增序号防旧响应回写，DOM 访问做空值保护。改动边界：活动数据、图表、动态列表和折叠状态；不要在这里操作摄影集或主题。
 - `about.js`：「关于我」3 张主卡与 6 项技能的切换、固定高度面板、技能详情、关联项目胶囊与液态高亮器刷新；6 项技能片支持方向键与 Home/End 导航，点击关联项目胶囊会滚动到对应开源项目卡片并触发柔和呼吸高亮。改动边界：卡片切换、子切换、焦点与键盘导航；切换后由 `emitAppEvent("reveals:refresh")` 通知入场动画。
 - `gallery.js`：摄影集过滤、2D 水平长廊（`translate3d` 与首尾克隆卡回绕）、指针捕获跟手拖拽、横向滚轮判定（仅在指针位于舞台内且横向分量明显时接管）、空闲轮转、进度条、缩略图条、弱网主图优先与预加载包装；`prefers-reduced-motion` 变化时暂停或恢复自动轮转。改动边界：长廊结构、手势、过滤、预加载策略。
-- `album.js`：「全部相册」弹窗的打开/关闭过渡、背景 `inert`、分类切换淡出淡入、JS 最短列优先拼图瀑布流、缩略图加载占位与滚动锁。改动边界：相册弹窗排版与动效；照片数据只读，不改 `docs/photos/`。
+- `album.js`：「全部相册」弹窗的打开/关闭过渡、背景 `inert`、按时间倒序年份分段（2026 / 2025 / 2024 / 更早）、按分类筛选、地图相册视图切换、JS 最短列优先拼图瀑布流、缩略图加载占位与滚动锁；同时提供 `openGalleryFromTimeline(src)` 供「来时路」点击照片直达相册并打开灯箱。改动边界：相册弹窗排版与视图切换；照片数据只读，不改 `docs/photos/`。
+- `timeline.js`：「来时路」板块渲染，读取 `content.json` 的 `timeline.nodes`，区分手动里程碑（`date/title/text`）与脚本自动重建的年度照片节点（`autoYear/count/photos`）；点击年度小卡调用 `openGalleryFromTimeline()` 打开全部相册并定位对应照片。改动边界：时间轴 DOM 渲染与点击跳转；不写死年份或经历文案。
+- `map-album.js`：苹果照片风格离线矢量地图相册。只请求本地 `docs/data/map-geo.json`（世界陆地 + 中国省级轮廓），用 Web Mercator 投影在 SVG 内绘制并支持滚轮缩放、指针拖拽平移、`+ / − / 全图` 44px 按钮与可打断缓动；按视口距离聚合并渲染带缩略图与照片数角标的圆角图钉，同时生成地点快捷筛选胶囊；零外网瓦片请求。改动边界：地图投影、相机、聚合与地点交互。
 - `lightbox.js`：全屏灯箱独立列表、渐进升清（先缩略图后 `2400px` 大图 `decode()`）、双击/滚轮/按钮缩放、拖拽平移、手机捏合与双指/单指手势、关闭释放图片引用。改动边界：灯箱查看与缩放；关闭时必须调用 `unlockPageScroll("lightbox")` 并清空媒体节点。
 - `social-projects.js`：「我的频道」4 张模拟平台头卡（本地头像、品牌色与小红书徽标）与「开源项目」卡片渲染，按分类筛选、本地预览图、无主页回退、GitHub 快照同步。改动边界：频道卡片与仓库卡片；网络数据由 `activity.js` 提供。
-- `main.js`：入口。同步 `html.reduce-motion`、绑定全局快捷键与刷新按钮（在途锁与最短旋转反馈）、按顺序初始化主题/动态折叠/摄影集/相册/灯箱/顶栏、拉取 `content.json` 与 `activity.json`、首屏只吃本地缓存与快照、处理 reveal 观察器和窗口尺寸变化，并在安全来源下注册 `sw.js`。改动边界：初始化顺序和跨模块绑定；新模块从这里接入。
+- `main.js`：入口。同步 `html.reduce-motion`、绑定全局快捷键与刷新按钮（在途锁与最短旋转反馈）、按顺序初始化主题/动态折叠/摄影集/相册/时间轴/灯箱/顶栏、拉取 `content.json` 与 `activity.json`、首屏只吃本地缓存与快照、处理 reveal 观察器和窗口尺寸变化，并在安全来源下注册 `sw.js`。改动边界：初始化顺序和跨模块绑定；新模块从这里接入。
 - `sw.js`：轻量 Service Worker。HTML/CSS/JS/JSON 走网络优先（断网回退缓存，不卡版本更新）；`photos/thumbs/` 缩略图与本地字体走缓存优先并设容量上限；其余照片走有上限的缓存优先。升级缓存名即可让旧缓存自然淘汰。改动边界：缓存分层、容量上限与离线回退。
 
 模块之间有少量运行时互相调用（`gallery.js`、`album.js`、`lightbox.js` 之间，以及 `activity.js` 与 `social-projects.js` 之间）。这些调用都必须发生在初始化和事件回调之后，不要在模块顶层互相读 DOM；跨模块的布局变化统一走 `onAppEvent("layout:changed")`，内容渲染后统一走 `onAppEvent("reveals:refresh")`。
@@ -52,13 +55,14 @@
 每次改动后至少做下面检查，并在本地 HTTP 服务下用无头浏览器或真机过一遍：
 
 1. 语法检查：`node --check docs/js/*.js`，以及 `python -m py_compile scripts/*.py`。
-2. 顶栏滚动：滚到 `y=200` 只切 `.is-scrolled` 材质，宽、高、左右位置不变；回到顶部恢复；`html` 与 `body` 的 `overflow-x: clip` 生效，页面无横向滚动条。
+2. 顶栏滚动：1440×900 下顶部舒展宽约 `1320px`；滚到 `y=200` 切 `.is-scrolled` 并真实向内收缩约 `200px`（到 `1120px`），`height` 与 `top` 差值保持 `0px`，回到 `y<=20` 平滑展开还原；`html` 与 `body` 的 `overflow-x: clip` 生效，页面无横向滚动条。
 3. 弹窗零左偏：桌面 15px 滚动条下打开/关闭「全部相册」与灯箱，`main.getBoundingClientRect().left` 在打开期间与关闭后都不位移（关闭后差值为 `0px`）；导航与主题切换不被滚动锁带偏。
 4. 「关于我」零跳动：桌面与手机分别切换 3 张主卡和 6 项技能，`#gallery` 顶部垂直位移必须为 `0px`。
-5. 摄影集与相册：2D 长廊无重叠、无白边、无原生进度条；相册分类为 46 / 33 / 13 张，桌面 4 列 12px 缝、手机 2 列 8px 缝；每张卡片宽高比与 `content.json` 的 `w/h` 一致；网格只请求 `photos/thumbs/`；切换分类有淡出淡入过渡；关闭后 `aria-hidden="true"` 且 `inert`。
+5. 摄影集与相册：2D 长廊无重叠、无白边、无原生进度条；全部相册总数与 `content.json` 实时一致（当前 189 张：鸟类摄影 33、风光人文 156），默认按拍摄时间倒序分 `2026 / 2025 / 2024 / 更早` 年份段，桌面 4 列 12px 缝、手机 2 列 8px 缝；每张卡片宽高比与 `content.json` 的 `w/h` 一致；网格只请求 `photos/thumbs/`；时间/分类/地图视图与地点筛选切换有平滑过渡；地图视图零外网请求，图钉与地点胶囊可筛选并进灯箱；关闭后 `aria-hidden="true"` 且 `inert`。
+5.1 来时路与隐私：`#timeline` 渲染 `2008.08.12` 起点、`2023` 节点与 2024–2026 年度照片节点；点击年度照片打开全部相册并定位当前项、打开灯箱，关闭灯箱与相册后页面水平偏移 `0px`、滚动位置还原。`docs/photos/Photography/iCloud 照片/`、`docs/photos/Photography/raw/`、`local_photo_dedup/` 已在 `.gitignore` 锁定，提交前确认 `git status` 不含原图与本地台账。
 6. 灯箱：打开先铺缩略图再换 `2400px` 大图，快速连切 5 次不出现空白帧；双击、滚轮、`+ / - / 1:1` 按钮与手机捏合都能缩放，放大后拖拽不越界、手机横向滑动被锁在平移；关闭后媒体节点为空、`img` 引用清空、滚动锁释放。
 7. 弱网与数据：本地快照先渲染，GitHub 接口 403/429 时不弹错并回退缓存；开源项目不请求 `opengraph.githubassets.com`；频道头像与小红书三字标正常；控制台 JS 报错 `0`、同源 404 为 `0`。
-8. 隐私扫描：提交前扫描改动文件，不能出现本机盘符绝对路径、系统用户目录名、私有邮箱、Token 或 `docs/content.json` 之外的个人敏感信息；确认 `docs/photos/` 未被改动，`docs/avatars/` 仍存在。
+8. 隐私扫描：提交前扫描改动文件，不能出现本机盘符绝对路径、系统用户目录名、私有邮箱、Token 或 `docs/content.json` 之外的个人敏感信息；确认新交付的 `docs/photos/`、`docs/photos/thumbs/` 成品 WebP 已 100% 剔除 EXIF/GPS 元数据，`docs/content.json` 只保留城市/区县/公开景点中心坐标；原始 `iCloud 照片` 目录与 `local_photo_dedup/` 未进 git；`docs/avatars/` 仍存在。
 
 四套基本视口：`1440×900` 浅色/深色、`390×844` 浅色/深色；每套检查横向溢出 `document.documentElement.scrollWidth - clientWidth === 0`。
 
@@ -71,10 +75,11 @@
 
 ## 资源与脚本边界
 
-- `docs/content.json`：个人资料、关于我 3 张卡片、4 个频道、6 项技能和摄影集索引（字段说明见文件内的 `_如何修改`）；页面读取失败时由 `state.js` 的 `DEFAULT_CONTENT` 兜底。
+- `docs/content.json`：个人资料、关于我 3 张卡片、4 个频道、6 项技能、摄影集索引与 `timeline` 时间轴节点（字段说明见文件内的 `_如何修改`）；页面读取失败时由 `state.js` 的 `DEFAULT_CONTENT` 兜底。`timeline.nodes` 手动文字节点直接追加 `{"date":"2022","title":"标题","text":"一句事实描述"}`；带 `autoYear` 的年度照片节点由导入脚本按实际导入年份自动重建，不要手改 `photos` 数组。
+- `docs/data/map-geo.json`：离线地图相册使用的极简世界陆地与中国省级轮廓矢量（约 47KB，零外网瓦片依赖）。
 - `docs/data/activity.json`：由 `scripts/update-activity.py` 生成，含贡献热力图、30 天趋势、语言、仓库快照和近期动态；贡献按东八区（Asia/Shanghai）日期聚合，公开贡献图不包含私有仓提交。
-- `docs/photos/`：大图与 `photos/thumbs/` 缩略图；页面从 `content.json` 读取 `src`、`w`、`h` 和可选 `exif`，不要在前端脚本里写死照片列表。
+- `docs/photos/`：大图与 `photos/thumbs/` 缩略图；页面从 `content.json` 读取 `src`、`w`、`h` 和可选 `takenAt`、`year`、`location`、`coords`、`exif`，不要在前端脚本里写死照片列表。
 - `docs/avatars/`：频道头像（YouTube、哔哩哔哩、小红书、抖音 `avatars/douyin.webp`，页面带版本参数，替换同名文件后同步更新 `?v=` 即可生效）。
 - `docs/assets/`：站点图标、头像、项目本地预览图 `previews/` 与静态纸纹 `paper-grain.png`。
 - `docs/fonts/`：Caveat、思源宋体中文子集与 Newsreader 拉丁子集，均为本地 woff2，不请求外部字体。
-- `scripts/import_photos.py`：新照片查重、EXIF 白名单清洗、压缩与索引追加；运行前先 `--dry-run` 预览，脚本不改动原图目录，也不改动未指定的旧索引项。
+- `scripts/import_photos.py`：新照片查重、EXIF 白名单清洗、压缩与索引追加。以后追加照片只需把静态照片（JPG/JPEG/PNG/HEIC/HEIF/WebP，实况视频 `.mov/.mp4` 自动跳过）放进 `docs/photos/Photography/iCloud 照片/`，先 `python scripts/import_photos.py --dry-run` 预览，再正式运行 `python scripts/import_photos.py`；脚本按原始文件名（不区分大小写、兼容扩展名变化）、SHA-256、dHash 三重防重，命中即跳过；读取拍摄时间与原始 GPS 后仅把位置模糊为城市/区县/公开景点名称与中心坐标写入 `content.json`，随后 100% 清除导出 WebP 的 EXIF/GPS。本地台账在 `local_photo_dedup/PHOTO_DEDUP_LOG.md`（配 `dedup_index.json`，已 gitignore，仅本机留存原始文件名与指纹），脱敏指纹映射同步写入 `scripts/photo_hashes.json` 供下次比对；`timeline` 年度照片节点自动按实际年份重建。
