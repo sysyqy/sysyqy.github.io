@@ -2,12 +2,16 @@ const GITHUB_USER = "sysyqy";
 const EXCLUDE_REPOS = new Set(["sysyqy", "sysyqy.github.io"]);
 const CACHE_KEY = "sysyqy-gh-v9";
 const EVENTS_CACHE_KEY = "sysyqy-events-v3";
+const REPOS_CACHE_KEY = "sysyqy-repos-v1";
 const CACHE_TTL_MS = 60 * 1000;
+const REPOS_CACHE_TTL_MS = 5 * 60 * 1000;
 const EVENTS_CACHE_TTL_MS = 5 * 60 * 1000;
+const FEATURED_REPOS = ["afterglow"];
 let liveApiBlocked = false;
 const COLLAPSE_LIMIT = 4;
 const EVENTS_LIMIT = 6;
 const GITHUB_EVENTS_API = `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=20`;
+const GITHUB_REPOS_API = `https://api.github.com/users/${GITHUB_USER}/repos?type=owner&sort=updated&per_page=100`;
 
 /* 隐私模式 / 内置浏览器下 storage 可能直接抛错，统一安全读写 */
 function safeStorageGet(key) {
@@ -159,7 +163,7 @@ const DEFAULT_CONTENT = {
       name: "YouTube",
       handle: "sysyqy",
       url: "https://www.youtube.com/@sysyqy",
-      desc: "把折腾过程拍成视频：AI 工作流、效率工具和上手演示。",
+      desc: "把折腾过程拍成视频，聊 AI 工作流和效率工具",
       tags: ["视频教程", "AI 工作流", "上手演示"]
     },
     {
@@ -167,7 +171,7 @@ const DEFAULT_CONTENT = {
       name: "哔哩哔哩",
       handle: "sysyqy",
       url: "https://space.bilibili.com/1076254026",
-      desc: "更完整的实机演示与踩坑复盘，适合慢慢看。",
+      desc: "更完整的实机演示和踩坑记录，适合慢慢看",
       tags: ["实机演示", "踩坑复盘", "效率工具"]
     },
     {
@@ -175,7 +179,7 @@ const DEFAULT_CONTENT = {
       name: "小红书",
       handle: "sysyqy",
       url: "https://www.xiaohongshu.com/user/profile/66c89f7d000000001d0213a7",
-      desc: "图文笔记与日常灵感，记录折腾过程里的小发现。",
+      desc: "图文笔记和日常灵感，随手记录折腾里的小发现",
       tags: ["图文笔记", "效率心得", "日常灵感"]
     },
     {
@@ -183,7 +187,7 @@ const DEFAULT_CONTENT = {
       name: "抖音",
       handle: "sysyqy",
       url: "https://www.douyin.com/user/MS4wLjABAAAAOtWEwr5aElwF272-b5SJ_Mq2UyH5fte8-qaBERSwgA1rcu7qg7MSJba2QMf7UOw6",
-      desc: "短平快的工具技巧和生活碎片。",
+      desc: "短平快的工具技巧和生活碎片",
       tags: ["短视频", "工具技巧", "生活记录"]
     }
   ],
@@ -204,6 +208,7 @@ const state = {
   content: DEFAULT_CONTENT,
   activity: null,
   repos: [],
+  projectsSource: "",
   activeCategory: "all",
   activeSkillId: "python",
   expanded: false,
@@ -502,6 +507,8 @@ let galleryWheelAcc = 0;
 let galleryWheelLockUntil = 0;
 let galleryWheelResetTimer = null;
 const galleryPreloadCache = new Map();
+const GALLERY_WINDOW_RADIUS = 3;
+let lightboxLoadToken = 0;
 
 function getGalleryList() {
   const c = state.content || DEFAULT_CONTENT;
@@ -518,6 +525,13 @@ function getGalleryRawRatio(item) {
   const w = Number(item && item.w) || 0;
   const h = Number(item && item.h) || 0;
   return w > 0 && h > 0 ? w / h : 4 / 3;
+}
+
+function getGalleryThumbSrc(item) {
+  const src = String(item && item.src || "").trim();
+  if (!src) return "";
+  if (/^(?:\.\/)?photos\/thumbs\//.test(src)) return src.replace(/^\.\//, "");
+  return src.replace(/^(?:\.\/)?photos\//, "photos/thumbs/");
 }
 
 function pad2(n) {
@@ -582,12 +596,59 @@ function renderGalleryThumbs(items) {
   trackEl.scrollLeft = 0;
   trackEl.innerHTML = items.map((item, idx) => {
     const title = item.title || "未命名作品";
+    const thumbSrc = getGalleryThumbSrc(item) || String(item.src || "").trim();
     return `
       <button type="button" class="gallery-thumb" data-index="${idx}" role="option" aria-selected="false" aria-label="查看第 ${idx + 1} 张：${escapeHtml(title)}">
-        <img src="${escapeHtml(String(item.src || "").trim())}" alt="" draggable="false" loading="lazy" decoding="async" />
+        <img src="${escapeHtml(thumbSrc)}" alt="" draggable="false" loading="lazy" decoding="async" />
       </button>
     `;
   }).join("");
+}
+
+function createGalleryShot(items, idx) {
+  const item = items[idx] || {};
+  const rawAr = getGalleryRawRatio(item);
+  const title = item.title || "未命名作品";
+  const thumbSrc = getGalleryThumbSrc(item) || String(item.src || "").trim();
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "gallery-shot";
+  el.dataset.index = String(idx);
+  el.style.setProperty("--raw-ar", rawAr.toFixed(4));
+  el.setAttribute("aria-label", `查看作品：${title}`);
+  const img = document.createElement("img");
+  img.src = thumbSrc;
+  img.alt = title;
+  img.draggable = false;
+  img.loading = "eager";
+  img.decoding = "async";
+  img.setAttribute("draggable", "false");
+  el.appendChild(img);
+  return el;
+}
+
+/* 虚拟窗口：舞台 DOM 只挂载当前索引前后各 3 张（最多 7 个节点），避免几十张 3D 卡片重绘 */
+function mountGalleryWindow(items, cur) {
+  const track = document.getElementById("gallery-track");
+  if (!track) return;
+  const n = items.length;
+  if (!n) {
+    track.innerHTML = "";
+    return;
+  }
+  const desired = new Map();
+  for (let delta = -GALLERY_WINDOW_RADIUS; delta <= GALLERY_WINDOW_RADIUS; delta += 1) {
+    const idx = ((cur + delta) % n + n) % n;
+    if (!desired.has(idx)) desired.set(idx, delta);
+  }
+  Array.from(track.querySelectorAll(".gallery-shot")).forEach((el) => {
+    const idx = Number(el.dataset.index);
+    if (!desired.has(idx)) el.remove();
+  });
+  desired.forEach((_delta, idx) => {
+    if (track.querySelector(`.gallery-shot[data-index="${idx}"]`)) return;
+    track.appendChild(createGalleryShot(items, idx));
+  });
 }
 
 function buildGalleryStage(animateSwap = false) {
@@ -599,15 +660,8 @@ function buildGalleryStage(animateSwap = false) {
   if (state.galleryIndex >= items.length) state.galleryIndex = 0;
   if (state.galleryIndex < 0) state.galleryIndex = Math.max(0, items.length - 1);
   track.classList.remove("is-swapping");
-  track.innerHTML = items.map((item, idx) => {
-    const rawAr = getGalleryRawRatio(item);
-    const title = item.title || "未命名作品";
-    return `
-      <button type="button" class="gallery-shot" data-index="${idx}" style="--raw-ar: ${rawAr.toFixed(4)};" aria-label="查看作品：${escapeHtml(title)}">
-        <img src="${escapeHtml(String(item.src || "").trim())}" alt="${escapeHtml(title)}" draggable="false" loading="lazy" decoding="async" />
-      </button>
-    `;
-  }).join("");
+  track.innerHTML = "";
+  mountGalleryWindow(items, state.galleryIndex);
   renderGalleryThumbs(items);
   if (stage) {
     stage.classList.remove("is-dragging");
@@ -639,7 +693,7 @@ function preloadGalleryNeighbors() {
   const cur = state.galleryIndex;
   [0, 1, -1, 2, -2, 3, -3].forEach((delta) => {
     const it = items[((cur + delta) % n + n) % n];
-    if (it) preloadGalleryImage(it.src);
+    if (it) preloadGalleryImage(getGalleryThumbSrc(it) || it.src);
   });
 }
 
@@ -671,7 +725,11 @@ function scrollActiveThumbIntoView() {
   if (!trackEl) return;
   const active = trackEl.querySelector(".gallery-thumb.active");
   if (!active) return;
-  const target = active.offsetLeft - (trackEl.clientWidth - active.offsetWidth) / 2;
+  const trackRect = trackEl.getBoundingClientRect();
+  const activeRect = active.getBoundingClientRect();
+  const scale = trackEl.offsetWidth ? trackRect.width / trackEl.offsetWidth : 1;
+  const delta = (activeRect.left + activeRect.width / 2 - (trackRect.left + trackRect.width / 2)) / (scale || 1);
+  const target = trackEl.scrollLeft + delta;
   trackEl.scrollTo({ left: Math.max(0, target), behavior: reducedMotion ? "auto" : "smooth" });
 }
 
@@ -726,6 +784,7 @@ function updateGalleryStage() {
   }
   state.galleryIndex = ((state.galleryIndex % n) + n) % n;
   const cur = state.galleryIndex;
+  mountGalleryWindow(items, cur);
   track.querySelectorAll(".gallery-shot").forEach((el) => {
     const i = Number(el.dataset.index) || 0;
     let d = i - cur;
@@ -1099,12 +1158,38 @@ function renderLightbox() {
   const media = document.getElementById("lightbox-media");
   if (media) {
     media.style.setProperty("--lb-ratio", getGalleryRawRatio(item).toFixed(4));
-    media.innerHTML = `<img class="lightbox-img" src="${escapeHtml(String(item.src || "").trim())}" alt="${escapeHtml(item.title || "")}" draggable="false" />`;
-    const img = media.querySelector(".lightbox-img");
-    if (img) {
-      const markLoaded = () => img.classList.add("loaded");
-      if (img.complete && img.naturalWidth > 0) markLoaded();
-      img.addEventListener("load", markLoaded);
+    const thumbSrc = getGalleryThumbSrc(item) || String(item.src || "").trim();
+    const fullSrc = String(item.src || "").trim() || thumbSrc;
+    const token = ++lightboxLoadToken;
+    media.innerHTML = `
+      <img class="lightbox-img lightbox-img-preview loaded" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.title || "")}" draggable="false" decoding="async" />
+      <img class="lightbox-img lightbox-img-full" src="" alt="" draggable="false" decoding="async" />
+    `;
+    const preview = media.querySelector(".lightbox-img-preview");
+    const full = media.querySelector(".lightbox-img-full");
+    if (preview) preview.setAttribute("draggable", "false");
+    if (full) {
+      const finish = () => {
+        if (token !== lightboxLoadToken) return;
+        if (!full.naturalWidth) return;
+        full.classList.add("loaded");
+        if (preview) preview.classList.add("is-replaced");
+      };
+      const revealFull = () => {
+        if (token !== lightboxLoadToken) return;
+        if (typeof full.decode === "function") {
+          full.decode().then(finish).catch(finish);
+        } else {
+          finish();
+        }
+      };
+      full.setAttribute("draggable", "false");
+      full.addEventListener("load", revealFull, { once: true });
+      full.addEventListener("error", () => {
+        if (token === lightboxLoadToken) full.remove();
+      }, { once: true });
+      full.src = fullSrc;
+      if (full.complete && full.naturalWidth > 0) revealFull();
     }
     media.classList.remove("swap");
     void media.offsetWidth;
@@ -1149,6 +1234,7 @@ function openLightbox(index) {
 function closeLightbox() {
   const lb = document.getElementById("lightbox");
   if (!lb || !state.lightboxOpen) return;
+  lightboxLoadToken += 1;
   state.lightboxOpen = false;
   lb.classList.remove("open");
   lb.setAttribute("aria-hidden", "true");
@@ -1223,7 +1309,7 @@ function initLightbox() {
   });
 }
 
-/* 我的频道：柔和渐变微缩预览窗 + 整卡直达 */
+/* 我的频道：克制品牌名片卡 + 本地圆形头像，整卡直达 */
 function renderSocial() {
   const c = state.content || DEFAULT_CONTENT;
   const list = Array.isArray(c.socials) && c.socials.length > 0 ? c.socials : DEFAULT_CONTENT.socials;
@@ -1237,41 +1323,27 @@ function renderSocial() {
     const brand = String(s.brand || "link");
     const icon = SOCIAL_ICONS[brand] || SOCIAL_ICONS.youtube;
     const name = s.name || SOCIAL_NAMES[brand] || brand;
-    const handle = s.handle || "sysyqy";
+    const handle = String(s.handle || "sysyqy").replace(/^@/, "");
     const url = s.url || "#";
-    const tags = (Array.isArray(s.tags) ? s.tags : [])
-      .map((t) => `<span class="chip">${escapeHtml(t)}</span>`)
-      .join("");
+    const desc = String(s.desc || "").replace(/[。.\s]+$/g, "");
+    const avatar = `avatars/${encodeURIComponent(brand)}.webp`;
     return `
       <a class="card card-interactive social-card" data-brand="${escapeHtml(brand)}" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(name)} · ${escapeHtml(handle)}">
-        <span class="social-preview" aria-hidden="true">
-          <span class="sp-orb sp-orb-a"></span>
-          <span class="sp-orb sp-orb-b"></span>
-          <span class="sp-window">
-            <span class="sp-head">
-              <span class="sp-badge">${icon}</span>
-              <span class="sp-lines"><span class="sp-line w1"></span><span class="sp-line w2"></span></span>
-              <span class="sp-pill"></span>
-            </span>
-            <span class="sp-hero">
-              <span class="sp-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg></span>
-              <span class="sp-hero-lines"><span></span><span></span><span></span></span>
-            </span>
+        <span class="social-head">
+          <span class="social-avatar-wrap">
+            <img class="social-avatar" src="${avatar}" alt="${escapeHtml(name)} 头像" loading="lazy" decoding="async" draggable="false" onerror="this.onerror=null;this.src='assets/avatar.png';" />
+            <span class="social-platform-badge" aria-hidden="true">${icon}</span>
           </span>
-          <span class="social-shine"></span>
+          <span class="social-arrow" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </span>
         </span>
         <span class="social-body">
-          <span class="social-top">
-            <span class="social-id">
-              <span class="social-name">${escapeHtml(name)}</span>
-              <span class="social-handle">${escapeHtml(handle)}</span>
-            </span>
-            <span class="social-arrow" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
-            </span>
+          <span class="social-id-row">
+            <span class="social-name">${escapeHtml(name)}</span>
+            <span class="social-handle">@${escapeHtml(handle)}</span>
           </span>
-          <span class="social-desc">${escapeHtml(s.desc || "")}</span>
-          <span class="social-tags">${tags}</span>
+          <span class="social-desc">${escapeHtml(desc)}</span>
         </span>
       </a>
     `;
@@ -1296,6 +1368,15 @@ async function loadContent() {
 function renderActivity(data) {
   if (!data) return;
   state.activity = data;
+
+  // 先用本地快照渲染公开动态，避免匿名接口限流或超时期间长时间停在“正在同步”
+  if (!state.eventsLive) {
+    const snapEvents = (Array.isArray(data.recentEvents) ? data.recentEvents : [])
+      .map(normalizeStoredEvent)
+      .filter(Boolean)
+      .slice(0, EVENTS_LIMIT);
+    if (snapEvents.length) renderEvents(snapEvents, "fallback");
+  }
 
   animateNumber(document.getElementById("kpi-commits"), data.totalCommits ?? 0);
   animateNumber(document.getElementById("kpi-contribs"), data.totalContributions ?? 0);
@@ -1322,15 +1403,7 @@ function renderActivity(data) {
   const updExact = formatLocalDateTime(data.updatedAt);
   document.getElementById("activity-updated").textContent = updExact ? `更新于 ${updExact}` : "每 3 小时自动同步";
 
-  if (!state.repos.length && Array.isArray(data.projects) && data.projects.length > 0) {
-    state.repos = data.projects.map((p) => Object.assign({}, p, {
-      updatedAt: p.updatedAt || p.updated || "",
-      createdAt: p.createdAt || "",
-      category: classifyRepo(p)
-    }));
-    renderToolbar();
-    renderProjects();
-  }
+  applySnapshotProjects(data);
 
   renderHeatmap(data);
   renderTrendCurve(data);
@@ -1852,6 +1925,7 @@ async function loadRecentEvents(force = false) {
       if (cachedRaw) {
         cached = JSON.parse(cachedRaw);
         if (cached && Date.now() - cached.ts < EVENTS_CACHE_TTL_MS && Array.isArray(cached.items) && cached.items.length) {
+          state.eventsLive = true;
           renderEvents(cached.items, "live");
           if (cached.todayKey === localDateKey(new Date())) {
             state.liveTodayPushCount = Number(cached.todayPushCount) || 0;
@@ -1874,6 +1948,7 @@ async function loadRecentEvents(force = false) {
       todayPushCount: live.todayPushCount,
       todayKey: live.todayKey
     }));
+    state.eventsLive = true;
     renderEvents(live.items, "live");
     state.liveTodayPushCount = Number(live.todayPushCount) || 0;
     if (live.todayKey === localDateKey(new Date()) && state.liveTodayPushCount > 0) {
@@ -1928,75 +2003,137 @@ function loadActivity() {
   return activityPromise;
 }
 
-async function loadGitHub(force = false) {
-  const icon = document.getElementById("refresh-icon");
-  icon.style.transition = "transform 0.6s linear";
-  icon.style.transform = "rotate(360deg)";
-  setTimeout(() => { icon.style.transition = "none"; icon.style.transform = "rotate(0deg)"; }, 620);
-
-  try {
-    let payload = null;
-    if (!force) {
-      const cachedRaw = safeSessionGet(CACHE_KEY);
-      if (cachedRaw) {
-        try {
-          const cached = JSON.parse(cachedRaw);
-          if (cached && Date.now() - cached.ts < CACHE_TTL_MS) payload = cached.data;
-        } catch {
-          payload = null;
-        }
-      }
-    }
-    if (!payload) {
-      const headers = { Accept: "application/vnd.github+json" };
-      const [uResp, rResp] = await Promise.all([
-        fetch(`https://api.github.com/users/${GITHUB_USER}`, { headers }),
-        fetch(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=updated`, { headers })
-      ]);
-      if (!uResp.ok || !rResp.ok) throw new Error("API error");
-      const [user, rawRepos] = await Promise.all([uResp.json(), rResp.json()]);
-      payload = { user, rawRepos };
-      safeSessionSet(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: payload }));
-    }
-    hydrate(payload.user, payload.rawRepos);
-    if (force) showToast("已刷新最新项目与数据");
-  } catch {
-    if (!state.repos.length) hydrate({}, []);
-    if (force) showToast("暂时连不上 GitHub，稍后再试");
-  }
+function normalizeHomepageUrl(raw) {
+  const text = String(raw || "").trim();
+  if (!text) return "";
+  if (/^https?:\/\//i.test(text)) return text;
+  if (text.startsWith("//")) return `https:${text}`;
+  return `https://${text}`;
 }
 
-function hydrate(user, rawRepos) {
-  const all = Array.isArray(rawRepos) ? rawRepos : [];
-  const projects = all
-    .filter((r) => !EXCLUDE_REPOS.has(r.name) && !r.archived && !r.private && !r.fork)
-    .map((r) => ({
-      name: r.name,
-      url: r.html_url,
-      homepage: (r.homepage || "").trim(),
-      desc: r.description || "",
-      language: r.language || "",
-      stars: Number(r.stargazers_count) || 0,
-      forks: Number(r.forks_count) || 0,
-      openIssues: Number(r.open_issues_count) || 0,
-      sizeKb: Number(r.size) || 0,
-      license: r.license && r.license.spdx_id && r.license.spdx_id !== "NOASSERTION" ? r.license.spdx_id : "",
-      updated: (r.pushed_at || r.updated_at || "").slice(0, 10),
-      updatedAt: r.pushed_at || r.updated_at || "",
-      createdAt: r.created_at || "",
-      topics: r.topics || [],
-      category: classifyRepo(r)
-    }))
-    .sort((a, b) => b.stars - a.stars || String(b.updatedAt).localeCompare(String(a.updatedAt)));
+function normalizeProjectRecord(r) {
+  if (!r || typeof r !== "object" || !r.name || typeof r.name !== "string") return null;
+  if (r.fork || r.archived || r.private || EXCLUDE_REPOS.has(r.name)) return null;
+  const licenseObj = r.license && typeof r.license === "object" ? r.license : null;
+  const license = typeof r.license === "string"
+    ? r.license
+    : (licenseObj && licenseObj.spdx_id && licenseObj.spdx_id !== "NOASSERTION" ? licenseObj.spdx_id : "");
+  const desc = String(r.description != null ? r.description : (r.desc != null ? r.desc : "")).trim();
+  const updatedAt = String(r.pushed_at || r.updated_at || r.updatedAt || r.updated || "");
+  const topics = Array.isArray(r.topics) ? r.topics.filter(Boolean).map(String) : [];
+  return {
+    name: r.name,
+    url: String(r.html_url || r.url || `https://github.com/${GITHUB_USER}/${r.name}`),
+    homepage: normalizeHomepageUrl(r.homepage),
+    preview: String(r.preview || "").trim(),
+    desc,
+    language: String(r.language || ""),
+    stars: Number(r.stargazers_count != null ? r.stargazers_count : r.stars) || 0,
+    forks: Number(r.forks_count != null ? r.forks_count : r.forks) || 0,
+    openIssues: Number(r.open_issues_count != null ? r.open_issues_count : r.openIssues) || 0,
+    sizeKb: Number(r.size != null ? r.size : r.sizeKb) || 0,
+    license,
+    updated: updatedAt.slice(0, 10),
+    updatedAt,
+    createdAt: String(r.created_at || r.createdAt || ""),
+    topics,
+    category: classifyRepo({ name: r.name, description: desc, topics })
+  };
+}
 
-  if (all.length > 0) {
-    const totalStars = projects.reduce((s, r) => s + r.stars, 0);
-    const totalForks = projects.reduce((s, r) => s + r.forks, 0);
-    animateNumber(document.getElementById("kpi-stars"), totalStars);
-    animateNumber(document.getElementById("kpi-forks"), totalForks);
-    animateNumber(document.getElementById("kpi-repos"), projects.length);
+function repoTimeValue(project) {
+  const t = Date.parse(project.updatedAt || project.updated || "");
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function sortProjects(list) {
+  return list.sort((a, b) => {
+    const ia = FEATURED_REPOS.indexOf(a.name);
+    const ib = FEATURED_REPOS.indexOf(b.name);
+    const ra = ia === -1 ? 999 : ia;
+    const rb = ib === -1 ? 999 : ib;
+    if (ra !== rb) return ra - rb;
+    return repoTimeValue(b) - repoTimeValue(a) || b.stars - a.stars;
+  });
+}
+
+const PROJECT_SOURCE_RANK = { snapshot: 1, cache: 2, live: 3 };
+
+function applyProjects(rawList, source, animate = true) {
+  if (!Array.isArray(rawList) || !rawList.length) return false;
+  const sourceRank = PROJECT_SOURCE_RANK[source] || 0;
+  if (sourceRank < (PROJECT_SOURCE_RANK[state.projectsSource] || 0)) return false;
+  const projects = sortProjects(rawList.map(normalizeProjectRecord).filter(Boolean));
+  if (!projects.length) return false;
+  state.projectsSource = source;
+  state.repos = projects;
+  const cats = new Set(projects.map((r) => r.category));
+  if (state.activeCategory !== "all" && !cats.has(state.activeCategory)) state.activeCategory = "all";
+  const totalStars = projects.reduce((sum, r) => sum + r.stars, 0);
+  const totalForks = projects.reduce((sum, r) => sum + r.forks, 0);
+  animateNumber(document.getElementById("kpi-stars"), totalStars);
+  animateNumber(document.getElementById("kpi-forks"), totalForks);
+  animateNumber(document.getElementById("kpi-repos"), projects.length);
+  renderToolbar();
+  renderProjects(animate);
+  return true;
+}
+
+function applySnapshotProjects(data) {
+  if (!data) return false;
+  if (Array.isArray(data.repos) && data.repos.length) return applyProjects(data.repos, "snapshot", false);
+  if (Array.isArray(data.projects) && data.projects.length) return applyProjects(data.projects, "snapshot", false);
+  return false;
+}
+
+function readReposCache() {
+  const raw = safeStorageGet(REPOS_CACHE_KEY);
+  if (!raw) return null;
+  try {
+    const cached = JSON.parse(raw);
+    if (cached && Array.isArray(cached.data) && Date.now() - Number(cached.ts || 0) < REPOS_CACHE_TTL_MS) return cached.data;
+  } catch {
+    return null;
   }
+  return null;
+}
 
+function writeReposCache(repos) {
+  safeStorageSet(REPOS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: repos }));
+}
+
+async function fetchLiveRepos() {
+  const resp = await fetch(GITHUB_REPOS_API, {
+    headers: { Accept: "application/vnd.github+json" },
+    cache: "no-store"
+  });
+  if (resp.status === 403 || resp.status === 429) {
+    const err = new Error("rate-limited");
+    err.silent = true;
+    throw err;
+  }
+  if (!resp.ok) throw new Error(`repos ${resp.status}`);
+  const data = await resp.json();
+  if (!Array.isArray(data)) throw new Error("bad repos payload");
+  return { repos: data };
+}
+
+async function fetchLiveUser() {
+  const resp = await fetch(`https://api.github.com/users/${GITHUB_USER}`, {
+    headers: { Accept: "application/vnd.github+json" },
+    cache: "no-store"
+  });
+  if (resp.status === 403 || resp.status === 429) {
+    const err = new Error("rate-limited");
+    err.silent = true;
+    throw err;
+  }
+  if (!resp.ok) throw new Error(`user ${resp.status}`);
+  return { user: await resp.json() };
+}
+
+function applyUserProfile(user) {
+  if (!user || typeof user !== "object") return;
   if (typeof user.followers === "number") {
     animateNumber(document.getElementById("kpi-followers"), user.followers);
   }
@@ -2010,11 +2147,61 @@ function hydrate(user, rawRepos) {
     const compSpan = document.querySelector("#profile-company span");
     if (compSpan) compSpan.textContent = user.company;
   }
+}
 
-  if (projects.length > 0 || !state.repos.length) {
-    state.repos = projects;
-    renderToolbar();
-    renderProjects();
+async function loadGitHub(force = false) {
+  const icon = document.getElementById("refresh-icon");
+  if (icon) {
+    icon.style.transition = "transform 0.6s linear";
+    icon.style.transform = "rotate(360deg)";
+    setTimeout(() => { icon.style.transition = "none"; icon.style.transform = "rotate(0deg)"; }, 620);
+  }
+
+  let liveReposOk = false;
+  try {
+    const tasks = [];
+    const cachedRepos = force ? null : readReposCache();
+    if (cachedRepos && cachedRepos.length) {
+      applyProjects(cachedRepos, "cache", false);
+    }
+    if (!cachedRepos || force) tasks.push(fetchLiveRepos());
+
+    let cachedUser = null;
+    if (!force) {
+      const cachedRaw = safeSessionGet(CACHE_KEY);
+      if (cachedRaw) {
+        try {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && Date.now() - cached.ts < CACHE_TTL_MS && cached.data && cached.data.user) {
+            cachedUser = cached.data.user;
+            applyUserProfile(cachedUser);
+          }
+        } catch {
+          cachedUser = null;
+        }
+      }
+    }
+    if (!cachedUser || force) tasks.push(fetchLiveUser());
+
+    const results = await Promise.allSettled(tasks);
+    results.forEach((result) => {
+      if (result.status !== "fulfilled") return;
+      const value = result.value || {};
+      if (Array.isArray(value.repos)) {
+        if (applyProjects(value.repos, "live", true)) {
+          liveReposOk = true;
+          writeReposCache(value.repos);
+        }
+      }
+      if (value.user) {
+        applyUserProfile(value.user);
+        safeSessionSet(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: { user: value.user } }));
+      }
+    });
+    if (force) showToast(liveReposOk ? "已刷新最新项目与数据" : "已展示本地同步快照");
+  } catch {
+    if (!state.repos.length && state.activity) applySnapshotProjects(state.activity);
+    if (force) showToast("已展示本地同步快照");
   }
 }
 
@@ -2034,7 +2221,7 @@ function renderToolbar() {
 
   pillsEl.querySelectorAll("[data-cat]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.activeCategory = btn.dataset.cat;
+      state.activeCategory = btn.dataset.cat || "all";
       state.expanded = false;
       renderToolbar();
       renderProjects();
@@ -2042,47 +2229,64 @@ function renderToolbar() {
   });
 }
 
+function hexToRgbTriplet(hex) {
+  const h = String(hex || "").replace("#", "");
+  if (h.length === 6) {
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    if (!Number.isNaN(r + g + b)) return `${r}, ${g}, ${b}`;
+  }
+  return "46, 109, 164";
+}
+
 function renderProjects(animate = true) {
   const grid = document.getElementById("projects-grid");
   const filtered = state.repos.filter((r) => state.activeCategory === "all" || r.category === state.activeCategory);
   const visible = state.expanded ? filtered : filtered.slice(0, COLLAPSE_LIMIT);
-  const isSolo = visible.length === 1;
-  const soloClass = isSolo ? "solo" : "";
+  const soloClass = visible.length === 1 ? "solo" : (visible.length === 2 ? "pair" : "");
 
   if (!visible.length) {
-    grid.innerHTML = `<div class="card card-sm repo-card solo" style="cursor:default;min-height:110px;justify-content:center;align-items:center;color:var(--text-muted);">暂无公开项目，点击右上角刷新重试</div>`;
+    grid.innerHTML = `<div class="card card-sm repo-card solo" style="cursor:default;min-height:110px;padding:24px;justify-content:center;align-items:center;color:var(--text-muted);">暂无公开项目，点击右上角刷新重试</div>`;
     return;
   }
 
-  const cardsHtml = visible.map((p, idx) => {
+  const cardsHtml = visible.map((p) => {
     const starLit = p.stars > 0 ? "star-lit" : "";
-    const primaryUrl = p.homepage || p.url;
-    const openLabel = p.homepage ? "项目主页" : "查看仓库";
+    const primaryUrl = p.url;
     const updatedExact = formatLocalDateTime(p.updatedAt || p.updated);
     const createdExact = formatLocalDateTime(p.createdAt);
     const timeTitle = createdExact ? `创建于 ${createdExact}，更新于 ${updatedExact}` : `更新于 ${updatedExact}`;
     const langDotColor = readableLangColor(p.language, "#2e6da4");
+    const langRgb = hexToRgbTriplet(langDotColor);
+    const previewUrl = p.preview || `https://opengraph.githubassets.com/1/${GITHUB_USER}/${encodeURIComponent(p.name)}`;
+    const descText = p.desc || "公开仓库，点击查看代码与更新记录";
 
     return `
-      <article class="card card-sm repo-card ${soloClass}" data-href="${escapeHtml(primaryUrl)}" role="link" tabindex="0">
-        <div>
+      <article class="card repo-card ${soloClass}" data-href="${escapeHtml(primaryUrl)}" role="link" tabindex="0" aria-label="${escapeHtml(p.name)}，点击打开 GitHub 仓库">
+        <div class="repo-preview" style="--lang-color:${escapeHtml(langDotColor)};--lang-rgb:${langRgb};">
+          <div class="repo-preview-fallback" aria-hidden="true">
+            <span class="repo-fallback-code">&lt;/&gt;</span>
+            <span class="repo-fallback-meta">
+              <span class="repo-fallback-name">${escapeHtml(p.name)}</span>
+              ${p.language ? `<span class="repo-fallback-lang"><span class="repo-fallback-dot"></span>${escapeHtml(p.language)}</span>` : ""}
+            </span>
+            <span class="repo-fallback-lines"><span></span><span></span><span></span></span>
+          </div>
+          <img class="repo-preview-img" src="${escapeHtml(previewUrl)}" alt="" loading="lazy" decoding="async" draggable="false" referrerpolicy="no-referrer" onload="this.classList.add('loaded')" onerror="this.remove()" />
+        </div>
+        <div class="repo-body">
           <div class="project-top">
             <div class="badge-group">
               <span class="badge accent">${escapeHtml(p.category)}</span>
               ${p.language ? `<span class="badge"><span class="badge-dot" style="background:${escapeHtml(langDotColor)};"></span>${escapeHtml(p.language)}</span>` : ""}
               ${p.license ? `<span class="badge">${escapeHtml(p.license)}</span>` : ""}
             </div>
-            <span class="open-hint">
-              <span>${openLabel}</span>
-              <svg class="open-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17L17 7M9 7h8v8"/>
-              </svg>
-            </span>
           </div>
           <h3 class="project-name">${escapeHtml(p.name)}</h3>
-          <p class="project-desc">${escapeHtml(p.desc)}</p>
+          <p class="project-desc">${escapeHtml(descText)}</p>
         </div>
-        <div>
+        <div class="repo-bottom">
           <div class="repo-meta-line num">
             <span class="stat-item muted" title="${escapeHtml(timeTitle)}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -2108,10 +2312,13 @@ function renderProjects(animate = true) {
                 <span>${p.openIssues}</span>
               </span>
             </div>
-            <a class="repo-source-btn" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} GitHub 源码">
-              ${GITHUB_MARK_SOLID_16}
-              <span>GitHub 源码</span>
-            </a>
+            <div class="repo-actions">
+              ${p.homepage ? `<a class="repo-demo-btn" href="${escapeHtml(p.homepage)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} 在线演示"><span>在线演示</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : ""}
+              <a class="repo-source-btn" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} GitHub 源码">
+                ${GITHUB_MARK_SOLID_16}
+                <span>源码</span>
+              </a>
+            </div>
           </div>
         </div>
       </article>
@@ -2230,14 +2437,20 @@ function createLiquidHighlighter(container, pill, itemSelector) {
 
 window.SysyqyLiquidSegmented = { create: createLiquidHighlighter };
 
-/* 真实液态玻璃弹性液滴滑动导航 */
+/* 真实液态玻璃弹性液滴滑动导航（桌面顶栏 + 手机端紧凑横滑导航共用组件） */
 const navLinks = Array.from(document.querySelectorAll(".nav-link"));
 const navPill = document.getElementById("nav-glass-pill");
 const navCenter = document.getElementById("nav-center");
+const mobileNav = document.getElementById("mobile-nav");
+const mobileNavPill = document.getElementById("mobile-nav-pill");
+const mobileNavLinks = Array.from(document.querySelectorAll(".mobile-nav-link"));
 const sectionIds = ["home", "activity", "about", "gallery", "social", "projects"];
 let activeSection = "home";
 let scrollLockUntil = 0;
 const navHighlighter = createLiquidHighlighter(navCenter, navPill, ".nav-link");
+const mobileNavHighlighter = mobileNav
+  ? createLiquidHighlighter(mobileNav, mobileNavPill, ".mobile-nav-link")
+  : null;
 
 function moveGlassPill(targetLink, instant = false) {
   navHighlighter.move(targetLink, instant);
@@ -2247,13 +2460,26 @@ function setActiveNav(id, instant = false) {
   if (id === activeSection && !instant) return;
   activeSection = id;
   let target = navLinks[0];
+  let mobileTarget = mobileNavLinks[0];
 
   navLinks.forEach((a) => {
     const hit = a.getAttribute("href") === `#${id}`;
     a.classList.toggle("active", hit);
     if (hit) target = a;
   });
+  mobileNavLinks.forEach((a) => {
+    const hit = a.getAttribute("href") === `#${id}`;
+    a.classList.toggle("active", hit);
+    if (hit) mobileTarget = a;
+  });
   moveGlassPill(target, instant);
+  if (mobileNavHighlighter) mobileNavHighlighter.move(mobileTarget, instant);
+  if (mobileNav && mobileTarget && window.innerWidth <= 768) {
+    const left = mobileTarget.offsetLeft - (mobileNav.clientWidth - mobileTarget.offsetWidth) / 2;
+    if (mobileNav.scrollWidth > mobileNav.clientWidth + 1) {
+      mobileNav.scrollTo({ left: Math.max(0, left), behavior: instant ? "auto" : "smooth" });
+    }
+  }
 }
 
 const brandHome = document.getElementById("brand-home");
@@ -2267,7 +2493,7 @@ if (brandHome) {
   });
 }
 
-navLinks.forEach((a) => {
+[...navLinks, ...mobileNavLinks].forEach((a) => {
   a.addEventListener("click", (e) => {
     const id = (a.getAttribute("href") || "").replace("#", "");
     if (!id) return;
@@ -2276,7 +2502,7 @@ navLinks.forEach((a) => {
     const sec = document.getElementById(id);
     if (sec) {
       e.preventDefault();
-      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      sec.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
       history.replaceState(null, "", `#${id}`);
     }
   });
@@ -2324,7 +2550,16 @@ function applyScrollState() {
   }
 
   if (toTopBtn) {
-    const show = y > 500;
+    let show = window.innerWidth > 768 && y > 500;
+    if (show) {
+      const gallerySec = document.getElementById("gallery");
+      if (gallerySec) {
+        const gRect = gallerySec.getBoundingClientRect();
+        const zoneTop = window.innerHeight - 92;
+        const overlapsGallery = gRect.top < window.innerHeight - 4 && gRect.bottom > zoneTop;
+        if (overlapsGallery) show = false;
+      }
+    }
     if (toTopBtn.classList.contains("show") !== show) {
       toTopBtn.classList.toggle("show", show);
       toTopBtn.tabIndex = show ? 0 : -1;
@@ -2333,7 +2568,7 @@ function applyScrollState() {
   }
 
   if (Date.now() >= scrollLockUntil) {
-    const probe = y + 150;
+    const probe = y + (window.innerWidth <= 768 ? 190 : 150);
     let current = "home";
     for (const item of sectionOffsets) {
       if (item.top <= probe) current = item.id;
@@ -2547,7 +2782,9 @@ window.addEventListener("resize", () => {
   resizeTimer = setTimeout(() => {
     setActiveNav(activeSection, true);
     if (skillHighlighter) skillHighlighter.refresh(true);
+    if (mobileNavHighlighter) mobileNavHighlighter.refresh(true);
     measureSections();
+    requestAnimationFrame(applyScrollState);
   }, 120);
 }, { passive: true });
 
@@ -2562,6 +2799,7 @@ measureSections();
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => {
     setActiveNav(activeSection, true);
+    if (mobileNavHighlighter) mobileNavHighlighter.refresh(true);
     measureSections();
   });
 }
