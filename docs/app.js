@@ -327,111 +327,10 @@ function renderContent() {
   renderSkillDetail(skills, false);
 }
 
-/* 关于我：紧凑横向卡片轨（桌面鼠标拖拽阻尼 + 触控板横滑；手机原生 scroll-snap 卡轨） */
+/* 关于我：桌面 4 列等宽紧凑网格 / 平板与手机 2×2 四宫格 */
 function getAboutItems() {
   const c = state.content || DEFAULT_CONTENT;
   return Array.isArray(c.about) && c.about.length > 0 ? c.about : DEFAULT_CONTENT.about;
-}
-
-function initAboutDrag(wrap) {
-  if (!wrap || wrap.dataset.dragBound === "1") return;
-  wrap.dataset.dragBound = "1";
-  let dragging = false;
-  let moved = false;
-  let pointerId = null;
-  let startX = 0;
-  let startScroll = 0;
-  let targetScroll = 0;
-  let raf = null;
-
-  const snapToCard = (position) => {
-    if (window.matchMedia("(max-width: 640px)").matches) return;
-    const card = wrap.querySelector(".about-card");
-    if (!card) return;
-    const step = card.offsetWidth + 14;
-    const origin = card.offsetLeft;
-    const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
-    const desired = Math.max(0, Math.min(max, typeof position === "number" ? position : wrap.scrollLeft));
-    const candidates = [origin];
-    for (let x = origin + step; x < max - step * 0.35; x += step) candidates.push(x);
-    if (max - origin > 4) candidates.push(max);
-    let best = candidates[0];
-    for (const x of candidates) {
-      if (Math.abs(x - desired) < Math.abs(best - desired)) best = x;
-    }
-    const left = Math.max(0, Math.min(max, best));
-    wrap.scrollTo({ left, behavior: reducedMotion ? "auto" : "smooth" });
-  };
-
-  const stopDrag = () => {
-    if (!dragging) return;
-    dragging = false;
-    if (raf) {
-      cancelAnimationFrame(raf);
-      raf = null;
-    }
-    if (moved) {
-      const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
-      const settled = Math.max(0, Math.min(max, targetScroll));
-      snapToCard(settled);
-      requestAnimationFrame(() => wrap.classList.remove("dragging"));
-    } else {
-      wrap.classList.remove("dragging");
-    }
-  };
-
-  wrap.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    if (wrap.scrollWidth <= wrap.clientWidth + 1) return;
-    dragging = true;
-    moved = false;
-    pointerId = e.pointerId;
-    startX = e.clientX;
-    startScroll = wrap.scrollLeft;
-    targetScroll = startScroll;
-    wrap.classList.add("dragging");
-    if (wrap.setPointerCapture) {
-      try { wrap.setPointerCapture(e.pointerId); } catch {}
-    }
-    e.preventDefault();
-  });
-
-  wrap.addEventListener("pointermove", (e) => {
-    if (!dragging || e.pointerId !== pointerId) return;
-    const dx = e.clientX - startX;
-    if (Math.abs(dx) > 3) moved = true;
-    if (!moved) return;
-    const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
-    let next = startScroll - dx;
-    if (next < 0) next *= 0.45;
-    else if (next > max) next = max + (next - max) * 0.45;
-    targetScroll = next;
-    if (!raf) {
-      const tick = () => {
-        raf = null;
-        if (!dragging) return;
-        const cur = wrap.scrollLeft;
-        const clampedTarget = Math.max(0, Math.min(max, targetScroll));
-        const diff = clampedTarget - cur;
-        if (Math.abs(diff) > 0.5) {
-          wrap.scrollLeft = cur + diff * 0.34;
-          raf = requestAnimationFrame(tick);
-        } else {
-          wrap.scrollLeft = clampedTarget;
-        }
-      };
-      raf = requestAnimationFrame(tick);
-    }
-  });
-
-  const onRelease = (e) => {
-    if (e && e.pointerId !== pointerId) return;
-    stopDrag();
-  };
-
-  wrap.addEventListener("pointerup", onRelease);
-  wrap.addEventListener("pointercancel", onRelease);
-  wrap.addEventListener("lostpointercapture", onRelease);
 }
 
 function renderAbout() {
@@ -458,7 +357,6 @@ function renderAbout() {
     `;
   }).join("");
 
-  initAboutDrag(wrap);
   observeReveals();
 }
 
@@ -589,12 +487,21 @@ function renderNow() {
   }).join("");
 }
 
-/* 摄影集：Apple Cover Flow 3D 旋转叠卡 + 全屏毛玻璃灯箱 */
+/* 摄影集：左右镜像 3D 叠卡 + 液态玻璃分类/控制条 + 进度滑轨 + 胶片缩略图 + 全屏毛玻璃灯箱 */
 const GALLERY_FILTERS = [
   { key: "all", label: "全部" },
   { key: "鸟类摄影", label: "鸟类摄影" },
   { key: "风光人文", label: "风光人文" }
 ];
+
+let galleryFilterHighlighter = null;
+let galleryThumbsOpen = false;
+let galleryThumbsSuppressClick = false;
+let galleryProgressDragging = false;
+let galleryWheelAcc = 0;
+let galleryWheelLockUntil = 0;
+let galleryWheelResetTimer = null;
+const galleryPreloadCache = new Map();
 
 function getGalleryList() {
   const c = state.content || DEFAULT_CONTENT;
@@ -607,13 +514,6 @@ function getFilteredGallery() {
   return list.filter((it) => it.category === state.galleryFilter);
 }
 
-function getGalleryRatio(item) {
-  const w = Number(item && item.w) || 0;
-  const h = Number(item && item.h) || 0;
-  const r = w > 0 && h > 0 ? w / h : 4 / 3;
-  return Math.min(1.55, Math.max(0.72, r));
-}
-
 function getGalleryRawRatio(item) {
   const w = Number(item && item.w) || 0;
   const h = Number(item && item.h) || 0;
@@ -624,74 +524,204 @@ function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
+function syncGalleryFilterButtons() {
+  const host = document.getElementById("gallery-filters");
+  if (!host) return;
+  host.querySelectorAll(".gallery-filter").forEach((btn) => {
+    const active = (btn.dataset.filter || "all") === state.galleryFilter;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+    btn.tabIndex = active ? 0 : -1;
+  });
+}
+
 function renderGalleryFilters() {
   const host = document.getElementById("gallery-filters");
   if (!host) return;
-  host.innerHTML = GALLERY_FILTERS.map((f) => {
-    const active = state.galleryFilter === f.key;
-    return `<button type="button" class="gallery-filter ${active ? "active" : ""}" role="tab" aria-selected="${active}" data-filter="${escapeHtml(f.key)}">${escapeHtml(f.label)}</button>`;
-  }).join("");
+  const needsBuild = host.dataset.filterBuilt !== "1" || !host.querySelector(".gallery-filter");
+  if (needsBuild) {
+    host.dataset.filterBuilt = "1";
+    host.innerHTML = `<span class="liquid-thumb gallery-filter-pill" id="gallery-filter-pill" aria-hidden="true"></span>` + GALLERY_FILTERS.map((f) => {
+      const active = state.galleryFilter === f.key;
+      return `<button type="button" class="gallery-filter ${active ? "active" : ""}" role="tab" aria-selected="${active}" tabindex="${active ? 0 : -1}" data-filter="${escapeHtml(f.key)}">${escapeHtml(f.label)}</button>`;
+    }).join("");
+    const pill = host.querySelector("#gallery-filter-pill");
+    galleryFilterHighlighter = window.SysyqyLiquidSegmented
+      ? window.SysyqyLiquidSegmented.create(host, pill, ".gallery-filter")
+      : null;
+  }
+  syncGalleryFilterButtons();
+
   host.querySelectorAll(".gallery-filter").forEach((btn) => {
+    if (btn.dataset.filterBound === "1") return;
+    btn.dataset.filterBound = "1";
     btn.addEventListener("click", () => {
       const key = btn.dataset.filter || "all";
       if (key === state.galleryFilter) return;
       state.galleryFilter = key;
       state.galleryIndex = 0;
-      renderGalleryFilters();
+      setGalleryThumbsOpen(false);
+      syncGalleryFilterButtons();
+      if (galleryFilterHighlighter) galleryFilterHighlighter.move(btn, false);
       buildGalleryStage(true);
       updateGalleryStage();
     });
   });
+
+  const activeBtn = host.querySelector(".gallery-filter.active");
+  if (galleryFilterHighlighter && activeBtn) {
+    requestAnimationFrame(() => {
+      if (galleryFilterHighlighter) galleryFilterHighlighter.refresh(true);
+    });
+  }
+}
+
+function renderGalleryThumbs(items) {
+  const trackEl = document.getElementById("gallery-thumbs-track");
+  if (!trackEl) return;
+  trackEl.scrollLeft = 0;
+  trackEl.innerHTML = items.map((item, idx) => {
+    const title = item.title || "未命名作品";
+    return `
+      <button type="button" class="gallery-thumb" data-index="${idx}" role="option" aria-selected="false" aria-label="查看第 ${idx + 1} 张：${escapeHtml(title)}">
+        <img src="${escapeHtml(String(item.src || "").trim())}" alt="" draggable="false" loading="lazy" decoding="async" />
+      </button>
+    `;
+  }).join("");
 }
 
 function buildGalleryStage(animateSwap = false) {
   const track = document.getElementById("gallery-track");
   if (!track) return;
+  const stage = document.getElementById("gallery-stage");
   const items = getFilteredGallery();
   state.galleryList = items;
   if (state.galleryIndex >= items.length) state.galleryIndex = 0;
   if (state.galleryIndex < 0) state.galleryIndex = Math.max(0, items.length - 1);
+  track.classList.remove("is-swapping");
   track.innerHTML = items.map((item, idx) => {
-    const ar = getGalleryRatio(item);
+    const rawAr = getGalleryRawRatio(item);
     const title = item.title || "未命名作品";
     return `
-      <button type="button" class="gallery-shot" data-index="${idx}" style="--ar: ${ar.toFixed(4)};" aria-label="查看作品：${escapeHtml(title)}">
+      <button type="button" class="gallery-shot" data-index="${idx}" style="--raw-ar: ${rawAr.toFixed(4)};" aria-label="查看作品：${escapeHtml(title)}">
         <img src="${escapeHtml(String(item.src || "").trim())}" alt="${escapeHtml(title)}" draggable="false" loading="lazy" decoding="async" />
       </button>
     `;
   }).join("");
+  renderGalleryThumbs(items);
+  if (stage) {
+    stage.classList.remove("is-dragging");
+    stage.style.setProperty("--gallery-drag-x", "0px");
+    stage.style.setProperty("--gallery-drag-ry", "0deg");
+  }
   if (animateSwap) {
-    track.classList.remove("is-swapping");
     void track.offsetWidth;
     track.classList.add("is-swapping");
+  }
+}
+
+function preloadGalleryImage(src) {
+  const url = String(src || "").trim();
+  if (!url || galleryPreloadCache.has(url)) return;
+  const img = new Image();
+  galleryPreloadCache.set(url, img);
+  img.decoding = "async";
+  img.src = url;
+  if (typeof img.decode === "function") {
+    img.decode().catch(() => {});
   }
 }
 
 function preloadGalleryNeighbors() {
   const items = state.galleryList || [];
   const n = items.length;
-  if (n < 2) return;
-  [1, -1].forEach((delta) => {
-    const it = items[(state.galleryIndex + delta + n) % n];
-    if (!it || !it.src) return;
-    const img = new Image();
-    img.decoding = "async";
-    img.src = it.src;
+  if (!n) return;
+  const cur = state.galleryIndex;
+  [0, 1, -1, 2, -2, 3, -3].forEach((delta) => {
+    const it = items[((cur + delta) % n + n) % n];
+    if (it) preloadGalleryImage(it.src);
   });
+}
+
+function updateGalleryProgress(n, cur) {
+  const progress = document.getElementById("gallery-progress");
+  const fill = document.getElementById("gallery-progress-fill");
+  const thumb = document.getElementById("gallery-progress-thumb");
+  if (!progress || !fill || !thumb) return;
+  if (!n) {
+    fill.style.transform = "scaleX(0)";
+    thumb.style.left = "0%";
+    progress.setAttribute("aria-valuemin", "1");
+    progress.setAttribute("aria-valuemax", "1");
+    progress.setAttribute("aria-valuenow", "1");
+    progress.setAttribute("aria-valuetext", "暂无作品");
+    return;
+  }
+  const ratio = n > 1 ? cur / (n - 1) : 0;
+  fill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  thumb.style.left = `${(ratio * 100).toFixed(3)}%`;
+  progress.setAttribute("aria-valuemin", "1");
+  progress.setAttribute("aria-valuemax", String(n));
+  progress.setAttribute("aria-valuenow", String(cur + 1));
+  progress.setAttribute("aria-valuetext", `第 ${cur + 1} / ${n} 张`);
+}
+
+function scrollActiveThumbIntoView() {
+  const trackEl = document.getElementById("gallery-thumbs-track");
+  if (!trackEl) return;
+  const active = trackEl.querySelector(".gallery-thumb.active");
+  if (!active) return;
+  const target = active.offsetLeft - (trackEl.clientWidth - active.offsetWidth) / 2;
+  trackEl.scrollTo({ left: Math.max(0, target), behavior: reducedMotion ? "auto" : "smooth" });
+}
+
+function updateGalleryThumbsActive(cur) {
+  const trackEl = document.getElementById("gallery-thumbs-track");
+  if (!trackEl) return;
+  trackEl.querySelectorAll(".gallery-thumb").forEach((el, idx) => {
+    const active = idx === cur;
+    el.classList.toggle("active", active);
+    el.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  if (galleryThumbsOpen) {
+    requestAnimationFrame(scrollActiveThumbIntoView);
+  }
+}
+
+function setGalleryThumbsOpen(open) {
+  const thumbs = document.getElementById("gallery-thumbs");
+  const statusBtn = document.getElementById("gallery-status");
+  if (!thumbs || !statusBtn) return;
+  const next = Boolean(open);
+  if (galleryThumbsOpen === next) return;
+  galleryThumbsOpen = next;
+  thumbs.classList.toggle("open", next);
+  thumbs.setAttribute("aria-hidden", next ? "false" : "true");
+  statusBtn.setAttribute("aria-expanded", next ? "true" : "false");
+  if (next) {
+    requestAnimationFrame(() => {
+      scrollActiveThumbIntoView();
+      setTimeout(scrollActiveThumbIntoView, 80);
+    });
+  }
 }
 
 function updateGalleryStage() {
   const track = document.getElementById("gallery-track");
-  const status = document.getElementById("gallery-status");
+  const statusBtn = document.getElementById("gallery-status");
+  const statusText = document.getElementById("gallery-status-text");
   if (!track) return;
   const items = state.galleryList || [];
   const n = items.length;
   if (!n) {
-    if (status) status.textContent = "暂无作品";
+    if (statusText) statusText.textContent = "暂无作品";
+    if (statusBtn) statusBtn.setAttribute("aria-label", "暂无作品");
     ["gallery-prev", "gallery-next"].forEach((id) => {
       const b = document.getElementById(id);
       if (b) b.disabled = true;
     });
+    updateGalleryProgress(0, 0);
+    updateGalleryThumbsActive(-1);
     return;
   }
   state.galleryIndex = ((state.galleryIndex % n) + n) % n;
@@ -702,8 +732,6 @@ function updateGalleryStage() {
     if (d > n / 2) d -= n;
     else if (d < -n / 2) d += n;
     el.classList.remove("is-active", "is-left-1", "is-left-2", "is-right-1", "is-right-2", "is-dragging");
-    el.style.removeProperty("--drag-x");
-    el.style.removeProperty("--drag-ry");
     if (d === 0) el.classList.add("is-active");
     else if (d === -1) el.classList.add("is-left-1");
     else if (d === -2) el.classList.add("is-left-2");
@@ -712,14 +740,25 @@ function updateGalleryStage() {
     el.setAttribute("aria-hidden", Math.abs(d) <= 2 ? "false" : "true");
     el.tabIndex = d === 0 ? 0 : -1;
   });
-  if (status) {
-    const label = state.galleryFilter === "all" ? "全部" : state.galleryFilter;
-    status.textContent = `${label} · ${pad2(cur + 1)} / ${pad2(n)}`;
+  const label = state.galleryFilter === "all" ? "全部" : state.galleryFilter;
+  const text = `${label} · ${pad2(cur + 1)} / ${pad2(n)}`;
+  if (statusText && statusText.textContent !== text) {
+    statusText.textContent = text;
+    if (!galleryProgressDragging) {
+      statusText.classList.remove("is-changing");
+      void statusText.offsetWidth;
+      statusText.classList.add("is-changing");
+    }
+  }
+  if (statusBtn) {
+    statusBtn.setAttribute("aria-label", `${text}，点击${galleryThumbsOpen ? "收起" : "展开"}缩略图`);
   }
   ["gallery-prev", "gallery-next"].forEach((id) => {
     const b = document.getElementById(id);
     if (b) b.disabled = n < 2;
   });
+  updateGalleryProgress(n, cur);
+  updateGalleryThumbsActive(cur);
   preloadGalleryNeighbors();
 }
 
@@ -741,8 +780,10 @@ function renderGallery() {
   const sig = JSON.stringify(list);
   if (state.renderSigs.gallery === sig) return;
   state.renderSigs.gallery = sig;
+  galleryPreloadCache.clear();
   if (!GALLERY_FILTERS.some((f) => f.key === state.galleryFilter)) state.galleryFilter = "all";
   state.galleryIndex = 0;
+  setGalleryThumbsOpen(false);
   renderGalleryFilters();
   buildGalleryStage(false);
   updateGalleryStage();
@@ -753,9 +794,20 @@ function initGallery() {
   const prev = document.getElementById("gallery-prev");
   const next = document.getElementById("gallery-next");
   const track = document.getElementById("gallery-track");
+  const statusBtn = document.getElementById("gallery-status");
+  const progress = document.getElementById("gallery-progress");
+  const progressRail = progress ? progress.querySelector(".gallery-progress-rail") : null;
+  const thumbs = document.getElementById("gallery-thumbs");
+  const thumbsTrack = document.getElementById("gallery-thumbs-track");
   if (!stage || !track) return;
   if (prev) prev.addEventListener("click", () => stepGallery(-1));
   if (next) next.addEventListener("click", () => stepGallery(1));
+
+  if (statusBtn) {
+    statusBtn.addEventListener("click", () => {
+      setGalleryThumbsOpen(!galleryThumbsOpen);
+    });
+  }
 
   let drag = null;
 
@@ -793,17 +845,19 @@ function initGallery() {
     const dy = e.clientY - drag.startY;
     if (!drag.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
       drag.moved = true;
+      stage.classList.add("is-dragging");
       if (drag.active) drag.active.classList.add("is-dragging");
-      // 确认是横向拖拽后再捕获指针，避免普通点击被重定向到舞台导致点不开
-      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* 忽略捕获失败 */ }
+      // 鼠标显式捕获；触屏已有隐式捕获，交给事件冒泡即可，避免捕获转移触发 lostpointercapture 中断拖拽
+      if (e.pointerType === "mouse") {
+        try { stage.setPointerCapture(e.pointerId); } catch (err) { /* 忽略捕获失败 */ }
+      }
     }
     if (!drag.moved) return;
-    const clamped = Math.max(-160, Math.min(160, dx));
     drag.dx = dx;
-    if (drag.active) {
-      drag.active.style.setProperty("--drag-x", `${clamped}px`);
-      drag.active.style.setProperty("--drag-ry", `${(clamped * 0.035).toFixed(2)}deg`);
-    }
+    const max = Math.min(190, Math.max(120, stage.clientWidth * 0.22));
+    const damped = Math.sign(dx) * max * Math.tanh(Math.abs(dx) / max);
+    stage.style.setProperty("--gallery-drag-x", `${damped.toFixed(2)}px`);
+    stage.style.setProperty("--gallery-drag-ry", `${(damped * 0.016).toFixed(3)}deg`);
   });
 
   const endDrag = (e) => {
@@ -812,23 +866,166 @@ function initGallery() {
     const moved = drag.moved;
     const active = drag.active;
     drag = null;
-    if (active) {
-      active.classList.remove("is-dragging");
-      active.style.removeProperty("--drag-x");
-      active.style.removeProperty("--drag-ry");
-    }
+    stage.classList.remove("is-dragging");
+    if (active) active.classList.remove("is-dragging");
+    stage.style.setProperty("--gallery-drag-x", "0px");
+    stage.style.setProperty("--gallery-drag-ry", "0deg");
     if (!moved) return;
     state.gallerySuppressClick = true;
-    setTimeout(() => { state.gallerySuppressClick = false; }, 80);
-    if (dx <= -38) stepGallery(1);
-    else if (dx >= 38) stepGallery(-1);
+    setTimeout(() => { state.gallerySuppressClick = false; }, 120);
+    const threshold = Math.min(64, Math.max(38, stage.clientWidth * 0.045));
+    if (dx <= -threshold) stepGallery(1);
+    else if (dx >= threshold) stepGallery(-1);
   };
 
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
 
+  // 触控板横向双指滑：累计位移 + 冷却，避免一次连跳多张
+  stage.addEventListener("wheel", (e) => {
+    if (state.lightboxOpen) return;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.1) return;
+    e.preventDefault();
+    const now = performance.now();
+    galleryWheelAcc += e.deltaX;
+    clearTimeout(galleryWheelResetTimer);
+    galleryWheelResetTimer = setTimeout(() => { galleryWheelAcc = 0; }, 180);
+    if (now < galleryWheelLockUntil) return;
+    if (Math.abs(galleryWheelAcc) >= 42) {
+      const dir = galleryWheelAcc > 0 ? 1 : -1;
+      galleryWheelAcc = 0;
+      galleryWheelLockUntil = now + 620;
+      stepGallery(dir);
+    }
+  }, { passive: false });
+
+  // 进度滑轨：点击直达 + 按住拖动实时切图
+  if (progress && progressRail) {
+    let progressPointer = null;
+    const indexFromClientX = (clientX) => {
+      const n = (state.galleryList || []).length;
+      if (!n) return 0;
+      const rect = progressRail.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      return Math.round(ratio * Math.max(0, n - 1));
+    };
+    const applyProgressClientX = (clientX) => {
+      const n = (state.galleryList || []).length;
+      if (n < 1) return;
+      const idx = indexFromClientX(clientX);
+      if (idx !== state.galleryIndex) setGalleryIndex(idx);
+    };
+    progress.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if ((state.galleryList || []).length < 1) return;
+      e.preventDefault();
+      progressPointer = e.pointerId;
+      galleryProgressDragging = true;
+      progress.classList.add("dragging");
+      try { progress.setPointerCapture(e.pointerId); } catch (err) { /* 忽略捕获失败 */ }
+      applyProgressClientX(e.clientX);
+    });
+    progress.addEventListener("pointermove", (e) => {
+      if (progressPointer === null || e.pointerId !== progressPointer) return;
+      applyProgressClientX(e.clientX);
+    });
+    const endProgress = (e) => {
+      if (progressPointer === null || (e && e.pointerId !== undefined && e.pointerId !== progressPointer)) return;
+      progressPointer = null;
+      galleryProgressDragging = false;
+      progress.classList.remove("dragging");
+    };
+    progress.addEventListener("pointerup", endProgress);
+    progress.addEventListener("pointercancel", endProgress);
+    progress.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepGallery(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepGallery(1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        setGalleryIndex(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setGalleryIndex((state.galleryList || []).length - 1);
+      }
+    });
+  }
+
+  // 缩略图选图带
+  if (thumbsTrack) {
+    thumbsTrack.addEventListener("click", (e) => {
+      const btn = e.target.closest(".gallery-thumb");
+      if (!btn) return;
+      if (galleryThumbsSuppressClick) {
+        galleryThumbsSuppressClick = false;
+        return;
+      }
+      const idx = Number(btn.dataset.index) || 0;
+      setGalleryIndex(idx);
+      setGalleryThumbsOpen(false);
+    });
+
+    thumbsTrack.addEventListener("wheel", (e) => {
+      if (thumbsTrack.scrollWidth <= thumbsTrack.clientWidth + 1) return;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta) return;
+      e.preventDefault();
+      thumbsTrack.scrollLeft += delta;
+    }, { passive: false });
+
+    let thumbDrag = null;
+    thumbsTrack.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      if (thumbsTrack.scrollWidth <= thumbsTrack.clientWidth + 1) return;
+      thumbDrag = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startScroll: thumbsTrack.scrollLeft,
+        moved: false
+      };
+      thumbsTrack.classList.add("dragging");
+    });
+    thumbsTrack.addEventListener("pointermove", (e) => {
+      if (!thumbDrag || e.pointerId !== thumbDrag.id) return;
+      const dx = e.clientX - thumbDrag.startX;
+      if (!thumbDrag.moved && Math.abs(dx) > 4) {
+        thumbDrag.moved = true;
+        try { thumbsTrack.setPointerCapture(e.pointerId); } catch (err) { /* 忽略捕获失败 */ }
+      }
+      if (!thumbDrag.moved) return;
+      thumbsTrack.scrollLeft = thumbDrag.startScroll - dx;
+    });
+    const endThumbDrag = (e) => {
+      if (!thumbDrag || (e && e.pointerId !== undefined && e.pointerId !== thumbDrag.id)) return;
+      const moved = thumbDrag.moved;
+      thumbDrag = null;
+      thumbsTrack.classList.remove("dragging");
+      if (moved) {
+        galleryThumbsSuppressClick = true;
+        setTimeout(() => { galleryThumbsSuppressClick = false; }, 120);
+      }
+    };
+    thumbsTrack.addEventListener("pointerup", endThumbDrag);
+    thumbsTrack.addEventListener("pointercancel", endThumbDrag);
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    if (!galleryThumbsOpen) return;
+    const t = e.target;
+    if (t && t.closest && (t.closest("#gallery-thumbs") || t.closest("#gallery-status"))) return;
+    setGalleryThumbsOpen(false);
+  });
+
   document.addEventListener("keydown", (e) => {
     if (state.lightboxOpen) return;
+    if (e.key === "Escape" && galleryThumbsOpen) {
+      e.preventDefault();
+      setGalleryThumbsOpen(false);
+      return;
+    }
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     const t = e.target;
@@ -840,9 +1037,58 @@ function initGallery() {
     e.preventDefault();
     stepGallery(e.key === "ArrowRight" ? 1 : -1);
   });
+
+  window.addEventListener("resize", () => {
+    if (galleryFilterHighlighter) galleryFilterHighlighter.refresh(true);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (galleryFilterHighlighter) galleryFilterHighlighter.refresh(true);
+    }).catch(() => {});
+  }
 }
 
 /* 全屏毛玻璃灯箱：object-fit: contain 完整展示原比例高清图 */
+function cleanExifField(value) {
+  if (value === null || value === undefined) return "";
+  const text = String(value).trim();
+  if (!text || text === "undefined" || text === "null") return "";
+  return text;
+}
+
+function renderLightboxExif(item) {
+  const box = document.getElementById("lightbox-exif");
+  const gearEl = document.getElementById("lightbox-exif-gear");
+  const shootEl = document.getElementById("lightbox-exif-shoot");
+  if (!box || !gearEl || !shootEl) return;
+  const exif = item && item.exif && typeof item.exif === "object" ? item.exif : null;
+  if (!exif) {
+    gearEl.textContent = "";
+    shootEl.textContent = "";
+    gearEl.hidden = true;
+    shootEl.hidden = true;
+    box.hidden = true;
+    return;
+  }
+  const gearParts = [cleanExifField(exif.camera), cleanExifField(exif.lens)].filter(Boolean);
+  const shootParts = ["focal", "aperture", "shutter", "iso"]
+    .map((key) => cleanExifField(exif[key]))
+    .filter(Boolean);
+  if (!gearParts.length && !shootParts.length) {
+    gearEl.textContent = "";
+    shootEl.textContent = "";
+    gearEl.hidden = true;
+    shootEl.hidden = true;
+    box.hidden = true;
+    return;
+  }
+  gearEl.textContent = gearParts.join(" · ");
+  shootEl.textContent = shootParts.join(" · ");
+  gearEl.hidden = !gearParts.length;
+  shootEl.hidden = !shootParts.length;
+  box.hidden = false;
+}
+
 function renderLightbox() {
   const items = state.galleryList && state.galleryList.length ? state.galleryList : getFilteredGallery();
   const total = items.length;
@@ -872,6 +1118,7 @@ function renderLightbox() {
   if (titleEl) titleEl.textContent = item.title || "未命名作品";
   if (metaEl) metaEl.textContent = item.w && item.h ? `${item.w} × ${item.h}` : "";
   if (locEl) locEl.textContent = item.category || "";
+  renderLightboxExif(item);
   ["lightbox-prev", "lightbox-next"].forEach((id) => {
     const btn = document.getElementById(id);
     if (btn) btn.disabled = total < 2;
@@ -881,6 +1128,7 @@ function renderLightbox() {
 function openLightbox(index) {
   const items = state.galleryList && state.galleryList.length ? state.galleryList : getFilteredGallery();
   if (!items.length) return;
+  setGalleryThumbsOpen(false);
   state.galleryIndex = Math.max(0, Math.min(items.length - 1, Number(index) || 0));
   const activeEl = document.activeElement;
   state.lightboxLastFocus = activeEl && activeEl.closest && activeEl.closest(".gallery-shot")
@@ -940,8 +1188,8 @@ function initLightbox() {
       closeLightbox();
       return;
     }
-    // 点击图片与文字说明以外的空白处也关闭
-    if (t.closest(".lightbox-figure") && !t.closest(".lightbox-media") && !t.closest(".lightbox-caption")) {
+    // 点击图片、文字说明与参数条以外的空白处也关闭
+    if (t.closest(".lightbox-figure") && !t.closest(".lightbox-media") && !t.closest(".lightbox-caption") && !t.closest(".lightbox-exif")) {
       closeLightbox();
     }
   });
