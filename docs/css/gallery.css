@@ -331,9 +331,9 @@
   top: calc(100% + 10px);
   left: 50%;
   z-index: 30;
-  width: min(94vw, 660px);
+  width: min(100%, 660px);
   height: 88px;
-  padding: 11px 8px;
+  padding: 9px 8px;
   border-radius: var(--radius-lg);
   background: var(--glass-sheen), var(--glass-surface);
   border: 1px solid var(--glass-border);
@@ -359,7 +359,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 2px;
+  padding: 4px;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -510,7 +510,7 @@ html.page-scroll-locked {
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  padding: 2px 2px 12px;
+  padding: 2px 5px 12px;
   flex-wrap: wrap;
   border-bottom: 1px solid var(--hairline);
 }
@@ -599,7 +599,7 @@ html.page-scroll-locked {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 4px 24px 2px;
+  padding: 6px 5px 24px;
   scrollbar-width: thin;
   scrollbar-color: var(--hairline-strong) transparent;
 }
@@ -1229,7 +1229,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   }
 
 .gallery-wall-scroll {
-    padding: 2px 2px 16px 2px;
+    padding: 5px 5px 16px;
   }
 
 .gallery-wall-item {
@@ -1262,9 +1262,9 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 
 
 .gallery-thumbs {
-    width: min(94vw, 380px);
+    width: min(100%, 380px);
     height: 78px;
-    padding: 10px 6px;
+    padding: 8px 6px;
     top: calc(100% + 8px);
   }
 

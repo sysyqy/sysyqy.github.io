@@ -212,6 +212,11 @@
   --space-6: 48px;
   --space-7: 56px;
 
+  /* 全站统一版心、页边留白与顶栏宽态上限：顶栏收缩态、主内容外框与标题分割线共用同一组变量 */
+  --content-max-width: 1152px;
+  --page-gutter: var(--space-3);
+  --topbar-wide-max-width: 1320px;
+
   /* 原理与文库：暖纸底上的偏蓝灰阅读色阶 */
   --paper-bg: var(--bg);
   --paper-bg-glow:
@@ -477,6 +482,18 @@ html[data-theme="dark"] {
   --paper-scrim: rgba(4, 8, 14, 0.56);
   --paper-mark-bg: #3b6ea6;
   --paper-mark-fg: #f8fbfe;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --page-gutter: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --page-gutter: 14px;
+  }
 }
 
 @media (hover: none), (pointer: coarse) {

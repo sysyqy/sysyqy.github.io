@@ -6,7 +6,7 @@
   gap: 12px 18px;
   flex-wrap: wrap;
   margin-bottom: 16px;
-  padding: 0 2px;
+  padding: 0;
 }
 
 .section-heading {
@@ -2826,7 +2826,7 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-profile
   flex-wrap: wrap;
   gap: 8px 10px;
   margin-top: 10px;
-  padding: 0 4px;
+  padding: 0;
 }
 
 .about-library-label {

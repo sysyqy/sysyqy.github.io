@@ -1,6 +1,8 @@
 /* 原理与文库：偏蓝灰 / 深湖蓝视觉与阅读排版，所有颜色均从 tokens.css 读取 */
 
 .library-page {
+  --content-max-width: 1184px;
+  --page-gutter: 28px;
   background-color: var(--paper-bg);
   color: var(--text);
 }
@@ -48,9 +50,9 @@
 
 /* 书架页 */
 .papers-main {
-  max-width: 1240px;
+  max-width: calc(var(--content-max-width) + var(--page-gutter) + var(--page-gutter));
   margin: 0 auto;
-  padding: 26px 28px 34px;
+  padding: 26px var(--page-gutter) 34px;
 }
 
 .papers-hero {
@@ -714,17 +716,28 @@
 
 /* 文库页脚 */
 .library-footer {
-  max-width: 1240px;
+  position: relative;
+  max-width: calc(var(--content-max-width) + var(--page-gutter) + var(--page-gutter));
   margin: 0 auto;
-  padding: 22px 28px 42px;
+  padding: 22px var(--page-gutter) 42px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  border-top: 1px solid var(--paper-border);
   color: var(--text-muted);
   font-size: 12.5px;
+}
+
+.library-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--page-gutter);
+  right: var(--page-gutter);
+  height: 1px;
+  background: var(--paper-border);
+  pointer-events: none;
 }
 
 .library-footer-links {
@@ -750,13 +763,13 @@
   top: 0;
   z-index: 30;
   height: 74px;
-  padding: 14px var(--space-3) 0;
+  padding: 14px var(--page-gutter) 0;
   pointer-events: none;
 }
 
 .reader-bar {
   pointer-events: auto;
-  max-width: 1320px;
+  max-width: var(--topbar-wide-max-width);
   width: 100%;
   height: 60px;
   margin: 0 auto;
@@ -1563,9 +1576,13 @@
     padding: 22px 18px 58px;
   }
 
+  .paper-page {
+    --page-gutter: 18px;
+  }
+
   .reader-bar-wrap {
     height: 64px;
-    padding: 10px 12px 0;
+    padding: 10px var(--page-gutter) 0;
   }
 
   .reader-bar {
@@ -1600,8 +1617,8 @@
   .paper-toc-wrap {
     position: fixed;
     top: 66px;
-    left: 12px;
-    right: 12px;
+    left: var(--page-gutter);
+    right: var(--page-gutter);
     z-index: 29;
     max-height: calc(100dvh - 84px);
     overflow-y: auto;
@@ -1669,8 +1686,12 @@
 }
 
 @media (max-width: 768px) {
+  .library-page {
+    --page-gutter: 16px;
+  }
+
   .papers-main {
-    padding: 16px 16px 26px;
+    padding: 16px var(--page-gutter) 26px;
   }
 
   .papers-hero {
@@ -1748,12 +1769,12 @@
   }
 
   .library-footer {
-    padding: 18px 16px 34px;
+    padding: 18px var(--page-gutter) 34px;
     font-size: 12px;
   }
 
   .paper-shell {
-    padding: 16px 16px 48px;
+    padding: 16px var(--page-gutter) 48px;
   }
 
   .paper-hero {
@@ -1863,7 +1884,7 @@
 
 @media (max-width: 420px) {
   .reader-bar-wrap {
-    padding: 8px 10px 0;
+    padding: 8px var(--page-gutter) 0;
   }
 
   .reader-bar {

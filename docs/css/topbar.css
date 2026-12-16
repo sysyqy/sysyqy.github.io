@@ -56,12 +56,12 @@
   top: 0;
   z-index: 30;
   height: 74px;
-  padding: 14px var(--space-3) 0;
+  padding: 14px var(--page-gutter) 0;
   background: transparent;
 }
 
 .topbar {
-  max-width: 1320px;
+  max-width: var(--topbar-wide-max-width);
   width: 100%;
   height: 60px;
   margin: 0 auto;
@@ -89,11 +89,11 @@
   box-shadow: var(--topbar-shadow-scrolled);
 }
 
-/* 桌面端下滑后顶栏向内收窄，水平居中贴合主内容；不改变 padding、height 与 sticky top */
+/* 桌面端下滑后顶栏收窄到与主内容同一版心与页边留白；不改变 padding、height 与 sticky top */
 @media (min-width: 1024px) {
   .topbar.is-scrolled {
-    width: calc(100% - 120px);
-    max-width: 1120px;
+    width: 100%;
+    max-width: var(--content-max-width);
   }
 }
 
@@ -438,7 +438,7 @@ html[data-theme="dark"] .theme-orb-moon {
 /* 回到顶部悬浮毛玻璃按钮 */
 .to-top {
   position: fixed;
-  right: max(14px, calc((100vw - 1152px) / 2 - 52px));
+  right: max(14px, calc((100% - var(--content-max-width)) / 2 - 52px));
   bottom: calc(16px + env(safe-area-inset-bottom));
   z-index: 28;
   width: 38px;
@@ -517,7 +517,7 @@ html[data-theme="dark"] .theme-orb-moon {
 @media (max-width: 768px) {
 .topbar-wrap {
     height: auto;
-    padding: 10px 14px 8px;
+    padding: 10px var(--page-gutter) 8px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -557,10 +557,6 @@ html[data-theme="dark"] .theme-orb-moon {
 }
 
 @media (max-width: 640px) {
-.topbar-wrap {
-    padding: 10px 14px 8px;
-  }
-
 .mobile-nav-link {
     padding: 7px 9px;
     font-size: 12.5px;
@@ -568,8 +564,12 @@ html[data-theme="dark"] .theme-orb-moon {
 }
 
 @media (max-width: 400px) {
+.mobile-nav {
+    gap: 1px;
+  }
+
 .mobile-nav-link {
-    padding: 7px 8px;
+    padding: 7px 7px;
   }
 }
 
