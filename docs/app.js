@@ -2362,16 +2362,191 @@ document.getElementById("refresh-btn").addEventListener("click", () => {
   loadRecentEvents(true);
 });
 
+const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 function bindSpotlight(scope = document) {
+  if (!fineHover) return;
   scope.querySelectorAll(".card").forEach((card) => {
     if (card.dataset.spotBound) return;
     card.dataset.spotBound = "1";
-    card.addEventListener("pointermove", (e) => {
+    let raf = 0;
+    let latest = null;
+    const paint = () => {
+      raf = 0;
+      if (!latest) return;
       const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      card.style.setProperty("--mx", `${latest.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${latest.clientY - rect.top}px`);
+      latest = null;
+    };
+    card.addEventListener("pointermove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      latest = e;
+      if (!raf) raf = requestAnimationFrame(paint);
     }, { passive: true });
   });
+}
+
+/* 桌面端背景点阵：鼠标附近少量点微亮涨大，停住后回落并停帧 */
+function initDotField() {
+  const canvas = document.getElementById("dot-grid-live");
+  if (!canvas) return;
+  if (!fineHover || reducedMotion) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const STEP = 24;
+  const RADIUS = 132;
+  const IDLE_MS = 80;
+  const dots = new Map();
+  let width = 0;
+  let height = 0;
+  let running = false;
+  let rafId = 0;
+  let lastTs = 0;
+  let pointerX = -9999;
+  let pointerY = -9999;
+  let lastMove = 0;
+  let hasPointer = false;
+  let activeColor = "46, 109, 164";
+  let dirty = null;
+
+  const readColor = () => {
+    const value = getComputedStyle(document.documentElement).getPropertyValue("--dot-live-rgb").trim();
+    if (value) activeColor = value;
+  };
+
+  const clearDirty = () => {
+    if (!dirty) return;
+    ctx.clearRect(dirty.x1, dirty.y1, dirty.x2 - dirty.x1, dirty.y2 - dirty.y1);
+    dirty = null;
+  };
+
+  const resize = () => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dots.clear();
+    dirty = null;
+  };
+
+  const frame = (ts) => {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000 || 0.016));
+    lastTs = ts;
+    const moving = hasPointer && ts - lastMove < IDLE_MS;
+
+    if (moving) {
+      dots.forEach((dot) => { dot.tx = 0; });
+      const gx0 = Math.floor((pointerX - RADIUS) / STEP);
+      const gx1 = Math.ceil((pointerX + RADIUS) / STEP);
+      const gy0 = Math.floor((pointerY - RADIUS) / STEP);
+      const gy1 = Math.ceil((pointerY + RADIUS) / STEP);
+      for (let gx = gx0; gx <= gx1; gx += 1) {
+        for (let gy = gy0; gy <= gy1; gy += 1) {
+          const x = gx * STEP;
+          const y = gy * STEP;
+          const dist = Math.hypot(x - pointerX, y - pointerY);
+          if (dist > RADIUS) continue;
+          const norm = 1 - dist / RADIUS;
+          const strength = norm * norm * (3 - 2 * norm);
+          const key = `${gx},${gy}`;
+          let dot = dots.get(key);
+          if (!dot) {
+            dot = { x, y, v: 0, tx: 0 };
+            dots.set(key, dot);
+          }
+          dot.tx = strength;
+        }
+      }
+    }
+
+    dots.forEach((dot, key) => {
+      if (!moving) dot.tx = 0;
+      const rate = dot.tx > dot.v ? 24 : 22;
+      dot.v += (dot.tx - dot.v) * (1 - Math.exp(-dt * rate));
+      if (dot.tx === 0 && dot.v < 0.01) dots.delete(key);
+    });
+
+    clearDirty();
+    if (dots.size) {
+      let x1 = Infinity;
+      let y1 = Infinity;
+      let x2 = -Infinity;
+      let y2 = -Infinity;
+      const prefix = `rgba(${activeColor},`;
+      dots.forEach((dot) => {
+        if (dot.v < 0.01) return;
+        ctx.fillStyle = `${prefix}${(0.10 + dot.v * 0.42).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(dot.x, dot.y, 1 + dot.v * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+        if (dot.v > 0.22) {
+          ctx.fillStyle = `${prefix}${(dot.v * 0.07).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(dot.x, dot.y, 4 + dot.v * 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        x1 = Math.min(x1, dot.x - 12);
+        y1 = Math.min(y1, dot.y - 12);
+        x2 = Math.max(x2, dot.x + 12);
+        y2 = Math.max(y2, dot.y + 12);
+      });
+      if (x1 !== Infinity) {
+        dirty = { x1: Math.floor(x1), y1: Math.floor(y1), x2: Math.ceil(x2), y2: Math.ceil(y2) };
+      }
+    }
+
+    if (!moving && dots.size === 0) {
+      running = false;
+      rafId = 0;
+      canvas.dataset.state = "idle";
+      return;
+    }
+    rafId = requestAnimationFrame(frame);
+  };
+
+  const start = () => {
+    if (running) return;
+    running = true;
+    lastTs = performance.now();
+    canvas.dataset.state = "active";
+    readColor();
+    rafId = requestAnimationFrame(frame);
+  };
+
+  const onMove = (e) => {
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    if (e.clientX < 0 || e.clientY < 0 || e.clientX > width || e.clientY > height) return;
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+    lastMove = performance.now();
+    hasPointer = true;
+    if (!running) start();
+  };
+
+  const onLeave = () => {
+    hasPointer = false;
+    lastMove = 0;
+  };
+
+  resize();
+  canvas.dataset.state = "idle";
+  let resizeTimer = 0;
+  window.addEventListener("pointermove", onMove, { passive: true });
+  window.addEventListener("blur", onLeave);
+  document.documentElement.addEventListener("pointerleave", onLeave);
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 120);
+  }, { passive: true });
+
+  window.SysyqyDotField = {
+    isRunning: () => running,
+    refresh: readColor
+  };
 }
 
 /* 通用液态玻璃滑动高亮组件：顶栏导航与技能选中态共用；后续摄影分类栏 / 手机导航可直接复用 */
@@ -2622,6 +2797,7 @@ function applyTheme(theme) {
   themeIcon.innerHTML = theme === "dark"
     ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
     : '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
+  if (window.SysyqyDotField) window.SysyqyDotField.refresh();
 }
 
 let currentTheme = getPreferredTheme();
@@ -2792,6 +2968,7 @@ initSkillsDrawer();
 initGallery();
 initLightbox();
 applyTheme(currentTheme);
+initDotField();
 bindSpotlight(document);
 renderContent();
 setActiveNav("home", true);
