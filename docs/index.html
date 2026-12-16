@@ -22,8 +22,8 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./style.css?v=20261216g" />
-  <script src="./app.js?v=20261216g" defer></script>
+  <link rel="stylesheet" href="./style.css?v=20261216h" />
+  <script src="./app.js?v=20261216h" defer></script>
 </head>
 <body>
   <div id="scroll-progress" aria-hidden="true"></div>
@@ -251,12 +251,23 @@
 
       <!-- 摄影集：3D 叠卡 + 液态玻璃控制条 + 进度滑轨 + 胶片缩略图 -->
       <section id="gallery" class="section" aria-label="摄影集">
-        <div class="section-head">
+        <div class="section-head gallery-head">
           <h2 class="section-title">摄影集</h2>
-          <div class="gallery-filters" id="gallery-filters" role="tablist" aria-label="摄影分类切换"></div>
+          <div class="gallery-head-tools">
+            <div class="gallery-filters" id="gallery-filters" role="tablist" aria-label="摄影分类切换"></div>
+            <button type="button" class="gallery-wall-open" id="gallery-wall-open" aria-haspopup="dialog" aria-controls="gallery-wall" title="打开全部相册">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+              <span>打开全部相册</span>
+            </button>
+          </div>
         </div>
         <div id="gallery-stage" class="gallery-stage" aria-roledescription="轮播">
-          <div id="gallery-track" class="gallery-track" aria-live="polite"></div>
+          <div id="gallery-track" class="gallery-track"></div>
         </div>
         <div class="gallery-dock">
           <div class="gallery-controls">
@@ -316,6 +327,27 @@
       <span id="footer-copy">sysyqy · Serve the people</span>
       <a href="https://github.com/sysyqy" target="_blank" rel="noopener">github.com/sysyqy</a>
     </footer>
+  </div>
+
+  <div id="gallery-wall" class="gallery-wall" role="dialog" aria-modal="true" aria-labelledby="gallery-wall-title" aria-hidden="true" inert>
+    <div class="gallery-wall-backdrop" data-gallery-wall-close></div>
+    <div class="gallery-wall-shell">
+      <div class="gallery-wall-head">
+        <div class="gallery-wall-heading">
+          <h3 class="gallery-wall-title" id="gallery-wall-title">全部相册</h3>
+          <p class="gallery-wall-count num" id="gallery-wall-count"></p>
+        </div>
+        <div class="gallery-wall-tools">
+          <div class="gallery-filters gallery-wall-filters" id="gallery-wall-filters" role="tablist" aria-label="相册墙分类切换"></div>
+          <button type="button" class="gallery-wall-close" id="gallery-wall-close" aria-label="关闭全部相册" title="关闭（Esc）">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="gallery-wall-scroll" id="gallery-wall-scroll" tabindex="-1">
+        <div class="gallery-wall-grid" id="gallery-wall-grid"></div>
+      </div>
+    </div>
   </div>
 
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="摄影作品预览" aria-hidden="true">

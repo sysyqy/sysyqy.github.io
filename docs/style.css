@@ -77,6 +77,10 @@
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --lightbox-bg: rgba(245, 245, 250, 0.72);
   --lightbox-caption: rgba(29, 29, 31, 0.82);
+  --gallery-fog: rgba(247, 249, 252, 0.94);
+  --gallery-filter-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(240, 244, 250, 0.74) 100%);
+  --gallery-filter-border: rgba(15, 23, 42, 0.14);
+  --gallery-filter-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.05);
 
   /* 真实通透折射苹果液态玻璃（浅色） */
   --glass-track: linear-gradient(180deg, rgba(130, 146, 174, 0.17) 0%, rgba(154, 168, 192, 0.11) 100%);
@@ -160,6 +164,10 @@ html[data-theme="dark"] {
   --preview-veil: rgba(255, 255, 255, 0.06);
   --lightbox-bg: rgba(8, 8, 12, 0.76);
   --lightbox-caption: rgba(245, 245, 247, 0.86);
+  --gallery-fog: rgba(5, 7, 12, 0.93);
+  --gallery-filter-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
+  --gallery-filter-border: rgba(255, 255, 255, 0.22);
+  --gallery-filter-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.44), 0 1px 0 rgba(255, 255, 255, 0.06);
   /* 真实通透折射苹果液态玻璃（深色提亮，选中态一眼分明） */
   --glass-track: linear-gradient(180deg, rgba(255, 255, 255, 0.125) 0%, rgba(255, 255, 255, 0.055) 100%);
   --glass-track-border: rgba(255, 255, 255, 0.17);
@@ -2811,9 +2819,9 @@ html[data-theme="dark"] .social-avatar {
   gap: 4px;
   padding: 4px;
   border-radius: var(--radius-pill);
-  background: var(--glass-track);
-  border: 1px solid var(--glass-track-border);
-  box-shadow: var(--glass-track-shadow);
+  background: var(--gallery-filter-bg);
+  border: 1px solid var(--gallery-filter-border);
+  box-shadow: var(--gallery-filter-shadow);
   overflow: hidden;
   isolation: isolate;
 }
@@ -2853,21 +2861,73 @@ html[data-theme="dark"] .social-avatar {
   outline-offset: 1px;
 }
 
+.gallery-head-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gallery-wall-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--gallery-filter-border);
+  background: var(--gallery-filter-bg);
+  box-shadow: var(--gallery-filter-shadow);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.26s var(--ease-bounce), border-color 0.2s ease;
+}
+
+.gallery-wall-open:hover {
+  color: var(--text);
+  border-color: var(--accent-border);
+  transform: translateY(-1px);
+}
+
+.gallery-wall-open:active {
+  transform: scale(0.97);
+}
+
+.gallery-wall-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#gallery {
+  padding-bottom: 0;
+  transition: padding-bottom 0.34s var(--ease-apple);
+}
+
+#gallery.is-thumbs-open {
+  padding-bottom: 108px;
+}
+
 .gallery-stage {
-  --main-h: 360px;
-  --side-w: 212px;
-  --side-h: 292px;
-  --side-2-w: 180px;
-  --side-2-h: 248px;
-  --slot-1: min(25vw, 292px);
-  --slot-2: min(38vw, 452px);
+  --main-h: 416px;
+  --side-w: 224px;
+  --side-h: 310px;
+  --side-2-w: 184px;
+  --side-2-h: 256px;
+  --main-w: calc(var(--main-h) * var(--gallery-ar, 1.3333));
+  --slot-1: calc(var(--main-w) / 2 + var(--side-w) / 2 - 26px);
+  --slot-2: calc(var(--main-w) / 2 + var(--side-w) - 26px + var(--side-2-w) / 2 - 30px);
   position: relative;
-  height: 440px;
+  height: 500px;
   perspective: 1450px;
   perspective-origin: 50% 50%;
   overflow: hidden;
   touch-action: pan-y;
-  overscroll-behavior-x: contain;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -2903,13 +2963,13 @@ html[data-theme="dark"] .social-avatar {
   will-change: transform, opacity;
 }
 
-.gallery-track.is-swapping {
-  animation: gallery-swap 0.42s var(--ease-apple);
+.gallery-track.is-settling {
+  animation: gallery-settle 0.38s var(--ease-apple);
 }
 
-@keyframes gallery-swap {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes gallery-settle {
+  from { transform: translate3d(0, 6px, 0) scale(0.985); }
+  to { transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .gallery-shot {
@@ -2933,13 +2993,8 @@ html[data-theme="dark"] .social-avatar {
   opacity: 0;
   z-index: 1;
   pointer-events: none;
-  box-shadow: 0 14px 34px -22px rgba(30, 50, 80, 0.20), 0 4px 12px -8px rgba(30, 50, 80, 0.10);
-  transition:
-    width 0.52s var(--ease-apple),
-    height 0.52s var(--ease-apple),
-    transform 0.58s var(--ease-apple),
-    opacity 0.42s ease,
-    box-shadow 0.38s ease;
+  box-shadow: 0 10px 24px -20px rgba(30, 50, 80, 0.16), 0 3px 10px -8px rgba(30, 50, 80, 0.08);
+  transition: transform 0.58s var(--ease-apple), opacity 0.24s ease;
   backface-visibility: hidden;
   contain: layout paint;
   user-select: none;
@@ -2947,17 +3002,16 @@ html[data-theme="dark"] .social-avatar {
   -webkit-user-drag: none;
 }
 
-/* 侧卡变暗改用内部纯色半透明遮罩，只过渡 opacity，避免 transform+filter 掉帧 */
 .gallery-shot::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgba(12, 17, 26, 0.36);
+  background: var(--gallery-fog);
   opacity: 0;
   pointer-events: none;
   z-index: 1;
-  transition: opacity 0.36s ease;
+  transition: opacity 0.32s ease;
 }
 
 .gallery-shot::after {
@@ -2994,7 +3048,7 @@ html[data-theme="dark"] .social-avatar {
   z-index: 5;
   pointer-events: auto;
   cursor: zoom-in;
-  box-shadow: 0 20px 48px -24px rgba(30, 50, 80, 0.24), 0 6px 18px -12px rgba(30, 50, 80, 0.12);
+  box-shadow: 0 24px 56px -26px rgba(30, 50, 80, 0.26), 0 8px 22px -14px rgba(30, 50, 80, 0.13);
 }
 
 .gallery-shot.is-active img {
@@ -3009,14 +3063,15 @@ html[data-theme="dark"] .social-avatar {
 .gallery-shot.is-right-1 {
   width: var(--side-w);
   height: var(--side-h);
-  opacity: 0.88;
+  opacity: 1;
   z-index: 4;
   pointer-events: auto;
+  box-shadow: 0 16px 36px -22px rgba(30, 50, 80, 0.22), 0 5px 14px -10px rgba(30, 50, 80, 0.11);
 }
 
 .gallery-shot.is-left-1::before,
 .gallery-shot.is-right-1::before {
-  opacity: 0.10;
+  opacity: 0.28;
 }
 
 .gallery-shot.is-left-1 {
@@ -3031,14 +3086,14 @@ html[data-theme="dark"] .social-avatar {
 .gallery-shot.is-right-2 {
   width: var(--side-2-w);
   height: var(--side-2-h);
-  opacity: 0.46;
+  opacity: 1;
   z-index: 3;
   pointer-events: auto;
 }
 
 .gallery-shot.is-left-2::before,
 .gallery-shot.is-right-2::before {
-  opacity: 0.16;
+  opacity: 0.60;
 }
 
 .gallery-shot.is-left-2 {
@@ -3351,11 +3406,12 @@ html[data-theme="dark"] .gallery-thumb.active::after {
 }
 
 html[data-theme="dark"] .gallery-shot {
-  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.56), 0 4px 12px -8px rgba(0, 0, 0, 0.36);
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.60), 0 4px 12px -8px rgba(0, 0, 0, 0.40);
 }
 
-html[data-theme="dark"] .gallery-shot::before {
-  background: rgba(0, 0, 0, 0.44);
+html[data-theme="dark"] .gallery-shot.is-left-1,
+html[data-theme="dark"] .gallery-shot.is-right-1 {
+  box-shadow: 0 18px 42px -20px rgba(0, 0, 0, 0.68), 0 6px 16px -10px rgba(0, 0, 0, 0.48);
 }
 
 html[data-theme="dark"] .gallery-shot::after {
@@ -3363,18 +3419,219 @@ html[data-theme="dark"] .gallery-shot::after {
 }
 
 html[data-theme="dark"] .gallery-shot.is-active {
-  box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.62), 0 6px 18px -10px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 26px 60px -22px rgba(0, 0, 0, 0.72), 0 8px 22px -12px rgba(0, 0, 0, 0.50);
 }
 
 html[data-theme="dark"] .gallery-shot.is-active::after {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
 }
 
-/* 全屏毛玻璃灯箱（Lightbox） */
+/* 全部相册墙：独立索引的缩略图网格 */
 html.lightbox-open,
-html.lightbox-open body {
+html.gallery-wall-lock {
   overflow: hidden;
 }
+
+.gallery-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  padding: 26px clamp(16px, 4vw, 44px) 22px;
+  background: var(--lightbox-bg);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.gallery-wall.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.3s ease, visibility 0s linear 0s;
+}
+
+.gallery-wall-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.gallery-wall-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1240px);
+  height: 100%;
+  margin: 0 auto;
+  gap: 16px;
+}
+
+.gallery-wall-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 2px 0;
+  flex-wrap: wrap;
+}
+
+.gallery-wall-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gallery-wall-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.gallery-wall-count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.gallery-wall-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.gallery-wall-close {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--gallery-filter-border);
+  background: var(--gallery-filter-bg);
+  box-shadow: var(--gallery-filter-shadow);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.24s var(--ease-bounce), border-color 0.2s ease;
+}
+
+.gallery-wall-close:hover {
+  color: var(--text);
+  border-color: var(--accent-border);
+  transform: scale(1.04);
+}
+
+.gallery-wall-close:active {
+  transform: scale(0.95);
+}
+
+.gallery-wall-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gallery-wall-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 22px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+}
+
+.gallery-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gallery-wall-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface-subtle);
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: 220px 165px;
+  transition: transform 0.28s var(--ease-bounce), border-color 0.2s ease, box-shadow 0.24s ease;
+}
+
+.gallery-wall-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform 0.42s var(--ease-apple);
+}
+
+.gallery-wall-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-border);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.gallery-wall-item:hover img {
+  transform: scale(1.045);
+}
+
+.gallery-wall-item:active {
+  transform: scale(0.985);
+}
+
+.gallery-wall-item.is-current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.gallery-wall-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gallery-wall-num {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(15, 23, 42, 0.54);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  transition: background 0.2s ease, transform 0.24s var(--ease-apple);
+}
+
+.gallery-wall-item:hover .gallery-wall-num {
+  background: rgba(15, 23, 42, 0.72);
+  transform: translateY(-1px);
+}
+
+/* 全屏毛玻璃灯箱（Lightbox） */
 
 .lightbox {
   position: fixed;
@@ -3726,7 +3983,8 @@ html[data-theme="dark"] .lightbox-media {
   .gallery-thumbs,
   .lightbox-exif,
   .mobile-nav,
-  .gallery-progress-thumb {
+  .gallery-progress-thumb,
+  .gallery-wall {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -3779,13 +4037,23 @@ html[data-theme="dark"] .lightbox-media {
   html[data-theme="dark"] .lightbox-backdrop {
     background: rgba(8, 8, 12, 0.92);
   }
+  .gallery-wall {
+    background: rgba(245, 245, 250, 0.96);
+  }
+  html[data-theme="dark"] .gallery-wall {
+    background: rgba(8, 8, 12, 0.96);
+  }
   .card::before {
     display: none;
   }
   .card-interactive:hover, .skill-tile:hover, .repo-card:hover, .about-card:hover, .about-toggle:hover,
   .social-card:hover, .about-link:hover, .event-link:hover, .now-link:hover, .events-more:hover, .panel-link:hover,
   .btn:hover, .icon-btn:hover, .pill:hover, .repo-source-btn:hover, .repo-demo-btn:hover,
-  .gallery-ctrl:hover, .gallery-status:hover, .lightbox-close:hover, .lightbox-nav:hover {
+  .gallery-ctrl:hover, .gallery-status:hover, .lightbox-close:hover, .lightbox-nav:hover,
+  .gallery-wall-open:hover, .gallery-wall-close:hover, .gallery-wall-item:hover {
+    transform: none;
+  }
+  .gallery-wall-item:hover img {
     transform: none;
   }
   .card-interactive:active, .about-toggle:active, .social-card:active, .repo-card:active {
@@ -3797,6 +4065,9 @@ html[data-theme="dark"] .lightbox-media {
 }
 
 @media (max-width: 1080px) {
+  .gallery-wall-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
   .repo-card {
     grid-column: span 6;
   }
@@ -3863,14 +4134,14 @@ html[data-theme="dark"] .lightbox-media {
   }
 
   .gallery-stage {
-    --main-h: 285px;
-    --side-w: 168px;
-    --side-h: 232px;
-    --side-2-w: 142px;
-    --side-2-h: 196px;
-    --slot-1: min(30vw, 232px);
-    --slot-2: min(44vw, 398px);
-    height: 370px;
+    --main-h: 312px;
+    --side-w: 176px;
+    --side-h: 242px;
+    --side-2-w: 146px;
+    --side-2-h: 202px;
+    --slot-1: calc(var(--main-w) / 2 + var(--side-w) / 2 - 20px);
+    --slot-2: calc(var(--main-w) / 2 + var(--side-w) - 20px + var(--side-2-w) / 2 - 24px);
+    height: 398px;
   }
 }
 
@@ -4097,22 +4368,81 @@ html[data-theme="dark"] .lightbox-media {
   .skills-detail-card {
     padding: 12px;
   }
-  .gallery-stage {
-    --main-h: min(214px, 55vw);
-    --side-w: 104px;
-    --side-h: 142px;
-    --side-2-w: 88px;
-    --side-2-h: 120px;
-    --slot-1: min(39vw, 146px);
-    --slot-2: min(60vw, 236px);
-    height: 318px;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  .gallery-head {
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .gallery-head-tools {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
   }
   .gallery-filter {
     height: 27px;
-    padding: 0 11px;
-    font-size: 12px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  .gallery-wall-open {
+    height: 33px;
+    padding: 0 11px 0 9px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .gallery-stage {
+    --main-h: 228px;
+    --side-w: 104px;
+    --side-h: 146px;
+    --side-2-w: 88px;
+    --side-2-h: 122px;
+    --slot-1: calc(var(--main-w) / 2 + var(--side-w) / 2 - 16px);
+    --slot-2: calc(var(--main-w) / 2 + var(--side-w) - 16px + var(--side-2-w) / 2 - 20px);
+    height: 340px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  }
+  #gallery.is-thumbs-open {
+    padding-bottom: 94px;
+  }
+  .gallery-wall {
+    padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .gallery-wall-head {
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .gallery-wall-title {
+    font-size: 21px;
+  }
+  .gallery-wall-tools {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .gallery-wall-filters .gallery-filter {
+    height: 27px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  .gallery-wall-close {
+    width: 36px;
+    height: 36px;
+  }
+  .gallery-wall-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .gallery-wall-scroll {
+    padding: 2px 2px 16px 2px;
+  }
+  .gallery-wall-item {
+    border-radius: var(--radius-sm);
+  }
+  .gallery-wall-num {
+    right: 5px;
+    bottom: 5px;
+    font-size: 10px;
+    padding: 1px 5px;
   }
   .gallery-controls {
     gap: 10px;

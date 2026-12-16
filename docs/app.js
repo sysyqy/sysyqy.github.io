@@ -311,8 +311,14 @@ const state = {
   galleryIndex: 0,
   galleryList: [],
   gallerySuppressClick: false,
+  galleryWallOpen: false,
+  galleryWallFilter: "all",
+  galleryWallItems: [],
   lightboxOpen: false,
   lightboxLastFocus: null,
+  lightboxSource: "gallery",
+  lightboxList: null,
+  lightboxIndex: 0,
   renderSigs: {},
   revealedSections: new Set(),
   liveTodayPushCount: 0,
@@ -734,12 +740,21 @@ const GALLERY_FILTERS = [
 ];
 
 let galleryFilterHighlighter = null;
+let galleryWallHighlighter = null;
 let galleryThumbsOpen = false;
 let galleryThumbsSuppressClick = false;
 let galleryProgressDragging = false;
+let galleryDragActive = false;
+let galleryHovered = false;
+let galleryFocused = false;
+let galleryInView = false;
+let galleryPointerGestureAt = -1000;
+let galleryAutoTimer = null;
 let galleryWheelAcc = 0;
+let galleryWheelDir = 0;
 let galleryWheelLockUntil = 0;
 let galleryWheelResetTimer = null;
+const GALLERY_AUTO_DELAY = 4500;
 const galleryPreloadCache = new Map();
 const GALLERY_PRELOAD_MAX = 8;
 const GALLERY_WINDOW_RADIUS = 3;
@@ -759,10 +774,14 @@ function getGalleryList() {
   return Array.isArray(c.gallery) && c.gallery.length > 0 ? c.gallery : DEFAULT_CONTENT.gallery;
 }
 
-function getFilteredGallery() {
+function getGalleryByFilter(filterKey) {
   const list = getGalleryList();
-  if (state.galleryFilter === "all") return list;
-  return list.filter((it) => it.category === state.galleryFilter);
+  if (!filterKey || filterKey === "all") return list;
+  return list.filter((it) => it.category === filterKey);
+}
+
+function getFilteredGallery() {
+  return getGalleryByFilter(state.galleryFilter);
 }
 
 function getGalleryRawRatio(item) {
@@ -780,6 +799,45 @@ function getGalleryThumbSrc(item) {
 
 function pad2(n) {
   return String(n).padStart(2, "0");
+}
+
+function isGalleryVisibleNow() {
+  const sec = document.getElementById("gallery");
+  if (!sec) return false;
+  const rect = sec.getBoundingClientRect();
+  return rect.bottom > window.innerHeight * 0.1 && rect.top < window.innerHeight * 0.9;
+}
+
+function isGalleryAutoBlocked() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+  if (document.hidden) return true;
+  if (state.lightboxOpen || state.galleryWallOpen) return true;
+  if (galleryThumbsOpen || galleryProgressDragging || galleryDragActive) return true;
+  if (galleryHovered || galleryFocused) return true;
+  if (!galleryInView) return true;
+  return !isGalleryVisibleNow();
+}
+
+function stopGalleryAuto() {
+  if (galleryAutoTimer !== null) {
+    clearTimeout(galleryAutoTimer);
+    galleryAutoTimer = null;
+  }
+}
+
+function pauseGalleryAuto() {
+  stopGalleryAuto();
+}
+
+function restartGalleryAuto() {
+  stopGalleryAuto();
+  if (isGalleryAutoBlocked()) return;
+  if ((state.galleryList || []).length < 2) return;
+  galleryAutoTimer = setTimeout(() => {
+    galleryAutoTimer = null;
+    if (isGalleryAutoBlocked()) return;
+    stepGallery(1);
+  }, GALLERY_AUTO_DELAY);
 }
 
 function syncGalleryFilterButtons() {
@@ -903,7 +961,7 @@ function buildGalleryStage(animateSwap = false) {
   state.galleryList = items;
   if (state.galleryIndex >= items.length) state.galleryIndex = 0;
   if (state.galleryIndex < 0) state.galleryIndex = Math.max(0, items.length - 1);
-  track.classList.remove("is-swapping");
+  track.classList.remove("is-settling");
   track.innerHTML = "";
   mountGalleryWindow(items, state.galleryIndex);
   renderGalleryThumbs(items);
@@ -913,8 +971,9 @@ function buildGalleryStage(animateSwap = false) {
     stage.style.setProperty("--gallery-drag-ry", "0deg");
   }
   if (animateSwap) {
-    void track.offsetWidth;
-    track.classList.add("is-swapping");
+    requestAnimationFrame(() => {
+      if (track.isConnected) track.classList.add("is-settling");
+    });
   }
 }
 
@@ -1017,6 +1076,7 @@ function updateGalleryThumbsActive(cur) {
 function setGalleryThumbsOpen(open) {
   const thumbs = document.getElementById("gallery-thumbs");
   const statusBtn = document.getElementById("gallery-status");
+  const sec = document.getElementById("gallery");
   if (!thumbs || !statusBtn) return;
   const next = Boolean(open);
   if (galleryThumbsOpen === next) return;
@@ -1024,16 +1084,21 @@ function setGalleryThumbsOpen(open) {
   thumbs.classList.toggle("open", next);
   thumbs.setAttribute("aria-hidden", next ? "false" : "true");
   statusBtn.setAttribute("aria-expanded", next ? "true" : "false");
+  if (sec) sec.classList.toggle("is-thumbs-open", next);
   if (next) {
+    pauseGalleryAuto();
     requestAnimationFrame(() => {
       scrollActiveThumbIntoView();
       setTimeout(scrollActiveThumbIntoView, 80);
     });
+  } else {
+    restartGalleryAuto();
   }
 }
 
 function updateGalleryStage() {
   const track = document.getElementById("gallery-track");
+  const stage = document.getElementById("gallery-stage");
   const statusBtn = document.getElementById("gallery-status");
   const statusText = document.getElementById("gallery-status-text");
   if (!track) return;
@@ -1048,10 +1113,12 @@ function updateGalleryStage() {
     });
     updateGalleryProgress(0, 0);
     updateGalleryThumbsActive(-1);
+    pauseGalleryAuto();
     return;
   }
   state.galleryIndex = ((state.galleryIndex % n) + n) % n;
   const cur = state.galleryIndex;
+  if (stage) stage.style.setProperty("--gallery-ar", getGalleryRawRatio(items[cur]).toFixed(4));
   mountGalleryWindow(items, cur);
   track.querySelectorAll(".gallery-shot").forEach((el) => {
     const i = Number(el.dataset.index) || 0;
@@ -1073,8 +1140,9 @@ function updateGalleryStage() {
     statusText.textContent = text;
     if (!galleryProgressDragging) {
       statusText.classList.remove("is-changing");
-      void statusText.offsetWidth;
-      statusText.classList.add("is-changing");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => statusText.classList.add("is-changing"));
+      });
     }
   }
   if (statusBtn) {
@@ -1088,6 +1156,7 @@ function updateGalleryStage() {
   updateGalleryThumbsActive(cur);
   markGalleryMotion(650);
   preloadGalleryNeighbors();
+  restartGalleryAuto();
 }
 
 function setGalleryIndex(next) {
@@ -1118,6 +1187,7 @@ function renderGallery() {
 }
 
 function initGallery() {
+  const sec = document.getElementById("gallery");
   const stage = document.getElementById("gallery-stage");
   const prev = document.getElementById("gallery-prev");
   const next = document.getElementById("gallery-next");
@@ -1125,7 +1195,6 @@ function initGallery() {
   const statusBtn = document.getElementById("gallery-status");
   const progress = document.getElementById("gallery-progress");
   const progressRail = progress ? progress.querySelector(".gallery-progress-rail") : null;
-  const thumbs = document.getElementById("gallery-thumbs");
   const thumbsTrack = document.getElementById("gallery-thumbs-track");
   if (!stage || !track) return;
   if (prev) prev.addEventListener("click", () => stepGallery(-1));
@@ -1136,6 +1205,51 @@ function initGallery() {
       setGalleryThumbsOpen(!galleryThumbsOpen);
     });
   }
+
+  document.addEventListener("pointerdown", () => {
+    galleryPointerGestureAt = performance.now();
+  }, true);
+
+  if (sec) {
+    sec.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") {
+        galleryHovered = true;
+        pauseGalleryAuto();
+      }
+    });
+    sec.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse" || !e.pointerType) {
+        galleryHovered = false;
+        restartGalleryAuto();
+      }
+    });
+    sec.addEventListener("focusin", () => {
+      const fromPointer = performance.now() - galleryPointerGestureAt < 350;
+      galleryFocused = !fromPointer;
+      if (galleryFocused) pauseGalleryAuto();
+      else restartGalleryAuto();
+    });
+    sec.addEventListener("focusout", (e) => {
+      if (e.relatedTarget && sec.contains(e.relatedTarget)) return;
+      galleryFocused = false;
+      restartGalleryAuto();
+    });
+  }
+
+  galleryInView = isGalleryVisibleNow();
+  if (typeof IntersectionObserver !== "undefined" && sec) {
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      galleryInView = Boolean(entry && entry.isIntersecting);
+      if (galleryInView) restartGalleryAuto();
+      else pauseGalleryAuto();
+    }, { threshold: 0.12 });
+    observer.observe(sec);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseGalleryAuto();
+    else restartGalleryAuto();
+  });
 
   let drag = null;
 
@@ -1156,6 +1270,7 @@ function initGallery() {
 
   stage.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (state.lightboxOpen || state.galleryWallOpen) return;
     if (!(state.galleryList || []).length) return;
     drag = {
       id: e.pointerId,
@@ -1165,19 +1280,24 @@ function initGallery() {
       moved: false,
       active: track.querySelector(".gallery-shot.is-active")
     };
+    galleryDragActive = true;
+    pauseGalleryAuto();
   });
 
   stage.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      endDrag(e);
+      return;
+    }
     const dx = e.clientX - drag.startX;
     const dy = e.clientY - drag.startY;
     if (!drag.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
       drag.moved = true;
       stage.classList.add("is-dragging");
       if (drag.active) drag.active.classList.add("is-dragging");
-      // 鼠标显式捕获；触屏已有隐式捕获，交给事件冒泡即可，避免捕获转移触发 lostpointercapture 中断拖拽
       if (e.pointerType === "mouse") {
-        try { stage.setPointerCapture(e.pointerId); } catch (err) { /* 忽略捕获失败 */ }
+        try { stage.setPointerCapture(e.pointerId); } catch (err) { /* 捕获失败时仍由 window 兜底收尾 */ }
       }
     }
     if (!drag.moved) return;
@@ -1189,16 +1309,23 @@ function initGallery() {
   });
 
   const endDrag = (e) => {
-    if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+    if (!drag) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+    const pointerId = drag.id;
     const dx = drag.dx || 0;
     const moved = drag.moved;
     const active = drag.active;
     drag = null;
+    galleryDragActive = false;
     stage.classList.remove("is-dragging");
     if (active) active.classList.remove("is-dragging");
     stage.style.setProperty("--gallery-drag-x", "0px");
     stage.style.setProperty("--gallery-drag-ry", "0deg");
+    if (stage.hasPointerCapture && stage.hasPointerCapture(pointerId)) {
+      try { stage.releasePointerCapture(pointerId); } catch (err) { /* 已释放则忽略 */ }
+    }
     markGalleryMotion(560);
+    restartGalleryAuto();
     if (!moved) return;
     state.gallerySuppressClick = true;
     setTimeout(() => { state.gallerySuppressClick = false; }, 120);
@@ -1207,23 +1334,46 @@ function initGallery() {
     else if (dx >= threshold) stepGallery(-1);
   };
 
-  stage.addEventListener("pointerup", endDrag);
-  stage.addEventListener("pointercancel", endDrag);
+  window.addEventListener("pointerup", endDrag, { passive: true });
+  window.addEventListener("pointercancel", endDrag, { passive: true });
+  window.addEventListener("blur", () => endDrag());
+  stage.addEventListener("lostpointercapture", (e) => {
+    if (drag && e.pointerId === drag.id) endDrag(e);
+  });
 
-  // 触控板横向双指滑：累计位移 + 冷却，避免一次连跳多张
+  // 只拦截明确的横向双指滑；冷却期直接丢弃增量，避免惯性余波连跳
   stage.addEventListener("wheel", (e) => {
-    if (state.lightboxOpen) return;
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.1) return;
+    if (e.ctrlKey) return;
+    if (state.lightboxOpen || state.galleryWallOpen) return;
+    if (!isGalleryVisibleNow()) return;
+    let deltaX = e.deltaX;
+    let deltaY = e.deltaY;
+    if (e.deltaMode === 1) {
+      deltaX *= 16;
+      deltaY *= 16;
+    } else if (e.deltaMode === 2) {
+      deltaX *= window.innerHeight;
+      deltaY *= window.innerHeight;
+    }
+    if (Math.abs(deltaX) <= 8 || Math.abs(deltaX) <= Math.abs(deltaY) * 2) return;
     e.preventDefault();
     const now = performance.now();
-    galleryWheelAcc += e.deltaX;
-    clearTimeout(galleryWheelResetTimer);
-    galleryWheelResetTimer = setTimeout(() => { galleryWheelAcc = 0; }, 180);
     if (now < galleryWheelLockUntil) return;
-    if (Math.abs(galleryWheelAcc) >= 42) {
-      const dir = galleryWheelAcc > 0 ? 1 : -1;
+    const dir = deltaX > 0 ? 1 : -1;
+    if (galleryWheelAcc && dir !== galleryWheelDir) {
       galleryWheelAcc = 0;
-      galleryWheelLockUntil = now + 620;
+    }
+    galleryWheelDir = dir;
+    galleryWheelAcc += deltaX;
+    clearTimeout(galleryWheelResetTimer);
+    galleryWheelResetTimer = setTimeout(() => {
+      galleryWheelAcc = 0;
+      galleryWheelDir = 0;
+    }, 160);
+    if (Math.abs(galleryWheelAcc) >= 30) {
+      galleryWheelAcc = 0;
+      galleryWheelDir = 0;
+      galleryWheelLockUntil = now + 820;
       stepGallery(dir);
     }
   }, { passive: false });
@@ -1250,12 +1400,17 @@ function initGallery() {
       e.preventDefault();
       progressPointer = e.pointerId;
       galleryProgressDragging = true;
+      pauseGalleryAuto();
       progress.classList.add("dragging");
-      try { progress.setPointerCapture(e.pointerId); } catch (err) { /* 忽略捕获失败 */ }
+      try { progress.setPointerCapture(e.pointerId); } catch (err) { /* 捕获失败时仍由 window 监听收尾 */ }
       applyProgressClientX(e.clientX);
     });
     progress.addEventListener("pointermove", (e) => {
       if (progressPointer === null || e.pointerId !== progressPointer) return;
+      if (e.pointerType === "mouse" && e.buttons === 0) {
+        endProgress(e);
+        return;
+      }
       applyProgressClientX(e.clientX);
     });
     const endProgress = (e) => {
@@ -1263,9 +1418,13 @@ function initGallery() {
       progressPointer = null;
       galleryProgressDragging = false;
       progress.classList.remove("dragging");
+      restartGalleryAuto();
     };
     progress.addEventListener("pointerup", endProgress);
     progress.addEventListener("pointercancel", endProgress);
+    window.addEventListener("pointerup", endProgress, { passive: true });
+    window.addEventListener("pointercancel", endProgress, { passive: true });
+    window.addEventListener("blur", () => endProgress());
     progress.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft") {
         e.preventDefault();
@@ -1349,7 +1508,7 @@ function initGallery() {
   });
 
   document.addEventListener("keydown", (e) => {
-    if (state.lightboxOpen) return;
+    if (state.lightboxOpen || state.galleryWallOpen) return;
     if (e.key === "Escape" && galleryThumbsOpen) {
       e.preventDefault();
       setGalleryThumbsOpen(false);
@@ -1359,9 +1518,9 @@ function initGallery() {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     const t = e.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
-    const sec = document.getElementById("gallery");
-    if (!sec) return;
-    const rect = sec.getBoundingClientRect();
+    const gallerySec = document.getElementById("gallery");
+    if (!gallerySec) return;
+    const rect = gallerySec.getBoundingClientRect();
     if (rect.bottom < window.innerHeight * 0.2 || rect.top > window.innerHeight * 0.85) return;
     e.preventDefault();
     stepGallery(e.key === "ArrowRight" ? 1 : -1);
@@ -1373,6 +1532,176 @@ function initGallery() {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       if (galleryFilterHighlighter) galleryFilterHighlighter.refresh(true);
+    }).catch(() => {});
+  }
+}
+
+/* 全部相册墙：独立分类和索引，打开灯箱不污染首页摄影集状态 */
+function getGalleryWallFilterLabel(key) {
+  const found = GALLERY_FILTERS.find((f) => f.key === key);
+  return found ? found.label : "全部";
+}
+
+function syncGalleryWallCurrent(index) {
+  const grid = document.getElementById("gallery-wall-grid");
+  if (!grid) return;
+  grid.querySelectorAll(".gallery-wall-item").forEach((el) => {
+    el.classList.toggle("is-current", Number(el.dataset.wallIndex) === Number(index));
+  });
+}
+
+function renderGalleryWallFilters() {
+  const host = document.getElementById("gallery-wall-filters");
+  if (!host) return;
+  host.innerHTML = `<span class="liquid-thumb gallery-filter-pill" id="gallery-wall-filter-pill" aria-hidden="true"></span>` + GALLERY_FILTERS.map((f) => {
+    const active = state.galleryWallFilter === f.key;
+    return `<button type="button" class="gallery-filter ${active ? "active" : ""}" role="tab" aria-selected="${active}" tabindex="${active ? 0 : -1}" data-wall-filter="${escapeHtml(f.key)}">${escapeHtml(f.label)}</button>`;
+  }).join("");
+  const pill = host.querySelector("#gallery-wall-filter-pill");
+  galleryWallHighlighter = window.SysyqyLiquidSegmented
+    ? window.SysyqyLiquidSegmented.create(host, pill, ".gallery-filter")
+    : null;
+  host.querySelectorAll(".gallery-filter").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.wallFilter || "all";
+      if (key === state.galleryWallFilter) return;
+      state.galleryWallFilter = key;
+      host.querySelectorAll(".gallery-filter").forEach((b) => {
+        const active = (b.dataset.wallFilter || "all") === key;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+        b.tabIndex = active ? 0 : -1;
+      });
+      if (galleryWallHighlighter) galleryWallHighlighter.move(btn, false);
+      renderGalleryWallGrid();
+    });
+  });
+}
+
+function renderGalleryWallGrid() {
+  const grid = document.getElementById("gallery-wall-grid");
+  const countEl = document.getElementById("gallery-wall-count");
+  if (!grid) return;
+  const items = getGalleryByFilter(state.galleryWallFilter);
+  state.galleryWallItems = items;
+  if (countEl) countEl.textContent = `${getGalleryWallFilterLabel(state.galleryWallFilter)} · ${items.length} 张`;
+  grid.innerHTML = items.map((item, idx) => {
+    const title = item.title || "未命名作品";
+    const thumbSrc = getGalleryThumbSrc(item) || String(item.src || "").trim();
+    return `
+      <button type="button" class="gallery-wall-item" data-wall-index="${idx}" aria-label="查看第 ${idx + 1} 张：${escapeHtml(title)}">
+        <img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" />
+        <span class="gallery-wall-num" aria-hidden="true">${pad2(idx + 1)}</span>
+      </button>
+    `;
+  }).join("");
+  syncGalleryWallCurrent(state.lightboxSource === "wall" && state.lightboxOpen ? state.lightboxIndex : -1);
+  const scrollEl = document.getElementById("gallery-wall-scroll");
+  if (scrollEl) scrollEl.scrollTop = 0;
+}
+
+function setGalleryBackgroundInert(inert) {
+  [".topbar-wrap", ".page", ".footer", "#to-top"].forEach((sel) => {
+    const el = document.querySelector(sel);
+    if (el) el.inert = Boolean(inert);
+  });
+}
+
+function openGalleryWall() {
+  const wall = document.getElementById("gallery-wall");
+  if (!wall || state.galleryWallOpen) return;
+  state.galleryWallOpen = true;
+  state.galleryWallFilter = "all";
+  state.galleryWallItems = [];
+  setGalleryThumbsOpen(false);
+  pauseGalleryAuto();
+  wall.classList.add("open");
+  wall.setAttribute("aria-hidden", "false");
+  wall.inert = false;
+  document.documentElement.classList.add("gallery-wall-lock");
+  setGalleryBackgroundInert(true);
+  renderGalleryWallFilters();
+  renderGalleryWallGrid();
+  requestAnimationFrame(() => {
+    if (galleryWallHighlighter) galleryWallHighlighter.refresh(true);
+    if (!state.galleryWallOpen) return;
+    const closeBtn = document.getElementById("gallery-wall-close");
+    if (closeBtn) {
+      try { closeBtn.focus({ preventScroll: true }); } catch (err) { closeBtn.focus(); }
+    }
+  });
+}
+
+function closeGalleryWall() {
+  const wall = document.getElementById("gallery-wall");
+  if (!wall || !state.galleryWallOpen) return;
+  if (state.lightboxOpen) return;
+  state.galleryWallOpen = false;
+  state.galleryWallItems = [];
+  wall.classList.remove("open");
+  wall.setAttribute("aria-hidden", "true");
+  wall.inert = true;
+  document.documentElement.classList.remove("gallery-wall-lock");
+  setGalleryBackgroundInert(false);
+  if (galleryWallHighlighter) galleryWallHighlighter.refresh(true);
+  const entry = document.getElementById("gallery-wall-open");
+  if (entry) {
+    try { entry.focus({ preventScroll: true }); } catch (err) { entry.focus(); }
+  }
+  restartGalleryAuto();
+}
+
+function initGalleryWall() {
+  const openBtn = document.getElementById("gallery-wall-open");
+  const wall = document.getElementById("gallery-wall");
+  const closeBtn = document.getElementById("gallery-wall-close");
+  const grid = document.getElementById("gallery-wall-grid");
+  if (!openBtn || !wall) return;
+  openBtn.addEventListener("click", openGalleryWall);
+  wall.querySelectorAll("[data-gallery-wall-close]").forEach((el) => {
+    el.addEventListener("click", closeGalleryWall);
+  });
+  if (closeBtn) closeBtn.addEventListener("click", closeGalleryWall);
+  if (grid) {
+    grid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".gallery-wall-item");
+      if (!btn) return;
+      const idx = Number(btn.dataset.wallIndex) || 0;
+      openLightbox(idx, { source: "wall", list: state.galleryWallItems });
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!state.galleryWallOpen || state.lightboxOpen) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeGalleryWall();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const focusables = Array.from(wall.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+      .filter((el) => !el.hidden && el.getClientRects().length > 0);
+    if (!focusables.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !wall.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last || !wall.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+  window.addEventListener("resize", () => {
+    if (state.galleryWallOpen && galleryWallHighlighter) galleryWallHighlighter.refresh(true);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (state.galleryWallOpen && galleryWallHighlighter) galleryWallHighlighter.refresh(true);
     }).catch(() => {});
   }
 }
@@ -1431,12 +1760,26 @@ function releaseLightboxMedia() {
   media.style.removeProperty("--lb-ratio");
 }
 
+function getLightboxItems() {
+  if (state.lightboxSource === "wall" && Array.isArray(state.lightboxList) && state.lightboxList.length) {
+    return state.lightboxList;
+  }
+  if (state.galleryList && state.galleryList.length) return state.galleryList;
+  return getFilteredGallery();
+}
+
 function renderLightbox() {
-  const items = state.galleryList && state.galleryList.length ? state.galleryList : getFilteredGallery();
+  const items = getLightboxItems();
   const total = items.length;
   if (!total) return;
-  state.galleryIndex = ((state.galleryIndex % total) + total) % total;
-  const idx = state.galleryIndex;
+  let idx;
+  if (state.lightboxSource === "wall") {
+    state.lightboxIndex = ((state.lightboxIndex % total) + total) % total;
+    idx = state.lightboxIndex;
+  } else {
+    state.galleryIndex = ((state.galleryIndex % total) + total) % total;
+    idx = state.galleryIndex;
+  }
   const item = items[idx] || {};
   const media = document.getElementById("lightbox-media");
   if (media) {
@@ -1476,8 +1819,11 @@ function renderLightbox() {
       if (full.complete && full.naturalWidth > 0) revealFull();
     }
     media.classList.remove("swap");
-    void media.offsetWidth;
-    media.classList.add("swap");
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (token === lightboxLoadToken && state.lightboxOpen) media.classList.add("swap");
+      });
+    });
   }
   const idxEl = document.getElementById("lightbox-index");
   const titleEl = document.getElementById("lightbox-title");
@@ -1488,36 +1834,57 @@ function renderLightbox() {
   if (metaEl) metaEl.textContent = item.w && item.h ? `${item.w} × ${item.h}` : "";
   if (locEl) locEl.textContent = item.category || "";
   renderLightboxExif(item);
+  if (state.lightboxSource === "wall") syncGalleryWallCurrent(idx);
   ["lightbox-prev", "lightbox-next"].forEach((id) => {
     const btn = document.getElementById(id);
     if (btn) btn.disabled = total < 2;
   });
 }
 
-function openLightbox(index) {
-  const items = state.galleryList && state.galleryList.length ? state.galleryList : getFilteredGallery();
-  if (!items.length) return;
-  setGalleryThumbsOpen(false);
-  state.galleryIndex = Math.max(0, Math.min(items.length - 1, Number(index) || 0));
-  const activeEl = document.activeElement;
-  state.lightboxLastFocus = activeEl && activeEl.closest && activeEl.closest(".gallery-shot")
-    ? activeEl
-    : document.querySelector(".gallery-shot.is-active");
+function openLightbox(index, options = {}) {
   const lb = document.getElementById("lightbox");
   if (!lb) return;
-  updateGalleryStage();
-  renderLightbox();
+  const fromWall = options.source === "wall" && state.galleryWallOpen;
+  const items = fromWall
+    ? (Array.isArray(options.list) && options.list.length ? options.list : getGalleryByFilter(state.galleryWallFilter))
+    : (state.galleryList && state.galleryList.length ? state.galleryList : getFilteredGallery());
+  if (!items.length) return;
+  const safeIndex = Math.max(0, Math.min(items.length - 1, Number(index) || 0));
+  if (fromWall) {
+    state.lightboxSource = "wall";
+    state.lightboxList = items.slice();
+    state.lightboxIndex = safeIndex;
+    const activeEl = document.activeElement;
+    state.lightboxLastFocus = activeEl && activeEl.closest && activeEl.closest(".gallery-wall-item") ? activeEl : null;
+    const wall = document.getElementById("gallery-wall");
+    if (wall) wall.inert = true;
+  } else {
+    setGalleryThumbsOpen(false);
+    state.lightboxSource = "gallery";
+    state.lightboxList = null;
+    state.galleryIndex = safeIndex;
+    const activeEl = document.activeElement;
+    state.lightboxLastFocus = activeEl && activeEl.closest && activeEl.closest(".gallery-shot")
+      ? activeEl
+      : document.querySelector(".gallery-shot.is-active");
+  }
   state.lightboxOpen = true;
+  if (!fromWall) updateGalleryStage();
+  renderLightbox();
   lb.classList.add("open");
   lb.setAttribute("aria-hidden", "false");
   document.documentElement.classList.add("lightbox-open");
+  pauseGalleryAuto();
   const closeBtn = document.getElementById("lightbox-close");
-  setTimeout(() => { if (closeBtn) closeBtn.focus(); }, 60);
+  setTimeout(() => { if (state.lightboxOpen && closeBtn) closeBtn.focus(); }, 60);
 }
 
 function closeLightbox() {
   const lb = document.getElementById("lightbox");
   if (!lb || !state.lightboxOpen) return;
+  const source = state.lightboxSource;
+  const wallIndex = state.lightboxIndex;
+  const lastFocus = state.lightboxLastFocus;
   lightboxLoadToken += 1;
   state.lightboxOpen = false;
   lb.classList.remove("open");
@@ -1528,16 +1895,37 @@ function closeLightbox() {
     const btn = document.getElementById(id);
     if (btn) btn.disabled = false;
   });
-  const focusTarget = document.querySelector(".gallery-shot.is-active") || state.lightboxLastFocus;
+  state.lightboxSource = "gallery";
+  state.lightboxList = null;
+  state.lightboxIndex = 0;
+  state.lightboxLastFocus = null;
+  if (source === "wall") {
+    const wall = document.getElementById("gallery-wall");
+    if (wall && state.galleryWallOpen) {
+      wall.inert = false;
+      const target = wall.querySelector(`.gallery-wall-item[data-wall-index="${wallIndex}"]`) || lastFocus || document.getElementById("gallery-wall-close");
+      if (target && typeof target.focus === "function") {
+        try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+      }
+    }
+    return;
+  }
+  const focusTarget = document.querySelector(".gallery-shot.is-active") || lastFocus;
   if (focusTarget && typeof focusTarget.focus === "function") {
     try { focusTarget.focus({ preventScroll: true }); } catch (err) { focusTarget.focus(); }
   }
-  state.lightboxLastFocus = null;
+  restartGalleryAuto();
 }
 
 function stepLightbox(dir) {
-  const n = (state.galleryList || []).length;
+  const items = getLightboxItems();
+  const n = items.length;
   if (n < 2) return;
+  if (state.lightboxSource === "wall") {
+    state.lightboxIndex = ((state.lightboxIndex + dir) % n + n) % n;
+    renderLightbox();
+    return;
+  }
   setGalleryIndex(state.galleryIndex + dir);
   renderLightbox();
 }
@@ -1559,7 +1947,6 @@ function initLightbox() {
       closeLightbox();
       return;
     }
-    // 点击图片、文字说明与参数条以外的空白处也关闭
     if (t.closest(".lightbox-figure") && !t.closest(".lightbox-media") && !t.closest(".lightbox-caption") && !t.closest(".lightbox-exif")) {
       closeLightbox();
     }
@@ -3311,6 +3698,7 @@ window.addEventListener("resize", () => {
 
 initEventsToggle();
 initGallery();
+initGalleryWall();
 initLightbox();
 applyTheme(currentTheme);
 initDotField();
