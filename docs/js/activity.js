@@ -6,6 +6,11 @@ import { measureSections } from "./topbar.js";
 let liveApiBlocked = false;
 let activityReqSeq = 0;
 let eventsReqSeq = 0;
+let eventsAbort = null;
+
+function isAbortError(err) {
+  return Boolean(err && (err.name === "AbortError" || err.code === 20));
+}
 
 export const EVENT_ICONS = {
   push: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></svg>',
@@ -122,20 +127,24 @@ export function renderActivity(data) {
 }
 
 /* 活跃动态：热力图 + 趋势曲线 + 语言分布 */
+/* 站点贡献日期统一按 UTC+8（东八区）聚合，避免 UTC 零点跨日错位 */
 export function localDateKey(input) {
   const d = input instanceof Date ? input : new Date(input);
   if (Number.isNaN(d.getTime())) return "";
+  const cst = new Date(d.getTime() + 8 * 60 * 60 * 1000);
   const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return `${cst.getUTCFullYear()}-${pad(cst.getUTCMonth() + 1)}-${pad(cst.getUTCDate())}`;
 }
 
 export function renderHeatmap(data) {
   const weeks = Array.isArray(data.weeks) ? data.weeks : [];
   const svg = document.getElementById("heatmap-svg");
+  const summaryEl = document.getElementById("heatmap-summary");
   if (!weeks.length) {
-    document.getElementById("heatmap-summary").textContent = "暂无贡献记录";
+    if (summaryEl) summaryEl.textContent = "暂无贡献记录";
     return;
   }
+  if (!svg) return;
 
   const flat = weeks.flat();
   const maxCount = Math.max(1, ...flat.map((d) => Number(d.count) || 0));
@@ -144,11 +153,13 @@ export function renderHeatmap(data) {
   state.heatmapBaseTotal = total;
   state.heatmapBoost = 0;
 
-  document.getElementById("heatmap-summary").innerHTML =
-    `近一年贡献 <strong>${total}</strong> 次`;
-  document.getElementById("hm-commits").textContent = `${data.totalCommits ?? 0} 次`;
-  document.getElementById("hm-streak").textContent = `${data.currentStreak ?? 0} 天`;
-  document.getElementById("hm-best").textContent = best.count > 0 ? `${best.count} 次 (${best.date.slice(5)})` : "0 次";
+  if (summaryEl) summaryEl.innerHTML = `近一年贡献 <strong>${total}</strong> 次`;
+  const commitsEl = document.getElementById("hm-commits");
+  const streakEl = document.getElementById("hm-streak");
+  const bestEl = document.getElementById("hm-best");
+  if (commitsEl) commitsEl.textContent = `${data.totalCommits ?? 0} 次`;
+  if (streakEl) streakEl.textContent = `${data.currentStreak ?? 0} 天`;
+  if (bestEl) bestEl.textContent = best.count > 0 ? `${best.count} 次 (${best.date.slice(5)})` : "0 次";
 
   const cell = 13;
   const gap = 3;
@@ -276,15 +287,15 @@ export function buildSmoothPath(pts) {
 export function renderTrendCurve(data) {
   const series = Array.isArray(data.recent30) ? data.recent30 : [];
   const svg = document.getElementById("curve-svg");
-  if (!series.length) return;
+  if (!svg || !series.length) return;
+  const summaryEl = document.getElementById("curve-summary");
 
   const total30 = series.reduce((s, d) => s + (Number(d.count) || 0), 0);
   const maxVal = Math.max(1, ...series.map((d) => Number(d.count) || 0));
   const niceMax = maxVal <= 4 ? 4 : Math.ceil(maxVal / 5) * 5;
   const activeDays = series.filter((d) => (Number(d.count) || 0) > 0).length;
 
-  document.getElementById("curve-summary").innerHTML =
-    `近 30 天公开动态 <strong>${total30}</strong> 次 · 活跃 ${activeDays} 天`;
+  if (summaryEl) summaryEl.innerHTML = `近 30 天公开动态 <strong>${total30}</strong> 次 · 活跃 ${activeDays} 天`;
 
   const W = 540, H = 154;
   const padL = 32, padR = 14, padT = 16, padB = 26;
@@ -348,21 +359,25 @@ export function renderTrendCurve(data) {
     const clamped = Math.max(padL, Math.min(W - padR, relX));
     const idx = Math.round(((clamped - padL) / chartW) * (pts.length - 1));
     const p = pts[Math.max(0, Math.min(pts.length - 1, idx))];
-    guide.setAttribute("x1", p.x.toFixed(1));
-    guide.setAttribute("x2", p.x.toFixed(1));
-    guide.setAttribute("visibility", "visible");
-    dot.setAttribute("cx", p.x.toFixed(1));
-    dot.setAttribute("cy", p.y.toFixed(1));
-    dot.setAttribute("visibility", "visible");
+    if (guide) {
+      guide.setAttribute("x1", p.x.toFixed(1));
+      guide.setAttribute("x2", p.x.toFixed(1));
+      guide.setAttribute("visibility", "visible");
+    }
+    if (dot) {
+      dot.setAttribute("cx", p.x.toFixed(1));
+      dot.setAttribute("cy", p.y.toFixed(1));
+      dot.setAttribute("visibility", "visible");
+    }
     const text = `${p.date} · ${p.count} 次贡献`;
-    hint.textContent = text;
+    if (hint) hint.textContent = text;
     showTooltip(text, e.clientX, e.clientY);
   };
 
   svg.onpointerleave = () => {
-    guide.setAttribute("visibility", "hidden");
-    dot.setAttribute("visibility", "hidden");
-    hint.textContent = "公开动态走势";
+    if (guide) guide.setAttribute("visibility", "hidden");
+    if (dot) dot.setAttribute("visibility", "hidden");
+    if (hint) hint.textContent = "公开动态走势";
     hideTooltip();
   };
 }
@@ -394,29 +409,33 @@ export function renderLanguages(data) {
   const pills = document.getElementById("activity-pills");
 
   if (langs.length) {
-    bar.innerHTML = langs
-      .map((l) => {
-        const c = readableLangColor(l.name, l.color);
-        return `<span class="lang-seg" style="width:${l.pct}%;background:${escapeHtml(c)};" title="${escapeHtml(l.name)} ${l.pct}%"></span>`;
-      })
-      .join("");
-    list.innerHTML = langs
-      .map((l) => {
-        const c = readableLangColor(l.name, l.color);
-        return `
-        <div class="lang-item">
-          <span class="lang-left">
-            <span class="lang-dot" style="background:${escapeHtml(c)};"></span>
-            <span>${escapeHtml(l.name)}</span>
-          </span>
-          <span class="lang-pct">${l.pct}%</span>
-        </div>
-      `;
-      })
-      .join("");
+    if (bar) {
+      bar.innerHTML = langs
+        .map((l) => {
+          const c = readableLangColor(l.name, l.color);
+          return `<span class="lang-seg" style="width:${l.pct}%;background:${escapeHtml(c)};" title="${escapeHtml(l.name)} ${l.pct}%"></span>`;
+        })
+        .join("");
+    }
+    if (list) {
+      list.innerHTML = langs
+        .map((l) => {
+          const c = readableLangColor(l.name, l.color);
+          return `
+          <div class="lang-item">
+            <span class="lang-left">
+              <span class="lang-dot" style="background:${escapeHtml(c)};"></span>
+              <span>${escapeHtml(l.name)}</span>
+            </span>
+            <span class="lang-pct">${l.pct}%</span>
+          </div>
+        `;
+        })
+        .join("");
+    }
   } else {
-    bar.innerHTML = "";
-    list.innerHTML = `<span style="font-size:13px;color:var(--text-muted);">暂无公开语言统计</span>`;
+    if (bar) bar.innerHTML = "";
+    if (list) list.innerHTML = `<span style="font-size:13px;color:var(--text-muted);">暂无公开语言统计</span>`;
   }
 
   const items = [
@@ -424,7 +443,7 @@ export function renderLanguages(data) {
     `合并请求 <strong>${data.totalPRs ?? 0}</strong>`,
     `议题 <strong>${data.totalIssues ?? 0}</strong>`
   ];
-  pills.innerHTML = items.map((html) => `<span class="mini-pill">${html}</span>`).join("");
+  if (pills) pills.innerHTML = items.map((html) => `<span class="mini-pill">${html}</span>`).join("");
 }
 
 /* 将 GitHub 公开事件规整成前端统一结构 */
@@ -543,10 +562,10 @@ export function renderEvents(items) {
   syncEventsListState();
 }
 
-export async function fetchLiveEvents() {
+export async function fetchLiveEvents(signal) {
   if (liveApiBlocked) throw new Error("events api cached as limited");
   const headers = { Accept: "application/vnd.github+json" };
-  const resp = await fetchWithTimeout(GITHUB_EVENTS_API, { headers });
+  const resp = await fetchWithTimeout(GITHUB_EVENTS_API, { headers, signal });
   if (resp.status === 403 || resp.status === 429) {
     liveApiBlocked = true;
     throw new Error("events api rate limited");
@@ -607,7 +626,7 @@ export async function fetchLiveEvents() {
     if (item.title) return;
     if (!repoFull || !head || liveApiBlocked) return;
     try {
-      const cr = await fetchWithTimeout(`https://api.github.com/repos/${repoFull}/commits/${head}`, { headers });
+      const cr = await fetchWithTimeout(`https://api.github.com/repos/${repoFull}/commits/${head}`, { headers, signal });
       if (cr.status === 403 || cr.status === 429) {
         liveApiBlocked = true;
         return;
@@ -639,71 +658,102 @@ export async function loadRecentEvents(force = false) {
   const listEl = document.getElementById("events-list");
   if (!listEl) return;
   const seq = ++eventsReqSeq;
+  if (eventsAbort) eventsAbort.abort();
+  const controller = new AbortController();
+  const signal = controller.signal;
+  eventsAbort = controller;
   if (force) liveApiBlocked = false;
   let cached = null;
 
-  if (!force) {
-    try {
-      const cachedRaw = safeStorageGet(EVENTS_CACHE_KEY);
-      if (cachedRaw) {
-        cached = JSON.parse(cachedRaw);
-        if (cached && Date.now() - cached.ts < EVENTS_CACHE_TTL_MS && Array.isArray(cached.items) && cached.items.length) {
-          state.eventsLive = true;
-          renderEvents(cached.items);
-          if (cached.todayKey === localDateKey(new Date())) {
-            state.liveTodayPushCount = Number(cached.todayPushCount) || 0;
-            if (state.liveTodayPushCount > 0) applyLiveTodayHeatmap(state.liveTodayPushCount);
-          }
-          return;
-        }
-      }
-    } catch {
-      // 缓存损坏则重新拉取
-    }
-  }
+  const isStale = () => seq !== eventsReqSeq || signal.aborted;
 
   try {
-    const live = await fetchLiveEvents();
-    if (seq !== eventsReqSeq) return;
-    if (!live.items.length) throw new Error("no events");
-    safeStorageSet(EVENTS_CACHE_KEY, JSON.stringify({
-      ts: Date.now(),
-      items: live.items,
-      todayPushCount: live.todayPushCount,
-      todayKey: live.todayKey
-    }));
-    state.eventsLive = true;
-    renderEvents(live.items);
-    state.liveTodayPushCount = Number(live.todayPushCount) || 0;
-    if (live.todayKey === localDateKey(new Date()) && state.liveTodayPushCount > 0) {
-      applyLiveTodayHeatmap(state.liveTodayPushCount);
+    if (!force) {
+      try {
+        const cachedRaw = safeStorageGet(EVENTS_CACHE_KEY);
+        if (cachedRaw) {
+          cached = JSON.parse(cachedRaw);
+          if (cached && Date.now() - cached.ts < EVENTS_CACHE_TTL_MS && Array.isArray(cached.items) && cached.items.length) {
+            state.eventsLive = true;
+            renderEvents(cached.items);
+            if (cached.todayKey === localDateKey(new Date())) {
+              state.liveTodayPushCount = Number(cached.todayPushCount) || 0;
+              if (state.liveTodayPushCount > 0) applyLiveTodayHeatmap(state.liveTodayPushCount);
+            }
+            return;
+          }
+        }
+      } catch {
+        // 缓存损坏则重新拉取
+      }
     }
-    return;
-  } catch {
-    if (seq !== eventsReqSeq) return;
-    // 匿名访问 403/429 或网络失败：静默降级，不向界面暴露报错
-  }
-  if (seq !== eventsReqSeq) return;
 
-  if (!state.activity && activityPromise) {
-    try {
-      await activityPromise;
-    } catch {
-      // 忽略，继续尝试缓存
+    if (!force) {
+      if (!state.activity && activityPromise) {
+        try {
+          await activityPromise;
+        } catch {
+          // 快照加载失败时继续尝试缓存或实时接口
+        }
+      }
+      if (isStale()) return;
+      const fallbackRaw = state.activity && Array.isArray(state.activity.recentEvents) ? state.activity.recentEvents : [];
+      const fallback = fallbackRaw.map(normalizeStoredEvent).filter(Boolean);
+      if (fallback.length) {
+        renderEvents(fallback);
+        return;
+      }
+      if (cached && Array.isArray(cached.items) && cached.items.length) {
+        renderEvents(cached.items);
+        return;
+      }
     }
+
+    try {
+      const live = await fetchLiveEvents(signal);
+      if (isStale()) return;
+      if (!live.items.length) throw new Error("no events");
+      safeStorageSet(EVENTS_CACHE_KEY, JSON.stringify({
+        ts: Date.now(),
+        items: live.items,
+        todayPushCount: live.todayPushCount,
+        todayKey: live.todayKey
+      }));
+      state.eventsLive = true;
+      renderEvents(live.items);
+      state.liveTodayPushCount = Number(live.todayPushCount) || 0;
+      if (live.todayKey === localDateKey(new Date()) && state.liveTodayPushCount > 0) {
+        applyLiveTodayHeatmap(state.liveTodayPushCount);
+      }
+      return;
+    } catch (err) {
+      if (isStale() || isAbortError(err)) return;
+      // 匿名访问 403/429 或网络失败：静默降级，不向界面暴露报错
+    }
+    if (isStale()) return;
+
+    if (!state.activity && activityPromise) {
+      try {
+        await activityPromise;
+      } catch {
+        // 忽略，继续尝试缓存
+      }
+    }
+    if (isStale()) return;
+    const fallbackRaw = state.activity && Array.isArray(state.activity.recentEvents) ? state.activity.recentEvents : [];
+    const fallback = fallbackRaw.map(normalizeStoredEvent).filter(Boolean);
+    if (fallback.length) {
+      renderEvents(fallback);
+      return;
+    }
+    if (cached && Array.isArray(cached.items) && cached.items.length) {
+      renderEvents(cached.items);
+      return;
+    }
+    renderEvents([]);
+  } finally {
+    if (eventsAbort === controller) eventsAbort = null;
   }
-  if (seq !== eventsReqSeq) return;
-  const fallbackRaw = state.activity && Array.isArray(state.activity.recentEvents) ? state.activity.recentEvents : [];
-  const fallback = fallbackRaw.map(normalizeStoredEvent).filter(Boolean);
-  if (fallback.length) {
-    renderEvents(fallback);
-    return;
-  }
-  if (cached && Array.isArray(cached.items) && cached.items.length) {
-    renderEvents(cached.items);
-    return;
-  }
-  renderEvents([]);
 }
 
 export function initEventsToggle() {
@@ -726,22 +776,30 @@ export function refreshEventTimes() {
 }
 
 export let activityPromise = null;
-export function loadActivity() {
+let activityController = null;
+
+export function loadActivity(force = false) {
   const seq = ++activityReqSeq;
+  if (activityController) activityController.abort();
+  const controller = new AbortController();
+  const signal = controller.signal;
+  activityController = controller;
   activityPromise = (async () => {
     try {
-      const resp = await fetchWithTimeout("data/activity.json", { cache: "no-store" });
+      const resp = await fetchWithTimeout("data/activity.json", { cache: "no-store", signal });
       if (!resp.ok) throw new Error("activity load failed");
       const data = await resp.json();
-      if (seq !== activityReqSeq) return data;
+      if (seq !== activityReqSeq || signal.aborted) return data;
       renderActivity(data);
       return data;
-    } catch {
-      if (seq === activityReqSeq) {
+    } catch (err) {
+      if (seq === activityReqSeq && !signal.aborted && !isAbortError(err)) {
         const summary = document.getElementById("heatmap-summary");
         if (summary) summary.textContent = "数据同步中";
       }
       return null;
+    } finally {
+      if (activityController === controller) activityController = null;
     }
   })();
   return activityPromise;

@@ -29,6 +29,25 @@ export const GALLERY_PRELOAD_MAX = 10;
 export let galleryTrackX = 0;
 export let gallerySideLoadToken = 0;
 export let gallerySideLoadTimers = [];
+let galleryWrapToken = 0;
+let galleryWrapTimer = 0;
+let galleryWrapTarget = -1;
+let galleryWrapEndHandler = null;
+
+function cancelGalleryWrapSnap(snapToReal = true) {
+  clearTimeout(galleryWrapTimer);
+  galleryWrapTimer = 0;
+  if (galleryWrapEndHandler) {
+    const track = document.getElementById("gallery-track");
+    if (track) track.removeEventListener("transitionend", galleryWrapEndHandler);
+    galleryWrapEndHandler = null;
+  }
+  if (galleryWrapTarget < 0) return;
+  const targetIdx = galleryWrapTarget;
+  galleryWrapTarget = -1;
+  galleryWrapToken += 1;
+  if (snapToReal) centerGalleryStage(targetIdx, false);
+}
 
 const galleryPreloadLru = createImagePreloadCache(GALLERY_PRELOAD_MAX);
 
@@ -388,7 +407,7 @@ export function syncGalleryShotWindow(items, cur) {
     desired.add(((cur + delta) % n + n) % n);
   });
   cancelGallerySideLoads();
-  track.querySelectorAll(".gallery-shot").forEach((card) => {
+  track.querySelectorAll(".gallery-shot:not(.gallery-clone)").forEach((card) => {
     const idx = Number(card.dataset.index) || 0;
     if (!desired.has(idx)) {
       releaseGalleryShotImage(card);
@@ -401,7 +420,19 @@ export function syncGalleryShotWindow(items, cur) {
     }
     setGalleryImagePriority(img, idx === cur);
   });
-  const activeCard = track.querySelector(`.gallery-shot[data-index="${cur}"]`);
+  track.querySelectorAll(".gallery-clone").forEach((card) => {
+    const idx = Number(card.dataset.index) || 0;
+    const item = items[idx];
+    if (!item) return;
+    let img = card.querySelector("img");
+    if (!img) {
+      img = createGalleryShotImage(item);
+      card.appendChild(img);
+    }
+    setGalleryImagePriority(img, false);
+    loadGalleryActiveImage(card, item);
+  });
+  const activeCard = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${cur}"]`);
   if (activeCard) loadGalleryActiveImage(activeCard, items[cur] || {});
 }
 
@@ -411,6 +442,13 @@ export function syncGalleryShotClasses(items, cur) {
   const n = items.length;
   const radius = getGalleryWindowRadius();
   track.querySelectorAll(".gallery-shot").forEach((el) => {
+    if (el.classList.contains("gallery-clone")) {
+      el.classList.remove("is-active");
+      el.setAttribute("aria-hidden", "true");
+      el.removeAttribute("aria-current");
+      el.tabIndex = -1;
+      return;
+    }
     const i = Number(el.dataset.index) || 0;
     let d = i - cur;
     if (d > n / 2) d -= n;
@@ -429,7 +467,7 @@ export function centerGalleryStage(cur, animate = true) {
   const stage = document.getElementById("gallery-stage");
   const track = document.getElementById("gallery-track");
   if (!stage || !track) return;
-  const shot = track.querySelector(`.gallery-shot[data-index="${cur}"]`);
+  const shot = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${cur}"]`);
   if (!shot) return;
   const targetX = stage.clientWidth / 2 - (shot.offsetLeft + shot.offsetWidth / 2);
   galleryTrackX = targetX;
@@ -440,8 +478,15 @@ export function centerGalleryStage(cur, animate = true) {
   } else {
     track.classList.add("no-transition");
     track.style.transform = value;
-    void track.offsetWidth;
-    track.classList.remove("no-transition");
+    const token = galleryWrapToken;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (token !== galleryWrapToken) return;
+        if (stage.classList.contains("is-dragging")) return;
+        if (galleryWrapTarget >= 0) return;
+        track.classList.remove("no-transition");
+      });
+    });
   }
 }
 
@@ -465,7 +510,7 @@ export function scheduleGalleryNeighbors() {
   const n = items.length;
   if (!track || !n) return;
   const cur = state.galleryIndex;
-  const activeCard = track.querySelector(`.gallery-shot[data-index="${cur}"]`);
+  const activeCard = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${cur}"]`);
   const activeImg = activeCard ? activeCard.querySelector("img") : null;
   if (!activeImg || !activeImg.classList.contains("is-ready")) return;
   const radius = getGalleryPreloadRadius();
@@ -473,7 +518,7 @@ export function scheduleGalleryNeighbors() {
   for (let d = 1; d <= radius; d += 1) preloadOrder.push(d, -d);
   preloadOrder.forEach((delta, step) => {
     const idx = ((cur + delta) % n + n) % n;
-    const card = track.querySelector(`.gallery-shot[data-index="${idx}"]`);
+    const card = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${idx}"]`);
     if (!card) return;
     const img = card.querySelector("img");
     if (!img || img.classList.contains("is-ready")) return;
@@ -504,12 +549,13 @@ export function buildGalleryStage() {
   if (!track) return;
   const stage = document.getElementById("gallery-stage");
   const items = getFilteredGallery();
+  cancelGalleryWrapSnap(false);
   state.galleryList = items;
   if (state.galleryIndex >= items.length) state.galleryIndex = 0;
   if (state.galleryIndex < 0) state.galleryIndex = Math.max(0, items.length - 1);
   cancelGallerySideLoads();
   if (stage) stage.classList.remove("is-dragging");
-  track.classList.remove("no-transition");
+  track.classList.add("no-transition");
   track.querySelectorAll("img").forEach((img) => {
     img.onload = null;
     img.onerror = null;
@@ -520,7 +566,22 @@ export function buildGalleryStage() {
   track.style.transform = "translate3d(0px, 0, 0)";
   galleryTrackX = 0;
   const fragment = document.createDocumentFragment();
+  const makeClone = (item, idx, side) => {
+    const clone = createGalleryShot(item, idx);
+    clone.classList.add("gallery-clone", `gallery-clone-${side}`);
+    clone.dataset.clone = side;
+    clone.setAttribute("aria-hidden", "true");
+    clone.setAttribute("aria-label", `相邻作品：${item.title || "未命名作品"}`);
+    clone.tabIndex = -1;
+    return clone;
+  };
+  if (items.length > 1) {
+    fragment.appendChild(makeClone(items[items.length - 1], items.length - 1, "prev"));
+  }
   items.forEach((item, idx) => fragment.appendChild(createGalleryShot(item, idx)));
+  if (items.length > 1) {
+    fragment.appendChild(makeClone(items[0], 0, "next"));
+  }
   track.appendChild(fragment);
   renderGalleryThumbs(items);
   applyGalleryShotSizes(items);
@@ -600,6 +661,7 @@ export function setGalleryThumbsOpen(open) {
 
 export function updateGalleryStage(options = {}) {
   const animate = options.animate !== false;
+  const skipCenter = options.skipCenter === true;
   const track = document.getElementById("gallery-track");
   const statusBtn = document.getElementById("gallery-status");
   const statusText = document.getElementById("gallery-status-text");
@@ -624,7 +686,7 @@ export function updateGalleryStage(options = {}) {
   const cur = state.galleryIndex;
   syncGalleryShotClasses(items, cur);
   syncGalleryShotWindow(items, cur);
-  centerGalleryStage(cur, animate);
+  if (!skipCenter) centerGalleryStage(cur, animate);
   const label = state.galleryFilter === "all" ? "全部" : state.galleryFilter;
   const text = `${label} · ${pad2(cur + 1)} / ${pad2(n)}`;
   if (statusText && statusText.textContent !== text) {
@@ -649,10 +711,71 @@ export function updateGalleryStage(options = {}) {
   restartGalleryAuto();
 }
 
+function animateGalleryWrap(cloneEl, targetIdx, animate) {
+  const stage = document.getElementById("gallery-stage");
+  const track = document.getElementById("gallery-track");
+  if (!stage || !track || !cloneEl) {
+    state.galleryIndex = targetIdx;
+    updateGalleryStage({ animate: false });
+    return;
+  }
+  if (!animate || prefersReducedMotion()) {
+    state.galleryIndex = targetIdx;
+    updateGalleryStage({ animate: false });
+    return;
+  }
+  galleryWrapToken += 1;
+  const token = galleryWrapToken;
+  galleryWrapTarget = targetIdx;
+  state.galleryIndex = targetIdx;
+  updateGalleryStage({ animate: false, skipCenter: true });
+  const cloneX = stage.clientWidth / 2 - (cloneEl.offsetLeft + cloneEl.offsetWidth / 2);
+  galleryTrackX = cloneX;
+  track.classList.remove("no-transition");
+  track.style.transform = `translate3d(${cloneX.toFixed(2)}px, 0, 0)`;
+  const snap = () => {
+    if (token !== galleryWrapToken) return;
+    clearTimeout(galleryWrapTimer);
+    galleryWrapTimer = 0;
+    if (galleryWrapEndHandler) {
+      track.removeEventListener("transitionend", galleryWrapEndHandler);
+      galleryWrapEndHandler = null;
+    }
+    galleryWrapTarget = -1;
+    galleryWrapToken += 1;
+    centerGalleryStage(targetIdx, false);
+    scheduleGalleryNeighbors();
+  };
+  galleryWrapEndHandler = (ev) => {
+    if (ev.target !== track || ev.propertyName !== "transform") return;
+    snap();
+  };
+  track.addEventListener("transitionend", galleryWrapEndHandler);
+  galleryWrapTimer = setTimeout(snap, 520);
+}
+
 export function setGalleryIndex(next, options = {}) {
   const n = (state.galleryList || []).length;
   if (!n) return;
-  state.galleryIndex = ((Number(next) || 0) % n + n) % n;
+  const raw = Number(next) || 0;
+  const target = ((raw % n) + n) % n;
+  const cur = ((state.galleryIndex % n) + n) % n;
+  const animate = options.animate !== false;
+  if (n > 1 && animate && !prefersReducedMotion() && !options.skipWrap && cur !== target) {
+    const forwardWrap = cur === n - 1 && target === 0;
+    const backwardWrap = cur === 0 && target === n - 1;
+    if (forwardWrap || backwardWrap) {
+      const track = document.getElementById("gallery-track");
+      const clone = track ? track.querySelector(forwardWrap ? ".gallery-clone-next" : ".gallery-clone-prev") : null;
+      if (clone) {
+        cancelGalleryWrapSnap(true);
+        animateGalleryWrap(clone, target, true);
+        return;
+      }
+    }
+  }
+  cancelGalleryWrapSnap(true);
+  state.galleryIndex = target;
   updateGalleryStage(options);
 }
 
@@ -744,6 +867,17 @@ export function initGallery() {
   });
 
   let drag = null;
+  let suppressTimer = 0;
+
+  const activateGalleryShot = (shot) => {
+    if (!shot) return;
+    const idx = Number(shot.dataset.index) || 0;
+    if (shot.classList.contains("is-active")) {
+      openLightbox(idx);
+    } else if (idx !== state.galleryIndex) {
+      setGalleryIndex(idx);
+    }
+  };
 
   track.addEventListener("click", (e) => {
     const shot = e.target.closest(".gallery-shot");
@@ -752,34 +886,86 @@ export function initGallery() {
       state.gallerySuppressClick = false;
       return;
     }
-    const idx = Number(shot.dataset.index) || 0;
-    if (shot.classList.contains("is-active")) {
-      openLightbox(idx);
-    } else if (idx !== state.galleryIndex) {
-      setGalleryIndex(idx);
-    }
+    activateGalleryShot(shot);
   });
+
+  const finishDrag = (e, cancelled = false) => {
+    if (!drag) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+    const current = drag;
+    drag = null;
+    galleryDragActive = false;
+    const stageEl = document.getElementById("gallery-stage");
+    const trackEl = document.getElementById("gallery-track");
+    if (current.captured && stageEl && stageEl.hasPointerCapture && stageEl.hasPointerCapture(current.id)) {
+      try { stageEl.releasePointerCapture(current.id); } catch (err) { /* 已释放则忽略 */ }
+    }
+    if (stageEl) stageEl.classList.remove("is-dragging");
+    if (!trackEl) return;
+    const dx = current.dx || 0;
+    const moved = current.moved;
+    if (!moved) {
+      if (!cancelled && current.sourceShot && current.sourceShot.isConnected) {
+        activateGalleryShot(current.sourceShot);
+        state.gallerySuppressClick = true;
+        clearTimeout(suppressTimer);
+        suppressTimer = setTimeout(() => { state.gallerySuppressClick = false; }, 260);
+      }
+      restartGalleryAuto();
+      return;
+    }
+    state.gallerySuppressClick = true;
+    clearTimeout(suppressTimer);
+    suppressTimer = setTimeout(() => { state.gallerySuppressClick = false; }, 260);
+    if (cancelled) {
+      updateGalleryStage({ animate: true });
+      return;
+    }
+    const threshold = Math.min(64, Math.max(38, (stageEl ? stageEl.clientWidth : 320) * 0.045));
+    let nextIndex = state.galleryIndex;
+    if (dx <= -threshold) nextIndex += 1;
+    else if (dx >= threshold) nextIndex -= 1;
+    if (nextIndex === state.galleryIndex) {
+      updateGalleryStage({ animate: true });
+      return;
+    }
+    setGalleryIndex(nextIndex, { animate: true });
+  };
 
   stage.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (state.lightboxOpen || state.galleryWallOpen) return;
     if (!(state.galleryList || []).length) return;
+    cancelGalleryWrapSnap(true);
+    if (drag) finishDrag(null, true);
+    pauseGalleryAuto();
+    const sourceShot = e.target && e.target.closest ? e.target.closest(".gallery-shot") : null;
+    let captured = false;
+    try {
+      stage.setPointerCapture(e.pointerId);
+      captured = true;
+    } catch (err) {
+      captured = false;
+    }
     drag = {
       id: e.pointerId,
+      pointerType: e.pointerType || "mouse",
+      sourceShot,
       startX: e.clientX,
       startY: e.clientY,
       dx: 0,
       moved: false,
-      baseX: galleryTrackX
+      baseX: galleryTrackX,
+      captured
     };
     galleryDragActive = true;
-    pauseGalleryAuto();
+    stage.classList.add("is-dragging");
   });
 
-  stage.addEventListener("pointermove", (e) => {
+  const onStagePointerMove = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     if (e.pointerType === "mouse" && e.buttons === 0) {
-      endDrag(e);
+      finishDrag(e, true);
       return;
     }
     const dx = e.clientX - drag.startX;
@@ -787,54 +973,27 @@ export function initGallery() {
     if (!drag.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
       drag.moved = true;
       drag.baseX = getGalleryLiveTranslateX(track);
-      stage.classList.add("is-dragging");
-      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* 捕获失败时仍由 window 兜底收尾 */ }
     }
     if (!drag.moved) return;
     drag.dx = dx;
-    // 拖拽期间直接叠加手指水平位移，轨道跟手 1:1 移动
     track.style.transform = `translate3d(${(drag.baseX + dx).toFixed(2)}px, 0, 0)`;
-  });
-
-  const endDrag = (e) => {
-    if (!drag) return;
-    if (e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
-    const pointerId = drag.id;
-    const dx = drag.dx || 0;
-    const moved = drag.moved;
-    drag = null;
-    galleryDragActive = false;
-    if (stage.hasPointerCapture && stage.hasPointerCapture(pointerId)) {
-      try { stage.releasePointerCapture(pointerId); } catch (err) { /* 已释放则忽略 */ }
-    }
-    stage.classList.remove("is-dragging");
-    if (!moved) {
-      restartGalleryAuto();
-      return;
-    }
-    state.gallerySuppressClick = true;
-    setTimeout(() => { state.gallerySuppressClick = false; }, 120);
-    const threshold = Math.min(64, Math.max(38, stage.clientWidth * 0.045));
-    let nextIndex = state.galleryIndex;
-    if (dx <= -threshold) nextIndex += 1;
-    else if (dx >= threshold) nextIndex -= 1;
-    // 先让松手位置成为过渡起点，再直接写入目标索引的居中坐标
-    void track.offsetWidth;
-    setGalleryIndex(nextIndex, { animate: true });
   };
+  window.addEventListener("pointermove", onStagePointerMove, { passive: true });
 
-  window.addEventListener("pointerup", endDrag, { passive: true });
-  window.addEventListener("pointercancel", endDrag, { passive: true });
-  window.addEventListener("blur", () => endDrag());
+  window.addEventListener("pointerup", (e) => finishDrag(e, false), { passive: true });
+  window.addEventListener("pointercancel", (e) => finishDrag(e, true), { passive: true });
+  window.addEventListener("blur", () => finishDrag(null, true));
   stage.addEventListener("lostpointercapture", (e) => {
-    if (drag && e.pointerId === drag.id) endDrag(e);
+    if (drag && e.pointerId === drag.id) finishDrag(e, true);
   });
 
-  // 只拦截明确的横向双指滑；冷却期直接丢弃增量，避免惯性余波连跳
+  // 只拦截明确横向的触控板双指滑，避免误伤网页纵向滚动
   stage.addEventListener("wheel", (e) => {
     if (e.ctrlKey) return;
     if (state.lightboxOpen || state.galleryWallOpen) return;
     if (!isGalleryVisibleNow()) return;
+    const rect = stage.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
     let deltaX = e.deltaX;
     let deltaY = e.deltaY;
     if (e.deltaMode === 1) {
@@ -844,7 +1003,7 @@ export function initGallery() {
       deltaX *= window.innerHeight;
       deltaY *= window.innerHeight;
     }
-    if (Math.abs(deltaX) <= 8 || Math.abs(deltaX) <= Math.abs(deltaY) * 2) return;
+    if (Math.abs(deltaX) <= 8 || Math.abs(deltaX) <= Math.abs(deltaY) * 2.8) return;
     e.preventDefault();
     const now = performance.now();
     if (now < galleryWheelLockUntil) return;
@@ -1023,6 +1182,7 @@ export function initGallery() {
       galleryResizeFrame = 0;
       const items = state.galleryList || [];
       if (!items.length || !track) return;
+      if (galleryWrapTarget >= 0) cancelGalleryWrapSnap(true);
       applyGalleryShotSizes(items);
       syncGalleryShotClasses(items, state.galleryIndex);
       syncGalleryShotWindow(items, state.galleryIndex);
@@ -1034,6 +1194,22 @@ export function initGallery() {
     document.fonts.ready.then(() => {
       if (galleryFilterHighlighter) galleryFilterHighlighter.refresh(true);
     }).catch(() => {});
+  }
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const handleMotionPreference = () => {
+    cancelGalleryWrapSnap(true);
+    if (motionQuery.matches) {
+      pauseGalleryAuto();
+      updateGalleryStage({ animate: false });
+    } else {
+      centerGalleryStage(state.galleryIndex, false);
+      restartGalleryAuto();
+    }
+  };
+  if (typeof motionQuery.addEventListener === "function") {
+    motionQuery.addEventListener("change", handleMotionPreference);
+  } else if (typeof motionQuery.addListener === "function") {
+    motionQuery.addListener(handleMotionPreference);
   }
 }
 

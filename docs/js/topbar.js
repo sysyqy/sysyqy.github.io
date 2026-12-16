@@ -17,7 +17,8 @@ const toTopBtn = document.getElementById("to-top");
 const brandHome = document.getElementById("brand-home");
 
 let activeSection = "home";
-let scrollLockUntil = 0;
+let scrollLock = null;
+let lastScrollY = 0;
 let topbarShrunk = false;
 let sectionTops = [];
 let galleryTop = Infinity;
@@ -102,7 +103,8 @@ export function measureSections() {
 export function applyScrollState() {
   scrollTicking = false;
   const y = window.scrollY;
-  const docHeight = measuredDocHeight || document.documentElement.scrollHeight;
+  const docHeight = Math.max(measuredDocHeight || 0, document.documentElement.scrollHeight);
+  const maxScroll = Math.max(0, docHeight - viewportH);
 
   // 顶栏收缩迟滞阈值：下滚超过 56px 收缩，回滚到 20px 以内才恢复，杜绝临界点抽搐
   if (topbarEl) {
@@ -116,8 +118,7 @@ export function applyScrollState() {
   }
 
   if (progressEl) {
-    const max = Math.max(0, docHeight - viewportH);
-    const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    const p = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
     if (p !== lastProgress) {
       lastProgress = p;
       progressEl.style.transform = `scaleX(${p.toFixed(4)})`;
@@ -144,17 +145,37 @@ export function applyScrollState() {
     }
   }
 
-  if (Date.now() >= scrollLockUntil) {
-    const probe = y + (viewportW <= 768 ? 190 : 150);
-    let current = "home";
-    for (const item of sectionTops) {
-      if (item.top <= probe) current = item.id;
+  // 点导航后的平滑滚动期间锁定高亮，到达目标或用户滚轮/触摸接管才释放
+  if (scrollLock) {
+    const targetY = Math.max(0, Math.min(maxScroll, scrollLock.targetY));
+    if (Math.abs(y - targetY) <= 2 || Date.now() >= scrollLock.until) {
+      scrollLock = null;
+    } else {
+      return;
     }
-    if (y + viewportH >= docHeight - 24) {
-      current = sectionIds[sectionIds.length - 1];
-    }
-    setActiveNav(current, false);
   }
+
+  const baseOffset = viewportW <= 768 ? 190 : 150;
+  let probe = y + baseOffset;
+  const lastSection = sectionTops[sectionTops.length - 1];
+  // 末段（项目）内容不足以让顶部越过判定线时，在接近页底的过程中平滑抬高判定线
+  if (lastSection && Number.isFinite(lastSection.top)) {
+    const boostStart = lastSection.top - viewportH;
+    const targetProbe = lastSection.top + 28;
+    if (y > boostStart && maxScroll > boostStart && targetProbe > probe) {
+      const k = Math.min(1, Math.max(0, (y - boostStart) / (maxScroll - boostStart)));
+      probe += (targetProbe - probe) * k;
+    }
+  }
+  const direction = y >= lastScrollY ? 1 : -1;
+  const hysteresis = 22;
+  let current = sectionIds[0];
+  for (const item of sectionTops) {
+    if (item.top <= probe + (direction > 0 ? -hysteresis : hysteresis)) current = item.id;
+  }
+  if (y >= maxScroll - 1) current = sectionIds[sectionIds.length - 1];
+  lastScrollY = y;
+  setActiveNav(current, false);
 }
 
 function onScroll() {
@@ -173,37 +194,53 @@ export function refreshTopbarLayout(instant = true) {
 }
 
 export function initTopbar() {
+  const scrollToSection = (id, updateHash = true) => {
+    const sec = document.getElementById(id);
+    if (!sec) return;
+    const reduced = prefersReducedMotion();
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const marginTop = parseFloat(getComputedStyle(sec).scrollMarginTop) || 0;
+    const rawTop = id === "home" ? 0 : sec.getBoundingClientRect().top + (window.scrollY || 0) - marginTop;
+    const targetY = Math.max(0, Math.min(maxY, Math.round(rawTop)));
+    setActiveNav(id, false);
+    if (reduced) {
+      scrollLock = null;
+      window.scrollTo({ top: targetY, behavior: "auto" });
+    } else {
+      scrollLock = { targetY, until: Date.now() + 2800 };
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
+    if (updateHash) history.replaceState(null, "", `#${id}`);
+  };
+
+  const releaseScrollLock = () => {
+    if (scrollLock) scrollLock = null;
+  };
+  window.addEventListener("wheel", releaseScrollLock, { passive: true, capture: true });
+  window.addEventListener("touchstart", releaseScrollLock, { passive: true, capture: true });
+  window.addEventListener("keydown", (e) => {
+    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) releaseScrollLock();
+  }, true);
+
   if (brandHome) {
     brandHome.addEventListener("click", (e) => {
       e.preventDefault();
-      scrollLockUntil = Date.now() + 720;
-      setActiveNav("home", false);
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-      history.replaceState(null, "", "#home");
+      scrollToSection("home");
     });
   }
 
   [...navLinks, ...mobileNavLinks].forEach((a) => {
     a.addEventListener("click", (e) => {
       const id = (a.getAttribute("href") || "").replace("#", "");
-      if (!id) return;
-      scrollLockUntil = Date.now() + 720;
-      setActiveNav(id, false);
-      const sec = document.getElementById(id);
-      if (sec) {
-        e.preventDefault();
-        sec.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
-        history.replaceState(null, "", `#${id}`);
-      }
+      if (!id || !document.getElementById(id)) return;
+      e.preventDefault();
+      scrollToSection(id);
     });
   });
 
   if (toTopBtn) {
     toTopBtn.addEventListener("click", () => {
-      scrollLockUntil = Date.now() + 720;
-      setActiveNav("home", false);
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-      history.replaceState(null, "", "#home");
+      scrollToSection("home");
     });
   }
 

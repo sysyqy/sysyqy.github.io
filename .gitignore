@@ -5,3 +5,7 @@ exports/
 Thumbs.db
 .env
 .env.*
+
+# 待用户转移的 iCloud 原图目录，临时本地排除，禁止提交
+**/iCloud 照片/
+**/iCloud 照片/**

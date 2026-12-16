@@ -34,11 +34,24 @@ export function safeSessionSet(key, value) {
 
 export async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   const controller = new AbortController();
+  const external = options && options.signal;
+  let onAbort = null;
+  if (external) {
+    if (external.aborted) {
+      controller.abort(external.reason);
+    } else {
+      onAbort = () => controller.abort(external.reason);
+      external.addEventListener("abort", onAbort, { once: true });
+    }
+  }
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+    const opts = Object.assign({}, options);
+    delete opts.signal;
+    return await fetch(url, Object.assign(opts, { signal: controller.signal }));
   } finally {
     clearTimeout(timer);
+    if (external && onAbort) external.removeEventListener("abort", onAbort);
   }
 }
 
@@ -163,6 +176,7 @@ export function curateEvents(items, limit = EVENTS_LIMIT) {
 export let toastTimer = null;
 export function showToast(msg) {
   const el = document.getElementById("toast");
+  if (!el) return;
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);

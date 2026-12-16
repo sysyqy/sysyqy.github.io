@@ -110,8 +110,7 @@
   user-select: none;
   -webkit-user-select: none;
   isolation: isolate;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, var(--mask-opaque) 4%, var(--mask-opaque) 96%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, var(--mask-opaque) 4%, var(--mask-opaque) 96%, transparent 100%);
+  overscroll-behavior-x: contain;
 }
 
 .gallery-stage.is-dragging {
@@ -164,7 +163,6 @@
   transform: scale(0.955);
   box-shadow: var(--gallery-shot-shadow);
   transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.46s cubic-bezier(0.22, 1, 0.36, 1);
-  contain: layout style;
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
@@ -180,6 +178,10 @@
   pointer-events: none;
   z-index: 1;
   transition: opacity 0.32s ease;
+}
+
+.gallery-shot.gallery-clone {
+  pointer-events: none;
 }
 
 .gallery-shot:focus-visible {
@@ -859,8 +861,8 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 }
 
 .lightbox-media {
-  width: min(100%, 1120px, calc(72vh * var(--lb-ratio, 1.3333)));
-  max-height: 72vh;
+  width: min(100%, 1120px, calc(75vh * var(--lb-ratio, 1.3333)));
+  max-height: 75vh;
   aspect-ratio: var(--lb-ratio, 1.3333);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -1005,9 +1007,9 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 }
 
 .lightbox-zoom-btn {
-  height: 30px;
-  min-width: 30px;
-  padding: 0 8px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -1023,7 +1025,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 }
 
 .lightbox-zoom-btn.lightbox-zoom-reset {
-  min-width: 40px;
+  min-width: 48px;
   font-size: 11px;
   letter-spacing: 0.02em;
 }
@@ -1087,8 +1089,8 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 
 .lightbox-close,
 .lightbox-nav {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--glass-pill-border);
   background: var(--glass-pill-bg);
@@ -1247,8 +1249,6 @@ html[data-theme="dark"] .gallery-wall-item:hover {
     --shot-min-w: 56px;
     --shot-max-w: 292px;
     height: 300px;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, var(--mask-opaque) 4%, var(--mask-opaque) 96%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, var(--mask-opaque) 4%, var(--mask-opaque) 96%, transparent 100%);
   }
 
 #gallery.is-thumbs-open {
@@ -1376,25 +1376,25 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   }
 
 .lightbox-zoom-btn {
-    height: 28px;
-    min-width: 28px;
-    padding: 0 7px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0 9px;
     font-size: 13px;
   }
 
 .lightbox-zoom-btn.lightbox-zoom-reset {
-    min-width: 36px;
+    min-width: 48px;
     font-size: 10.5px;
   }
 }
 
 @media (hover: none), (pointer: coarse) {
   .lightbox-zoom-btn {
-    height: 40px;
-    min-width: 40px;
+    height: 44px;
+    min-width: 44px;
   }
 
   .lightbox-zoom-btn.lightbox-zoom-reset {
-    min-width: 44px;
+    min-width: 48px;
   }
 }

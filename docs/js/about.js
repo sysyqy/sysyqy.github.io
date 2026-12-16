@@ -1,6 +1,7 @@
 import { escapeHtml, trimEndPeriod } from "./utils.js";
 import { DEFAULT_CONTENT, emitAppEvent, state } from "./state.js";
 import { createLiquidHighlighter } from "./liquid.js";
+import { focusProjectCard } from "./social-projects.js";
 export const ABOUT_ICONS = {
   camera: '<path d="M4 8.5A2.5 2.5 0 016.5 6h1.6l1.2-2h5.4l1.2 2h1.6A2.5 2.5 0 0120 8.5v9A2.5 2.5 0 0117.5 20h-11A2.5 2.5 0 014 17.5v-9z"/><circle cx="12" cy="13" r="3.4"/>',
   terminal: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10l3 2.5L8 15M13 15h3"/>',
@@ -107,8 +108,10 @@ export function aboutPanelHtml(item, index) {
           <h4 class="skill-detail-name" id="skill-detail-name"></h4>
           <p class="skill-detail-desc" id="skill-detail-desc"></p>
           <div class="skill-detail-chips" id="skill-detail-chips"></div>
+          <div class="skill-related" id="skill-related" aria-label="关联开源项目"></div>
         </div>
       </div>
+      ${aboutLinkHtml(item.link || { label: "查看开源项目", href: "#projects" })}
     `;
   }
   const topics = Array.isArray(item.topics) ? item.topics : [];
@@ -168,11 +171,10 @@ export function updateAboutPanel(animate = true) {
     apply();
     view.classList.remove("is-leaving");
     view.classList.add("is-entering");
-    void view.offsetWidth;
-    requestAnimationFrame(() => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
       if (token === aboutPanelToken) view.classList.remove("is-entering");
-    });
-  }, 110);
+    }));
+  }, 90);
 }
 
 export function selectAboutTab(target, { focus = false, animate = true } = {}) {
@@ -346,6 +348,7 @@ export function renderSkillDetail(skills, animate = false) {
   const nameEl = document.getElementById("skill-detail-name");
   const descEl = document.getElementById("skill-detail-desc");
   const chipsEl = document.getElementById("skill-detail-chips");
+  const relatedEl = document.getElementById("skill-related");
   if (!body || !catEl || !nameEl || !descEl || !chipsEl) return;
 
   const apply = () => {
@@ -355,7 +358,24 @@ export function renderSkillDetail(skills, animate = false) {
     chipsEl.innerHTML = (s.chips || [])
       .map((c) => `<span class="chip">${escapeHtml(c)}</span>`)
       .join("");
+    if (relatedEl) {
+      const related = Array.isArray(s.related) ? s.related.filter((r) => r && r.repo) : [];
+      relatedEl.innerHTML = related.map((r) => `
+        <button type="button" class="skill-related-pill" data-repo="${escapeHtml(r.repo)}" title="在下方开源项目里定位 ${escapeHtml(r.repo)}">
+          <span>${escapeHtml(r.label || r.repo)}</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </button>
+      `).join("");
+    }
   };
+  if (relatedEl && relatedEl.dataset.bound !== "1") {
+    relatedEl.dataset.bound = "1";
+    relatedEl.addEventListener("click", (e) => {
+      const pill = e.target && e.target.closest ? e.target.closest(".skill-related-pill") : null;
+      if (!pill) return;
+      focusProjectCard(pill.dataset.repo || "");
+    });
+  }
 
   clearTimeout(skillDetailTimer);
   const token = ++skillDetailToken;
@@ -373,11 +393,10 @@ export function renderSkillDetail(skills, animate = false) {
     apply();
     body.classList.remove("is-leaving");
     body.classList.add("is-entering");
-    void body.offsetWidth;
-    requestAnimationFrame(() => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
       if (token === skillDetailToken) body.classList.remove("is-entering");
-    });
-  }, 100);
+    }));
+  }, 80);
 }
 
 export function refreshAboutHighlighters(instant = false) {

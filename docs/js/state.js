@@ -47,7 +47,8 @@ export const DEFAULT_CONTENT = {
       icon: "terminal",
       title: "写点顺手的小工具",
       desc: "嫌重复操作麻烦，随手写点 Python 和脚本解决",
-      intro: "主要用脚本处理文件整理、批量任务和网页小功能"
+      intro: "主要用脚本处理文件整理、批量任务和网页小功能",
+      link: { label: "查看开源项目", href: "#projects" }
     },
     {
       id: "notes",
@@ -95,12 +96,12 @@ export const DEFAULT_CONTENT = {
   ],
   gallery: [],
   skills: [
-    { id: "python", name: "Python", cat: "自动化脚本", desc: "处理文件整理、数据清洗和公开接口抓取", chips: ["文件整理", "数据处理", "接口抓取"] },
-    { id: "powershell", name: "PowerShell", cat: "Windows 命令行", desc: "批量整理文件、检查系统状态和处理计划任务", chips: ["批处理", "系统检查", "任务计划"] },
-    { id: "shell", name: "Shell / Bash", cat: "命令行", desc: "在 Linux 和 macOS 上写初始化、备份与定时任务脚本", chips: ["初始化", "日志处理", "跨平台"] },
-    { id: "web", name: "HTML / CSS", cat: "页面排版", desc: "用原生 HTML 和 CSS 搭静态页面、响应式布局与深浅主题", chips: ["语义结构", "响应式", "双主题"] },
-    { id: "js", name: "JavaScript", cat: "前端交互", desc: "写页面交互、Canvas 绘制和公开接口的数据同步", chips: ["DOM 交互", "Canvas", "接口请求"] },
-    { id: "git", name: "Git & GitHub", cat: "版本管理", desc: "用 Git 管理代码版本，用 GitHub Pages 与 Actions 部署站点", chips: ["提交管理", "Actions", "Pages"] }
+    { id: "python", name: "Python", cat: "自动化脚本", desc: "处理文件整理、数据清洗和公开接口抓取", chips: ["文件整理", "数据处理", "接口抓取"], related: [{ repo: "watch-echo", label: "Watch it" }, { repo: "afterglow", label: "Afterglow" }] },
+    { id: "powershell", name: "PowerShell", cat: "Windows 命令行", desc: "批量整理文件、检查系统状态和处理计划任务", chips: ["批处理", "系统检查", "任务计划"], related: [{ repo: "ai-workflow", label: "AI Workflow" }] },
+    { id: "shell", name: "Shell / Bash", cat: "命令行", desc: "在 Linux 和 macOS 上写初始化、备份与定时任务脚本", chips: ["初始化", "日志处理", "跨平台"], related: [{ repo: "ai-workflow", label: "AI Workflow" }] },
+    { id: "web", name: "HTML / CSS", cat: "页面排版", desc: "用原生 HTML 和 CSS 搭静态页面、响应式布局与深浅主题", chips: ["语义结构", "响应式", "双主题"], related: [{ repo: "afterglow", label: "Afterglow" }] },
+    { id: "js", name: "JavaScript", cat: "前端交互", desc: "写页面交互、Canvas 绘制和公开接口的数据同步", chips: ["DOM 交互", "Canvas", "接口请求"], related: [{ repo: "afterglow", label: "Afterglow" }] },
+    { id: "git", name: "Git & GitHub", cat: "版本管理", desc: "用 Git 管理代码版本，用 GitHub Pages 与 Actions 部署站点", chips: ["提交管理", "Actions", "Pages"], related: [{ repo: "ai-workflow", label: "AI Workflow" }] }
   ]
 };
 

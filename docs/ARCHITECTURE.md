@@ -2,6 +2,8 @@
 
 这个仓库没有打包器，也不需要安装前端依赖。`docs/` 直接作为 GitHub Pages 的发布目录，页面用原生 HTML、CSS 和 ES Module 运行。本地预览必须通过 HTTP 服务打开（例如 `python -m http.server 8080 -d docs`），直接双击 `index.html` 会因为浏览器的 `file://` 跨源限制读不到 `content.json` 和 `data/activity.json`。
 
+维护与提交规则见根目录 `AGENTS.md`，本文件只说明模块边界与架构约定。
+
 ## 目录与职责
 
 ### 样式模块 `docs/css/`
@@ -20,17 +22,18 @@
 入口是 `index.html` 里的 `<script type="module" src="./js/main.js?v=...">`。
 
 - `state.js`：共享常量（GitHub 用户名、缓存键、每页数量、默认内容）、`state` 对象、`lockPageScroll()` / `unlockPageScroll()`（引用计数 + `scrollbar-gutter` 兼容）以及轻量事件总线 `onAppEvent()` / `emitAppEvent()`。改动边界：跨模块共享状态、滚动锁、缓存键；不要把具体 DOM 渲染写进来。
-- `utils.js`：安全存储、分类规则、提交标题清洗（去 `feat:` 等前缀与内部词）、HTML 转义、时间/体积/语言格式化、`prefersReducedMotion()`、`pad2()`、`relativeTime()`、`bindSpotlight()`、`animateNumber()`、`createImagePreloadCache()`（LRU 预加载）、`fetchWithTimeout()`（统一 8 秒超时）。改动边界：纯函数和通用工具。
-- `theme.js`：读取 URL `?theme=` / 本地保存 / 系统偏好，写 `data-theme` 与 `meta theme-color`，协调日夜拨钮与 View Transitions 圆形扩散，处理连点与互斥。改动边界：主题状态与切换动画；颜色值仍来自 `tokens.css`。
-- `topbar.js`：全站唯一的 `window` 滚动监听（`passive: true` + `requestAnimationFrame` 合并）。缓存章节位置、摄影集区间与手机导航坐标，负责顶栏 `.is-scrolled`、导航高亮、滚动进度和回顶按钮；`ResizeObserver` 只在布局变化时重新测量。改动边界：滚动阈值、导航高亮、滚动计算；不要在别处再挂 `scroll` 监听。
-- `liquid.js`：通用液态玻璃分段控制器 `createLiquidHighlighter(container, pill, itemSelector)`，负责轻点直达、按下放大、拖滑预览、移出回弹与单击抑制；测量结果缓存，只在 `layout:changed` 或 `refresh()` 时重算。改它时所有分段条（顶栏、关于我、技能、摄影集、全部相册、开源项目）会一起生效。
-- `activity.js`：读取并合并 `data/activity.json` 快照、公开 GitHub 用户/仓库/事件接口与本地缓存；渲染贡献热力图、近 30 天趋势、语言条、近期开发动态（清洗标题、折叠滑区），维护右侧「近期实况」并响应刷新。改动边界：活动数据、图表、动态列表和折叠状态；不要在这里操作摄影集或主题。
-- `about.js`：「关于我」3 张主卡与 6 项技能的切换、固定高度面板、技能详情与液态高亮器刷新。改动边界：卡片切换、子切换、焦点与键盘导航；切换后由 `emitAppEvent("reveals:refresh")` 通知入场动画。
-- `gallery.js`：摄影集过滤、2D 水平长廊（`translate3d`）、跟手拖拽、横向滚轮判定、空闲轮转、进度条、缩略图条、弱网主图优先与预加载包装。改动边界：长廊结构、手势、过滤、预加载策略。
+- `utils.js`：安全存储、分类规则、提交标题清洗（去 `feat:` 等前缀与内部词）、HTML 转义、时间/体积/语言格式化、`prefersReducedMotion()`、`pad2()`、`relativeTime()`、`bindSpotlight()`、`animateNumber()`、`createImagePreloadCache()`（LRU 预加载）、`fetchWithTimeout()`（统一超时并支持合并外部 `AbortSignal`）。改动边界：纯函数和通用工具。
+- `theme.js`：读取 URL `?theme=` / 本地保存 / 系统偏好，写 `data-theme`，同步 `meta theme-color`、根底色与顶栏安全区底色，协调日夜拨钮与 View Transitions 圆形扩散，处理连点与互斥；切换主题时同步更新开关 `aria-label`。改动边界：主题状态与切换动画；颜色值仍来自 `tokens.css`。
+- `topbar.js`：全站唯一的 `window` 滚动监听（`passive: true` + `requestAnimationFrame` 合并）。缓存章节位置、摄影集区间与手机导航坐标，负责顶栏 `.is-scrolled`、导航高亮、滚动进度和回顶按钮；点击导航后的平滑滚动期间锁定高亮，到达目标或滚轮/触摸/方向键接管才释放；底部判定线随页底平滑抬升。`ResizeObserver` 只在布局变化时重新测量。改动边界：滚动阈值、导航高亮、滚动计算；不要在别处再挂 `scroll` 监听。
+- `liquid.js`：通用液态玻璃分段控制器 `createLiquidHighlighter(container, pill, itemSelector)`，负责轻点直达、按下放大、拖滑预览、移出回弹与单击抑制；按下时对目标设置指针捕获，`lostpointercapture` 时取消按压。测量结果缓存，只在 `layout:changed`、`ResizeObserver` 回调或 `refresh()` 时重算。改它时所有分段条（顶栏、关于我、技能、摄影集、全部相册、开源项目）会一起生效。
+- `activity.js`：读取并合并 `data/activity.json` 快照、公开 GitHub 用户/仓库/事件接口与本地缓存；贡献日期统一按 UTC+8 聚合；渲染贡献热力图、近 30 天趋势、语言条、近期开发动态（清洗标题、折叠滑区），维护右侧「近期实况」并响应刷新。所有 GitHub 请求带 `AbortController` 与递增序号防旧响应回写，DOM 访问做空值保护。改动边界：活动数据、图表、动态列表和折叠状态；不要在这里操作摄影集或主题。
+- `about.js`：「关于我」3 张主卡与 6 项技能的切换、固定高度面板、技能详情、关联项目胶囊与液态高亮器刷新；6 项技能片支持方向键与 Home/End 导航，点击关联项目胶囊会滚动到对应开源项目卡片并触发柔和呼吸高亮。改动边界：卡片切换、子切换、焦点与键盘导航；切换后由 `emitAppEvent("reveals:refresh")` 通知入场动画。
+- `gallery.js`：摄影集过滤、2D 水平长廊（`translate3d` 与首尾克隆卡回绕）、指针捕获跟手拖拽、横向滚轮判定（仅在指针位于舞台内且横向分量明显时接管）、空闲轮转、进度条、缩略图条、弱网主图优先与预加载包装；`prefers-reduced-motion` 变化时暂停或恢复自动轮转。改动边界：长廊结构、手势、过滤、预加载策略。
 - `album.js`：「全部相册」弹窗的打开/关闭过渡、背景 `inert`、分类切换淡出淡入、JS 最短列优先拼图瀑布流、缩略图加载占位与滚动锁。改动边界：相册弹窗排版与动效；照片数据只读，不改 `docs/photos/`。
 - `lightbox.js`：全屏灯箱独立列表、渐进升清（先缩略图后 `2400px` 大图 `decode()`）、双击/滚轮/按钮缩放、拖拽平移、手机捏合与双指/单指手势、关闭释放图片引用。改动边界：灯箱查看与缩放；关闭时必须调用 `unlockPageScroll("lightbox")` 并清空媒体节点。
 - `social-projects.js`：「我的频道」4 张模拟平台头卡（本地头像、品牌色与小红书徽标）与「开源项目」卡片渲染，按分类筛选、本地预览图、无主页回退、GitHub 快照同步。改动边界：频道卡片与仓库卡片；网络数据由 `activity.js` 提供。
-- `main.js`：入口。同步 `html.reduce-motion`、绑定全局快捷键与刷新按钮、按顺序初始化主题/动态折叠/摄影集/相册/灯箱/顶栏、拉取 `content.json` 与 `activity.json`、处理 reveal 观察器和窗口尺寸变化。改动边界：初始化顺序和跨模块绑定；新模块从这里接入。
+- `main.js`：入口。同步 `html.reduce-motion`、绑定全局快捷键与刷新按钮（在途锁与最短旋转反馈）、按顺序初始化主题/动态折叠/摄影集/相册/灯箱/顶栏、拉取 `content.json` 与 `activity.json`、首屏只吃本地缓存与快照、处理 reveal 观察器和窗口尺寸变化，并在安全来源下注册 `sw.js`。改动边界：初始化顺序和跨模块绑定；新模块从这里接入。
+- `sw.js`：轻量 Service Worker。HTML/CSS/JS/JSON 走网络优先（断网回退缓存，不卡版本更新）；`photos/thumbs/` 缩略图与本地字体走缓存优先并设容量上限；其余照片走有上限的缓存优先。升级缓存名即可让旧缓存自然淘汰。改动边界：缓存分层、容量上限与离线回退。
 
 模块之间有少量运行时互相调用（`gallery.js`、`album.js`、`lightbox.js` 之间，以及 `activity.js` 与 `social-projects.js` 之间）。这些调用都必须发生在初始化和事件回调之后，不要在模块顶层互相读 DOM；跨模块的布局变化统一走 `onAppEvent("layout:changed")`，内容渲染后统一走 `onAppEvent("reveals:refresh")`。
 
@@ -69,9 +72,9 @@
 ## 资源与脚本边界
 
 - `docs/content.json`：个人资料、关于我 3 张卡片、4 个频道、6 项技能和摄影集索引（字段说明见文件内的 `_如何修改`）；页面读取失败时由 `state.js` 的 `DEFAULT_CONTENT` 兜底。
-- `docs/data/activity.json`：由 `scripts/update-activity.py` 生成，含贡献热力图、30 天趋势、语言、仓库快照和近期动态。
+- `docs/data/activity.json`：由 `scripts/update-activity.py` 生成，含贡献热力图、30 天趋势、语言、仓库快照和近期动态；贡献按东八区（Asia/Shanghai）日期聚合，公开贡献图不包含私有仓提交。
 - `docs/photos/`：大图与 `photos/thumbs/` 缩略图；页面从 `content.json` 读取 `src`、`w`、`h` 和可选 `exif`，不要在前端脚本里写死照片列表。
-- `docs/avatars/`：频道头像（YouTube、哔哩哔哩、小红书；抖音使用 `assets/avatar.png`，`douyin.webp` 留存备用）。
+- `docs/avatars/`：频道头像（YouTube、哔哩哔哩、小红书、抖音 `avatars/douyin.webp`，页面带版本参数，替换同名文件后同步更新 `?v=` 即可生效）。
 - `docs/assets/`：站点图标、头像、项目本地预览图 `previews/` 与静态纸纹 `paper-grain.png`。
 - `docs/fonts/`：Caveat、思源宋体中文子集与 Newsreader 拉丁子集，均为本地 woff2，不请求外部字体。
 - `scripts/import_photos.py`：新照片查重、EXIF 白名单清洗、压缩与索引追加；运行前先 `--dry-run` 预览，脚本不改动原图目录，也不改动未指定的旧索引项。

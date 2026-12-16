@@ -15,11 +15,13 @@ import sys
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from html import unescape
 from pathlib import Path
 from urllib.parse import quote
 
 USERNAME = os.environ.get("GH_USERNAME", "sysyqy")
+CST = timezone(timedelta(hours=8))
 EXCLUDE_PROJECTS = {"sysyqy", "sysyqy.github.io"}
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_FILE = REPO_ROOT / "docs" / "data" / "activity.json"
@@ -155,11 +157,22 @@ def fetch_graphql(token: str) -> dict:
     return data["data"]["user"]
 
 
-def compute_streaks(days: list[dict]) -> tuple[int, int, dict]:
+def now_cst() -> datetime:
+    return datetime.now(CST)
+
+
+def today_cst_str() -> str:
+    return now_cst().strftime("%Y-%m-%d")
+
+
+def compute_streaks(days: list[dict], today: str | None = None) -> tuple[int, int, dict]:
+    """按 UTC+8 的“今天”裁剪未来日期；当天还没贡献时从昨天往前数连续天数。"""
+    today = today or today_cst_str()
+    visible = [d for d in days if str(d.get("date") or "") <= today]
     longest = 0
     running = 0
     best = {"date": "", "count": 0}
-    for d in days:
+    for d in visible:
         c = int(d["count"])
         if c > best["count"]:
             best = {"date": d["date"], "count": c}
@@ -171,10 +184,10 @@ def compute_streaks(days: list[dict]) -> tuple[int, int, dict]:
             running = 0
 
     current = 0
-    idx = len(days) - 1
-    if idx >= 0 and days[idx]["count"] == 0:
+    idx = len(visible) - 1
+    if idx >= 0 and visible[idx]["date"] == today and visible[idx]["count"] == 0:
         idx -= 1
-    while idx >= 0 and days[idx]["count"] > 0:
+    while idx >= 0 and visible[idx]["count"] > 0:
         current += 1
         idx -= 1
 
@@ -684,6 +697,92 @@ def fetch_repo_commit_events(repos: list[dict], limit: int = EVENTS_LIMIT) -> li
     return curate_events(events, limit)
 
 
+def build_weeks(days: list[dict]) -> list[list[dict]]:
+    """按 GitHub 周视图（周日到周六）把连续日期切成周列表。"""
+    weeks: list[list[dict]] = []
+    current: list[dict] = []
+    for item in days:
+        dt = date.fromisoformat(item["date"])
+        if dt.weekday() == 6 and current:
+            weeks.append(current)
+            current = []
+        current.append(item)
+    if current:
+        weeks.append(current)
+    return weeks
+
+
+def fetch_public_contributions_html() -> list[dict]:
+    """公开贡献页兜底：无 Token 或 GraphQL 限流时仍能刷新热力图、连续天数与近 30 天曲线。"""
+    url = f"https://github.com/users/{quote(USERNAME)}/contributions"
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; sysyqy-site-sync)"},
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        html = resp.read().decode("utf-8", "replace")
+    if not html:
+        return []
+    tips: dict[str, str] = {}
+    for m in re.finditer(
+        r'<tool-tip[^>]*\bfor="([^"]+)"[^>]*>(.*?)</tool-tip>', html, re.S
+    ):
+        text = unescape(re.sub(r"<[^>]+>", " ", m.group(2)))
+        tips[m.group(1)] = re.sub(r"\s+", " ", text).strip()
+    today = today_cst_str()
+    days: dict[str, dict] = {}
+    for m in re.finditer(r"<td\b[^>]*>", html):
+        tag = m.group(0)
+        dm = re.search(r'data-date="([^"]+)"', tag)
+        idm = re.search(r'id="([^"]+)"', tag)
+        if not dm or not idm:
+            continue
+        day = dm.group(1)
+        if day > today or day in days:
+            continue
+        level_m = re.search(r'data-level="(\d+)"', tag)
+        tip = tips.get(idm.group(1), "")
+        if "no contribution" in tip.lower():
+            count = 0
+        else:
+            cm = re.search(r"([\d,]+)\s+contribution", tip, re.I)
+            count = int(cm.group(1).replace(",", "")) if cm else 0
+        days[day] = {
+            "date": day,
+            "count": count,
+            "level": int(level_m.group(1)) if level_m else 0,
+        }
+    return [days[k] for k in sorted(days)]
+
+
+def apply_public_contributions(payload: dict, now_iso: str) -> bool:
+    try:
+        days = fetch_public_contributions_html()
+    except Exception as exc:
+        print(f"WARN: 拉取公开贡献页失败 ({exc})，保留旧热力图快照。", file=sys.stderr)
+        return False
+    if len(days) < 30:
+        print("WARN: 公开贡献页解析到的天数过少，保留旧热力图快照。", file=sys.stderr)
+        return False
+    today = today_cst_str()
+    days = [d for d in days if d["date"] <= today]
+    weeks = build_weeks(days)
+    flat = [d for week in weeks for d in week]
+    current_streak, longest_streak, best_day = compute_streaks(flat, today)
+    recent_30 = [{"date": d["date"], "count": d["count"]} for d in flat[-30:]]
+    payload["weeks"] = weeks
+    payload["totalContributions"] = sum(int(d["count"]) for d in flat)
+    payload["currentStreak"] = current_streak
+    payload["longestStreak"] = longest_streak
+    payload["bestDay"] = best_day
+    payload["recent30"] = recent_30
+    payload["recent30Total"] = sum(d["count"] for d in recent_30)
+    payload["contributionsUpdatedAt"] = now_iso
+    payload["timezone"] = "Asia/Shanghai"
+    payload["contributionScope"] = "公开贡献（GitHub 公开贡献图，不含私有仓提交）"
+    return True
+
+
 def update_activity_snapshot(token: str) -> bool:
     """无 Token 或 GraphQL 失败时刷新公开仓库与近期动态，其余贡献历史保持不动。"""
     prev = load_prev_activity()
@@ -715,6 +814,9 @@ def update_activity_snapshot(token: str) -> bool:
     prev["username"] = USERNAME
     prev["recentEvents"] = events
     prev["eventsUpdatedAt"] = now
+    prev["timezone"] = "Asia/Shanghai"
+    prev.setdefault("contributionScope", "公开贡献（GitHub 公开贡献图，不含私有仓提交）")
+    contributions_ok = apply_public_contributions(prev, now)
     if repos:
         projects = projects_from_repos(repos)
         prev["repos"] = repos
@@ -727,7 +829,7 @@ def update_activity_snapshot(token: str) -> bool:
     write_activity(prev)
     print(
         f"OK: snapshot updated | repos={len(repos)} events={len(events)} "
-        f"eventRepos={len({e.get('repo') for e in events})}"
+        f"eventRepos={len({e.get('repo') for e in events})} contribRefreshed={contributions_ok}"
     )
     return bool(events or repos)
 
@@ -775,27 +877,41 @@ def main() -> int:
     languages = aggregate_languages(repo_nodes)
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    today = today_cst_str()
     weeks: list[list[dict]] = []
     flat_days: list[dict] = []
-    for w in cal["weeks"]:
-        row = []
-        for d in w["contributionDays"]:
-            item = {
-                "date": d["date"],
-                "count": int(d["contributionCount"]),
-                "level": LEVEL_MAP.get(d["contributionLevel"], 0),
-            }
-            row.append(item)
-            flat_days.append(item)
-        weeks.append(row)
+    # 优先用公开贡献页（按 UTC+8 今天裁剪），失败时再用 GraphQL 年度日历并裁掉未来日期
+    try:
+        public_days = fetch_public_contributions_html()
+    except Exception as exc:
+        print(f"WARN: 拉取公开贡献页失败 ({exc})，使用 GraphQL 日历。", file=sys.stderr)
+        public_days = []
+    if len(public_days) >= 30:
+        public_days = [d for d in public_days if d["date"] <= today]
+        weeks = build_weeks(public_days)
+        flat_days = [d for week in weeks for d in week]
+    else:
+        for w in cal["weeks"]:
+            row = []
+            for d in w["contributionDays"]:
+                if str(d["date"]) > today:
+                    continue
+                row.append({
+                    "date": d["date"],
+                    "count": int(d["contributionCount"]),
+                    "level": LEVEL_MAP.get(d["contributionLevel"], 0),
+                })
+            if row:
+                weeks.append(row)
+                flat_days.extend(row)
 
-    current_streak, longest_streak, best_day = compute_streaks(flat_days)
+    current_streak, longest_streak, best_day = compute_streaks(flat_days, today)
     recent_30 = [{"date": d["date"], "count": d["count"]} for d in flat_days[-30:]]
     recent_30_total = sum(d["count"] for d in recent_30)
     total_commits = int(cc["totalCommitContributions"]) + int(
         cc["restrictedContributionsCount"]
     )
-    total_contributions = int(cal["totalContributions"])
+    total_contributions = sum(int(d["count"]) for d in flat_days) if flat_days else int(cal["totalContributions"])
 
     if OUT_FILE.exists() and total_contributions == 0:
         try:
@@ -830,6 +946,9 @@ def main() -> int:
         "totalStars": total_stars,
         "totalForks": total_forks,
         "totalContributions": total_contributions,
+        "timezone": "Asia/Shanghai",
+        "contributionScope": "公开贡献（GitHub 公开贡献图，不含私有仓提交）",
+        "contributionsUpdatedAt": now_iso,
         "totalCommits": total_commits,
         "totalPRs": int(cc["totalPullRequestContributions"]),
         "totalIssues": int(cc["totalIssueContributions"]),

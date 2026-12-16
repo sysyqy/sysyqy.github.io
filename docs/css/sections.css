@@ -137,9 +137,10 @@
 
 /* 固定签名占位高度 + 本机预加载 Caveat 子集，原版 97fabdf 视觉、首屏零 FOUT 跳变、不裁切下伸笔画 */
 .hero-sig-box {
-  height: 134px;
+  height: 126px;
   overflow: visible;
-  margin-bottom: 18px;
+  margin: -4px 0 16px;
+  padding-left: 10px;
 }
 
 .hero-title {
@@ -161,24 +162,25 @@
   color: var(--rose);
   line-height: 1.2;
   margin-top: -14px;
-  margin-left: -0.097em;
+  margin-left: 0.72em;
   padding: 0 0 4px;
 }
 
 /* 箴言：思源宋体本地子集，安静克制的印刷质感，两行无标点 */
 .hero-motto {
-  max-width: 540px;
+  max-width: 560px;
   margin-top: auto;
   margin-bottom: 0;
   font-family: var(--font-motto);
   font-size: 21px;
   font-weight: 500;
-  line-height: 1.72;
-  letter-spacing: 0.035em;
+  line-height: 1.78;
+  letter-spacing: 0.025em;
   color: var(--text-secondary);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
+  text-rendering: optimizeLegibility;
 }
 
 .hero-motto-line {
@@ -409,7 +411,7 @@
 .about-shell {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .about-tabs {
@@ -430,14 +432,14 @@
   position: relative;
   z-index: 1;
   min-width: 0;
-  min-height: 84px;
-  padding: 14px 16px;
+  min-height: 68px;
+  padding: 10px 14px;
   border: 0;
   border-radius: calc(var(--radius-lg) - 4px);
   background: transparent;
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
   text-align: left;
   font: inherit;
   color: var(--text-secondary);
@@ -463,9 +465,9 @@
 }
 
 .about-tab-icon {
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
@@ -488,12 +490,12 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .about-tab-title {
   font-family: var(--font-sans);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.35;
@@ -502,29 +504,34 @@
 
 .about-tab-desc {
   font-family: var(--font-sans);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 11.5px;
+  line-height: 1.45;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
 .about-panel {
-  --about-panel-min: 350px;
-  --about-view-min: 296px;
+  --about-panel-h: 336px;
   position: relative;
-  min-height: var(--about-panel-min);
-  padding: 26px 28px 24px;
+  height: var(--about-panel-h);
+  min-height: 0;
+  padding: 16px 22px 12px;
   border-radius: var(--radius-lg);
   background: var(--content-card-bg);
   border: 1px solid var(--content-card-border);
   box-shadow: var(--content-card-shadow);
   overflow: hidden;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
 }
 
 .about-panel-view {
-  min-height: var(--about-view-min);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   opacity: 1;
   transform: translateY(0);
   transition: opacity 0.24s var(--ease-apple), transform 0.24s var(--ease-apple);
@@ -544,11 +551,11 @@
 
 .about-panel-lead {
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.68;
+  font-size: 13.5px;
+  line-height: 1.6;
   color: var(--text-secondary);
-  margin-bottom: 14px;
-  max-width: 52em;
+  margin-bottom: 10px;
+  max-width: 56em;
 }
 
 .about-subcard {
@@ -556,8 +563,8 @@
   background: var(--surface-subtle);
   border: 1px solid var(--hairline);
   box-shadow: inset 0 1px 0 var(--glass-highlight);
-  padding: 14px 16px;
-  margin-bottom: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
 }
 
 .about-subcard-title,
@@ -567,14 +574,14 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .about-direction-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .about-direction {
@@ -593,14 +600,14 @@
 
 .about-direction-desc {
   font-family: var(--font-sans);
-  font-size: 12.5px;
-  line-height: 1.58;
+  font-size: 12px;
+  line-height: 1.55;
   color: var(--text-secondary);
 }
 
 .about-awards {
-  margin-top: 10px;
-  padding-top: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px solid var(--hairline);
 }
 
@@ -611,7 +618,9 @@
 .about-panel-foot {
   display: flex;
   justify-content: flex-end;
-  margin-top: 2px;
+  margin-top: auto;
+  padding-top: 8px;
+  flex: 0 0 auto;
 }
 
 .about-link {
@@ -900,7 +909,6 @@
   pointer-events: none;
   background: var(--toast-bg);
   color: var(--toast-text);
-  font-family: var(--font-sans);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
@@ -919,9 +927,10 @@
 
 /* 技能与工具：复用统一液态玻璃胶囊轨道 */
 .skills-detail-card {
-  margin-top: 10px;
-  height: 140px;
-  padding: 13px 16px;
+  margin-top: 8px;
+  flex: 1 0 auto;
+  min-height: 0;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
   background: var(--surface-subtle);
   border: 1px solid var(--hairline);
@@ -936,7 +945,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: var(--radius-md);
@@ -1040,6 +1049,57 @@
   gap: 6px;
 }
 
+.skill-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  min-height: 22px;
+}
+
+.skill-related-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px 0 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--glass-tag-bg);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transform-origin: center center;
+  transition: transform 0.24s var(--ease-bounce), color 0.18s ease, border-color 0.18s ease;
+}
+
+.skill-related-pill:hover {
+  transform: scale(1.06);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.skill-related-pill:active {
+  transform: scale(0.97);
+}
+
+.skill-related-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skill-related-pill svg {
+  transition: transform 0.22s var(--ease-bounce);
+}
+
+.skill-related-pill:hover svg {
+  transform: translateY(1px);
+}
+
 .chip {
   font-family: var(--font-sans);
   font-size: 11.5px;
@@ -1126,8 +1186,23 @@
   font-weight: 600;
 }
 
+#projects-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+#projects-grid > .repo-card {
+  grid-column: auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+#projects-grid > .expand-wrap {
+  grid-column: 1 / -1;
+}
+
 .repo-card {
-  grid-column: span 4;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -1137,12 +1212,19 @@
   overflow: hidden;
 }
 
-.repo-card.pair {
-  grid-column: span 6;
+@keyframes related-card-pulse {
+  0%, 100% {
+    border-color: var(--content-card-border);
+    box-shadow: var(--card-shadow);
+  }
+  50% {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), var(--card-shadow-hover);
+  }
 }
 
-.repo-card.solo {
-  grid-column: span 12;
+.repo-card.is-related-pulse {
+  animation: related-card-pulse 0.95s var(--ease-apple) 2;
 }
 
 .repo-card:hover {
@@ -2180,6 +2262,11 @@ html[data-theme="dark"] .social-cover-mark {
   display: block;
 }
 
+.social-logo svg text,
+.social-cover-mark svg text {
+  font-family: var(--font-sans);
+}
+
 .social-logo[data-logo="youtube"] svg { width: 27px; height: 20px; }
 
 .social-logo[data-logo="bilibili"] svg { width: 23px; height: 23px; }
@@ -2279,16 +2366,8 @@ html[data-theme="dark"] .social-cover-mark {
 }
 
 @media (max-width: 1080px) {
-.repo-card {
-    grid-column: span 6;
-  }
-
-.repo-card.pair {
-    grid-column: span 6;
-  }
-
-.repo-card.solo {
-    grid-column: span 12;
+  #projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -2298,11 +2377,12 @@ html[data-theme="dark"] .social-cover-mark {
   .activity-curve-card,
   .activity-lang-card,
   .activity-events-card,
-  .activity-now-card,
-  .repo-card,
-  .repo-card.pair,
-  .repo-card.solo {
+  .activity-now-card {
     grid-column: span 12;
+  }
+
+  #projects-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
 .hero-main {
@@ -2319,16 +2399,22 @@ html[data-theme="dark"] .social-cover-mark {
   }
 
 .hero-sig-box {
-    height: 120px;
+    height: 116px;
+    margin-top: -3px;
+    padding-left: 8px;
+  }
+
+.hero-serve {
+    margin-left: 0.78em;
   }
 
 .about-tab {
-    padding: 13px 14px;
-    gap: 10px;
+    padding: 10px 12px;
+    gap: 9px;
   }
 
 .about-panel {
-    padding: 22px 22px 20px;
+    padding: 18px 20px 14px;
   }
 }
 
@@ -2365,9 +2451,7 @@ html[data-theme="dark"] .social-cover-mark {
     padding: 18px 16px;
   }
 
-.repo-card,
-  .repo-card.pair,
-  .repo-card.solo {
+.repo-card {
     padding: 0;
     border-radius: var(--radius-lg);
   }
@@ -2496,11 +2580,12 @@ html[data-theme="dark"] .social-cover-mark {
   }
 
 .about-tab {
-    min-height: 68px;
-    padding: 10px 8px 9px;
+    min-height: 60px;
+    padding: 9px 8px 8px;
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    justify-content: center;
+    gap: 5px;
     border-radius: calc(var(--radius-lg) - 3px);
   }
 
@@ -2532,20 +2617,19 @@ html[data-theme="dark"] .social-cover-mark {
   }
 
 .about-panel {
-    --about-panel-min: 346px;
-    --about-view-min: 308px;
-    padding: 18px 16px;
+    --about-panel-h: 388px;
+    padding: 16px 15px 14px;
   }
 
 .about-panel-lead {
     font-size: 13px;
-    line-height: 1.65;
-    margin-bottom: 12px;
+    line-height: 1.62;
+    margin-bottom: 10px;
   }
 
 .about-subcard {
-    padding: 12px 13px;
-    margin-bottom: 10px;
+    padding: 11px 12px;
+    margin-bottom: 9px;
   }
 
 .about-direction-desc {
@@ -2553,7 +2637,8 @@ html[data-theme="dark"] .social-cover-mark {
   }
 
 .about-panel-foot {
-    margin-top: 0;
+    margin-top: auto;
+    padding-top: 8px;
   }
 
 .event-list.is-expanded {
@@ -2567,13 +2652,12 @@ html[data-theme="dark"] .social-cover-mark {
 .hero-motto {
     max-width: 100%;
     font-size: 16.5px;
-    line-height: 1.72;
+    line-height: 1.8;
     letter-spacing: 0.02em;
   }
 
 .skills-detail-card {
-    height: 164px;
-    padding: 12px 13px;
+    padding: 10px 12px;
   }
 
 .skill-detail-name {
@@ -2609,6 +2693,7 @@ html[data-theme="dark"] .social-cover-mark {
   }
 
 .skill-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 3px;
     padding: 3px;
     border-radius: var(--radius-md);
@@ -2658,7 +2743,16 @@ html[data-theme="dark"] .social-cover-mark {
   animation: hero-enter 0.46s var(--ease-apple) 50ms backwards;
 }
 
+html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-main,
+html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-profile {
+  animation: none;
+}
+
 /* 全屏圆形扩散切主题：新快照从拨钮圆心裁开，旧快照不参与交叉淡入 */
+::view-transition {
+  background-color: var(--bg);
+}
+
 ::view-transition-group(root) {
   animation: none;
 }

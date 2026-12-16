@@ -9,7 +9,7 @@ export const SOCIAL_LOGOS = {
   youtube: '<svg viewBox="0 0 28 20" fill="none" aria-hidden="true"><rect x="0.5" y="0.5" width="27" height="19" rx="5" fill="#FF0033"/><path d="M11.4 6.2 19.2 10l-7.8 3.8V6.2z" fill="#ffffff"/></svg>',
   bilibili: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 5h12a3.5 3.5 0 0 1 3.5 3.5v5.8a3.5 3.5 0 0 1-3.5 3.5H6a3.5 3.5 0 0 1-3.5-3.5V8.5A3.5 3.5 0 0 1 6 5Zm2.9 3.6a1.3 1.3 0 0 1 1.3 1.3v2.2a1.3 1.3 0 1 1-2.6 0V9.9a1.3 1.3 0 0 1 1.3-1.3Zm6.2 0a1.3 1.3 0 0 1 1.3 1.3v2.2a1.3 1.3 0 1 1-2.6 0V9.9a1.3 1.3 0 0 1 1.3-1.3Z"/><path d="M7.3 3.2 9.6 5M16.7 3.2 14.4 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   xiaohongshu: '<svg viewBox="0 0 52 22" fill="none" aria-hidden="true"><text x="26" y="15.2" text-anchor="middle" font-size="11.2" font-weight="800" letter-spacing="0.2" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans SC, sans-serif" fill="#ffffff">小红书</text></svg>',
-  douyin: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="#25F4EE" transform="translate(-0.85 -0.45)"/><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="#FE2C55" transform="translate(0.85 0.45)"/><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="currentColor"/></svg>'
+  douyin: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="currentColor" opacity="0.5" transform="translate(-0.85 -0.45)"/><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="currentColor" opacity="0.78" transform="translate(0.85 0.45)"/><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 0 1-3.9-1.25v6.1a5.95 5.95 0 1 1-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 1 0 2 2.81V3h2.95z" fill="currentColor"/></svg>'
 };
 
 export const SOCIAL_WATERMARKS = {
@@ -23,7 +23,7 @@ export const SOCIAL_AVATARS = {
   youtube: { src: "avatars/youtube.webp", fallback: "assets/avatar.png" },
   bilibili: { src: "avatars/bilibili.webp", fallback: "assets/avatar.png" },
   xiaohongshu: { src: "avatars/xiaohongshu.webp", fallback: "assets/avatar.png" },
-  douyin: { src: "assets/avatar.png", fallback: "assets/avatar.png" }
+  douyin: { src: "avatars/douyin.webp?v=20261217", fallback: "assets/avatar.png" }
 };
 
 export const SOCIAL_NAMES = {
@@ -206,10 +206,11 @@ export function writeReposCache(repos) {
   safeStorageSet(REPOS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: repos }));
 }
 
-export async function fetchLiveRepos() {
+export async function fetchLiveRepos(signal) {
   const resp = await fetchWithTimeout(GITHUB_REPOS_API, {
     headers: { Accept: "application/vnd.github+json" },
-    cache: "no-store"
+    cache: "no-store",
+    signal
   });
   if (resp.status === 403 || resp.status === 429) {
     const err = new Error("rate-limited");
@@ -222,10 +223,11 @@ export async function fetchLiveRepos() {
   return { repos: data };
 }
 
-export async function fetchLiveUser() {
+export async function fetchLiveUser(signal) {
   const resp = await fetchWithTimeout(`https://api.github.com/users/${GITHUB_USER}`, {
     headers: { Accept: "application/vnd.github+json" },
-    cache: "no-store"
+    cache: "no-store",
+    signal
   });
   if (resp.status === 403 || resp.status === 429) {
     const err = new Error("rate-limited");
@@ -254,44 +256,42 @@ export function applyUserProfile(user) {
 }
 
 let githubLoadSeq = 0;
+let githubAbort = null;
+
+function isAbortError(err) {
+  return Boolean(err && (err.name === "AbortError" || err.code === 20));
+}
 
 export async function loadGitHub(force = false) {
   const seq = ++githubLoadSeq;
-  const icon = document.getElementById("refresh-icon");
-  if (icon) {
-    icon.style.transition = "transform 0.6s linear";
-    icon.style.transform = "rotate(360deg)";
-    setTimeout(() => { icon.style.transition = "none"; icon.style.transform = "rotate(0deg)"; }, 620);
-  }
+  if (githubAbort) githubAbort.abort();
+  const controller = new AbortController();
+  const signal = controller.signal;
+  githubAbort = controller;
 
   let liveReposOk = false;
   try {
     const tasks = [];
-    const cachedRepos = force ? null : readReposCache();
-    if (cachedRepos && cachedRepos.length) {
-      applyProjects(cachedRepos, "cache", false);
-    }
-    if (!cachedRepos || force) tasks.push(fetchLiveRepos());
-
-    let cachedUser = null;
     if (!force) {
+      // 首屏先吃本地缓存与同步快照，避免匿名 GitHub API 限额把访客请求打成 403
+      const cachedRepos = readReposCache();
+      if (cachedRepos && cachedRepos.length) applyProjects(cachedRepos, "cache", false);
       const cachedRaw = safeSessionGet(CACHE_KEY);
       if (cachedRaw) {
         try {
           const cached = JSON.parse(cachedRaw);
           if (cached && Date.now() - cached.ts < CACHE_TTL_MS && cached.data && cached.data.user) {
-            cachedUser = cached.data.user;
-            applyUserProfile(cachedUser);
+            applyUserProfile(cached.data.user);
           }
         } catch {
-          cachedUser = null;
+          // 缓存内容损坏时忽略，等待快照渲染
         }
       }
+      return;
     }
-    if (!cachedUser || force) tasks.push(fetchLiveUser());
-
+    tasks.push(fetchLiveRepos(signal), fetchLiveUser(signal));
     const results = await Promise.allSettled(tasks);
-    if (seq !== githubLoadSeq) return;
+    if (seq !== githubLoadSeq || signal.aborted) return;
     results.forEach((result) => {
       if (result.status !== "fulfilled") return;
       const value = result.value || {};
@@ -306,12 +306,14 @@ export async function loadGitHub(force = false) {
         safeSessionSet(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: { user: value.user } }));
       }
     });
-    if (seq !== githubLoadSeq) return;
+    if (seq !== githubLoadSeq || signal.aborted) return;
     if (force) showToast(liveReposOk ? "已刷新最新项目与数据" : "已展示本地同步快照");
-  } catch {
-    if (seq !== githubLoadSeq) return;
+  } catch (err) {
+    if (seq !== githubLoadSeq || signal.aborted || isAbortError(err)) return;
     if (!state.repos.length && state.activity) applySnapshotProjects(state.activity);
     if (force) showToast("已展示本地同步快照");
+  } finally {
+    if (githubAbort === controller) githubAbort = null;
   }
 }
 
@@ -386,7 +388,7 @@ export function renderProjects(animate = true) {
   const soloClass = visible.length === 1 ? "solo" : (visible.length === 2 ? "pair" : "");
 
   if (!visible.length) {
-    grid.innerHTML = `<div class="card card-sm repo-card solo" style="cursor:default;min-height:110px;padding:24px;justify-content:center;align-items:center;color:var(--text-muted);">暂时没有读到公开项目，点刷新按钮再试一次</div>`;
+    grid.innerHTML = `<div class="card card-sm repo-card repo-empty" style="cursor:default;min-height:110px;padding:24px;justify-content:center;align-items:center;color:var(--text-muted);">暂时没有读到公开项目，点刷新按钮再试一次</div>`;
     return;
   }
 
@@ -396,13 +398,14 @@ export function renderProjects(animate = true) {
     const updatedExact = formatLocalDateTime(p.updatedAt || p.updated);
     const createdExact = formatLocalDateTime(p.createdAt);
     const timeTitle = createdExact ? `创建于 ${createdExact}，更新于 ${updatedExact}` : `更新于 ${updatedExact}`;
-    const langDotColor = readableLangColor(p.language, "#2e6da4");
+    const fallbackLang = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  const langDotColor = readableLangColor(p.language, fallbackLang);
     const langRgb = hexToRgbTriplet(langDotColor);
     const previewUrl = p.preview || REPO_PREVIEWS[p.name] || "";
     const descText = p.desc || "暂无仓库简介";
 
     return `
-      <article class="card repo-card ${soloClass}" data-href="${escapeHtml(primaryUrl)}" role="link" tabindex="0" aria-label="${escapeHtml(p.name)}，点击打开 GitHub 仓库">
+      <article class="card repo-card ${soloClass}" data-repo-name="${escapeHtml(p.name)}" data-href="${escapeHtml(primaryUrl)}" role="link" tabindex="0" aria-label="${escapeHtml(p.name)}，点击打开 GitHub 仓库">
         <div class="repo-preview" style="--lang-color:${escapeHtml(langDotColor)};--lang-rgb:${langRgb};">
           <div class="repo-preview-fallback" aria-hidden="true">
             <span class="repo-fallback-code">&lt;/&gt;</span>
@@ -497,4 +500,44 @@ export function renderProjects(animate = true) {
 
 export function refreshProjectHighlighter(instant = false) {
   if (projectFilterHighlighter) projectFilterHighlighter.refresh(instant);
+}
+
+let relatedPulseCard = null;
+let relatedPulseTimer = 0;
+
+/* 从技能胶囊跳到对应开源项目卡：必要时先展开全部项目，再居中滚动并做两下呼吸高亮 */
+export function focusProjectCard(repoName, options = {}) {
+  const name = String(repoName || "").trim();
+  if (!name) return false;
+  const pulse = options.pulse !== false;
+  const findCard = () => Array.from(document.querySelectorAll(".repo-card[data-repo-name]")).find((el) => el.dataset.repoName === name) || null;
+  let card = findCard();
+  if (!card) {
+    state.activeCategory = "all";
+    state.expanded = true;
+    renderToolbar();
+    renderProjects(false);
+    card = findCard();
+  }
+  if (!card) return false;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const scrollToCard = () => {
+    card.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  };
+  requestAnimationFrame(() => requestAnimationFrame(scrollToCard));
+  if (pulse) {
+    clearTimeout(relatedPulseTimer);
+    if (relatedPulseCard && relatedPulseCard !== card) relatedPulseCard.classList.remove("is-related-pulse");
+    card.classList.remove("is-related-pulse");
+    relatedPulseCard = card;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (relatedPulseCard !== card) return;
+      card.classList.add("is-related-pulse");
+      relatedPulseTimer = setTimeout(() => {
+        card.classList.remove("is-related-pulse");
+        if (relatedPulseCard === card) relatedPulseCard = null;
+      }, 1900);
+    }));
+  }
+  return true;
 }

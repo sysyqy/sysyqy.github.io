@@ -39,7 +39,8 @@ import { initLightbox } from "./lightbox.js";
 import {
   renderSocial,
   loadGitHub,
-  refreshProjectHighlighter
+  refreshProjectHighlighter,
+  applySnapshotProjects
 } from "./social-projects.js";
 
 /* 差异化进场：只在进入视口前挂初始态，播完立刻摘掉类名与内联提示 */
@@ -83,7 +84,6 @@ function markRevealed(el) {
     finishReveal(el);
   };
   el.addEventListener("transitionend", done);
-  el.style.willChange = "opacity, transform";
   el.classList.add("is-revealed");
   setTimeout(() => {
     if (finished) return;
@@ -264,8 +264,12 @@ if (refreshBtn) {
     if (refreshBusy) return;
     refreshBusy = true;
     refreshBtn.setAttribute("aria-busy", "true");
+    const startedAt = performance.now();
     try {
       await Promise.allSettled([loadGitHub(true), loadActivity(), loadRecentEvents(true)]);
+      const minSpin = prefersReducedMotion() ? 0 : 420;
+      const remain = Math.max(0, minSpin - (performance.now() - startedAt));
+      if (remain > 0) await new Promise((resolve) => setTimeout(resolve, remain));
     } finally {
       refreshBusy = false;
       refreshBtn.removeAttribute("aria-busy");
@@ -289,6 +293,18 @@ if (document.fonts && document.fonts.ready) {
   });
 }
 loadContent();
-loadActivity();
-loadRecentEvents();
+loadActivity().then((data) => {
+  if (!state.repos.length) applySnapshotProjects(data || state.activity);
+  loadRecentEvents(false);
+});
 loadGitHub(false);
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  const host = window.location.hostname;
+  const secure = window.location.protocol === "https:" || host === "localhost" || host === "127.0.0.1";
+  if (!secure) return;
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+if (document.readyState === "complete") registerServiceWorker();
+else window.addEventListener("load", registerServiceWorker, { once: true });

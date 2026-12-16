@@ -25,9 +25,16 @@ function getPreferredTheme() {
   return darkMedia.matches ? "dark" : "light";
 }
 
+function syncThemeChrome(theme) {
+  const color = THEME_COLOR[theme] || THEME_COLOR.light;
+  if (metaThemeColor) metaThemeColor.setAttribute("content", color);
+  // 同步根底色与浏览器顶部安全区，避免过渡时顶缘露出旧色底
+  root.style.backgroundColor = color;
+}
+
 function applyTheme(theme) {
   root.setAttribute("data-theme", theme);
-  if (metaThemeColor) metaThemeColor.setAttribute("content", THEME_COLOR[theme] || THEME_COLOR.light);
+  syncThemeChrome(theme);
   if (themeBtn) {
     themeBtn.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
     themeBtn.setAttribute("aria-label", theme === "dark" ? "切换到浅色模式" : "切换到深色模式");
@@ -115,6 +122,7 @@ export function switchTheme(nextTheme) {
   try {
     vt = document.startViewTransition(() => {
       if (token !== themeTransitionSeq) return;
+      syncThemeChrome(nextTheme);
       commitTheme(nextTheme);
     });
   } catch {

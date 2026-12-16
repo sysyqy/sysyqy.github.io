@@ -7,8 +7,8 @@
   background: var(--glass-pill-bg);
   border: 1px solid var(--glass-pill-border);
   box-shadow: var(--glass-pill-shadow);
-  backdrop-filter: blur(12px) saturate(180%) contrast(1.04);
-  -webkit-backdrop-filter: blur(12px) saturate(180%) contrast(1.04);
+  backdrop-filter: blur(12px) saturate(150%) contrast(1.02);
+  -webkit-backdrop-filter: blur(12px) saturate(150%) contrast(1.02);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -50,7 +50,7 @@
 }
 
 .liquid-thumb.gliding::after {
-  opacity: 0.9;
+  opacity: 0.55;
   transform: translateX(310%) skewX(-18deg);
 }
 
@@ -59,8 +59,8 @@
   border-color: var(--lens-press-border);
   background: var(--glass-pill-bg);
   box-shadow: var(--lens-press-shadow);
-  backdrop-filter: blur(16px) saturate(215%) brightness(1.06);
-  -webkit-backdrop-filter: blur(16px) saturate(215%) brightness(1.06);
+  backdrop-filter: blur(16px) saturate(180%) brightness(1.03);
+  -webkit-backdrop-filter: blur(16px) saturate(180%) brightness(1.03);
   transition:
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     width 0.22s var(--ease-apple),
@@ -145,13 +145,13 @@
 }
 
 @media (hover: none), (pointer: coarse) {
-.liquid-thumb,
+  .liquid-thumb,
   .liquid-thumb.is-pressing {
-    background: var(--glass-surface-hover);
+    background: var(--glass-pill-bg);
     border-color: var(--glass-pill-border);
     box-shadow: var(--glass-pill-shadow);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    backdrop-filter: blur(6px) saturate(140%);
+    -webkit-backdrop-filter: blur(6px) saturate(140%);
   }
 }
 

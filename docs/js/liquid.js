@@ -195,11 +195,23 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     return nearest;
   };
 
+  const releaseCapture = (press) => {
+    if (!press || !press.captureEl || typeof press.captureEl.releasePointerCapture !== "function") return;
+    try {
+      if (press.captureEl.hasPointerCapture && press.captureEl.hasPointerCapture(press.id)) {
+        press.captureEl.releasePointerCapture(press.id);
+      }
+    } catch {
+      // 指针已经失效时忽略释放异常
+    }
+  };
+
   const cancelPress = () => {
     const press = state.press;
     if (!press) return;
     state.press = null;
     if (activeLiquidPress === state.pressApi) activeLiquidPress = null;
+    releaseCapture(press);
     clearLensTarget();
     finishSettle();
     blockClickOnce();
@@ -233,6 +245,7 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
       if (!press || ev.pointerId !== press.id) return;
       state.press = null;
       if (activeLiquidPress === state.pressApi) activeLiquidPress = null;
+      releaseCapture(press);
       clearLensTarget();
       finishSettle();
       const target = findItemAt(ev.clientX, ev.clientY, press);
@@ -292,12 +305,22 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     const rect = state.container.getBoundingClientRect();
     const active = state.container.querySelector(`${state.itemSelector}.active`);
     const base = active || state.activeTarget || target;
+    let captureEl = null;
+    try {
+      if (typeof target.setPointerCapture === "function") {
+        target.setPointerCapture(e.pointerId);
+        captureEl = target;
+      }
+    } catch {
+      captureEl = null;
+    }
     state.press = {
       id: e.pointerId,
       pointerType: e.pointerType || "mouse",
       source: target,
       target,
       base,
+      captureEl,
       startX: e.clientX,
       startY: e.clientY,
       rect,
@@ -311,8 +334,7 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     clearTimeout(state.settleTimer);
     clearTimeout(state.glideTimer);
     if (state.pill) {
-      state.pill.classList.remove("is-settling", "gliding", "is-pressing");
-      void state.pill.offsetWidth;
+      state.pill.classList.remove("is-settling", "gliding");
       state.pill.classList.add("is-pressing");
     }
     setLensTarget(target);
@@ -328,6 +350,11 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
+  state.container.addEventListener("lostpointercapture", (e) => {
+    const press = state.press;
+    if (!press || press.id !== e.pointerId) return;
+    cancelPress();
+  });
   state.container.addEventListener("contextmenu", (e) => {
     if (state.press) e.preventDefault();
   });
@@ -339,6 +366,11 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
   liquidControllerMap.set(container, state);
   refreshMetrics();
   onAppEvent("layout:changed", scheduleMetricsRefresh);
+  if (typeof ResizeObserver !== "undefined") {
+    const resizeObserver = new ResizeObserver(scheduleMetricsRefresh);
+    resizeObserver.observe(container);
+    state.resizeObserver = resizeObserver;
+  }
   return state.api;
 }
 
