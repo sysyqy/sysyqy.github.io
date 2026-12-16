@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="meta-theme-color" content="#f3f0ea" />
+  <meta name="robots" content="noindex" />
+  <title>404 — sysyqy</title>
+  <script>
+    (function () {
+      try {
+        var param = new URLSearchParams(window.location.search).get("theme");
+        var theme = param === "light" || param === "dark" ? param : localStorage.getItem("sysyqy-theme");
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.backgroundColor = theme === "dark" ? "#171615" : "#f3f0ea";
+        var meta = document.getElementById("meta-theme-color");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#171615" : "#f3f0ea");
+      } catch (err) {}
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/css/tokens.css?v=20261217h" />
+  <link rel="stylesheet" href="/css/base.css?v=20261217h" />
+  <link rel="stylesheet" href="/css/sections.css?v=20261217h" />
+  <style>
+    .notfound-body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+    }
+
+    .notfound-page {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+      margin: auto;
+      padding: 32px var(--space-3);
+    }
+
+    .notfound-card {
+      width: 100%;
+      padding: clamp(32px, 5vw, 56px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .notfound-card::before {
+      display: none;
+    }
+
+    .notfound-brand {
+      font-family: var(--font-script);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--sig-color);
+      text-decoration: none;
+      padding: 2px 8px 8px 0;
+      margin-bottom: clamp(18px, 4vw, 36px);
+    }
+
+    .notfound-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .notfound-title {
+      font-family: var(--font-motto);
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 500;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .notfound-desc {
+      max-width: 28em;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .notfound-btn {
+      margin-top: 12px;
+      height: 42px;
+      padding: 0 22px;
+    }
+
+    @media (max-width: 640px) {
+      .notfound-page {
+        padding: 24px 18px;
+      }
+
+      .notfound-card {
+        padding: 30px 24px;
+        gap: 12px;
+      }
+
+      .notfound-brand {
+        margin-bottom: 22px;
+      }
+    }
+  </style>
+</head>
+<body class="notfound-body">
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <main class="notfound-page">
+    <section class="card notfound-card" aria-labelledby="notfound-title">
+      <a class="notfound-brand" href="/" aria-label="返回 sysyqy 首页">sysyqy</a>
+      <p class="notfound-code num" aria-hidden="true">404</p>
+      <h1 class="notfound-title" id="notfound-title">这个页面不存在</h1>
+      <p class="notfound-desc">地址有误，或者这里的内容已经搬走。</p>
+      <a class="btn btn-primary notfound-btn" href="/">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        <span>返回首页</span>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

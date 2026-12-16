@@ -1,0 +1,38 @@
+{
+  "updatedAt": "2026-12-17T03:44:52+08:00",
+  "timezone": "Asia/Shanghai",
+  "channels": {
+    "youtube": {
+      "status": "partial",
+      "source": "youtube-page",
+      "updatedAt": "2026-12-17T03:44:52+08:00",
+      "note": "频道暂无公开内容，页面未展示粉丝与播放计数"
+    },
+    "bilibili": {
+      "followers": 50,
+      "videos": 7,
+      "likes": 215,
+      "status": "ok",
+      "source": "bilibili-card",
+      "updatedAt": "2026-12-17T03:44:52+08:00",
+      "note": "已从哔哩哔哩公开接口读取"
+    },
+    "xiaohongshu": {
+      "likes": 12638,
+      "notes": 66,
+      "status": "partial",
+      "source": "xiaohongshu-profile",
+      "updatedAt": "2026-12-17T03:44:52+08:00",
+      "note": "已从小红书公开主页读取；游客页面板粉丝仅显示 10+，未取到精确值"
+    },
+    "douyin": {
+      "followers": 954,
+      "likes": 22000,
+      "works": 80,
+      "status": "ok",
+      "source": "douyin-browser",
+      "updatedAt": "2026-12-17T03:44:52+08:00",
+      "note": "已从抖音公开主页读取"
+    }
+  }
+}

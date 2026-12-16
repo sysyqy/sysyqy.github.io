@@ -77,16 +77,35 @@
   justify-content: space-between;
   gap: 16px;
   transition:
+    width 0.46s var(--ease-apple),
+    max-width 0.46s var(--ease-apple),
     background-color 0.28s ease,
     border-color 0.28s ease,
     box-shadow 0.32s var(--ease-apple);
 }
 
-/* 滚动只换材质明暗与投影，不改宽高内边距，头像坐标保持不动 */
+/* 滚动只换材质明暗与投影；桌面端在下方单独收窄宽度，垂直高度与顶部偏移保持锁死 */
 .topbar.is-scrolled {
   background: var(--topbar-bg-scrolled);
   border-color: var(--topbar-border-scrolled);
   box-shadow: var(--topbar-shadow-scrolled);
+}
+
+/* 桌面端下滑后顶栏向内收窄，水平居中贴合主内容；不改变 padding、height 与 sticky top */
+@media (min-width: 1024px) {
+  .topbar.is-scrolled {
+    width: calc(100% - 120px);
+    max-width: 1120px;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .topbar {
+    transition:
+      background-color 0.28s ease,
+      border-color 0.28s ease,
+      box-shadow 0.32s var(--ease-apple);
+  }
 }
 
 #scroll-progress {

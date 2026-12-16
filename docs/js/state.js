@@ -108,6 +108,8 @@ export const DEFAULT_CONTENT = {
 export const state = {
   content: DEFAULT_CONTENT,
   activity: null,
+  channels: {},
+  repoPreviews: {},
   repos: [],
   publicRepos: [],
   events: [],

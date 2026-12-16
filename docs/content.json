@@ -1,5 +1,5 @@
 {
-  "_如何修改": "直接修改下方对应字段并保存提交，推送到 main 后由 GitHub Actions 重新部署，实际生效时间以 Actions 运行完成为准；注意保留英文双引号和逗号。profile 填写签名、口号、箴言与简介；about 的 3 张卡片可填 id、icon（camera、terminal、cube、book、code、spark、heart）、title、desc、intro，photography 还可填 directionsTitle、directions 与 awards（每项 {year, title, note}），notes 可填 topics（每项 {title, desc}），卡片可选 link（{label, href}）；socials 每项填 brand（youtube、bilibili、xiaohongshu、douyin）、name、handle、url、desc，页面不读取头像字段；skills 每项填 id、name、cat、desc、chips；gallery 每项填 src、category（鸟类摄影或风光人文）、title、实际宽高 w / h，可选 exif（camera、lens、focal、aperture、shutter、iso），新照片建议用 scripts/import_photos.py 导入并自动追加。",
+  "_如何修改": "直接修改下方对应字段并保存提交，推送到 main 后由 GitHub Actions 重新部署，实际生效时间以 Actions 运行完成为准；注意保留英文双引号和逗号。profile 填写签名、口号、箴言与简介；about 的 3 张卡片可填 id、icon（camera、terminal、cube、book、code、spark、heart）、title、desc、intro，photography 还可填 directionsTitle、directions 与 awards（每项 {year, title, note}），notes 可填 topics（每项 {title, desc}），卡片可选 link（{label, href}）；socials 每项填 brand（youtube、bilibili、xiaohongshu、douyin）、name、handle、url、desc，页面不读取头像字段；skills 每项填 id、name、cat、desc、chips；gallery 每项填 src、category（鸟类摄影或风光人文）、title、实际宽高 w / h，可选 exif（camera、lens、focal、aperture、shutter、iso），新照片建议用 scripts/import_photos.py 导入并自动追加；channels 是可选静态兜底对象，正常由 Actions 运行 scripts/update-channels.py 写入 docs/data/channels.json，页面在 channels.json 读不到时会回退读取这里。",
   "profile": {
     "signature": "sysyqy",
     "serveMotto": "Serve the people",
@@ -97,6 +97,7 @@
       "desc": "江山如此多娇 我想 你也要一直开心呀～"
     }
   ],
+  "channels": {},
   "gallery": [
     {
       "src": "photos/Photography/photo-01.webp",

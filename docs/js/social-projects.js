@@ -33,13 +33,59 @@ export const SOCIAL_NAMES = {
   douyin: "抖音"
 };
 
+const SOCIAL_METRIC_FIELDS = {
+  youtube: [["followers", "粉丝"], ["plays", "播放"], ["videos", "视频"]],
+  bilibili: [["followers", "粉丝"], ["likes", "获赞"], ["videos", "视频"]],
+  xiaohongshu: [["followers", "粉丝"], ["likes", "获赞"], ["notes", "笔记"]],
+  douyin: [["followers", "粉丝"], ["likes", "获赞"], ["works", "作品"]]
+};
+
+function formatCompactNumber(value) {
+  if (!Number.isFinite(value) || value <= 0) return "";
+  if (value >= 100000000) {
+    const n = value / 100000000;
+    return `${n >= 10 ? Math.round(n) : n.toFixed(1).replace(/\.0$/, "")}亿`;
+  }
+  if (value >= 10000) {
+    const n = value / 10000;
+    return `${n >= 100 ? Math.round(n) : n.toFixed(1).replace(/\.0$/, "")}万`;
+  }
+  return value.toLocaleString("en-US");
+}
+
+function mergeChannelStats(fallback, live) {
+  const base = fallback && typeof fallback === "object" ? fallback : {};
+  const current = live && typeof live === "object" ? live : {};
+  const merged = {};
+  new Set([...Object.keys(base), ...Object.keys(current)]).forEach((brand) => {
+    merged[brand] = Object.assign({}, base[brand] || {}, current[brand] || {});
+  });
+  return merged;
+}
+
+function buildSocialMetrics(brand, stats) {
+  const fields = SOCIAL_METRIC_FIELDS[brand];
+  if (!fields || !stats || typeof stats !== "object") return "";
+  const items = fields
+    .map(([key, label]) => {
+      const raw = Number(stats[key]);
+      if (!Number.isFinite(raw) || raw <= 0) return "";
+      const value = formatCompactNumber(raw);
+      if (!value) return "";
+      return `<span class="social-metric" title="${escapeHtml(label)} ${value}"><span class="social-metric-label">${escapeHtml(label)}</span><span class="social-metric-value num">${escapeHtml(value)}</span></span>`;
+    })
+    .filter(Boolean);
+  return items.length ? `<span class="social-metrics" aria-label="公开频道数据">${items.join("")}</span>` : "";
+}
+
 /* 我的频道：模拟平台主页头卡 + 真 Logo 与头像 */
 export function renderSocial() {
   const c = state.content || DEFAULT_CONTENT;
   const list = Array.isArray(c.socials) && c.socials.length > 0 ? c.socials : DEFAULT_CONTENT.socials;
   const grid = document.getElementById("social-grid");
   if (!grid) return;
-  const sig = JSON.stringify(list);
+  const statsByBrand = mergeChannelStats(c.channels, state.channels);
+  const sig = JSON.stringify([list, statsByBrand]);
   if (state.renderSigs.social === sig) return;
   state.renderSigs.social = sig;
 
@@ -76,6 +122,7 @@ export function renderSocial() {
             </span>
           </span>
           <span class="social-desc">${escapeHtml(desc)}</span>
+          ${buildSocialMetrics(brand, statsByBrand[brand])}
         </span>
       </a>
     `;
@@ -255,6 +302,44 @@ export function applyUserProfile(user) {
   }
 }
 
+export async function loadChannels(force = false) {
+  try {
+    const resp = await fetchWithTimeout("data/channels.json", { cache: force ? "no-store" : "no-cache" }, 8000);
+    if (!resp.ok) return false;
+    const json = await resp.json();
+    const channels = json && json.channels;
+    if (!channels || typeof channels !== "object") return false;
+    state.channels = channels;
+    renderSocial();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function loadPreviews(force = false) {
+  try {
+    const resp = await fetchWithTimeout("data/previews.json", { cache: force ? "no-store" : "no-cache" }, 8000);
+    if (!resp.ok) return false;
+    const json = await resp.json();
+    const raw = json && json.previews;
+    if (!raw || typeof raw !== "object") return false;
+    const clean = {};
+    Object.keys(raw).forEach((name) => {
+      const value = raw[name];
+      if (typeof value === "string" && /^assets\/previews\/[A-Za-z0-9._-]+$/.test(value)) clean[name] = value;
+    });
+    state.repoPreviews = clean;
+    if (state.repos.length) {
+      renderProjects(false);
+      measureSections();
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 let githubLoadSeq = 0;
 let githubAbort = null;
 
@@ -401,7 +486,7 @@ export function renderProjects(animate = true) {
     const fallbackLang = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
   const langDotColor = readableLangColor(p.language, fallbackLang);
     const langRgb = hexToRgbTriplet(langDotColor);
-    const previewUrl = p.preview || REPO_PREVIEWS[p.name] || "";
+    const previewUrl = p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "";
     const descText = p.desc || "暂无仓库简介";
 
     return `

@@ -40,6 +40,8 @@ import { initLightbox } from "./lightbox.js";
 import {
   renderSocial,
   loadGitHub,
+  loadChannels,
+  loadPreviews,
   refreshProjectHighlighter,
   applySnapshotProjects
 } from "./social-projects.js";
@@ -267,7 +269,7 @@ if (refreshBtn) {
     refreshBtn.setAttribute("aria-busy", "true");
     const startedAt = performance.now();
     try {
-      await Promise.allSettled([loadGitHub(true), loadActivity(), loadRecentEvents(true)]);
+      await Promise.allSettled([loadGitHub(true), loadActivity(), loadRecentEvents(true), loadChannels(true), loadPreviews(true)]);
       const minSpin = prefersReducedMotion() ? 0 : 420;
       const remain = Math.max(0, minSpin - (performance.now() - startedAt));
       if (remain > 0) await new Promise((resolve) => setTimeout(resolve, remain));
@@ -295,6 +297,8 @@ if (document.fonts && document.fonts.ready) {
   });
 }
 loadContent();
+loadChannels();
+loadPreviews();
 loadActivity().then((data) => {
   if (!state.repos.length) applySnapshotProjects(data || state.activity);
   loadRecentEvents(false);
