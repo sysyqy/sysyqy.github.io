@@ -22,8 +22,8 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./style.css?v=20261217b" />
-  <script src="./app.js?v=20261217b" defer></script>
+  <link rel="stylesheet" href="./style.css?v=20261217c" />
+  <script src="./app.js?v=20261217c" defer></script>
 </head>
 <body>
   <div id="scroll-progress" aria-hidden="true"></div>
@@ -401,8 +401,11 @@
     <div class="gallery-wall-shell">
       <div class="gallery-wall-head">
         <div class="gallery-wall-heading">
-          <h3 class="gallery-wall-title" id="gallery-wall-title">全部相册</h3>
-          <p class="gallery-wall-count num" id="gallery-wall-count"></p>
+          <span class="section-eyebrow">ARCHIVE</span>
+          <div class="gallery-wall-title-row">
+            <h3 class="gallery-wall-title" id="gallery-wall-title">全部相册</h3>
+            <span class="gallery-wall-count num" id="gallery-wall-count"></span>
+          </div>
         </div>
         <div class="gallery-wall-tools">
           <div class="gallery-filters gallery-wall-filters" id="gallery-wall-filters" role="tablist" aria-label="相册墙分类切换"></div>
@@ -417,7 +420,7 @@
     </div>
   </div>
 
-  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="摄影作品预览" aria-hidden="true">
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="摄影作品预览" aria-hidden="true" inert>
     <div class="lightbox-backdrop" data-lightbox-close></div>
     <div class="lightbox-shell">
       <figure class="lightbox-figure">
@@ -429,6 +432,11 @@
             <p class="lightbox-meta" id="lightbox-meta"></p>
           </div>
           <div class="lightbox-controls">
+            <div class="lightbox-zoom-controls" role="group" aria-label="照片缩放">
+              <button type="button" class="lightbox-zoom-btn" id="lightbox-zoom-out" aria-label="缩小照片" title="缩小">−</button>
+              <button type="button" class="lightbox-zoom-btn lightbox-zoom-reset num" id="lightbox-zoom-reset" aria-label="恢复 1:1 显示" title="恢复 1:1">1:1</button>
+              <button type="button" class="lightbox-zoom-btn" id="lightbox-zoom-in" aria-label="放大照片" title="放大">+</button>
+            </div>
             <span class="lightbox-location" id="lightbox-location"></span>
             <button type="button" class="lightbox-nav" id="lightbox-prev" aria-label="上一张" title="上一张（←）">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>

@@ -876,6 +876,78 @@ let galleryTrackX = 0;
 let gallerySideLoadToken = 0;
 let gallerySideLoadTimers = [];
 let lightboxLoadToken = 0;
+let galleryWallTransitionToken = 0;
+let galleryWallTransitionTimer = null;
+let galleryWallCloseTimer = null;
+let galleryWallCloseOnEnd = null;
+let galleryWallCloseShell = null;
+let lightboxCloseTimer = null;
+let lightboxCloseOnEnd = null;
+let lightboxCloseShell = null;
+let lightboxNeighborTimer = null;
+let lightboxZoomTimer = null;
+let resetLightboxGestures = null;
+const galleryWallThumbSeen = new Set();
+const lightboxThumbSeen = new Set();
+const WALL_TRANSITION_OUT_MS = 150;
+const WALL_CLOSE_FALLBACK_MS = 380;
+const LIGHTBOX_CLOSE_FALLBACK_MS = 380;
+const LIGHTBOX_ZOOM_MAX = 3.5;
+const LIGHTBOX_ZOOM_DOUBLE = 2.2;
+const lightboxZoom = { scale: 1, tx: 0, ty: 0 };
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/* 页面滚动锁：引用计数 + 滚动条占位补偿，避免弹窗开关引起横向偏移 */
+const pageScrollLockOwners = new Set();
+let pageScrollLockSnapshot = null;
+
+function lockPageScroll(owner = "overlay") {
+  const key = String(owner || "overlay");
+  const html = document.documentElement;
+  if (key === "lightbox") html.classList.add("lightbox-open");
+  if (key === "gallery-wall") html.classList.add("gallery-wall-lock");
+  if (pageScrollLockOwners.has(key)) return;
+  pageScrollLockOwners.add(key);
+  if (pageScrollLockSnapshot) return;
+  const scrollbarWidth = Math.max(0, window.innerWidth - html.clientWidth);
+  pageScrollLockSnapshot = {
+    scrollTop: window.scrollY || html.scrollTop || 0,
+    paddingRight: html.style.paddingRight || "",
+    scrollbarGap: html.style.getPropertyValue("--scroll-lock-gutter") || "",
+    hadGutter: html.style.getPropertyValue("--scroll-lock-gutter") !== ""
+  };
+  if (scrollbarWidth > 0) {
+    html.style.setProperty("--scroll-lock-gutter", `${scrollbarWidth}px`);
+    html.style.paddingRight = `${scrollbarWidth}px`;
+  }
+  html.classList.add("page-scroll-locked");
+}
+
+function unlockPageScroll(owner = "overlay") {
+  const key = String(owner || "overlay");
+  const html = document.documentElement;
+  if (key === "lightbox") html.classList.remove("lightbox-open");
+  if (key === "gallery-wall") html.classList.remove("gallery-wall-lock");
+  if (!pageScrollLockOwners.has(key)) return;
+  pageScrollLockOwners.delete(key);
+  if (pageScrollLockOwners.size > 0) return;
+  html.classList.remove("page-scroll-locked");
+  const snapshot = pageScrollLockSnapshot;
+  pageScrollLockSnapshot = null;
+  if (!snapshot) return;
+  if (snapshot.hadGutter) html.style.setProperty("--scroll-lock-gutter", snapshot.scrollbarGap);
+  else html.style.removeProperty("--scroll-lock-gutter");
+  html.style.paddingRight = snapshot.paddingRight;
+  if (Math.abs((window.scrollY || html.scrollTop || 0) - snapshot.scrollTop) > 1.5) {
+    const prevBehavior = html.style.scrollBehavior;
+    html.style.scrollBehavior = "auto";
+    window.scrollTo(0, snapshot.scrollTop);
+    html.style.scrollBehavior = prevBehavior;
+  }
+}
 
 function isCompactGallery() {
   return window.matchMedia("(max-width: 640px), (pointer: coarse)").matches;
@@ -1926,10 +1998,27 @@ function initGallery() {
   }
 }
 
-/* 全部相册墙：独立分类和索引，打开灯箱不污染首页摄影集状态 */
+/* 全部相册墙：原比例拼图瀑布流 + 独立分类 + 分离式毛玻璃进出场 */
 function getGalleryWallFilterLabel(key) {
   const found = GALLERY_FILTERS.find((f) => f.key === key);
   return found ? found.label : "全部";
+}
+
+function getGalleryWallThumbSrc(item) {
+  const thumb = getGalleryThumbSrc(item);
+  return /(?:^|\/)photos\/thumbs\//.test(thumb) ? thumb : "";
+}
+
+function getGalleryWallColumnCount() {
+  if (window.innerWidth <= 640) return 2;
+  if (window.innerWidth <= 1024) return 3;
+  return 4;
+}
+
+function getGalleryWallGap() {
+  if (window.innerWidth <= 640) return 8;
+  if (window.innerWidth <= 1024) return 10;
+  return 12;
 }
 
 function syncGalleryWallCurrent(index) {
@@ -1938,6 +2027,133 @@ function syncGalleryWallCurrent(index) {
   grid.querySelectorAll(".gallery-wall-item").forEach((el) => {
     el.classList.toggle("is-current", Number(el.dataset.wallIndex) === Number(index));
   });
+}
+
+function bindGalleryWallThumbnails(grid) {
+  grid.querySelectorAll(".gallery-wall-item").forEach((btn) => {
+    const img = btn.querySelector("img");
+    if (!img) {
+      btn.classList.add("is-failed");
+      return;
+    }
+    const url = img.getAttribute("src") || "";
+    const reveal = (instant) => {
+      if (!img.isConnected || !img.naturalWidth) return;
+      galleryWallThumbSeen.add(url);
+      if (instant) btn.classList.add("is-instant");
+      btn.classList.add("is-loaded");
+    };
+    const fail = () => {
+      btn.classList.remove("is-loaded");
+      btn.classList.add("is-failed");
+      img.remove();
+    };
+    if (galleryWallThumbSeen.has(url)) {
+      btn.classList.add("is-instant", "is-loaded");
+      img.addEventListener("error", fail, { once: true });
+      return;
+    }
+    if (img.complete && img.naturalWidth > 0) {
+      reveal(true);
+      return;
+    }
+    img.addEventListener("load", () => {
+      if (typeof img.decode === "function") img.decode().then(() => reveal(false)).catch(() => reveal(false));
+      else reveal(false);
+    }, { once: true });
+    img.addEventListener("error", fail, { once: true });
+  });
+}
+
+function layoutGalleryWallColumns(grid, items) {
+  const cols = getGalleryWallColumnCount();
+  const gap = getGalleryWallGap();
+  const scrollEl = document.getElementById("gallery-wall-scroll");
+  const gridWidth = Math.max(240, grid.clientWidth || ((scrollEl ? scrollEl.clientWidth : 0) || 800) - 6);
+  const colWidth = Math.max(80, (gridWidth - gap * (cols - 1)) / cols);
+  const heights = new Array(cols).fill(0);
+  const buckets = Array.from({ length: cols }, () => []);
+  items.forEach((item, idx) => {
+    const ratio = Math.max(0.1, getGalleryRawRatio(item));
+    let best = 0;
+    for (let c = 1; c < cols; c += 1) {
+      if (heights[c] < heights[best] - 0.5) best = c;
+    }
+    heights[best] += colWidth / ratio + gap;
+    const title = item.title || "未命名作品";
+    const thumbSrc = getGalleryWallThumbSrc(item);
+    const imgHtml = thumbSrc
+      ? `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" />`
+      : "";
+    buckets[best].push(`
+      <button type="button" class="gallery-wall-item" data-wall-index="${idx}" style="--wall-ratio:${ratio.toFixed(6)};" aria-label="查看第 ${idx + 1} 张：${escapeHtml(title)}">
+        ${imgHtml}
+        <span class="gallery-wall-num" aria-hidden="true">${pad2(idx + 1)}</span>
+      </button>
+    `);
+  });
+  const columnsHtml = buckets.map((cards, i) => `<div class="gallery-wall-column" data-wall-col="${i}">${cards.join("")}</div>`).join("");
+  grid.innerHTML = `<div class="gallery-wall-columns" style="--wall-cols:${cols};--wall-gap:${gap}px">${columnsHtml}</div>`;
+  bindGalleryWallThumbnails(grid);
+}
+
+function commitGalleryWallGrid(items, options = {}) {
+  const grid = document.getElementById("gallery-wall-grid");
+  if (!grid) return;
+  const countEl = document.getElementById("gallery-wall-count");
+  state.galleryWallItems = items;
+  if (countEl) countEl.textContent = `${items.length} 张`;
+  grid.classList.remove("is-leaving", "is-entering");
+  layoutGalleryWallColumns(grid, items);
+  syncGalleryWallCurrent(state.lightboxSource === "wall" && state.lightboxOpen ? state.lightboxIndex : -1);
+  const scrollEl = document.getElementById("gallery-wall-scroll");
+  if (scrollEl) scrollEl.scrollTop = 0;
+  if (options.animateIn && !prefersReducedMotion()) {
+    void grid.offsetWidth;
+    grid.classList.add("is-entering");
+    const token = galleryWallTransitionToken;
+    clearTimeout(galleryWallTransitionTimer);
+    galleryWallTransitionTimer = setTimeout(() => {
+      if (token === galleryWallTransitionToken) grid.classList.remove("is-entering");
+    }, 280);
+  }
+}
+
+function renderGalleryWallGrid(options = {}) {
+  commitGalleryWallGrid(getGalleryByFilter(state.galleryWallFilter), options);
+}
+
+function animateGalleryWallFilterChange() {
+  const grid = document.getElementById("gallery-wall-grid");
+  if (!grid) return;
+  const token = ++galleryWallTransitionToken;
+  clearTimeout(galleryWallTransitionTimer);
+  grid.classList.remove("is-entering");
+  if (prefersReducedMotion()) {
+    commitGalleryWallGrid(getGalleryByFilter(state.galleryWallFilter));
+    return;
+  }
+  grid.classList.add("is-leaving");
+  galleryWallTransitionTimer = setTimeout(() => {
+    if (token !== galleryWallTransitionToken || !state.galleryWallOpen) return;
+    commitGalleryWallGrid(getGalleryByFilter(state.galleryWallFilter), { animateIn: true });
+  }, WALL_TRANSITION_OUT_MS);
+}
+
+function selectGalleryWallFilter(key, btn) {
+  if (key === state.galleryWallFilter) return;
+  state.galleryWallFilter = key;
+  const host = document.getElementById("gallery-wall-filters");
+  if (host) {
+    host.querySelectorAll(".gallery-filter").forEach((b) => {
+      const active = (b.dataset.wallFilter || "all") === key;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+      b.tabIndex = active ? 0 : -1;
+    });
+  }
+  if (galleryWallHighlighter && btn) galleryWallHighlighter.move(btn, false);
+  animateGalleryWallFilterChange();
 }
 
 function renderGalleryWallFilters() {
@@ -1952,42 +2168,8 @@ function renderGalleryWallFilters() {
     ? window.SysyqyLiquidSegmented.create(host, pill, ".gallery-filter")
     : null;
   host.querySelectorAll(".gallery-filter").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.wallFilter || "all";
-      if (key === state.galleryWallFilter) return;
-      state.galleryWallFilter = key;
-      host.querySelectorAll(".gallery-filter").forEach((b) => {
-        const active = (b.dataset.wallFilter || "all") === key;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", active ? "true" : "false");
-        b.tabIndex = active ? 0 : -1;
-      });
-      if (galleryWallHighlighter) galleryWallHighlighter.move(btn, false);
-      renderGalleryWallGrid();
-    });
+    btn.addEventListener("click", () => selectGalleryWallFilter(btn.dataset.wallFilter || "all", btn));
   });
-}
-
-function renderGalleryWallGrid() {
-  const grid = document.getElementById("gallery-wall-grid");
-  const countEl = document.getElementById("gallery-wall-count");
-  if (!grid) return;
-  const items = getGalleryByFilter(state.galleryWallFilter);
-  state.galleryWallItems = items;
-  if (countEl) countEl.textContent = `${getGalleryWallFilterLabel(state.galleryWallFilter)} · ${items.length} 张`;
-  grid.innerHTML = items.map((item, idx) => {
-    const title = item.title || "未命名作品";
-    const thumbSrc = getGalleryThumbSrc(item) || String(item.src || "").trim();
-    return `
-      <button type="button" class="gallery-wall-item" data-wall-index="${idx}" aria-label="查看第 ${idx + 1} 张：${escapeHtml(title)}">
-        <img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" />
-        <span class="gallery-wall-num" aria-hidden="true">${pad2(idx + 1)}</span>
-      </button>
-    `;
-  }).join("");
-  syncGalleryWallCurrent(state.lightboxSource === "wall" && state.lightboxOpen ? state.lightboxIndex : -1);
-  const scrollEl = document.getElementById("gallery-wall-scroll");
-  if (scrollEl) scrollEl.scrollTop = 0;
 }
 
 function setGalleryBackgroundInert(inert) {
@@ -1997,21 +2179,37 @@ function setGalleryBackgroundInert(inert) {
   });
 }
 
+function cancelGalleryWallClose() {
+  if (galleryWallCloseTimer !== null) {
+    clearTimeout(galleryWallCloseTimer);
+    galleryWallCloseTimer = null;
+  }
+  if (galleryWallCloseShell && galleryWallCloseOnEnd) {
+    galleryWallCloseShell.removeEventListener("transitionend", galleryWallCloseOnEnd);
+  }
+  galleryWallCloseShell = null;
+  galleryWallCloseOnEnd = null;
+}
+
 function openGalleryWall() {
   const wall = document.getElementById("gallery-wall");
   if (!wall || state.galleryWallOpen) return;
+  cancelGalleryWallClose();
   state.galleryWallOpen = true;
   state.galleryWallFilter = "all";
   state.galleryWallItems = [];
   setGalleryThumbsOpen(false);
   pauseGalleryAuto();
-  wall.classList.add("open");
-  wall.setAttribute("aria-hidden", "false");
+  galleryWallTransitionToken += 1;
+  clearTimeout(galleryWallTransitionTimer);
+  lockPageScroll("gallery-wall");
   wall.inert = false;
-  document.documentElement.classList.add("gallery-wall-lock");
+  wall.setAttribute("aria-hidden", "false");
   setGalleryBackgroundInert(true);
   renderGalleryWallFilters();
   renderGalleryWallGrid();
+  void wall.offsetWidth;
+  wall.classList.add("open");
   requestAnimationFrame(() => {
     if (galleryWallHighlighter) galleryWallHighlighter.refresh(true);
     if (!state.galleryWallOpen) return;
@@ -2027,18 +2225,43 @@ function closeGalleryWall() {
   if (!wall || !state.galleryWallOpen) return;
   if (state.lightboxOpen) return;
   state.galleryWallOpen = false;
-  state.galleryWallItems = [];
+  clearTimeout(galleryWallTransitionTimer);
+  galleryWallTransitionToken += 1;
+  const grid = document.getElementById("gallery-wall-grid");
+  if (grid) grid.classList.remove("is-leaving", "is-entering");
   wall.classList.remove("open");
-  wall.setAttribute("aria-hidden", "true");
-  wall.inert = true;
-  document.documentElement.classList.remove("gallery-wall-lock");
-  setGalleryBackgroundInert(false);
-  if (galleryWallHighlighter) galleryWallHighlighter.refresh(true);
-  const entry = document.getElementById("gallery-wall-open");
-  if (entry) {
-    try { entry.focus({ preventScroll: true }); } catch (err) { entry.focus(); }
+  cancelGalleryWallClose();
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    cancelGalleryWallClose();
+    if (state.galleryWallOpen) return;
+    wall.setAttribute("aria-hidden", "true");
+    wall.inert = true;
+    if (galleryWallHighlighter) galleryWallHighlighter.refresh(true);
+    state.galleryWallItems = [];
+    state.galleryWallFilter = "all";
+    setGalleryBackgroundInert(false);
+    unlockPageScroll("gallery-wall");
+    const entry = document.getElementById("gallery-wall-open");
+    if (entry) {
+      try { entry.focus({ preventScroll: true }); } catch (err) { entry.focus(); }
+    }
+    restartGalleryAuto();
+  };
+  const shell = wall.querySelector(".gallery-wall-shell");
+  if (shell && !prefersReducedMotion()) {
+    const onEnd = (e) => {
+      if (e.target === shell && e.propertyName === "transform") finish();
+    };
+    galleryWallCloseShell = shell;
+    galleryWallCloseOnEnd = onEnd;
+    shell.addEventListener("transitionend", onEnd);
+    galleryWallCloseTimer = setTimeout(finish, WALL_CLOSE_FALLBACK_MS);
+  } else {
+    galleryWallCloseTimer = setTimeout(finish, 0);
   }
-  restartGalleryAuto();
 }
 
 function initGalleryWall() {
@@ -2086,8 +2309,24 @@ function initGalleryWall() {
       first.focus();
     }
   });
+  let wallResizeRaf = 0;
   window.addEventListener("resize", () => {
-    if (state.galleryWallOpen && galleryWallHighlighter) galleryWallHighlighter.refresh(true);
+    if (!state.galleryWallOpen) return;
+    if (galleryWallHighlighter) galleryWallHighlighter.refresh(true);
+    cancelAnimationFrame(wallResizeRaf);
+    wallResizeRaf = requestAnimationFrame(() => {
+      if (!state.galleryWallOpen) return;
+      const currentGrid = document.getElementById("gallery-wall-grid");
+      if (!currentGrid) return;
+      clearTimeout(galleryWallTransitionTimer);
+      galleryWallTransitionToken += 1;
+      currentGrid.classList.remove("is-leaving", "is-entering");
+      const scrollEl = document.getElementById("gallery-wall-scroll");
+      const prevScroll = scrollEl ? scrollEl.scrollTop : 0;
+      layoutGalleryWallColumns(currentGrid, getGalleryByFilter(state.galleryWallFilter));
+      syncGalleryWallCurrent(state.lightboxSource === "wall" && state.lightboxOpen ? state.lightboxIndex : -1);
+      if (scrollEl) scrollEl.scrollTop = prevScroll;
+    });
   });
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
@@ -2138,16 +2377,109 @@ function renderLightboxExif(item) {
 }
 
 function releaseLightboxMedia() {
+  lightboxLoadToken += 1;
+  if (lightboxNeighborTimer !== null) {
+    clearTimeout(lightboxNeighborTimer);
+    lightboxNeighborTimer = null;
+  }
   const media = document.getElementById("lightbox-media");
   if (!media) return;
   media.querySelectorAll("img").forEach((img) => {
     img.onload = null;
     img.onerror = null;
-    img.src = "";
     img.removeAttribute("src");
+    img.src = "";
   });
   media.replaceChildren();
   media.style.removeProperty("--lb-ratio");
+  media.classList.remove("is-zoomed");
+  resetLightboxZoom(false);
+}
+
+function clampLightboxPan(scale, tx, ty) {
+  const media = document.getElementById("lightbox-media");
+  if (!media) return { tx, ty };
+  const w = media.clientWidth || 0;
+  const h = media.clientHeight || 0;
+  const maxX = Math.max(0, (scale - 1) * w / 2);
+  const maxY = Math.max(0, (scale - 1) * h / 2);
+  return {
+    tx: Math.max(-maxX, Math.min(maxX, tx)),
+    ty: Math.max(-maxY, Math.min(maxY, ty))
+  };
+}
+
+function applyLightboxZoom(animate = false) {
+  const zoomEl = document.getElementById("lightbox-zoom");
+  const media = document.getElementById("lightbox-media");
+  if (lightboxZoomTimer !== null) {
+    clearTimeout(lightboxZoomTimer);
+    lightboxZoomTimer = null;
+  }
+  if (zoomEl) {
+    const useAnim = Boolean(animate) && !prefersReducedMotion();
+    zoomEl.classList.toggle("is-animating", useAnim);
+    zoomEl.style.transform = `translate3d(${lightboxZoom.tx.toFixed(2)}px, ${lightboxZoom.ty.toFixed(2)}px, 0) scale(${lightboxZoom.scale.toFixed(4)})`;
+    if (useAnim) {
+      lightboxZoomTimer = setTimeout(() => {
+        lightboxZoomTimer = null;
+        const el = document.getElementById("lightbox-zoom");
+        if (el) el.classList.remove("is-animating");
+      }, 360);
+    }
+  }
+  if (media) media.classList.toggle("is-zoomed", lightboxZoom.scale > 1.004);
+}
+
+function resetLightboxZoom(animate = false) {
+  lightboxZoom.scale = 1;
+  lightboxZoom.tx = 0;
+  lightboxZoom.ty = 0;
+  applyLightboxZoom(animate);
+}
+
+function setLightboxZoom(nextScale, anchorX, anchorY, animate = false) {
+  const media = document.getElementById("lightbox-media");
+  if (!media || !state.lightboxOpen) return;
+  const scale = Math.max(1, Math.min(LIGHTBOX_ZOOM_MAX, Number(nextScale) || 1));
+  if (scale <= 1.004) {
+    lightboxZoom.scale = 1;
+    lightboxZoom.tx = 0;
+    lightboxZoom.ty = 0;
+    applyLightboxZoom(animate);
+    return;
+  }
+  const rect = media.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const px = typeof anchorX === "number" && Number.isFinite(anchorX) ? anchorX - cx : 0;
+  const py = typeof anchorY === "number" && Number.isFinite(anchorY) ? anchorY - cy : 0;
+  const prevScale = lightboxZoom.scale > 0 ? lightboxZoom.scale : 1;
+  const localX = (px - lightboxZoom.tx) / prevScale;
+  const localY = (py - lightboxZoom.ty) / prevScale;
+  const tx = px - scale * localX;
+  const ty = py - scale * localY;
+  const clamped = clampLightboxPan(scale, tx, ty);
+  lightboxZoom.scale = scale;
+  lightboxZoom.tx = clamped.tx;
+  lightboxZoom.ty = clamped.ty;
+  applyLightboxZoom(animate);
+}
+
+function toggleLightboxZoomAt(clientX, clientY) {
+  if (lightboxZoom.scale > 1.05) setLightboxZoom(1, clientX, clientY, true);
+  else setLightboxZoom(LIGHTBOX_ZOOM_DOUBLE, clientX, clientY, true);
+}
+
+function zoomLightboxStep(dir) {
+  const cur = lightboxZoom.scale;
+  if (dir > 0) {
+    const next = cur <= 1.04 ? 1.5 : Math.min(LIGHTBOX_ZOOM_MAX, cur * 1.35);
+    setLightboxZoom(next, null, null, true);
+  } else {
+    const next = cur <= 1.04 ? 1 : cur / 1.35;
+    setLightboxZoom(next <= 1.04 ? 1 : next, null, null, true);
+  }
 }
 
 function getLightboxItems() {
@@ -2156,6 +2488,26 @@ function getLightboxItems() {
   }
   if (state.galleryList && state.galleryList.length) return state.galleryList;
   return getFilteredGallery();
+}
+
+function scheduleLightboxNeighborPrefetch(token) {
+  if (lightboxNeighborTimer !== null) clearTimeout(lightboxNeighborTimer);
+  lightboxNeighborTimer = setTimeout(() => {
+    lightboxNeighborTimer = null;
+    if (!state.lightboxOpen || token !== lightboxLoadToken) return;
+    const items = getLightboxItems();
+    const total = items.length;
+    if (total < 2) return;
+    const idx = state.lightboxSource === "wall" ? state.lightboxIndex : state.galleryIndex;
+    [-1, 1].forEach((d) => {
+      const neighbor = items[((idx + d) % total + total) % total];
+      const url = getGalleryThumbSrc(neighbor || {});
+      if (!url || lightboxThumbSeen.has(url)) return;
+      preloadGalleryImage(url).then((ok) => {
+        if (ok) lightboxThumbSeen.add(url);
+      }).catch(() => {});
+    });
+  }, 220);
 }
 
 function renderLightbox() {
@@ -2172,48 +2524,89 @@ function renderLightbox() {
   }
   const item = items[idx] || {};
   const media = document.getElementById("lightbox-media");
+  let loadToken = 0;
   if (media) {
     releaseLightboxMedia();
     media.style.setProperty("--lb-ratio", getGalleryRawRatio(item).toFixed(4));
-    const thumbSrc = getGalleryThumbSrc(item) || String(item.src || "").trim();
+    const thumbSrc = getGalleryThumbSrc(item);
     const fullSrc = String(item.src || "").trim() || thumbSrc;
-    const token = ++lightboxLoadToken;
+    loadToken = ++lightboxLoadToken;
     media.innerHTML = `
-      <img class="lightbox-img lightbox-img-preview loaded" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.title || "")}" draggable="false" decoding="async" />
-      <img class="lightbox-img lightbox-img-full" src="" alt="" draggable="false" decoding="async" />
+      <div class="lightbox-zoom" id="lightbox-zoom">
+        <img class="lightbox-img lightbox-img-preview" alt="${escapeHtml(item.title || "")}" draggable="false" decoding="async" />
+        <img class="lightbox-img lightbox-img-full" alt="" draggable="false" decoding="async" />
+      </div>
     `;
     const preview = media.querySelector(".lightbox-img-preview");
     const full = media.querySelector(".lightbox-img-full");
-    if (preview) preview.setAttribute("draggable", "false");
-    if (full) {
-      const finish = () => {
-        if (token !== lightboxLoadToken) return;
-        if (!full.naturalWidth) return;
-        full.classList.add("loaded");
-        if (preview) preview.classList.add("is-replaced");
-      };
+    let previewReady = false;
+    let fullStarted = false;
+    const startFull = () => {
+      if (fullStarted || loadToken !== lightboxLoadToken || !full || !full.isConnected) return;
+      fullStarted = true;
+      if (!fullSrc) return;
       const revealFull = () => {
-        if (token !== lightboxLoadToken) return;
-        if (typeof full.decode === "function") {
-          full.decode().then(finish).catch(finish);
-        } else {
-          finish();
-        }
+        if (loadToken !== lightboxLoadToken || !full || !full.isConnected || !full.naturalWidth) return;
+        const show = () => {
+          if (loadToken !== lightboxLoadToken || !full || !full.isConnected) return;
+          full.classList.add("loaded");
+          requestAnimationFrame(() => {
+            if (loadToken === lightboxLoadToken && preview && preview.isConnected) preview.classList.add("is-replaced");
+          });
+        };
+        if (typeof full.decode === "function") full.decode().then(show).catch(show);
+        else show();
       };
-      full.setAttribute("draggable", "false");
       full.addEventListener("load", revealFull, { once: true });
       full.addEventListener("error", () => {
-        if (token === lightboxLoadToken) full.remove();
+        if (loadToken === lightboxLoadToken && full && full.isConnected) full.remove();
       }, { once: true });
       full.src = fullSrc;
       if (full.complete && full.naturalWidth > 0) revealFull();
+    };
+    const markPreviewReady = () => {
+      if (previewReady || loadToken !== lightboxLoadToken) return;
+      previewReady = true;
+      if (thumbSrc) lightboxThumbSeen.add(thumbSrc);
+      startFull();
+    };
+    const revealPreview = () => {
+      if (loadToken !== lightboxLoadToken || previewReady || !preview || !preview.isConnected) return;
+      if (!preview.naturalWidth) return;
+      const done = () => {
+        if (loadToken !== lightboxLoadToken || previewReady || !preview.isConnected) return;
+        preview.classList.add("loaded");
+        markPreviewReady();
+      };
+      if (typeof preview.decode === "function") preview.decode().then(done).catch(done);
+      else done();
+    };
+    if (preview && thumbSrc) {
+      const seen = lightboxThumbSeen.has(thumbSrc) || isGalleryPreloadedReady(thumbSrc);
+      preview.addEventListener("error", () => {
+        if (loadToken !== lightboxLoadToken) return;
+        preview.classList.add("is-replaced");
+        if (!previewReady) {
+          previewReady = true;
+          startFull();
+        }
+      }, { once: true });
+      if (seen) {
+        preview.classList.add("is-instant", "loaded");
+        preview.src = thumbSrc;
+        previewReady = true;
+        lightboxThumbSeen.add(thumbSrc);
+        startFull();
+      } else {
+        preview.addEventListener("load", revealPreview, { once: true });
+        preview.src = thumbSrc;
+        if (preview.complete && preview.naturalWidth > 0) revealPreview();
+      }
+    } else {
+      if (preview) preview.classList.add("is-replaced");
+      previewReady = true;
+      startFull();
     }
-    media.classList.remove("swap");
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (token === lightboxLoadToken && state.lightboxOpen) media.classList.add("swap");
-      });
-    });
   }
   const idxEl = document.getElementById("lightbox-index");
   const titleEl = document.getElementById("lightbox-title");
@@ -2229,11 +2622,26 @@ function renderLightbox() {
     const btn = document.getElementById(id);
     if (btn) btn.disabled = total < 2;
   });
+  if (loadToken) scheduleLightboxNeighborPrefetch(loadToken);
+}
+
+function cancelLightboxPendingClose() {
+  if (lightboxCloseTimer !== null) {
+    clearTimeout(lightboxCloseTimer);
+    lightboxCloseTimer = null;
+  }
+  if (lightboxCloseShell && lightboxCloseOnEnd) {
+    lightboxCloseShell.removeEventListener("transitionend", lightboxCloseOnEnd);
+  }
+  lightboxCloseShell = null;
+  lightboxCloseOnEnd = null;
 }
 
 function openLightbox(index, options = {}) {
   const lb = document.getElementById("lightbox");
   if (!lb) return;
+  cancelLightboxPendingClose();
+  if (resetLightboxGestures) resetLightboxGestures();
   const fromWall = options.source === "wall" && state.galleryWallOpen;
   const items = fromWall
     ? (Array.isArray(options.list) && options.list.length ? options.list : getGalleryByFilter(state.galleryWallFilter))
@@ -2260,10 +2668,12 @@ function openLightbox(index, options = {}) {
   }
   state.lightboxOpen = true;
   if (!fromWall) updateGalleryStage();
-  renderLightbox();
-  lb.classList.add("open");
+  lb.inert = false;
   lb.setAttribute("aria-hidden", "false");
-  document.documentElement.classList.add("lightbox-open");
+  lockPageScroll("lightbox");
+  renderLightbox();
+  void lb.offsetWidth;
+  lb.classList.add("open");
   pauseGalleryAuto();
   const closeBtn = document.getElementById("lightbox-close");
   setTimeout(() => { if (state.lightboxOpen && closeBtn) closeBtn.focus(); }, 60);
@@ -2275,39 +2685,61 @@ function closeLightbox() {
   const source = state.lightboxSource;
   const wallIndex = state.lightboxIndex;
   const lastFocus = state.lightboxLastFocus;
-  lightboxLoadToken += 1;
   state.lightboxOpen = false;
   lb.classList.remove("open");
-  lb.setAttribute("aria-hidden", "true");
-  document.documentElement.classList.remove("lightbox-open");
-  releaseLightboxMedia();
-  ["lightbox-prev", "lightbox-next"].forEach((id) => {
-    const btn = document.getElementById(id);
-    if (btn) btn.disabled = false;
-  });
-  state.lightboxSource = "gallery";
-  state.lightboxList = null;
-  state.lightboxIndex = 0;
-  state.lightboxLastFocus = null;
-  if (source === "wall") {
-    const wall = document.getElementById("gallery-wall");
-    if (wall && state.galleryWallOpen) {
-      wall.inert = false;
-      const target = wall.querySelector(`.gallery-wall-item[data-wall-index="${wallIndex}"]`) || lastFocus || document.getElementById("gallery-wall-close");
-      if (target && typeof target.focus === "function") {
-        try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+  cancelLightboxPendingClose();
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    cancelLightboxPendingClose();
+    if (state.lightboxOpen) return;
+    lb.setAttribute("aria-hidden", "true");
+    lb.inert = true;
+    releaseLightboxMedia();
+    if (resetLightboxGestures) resetLightboxGestures();
+    ["lightbox-prev", "lightbox-next"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = false;
+    });
+    state.lightboxSource = "gallery";
+    state.lightboxList = null;
+    state.lightboxIndex = 0;
+    state.lightboxLastFocus = null;
+    unlockPageScroll("lightbox");
+    if (source === "wall") {
+      const wall = document.getElementById("gallery-wall");
+      if (wall && state.galleryWallOpen) {
+        wall.inert = false;
+        const target = wall.querySelector(`.gallery-wall-item[data-wall-index="${wallIndex}"]`) || lastFocus || document.getElementById("gallery-wall-close");
+        if (target && typeof target.focus === "function") {
+          try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+        }
       }
+      return;
     }
-    return;
+    const focusTarget = document.querySelector(".gallery-shot.is-active") || lastFocus;
+    if (focusTarget && typeof focusTarget.focus === "function") {
+      try { focusTarget.focus({ preventScroll: true }); } catch (err) { focusTarget.focus(); }
+    }
+    restartGalleryAuto();
+  };
+  const shell = lb.querySelector(".lightbox-shell");
+  if (shell && !prefersReducedMotion()) {
+    const onEnd = (e) => {
+      if (e.target === shell && e.propertyName === "transform") finish();
+    };
+    lightboxCloseShell = shell;
+    lightboxCloseOnEnd = onEnd;
+    shell.addEventListener("transitionend", onEnd);
+    lightboxCloseTimer = setTimeout(finish, LIGHTBOX_CLOSE_FALLBACK_MS);
+  } else {
+    lightboxCloseTimer = setTimeout(finish, 0);
   }
-  const focusTarget = document.querySelector(".gallery-shot.is-active") || lastFocus;
-  if (focusTarget && typeof focusTarget.focus === "function") {
-    try { focusTarget.focus({ preventScroll: true }); } catch (err) { focusTarget.focus(); }
-  }
-  restartGalleryAuto();
 }
 
 function stepLightbox(dir) {
+  if (!state.lightboxOpen) return;
   const items = getLightboxItems();
   const n = items.length;
   if (n < 2) return;
@@ -2326,10 +2758,16 @@ function initLightbox() {
   const closeBtn = document.getElementById("lightbox-close");
   const prev = document.getElementById("lightbox-prev");
   const next = document.getElementById("lightbox-next");
+  const zoomIn = document.getElementById("lightbox-zoom-in");
+  const zoomOut = document.getElementById("lightbox-zoom-out");
+  const zoomReset = document.getElementById("lightbox-zoom-reset");
   const media = document.getElementById("lightbox-media");
   if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
   if (prev) prev.addEventListener("click", () => stepLightbox(-1));
   if (next) next.addEventListener("click", () => stepLightbox(1));
+  if (zoomIn) zoomIn.addEventListener("click", () => zoomLightboxStep(1));
+  if (zoomOut) zoomOut.addEventListener("click", () => zoomLightboxStep(-1));
+  if (zoomReset) zoomReset.addEventListener("click", () => setLightboxZoom(1, null, null, true));
   lb.addEventListener("click", (e) => {
     const t = e.target;
     if (!t) return;
@@ -2342,31 +2780,248 @@ function initLightbox() {
     }
   });
   if (media) {
-    let touch = null;
-    media.addEventListener("pointerdown", (e) => {
+    const pointers = new Map();
+    let gesture = null;
+    let lastTap = null;
+    let lastTapTimer = null;
+    let lastPointerType = "mouse";
+    let lastTouchZoomAt = -1000;
+    const clearTapCandidate = () => {
+      if (lastTapTimer !== null) {
+        clearTimeout(lastTapTimer);
+        lastTapTimer = null;
+      }
+      lastTap = null;
+    };
+    const getTwoPointers = () => Array.from(pointers.entries()).slice(0, 2);
+    const registerTouchTap = (e) => {
+      if ((e.pointerType || "mouse") === "mouse") return;
+      const now = performance.now();
+      if (lastTap && now - lastTap.t < 300 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 36) {
+        clearTapCandidate();
+        lastTouchZoomAt = now;
+        toggleLightboxZoomAt(e.clientX, e.clientY);
+        return;
+      }
+      if (lastTapTimer !== null) clearTimeout(lastTapTimer);
+      lastTap = { t: now, x: e.clientX, y: e.clientY };
+      lastTapTimer = setTimeout(() => {
+        lastTap = null;
+        lastTapTimer = null;
+      }, 340);
+    };
+    const beginPinch = () => {
+      const two = getTwoPointers();
+      if (two.length < 2) {
+        gesture = null;
+        return;
+      }
+      const [aId, a] = two[0];
+      const [bId, b] = two[1];
+      const rect = media.getBoundingClientRect();
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      gesture = {
+        type: "pinch",
+        ids: [aId, bId],
+        startDist: Math.max(1, dist),
+        startScale: lightboxZoom.scale,
+        startTx: lightboxZoom.tx,
+        startTy: lightboxZoom.ty,
+        startMidX: (a.x + b.x) / 2,
+        startMidY: (a.y + b.y) / 2,
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2
+      };
+    };
+    const rebaseRemainingPointer = (id, point) => {
+      if (lightboxZoom.scale > 1.01) {
+        gesture = { type: "pan", pointerId: id, startX: point.x, startY: point.y, startTx: lightboxZoom.tx, startTy: lightboxZoom.ty, moved: true };
+      } else {
+        gesture = { type: "swipe", pointerId: id, startX: point.x, startY: point.y, moved: true };
+      }
+    };
+    const onDown = (e) => {
+      if (!state.lightboxOpen) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
-      touch = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (!media.querySelector(".lightbox-zoom")) return;
+      lastPointerType = e.pointerType || "mouse";
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType || "mouse" });
+      try { media.setPointerCapture(e.pointerId); } catch (err) {}
+      if (pointers.size === 1) {
+        if (lightboxZoom.scale > 1.01) {
+          gesture = { type: "pan", pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, startTx: lightboxZoom.tx, startTy: lightboxZoom.ty, moved: false };
+        } else {
+          gesture = { type: "swipe", pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false };
+        }
+      } else if (pointers.size === 2) {
+        beginPinch();
+        clearTapCandidate();
+      } else {
+        beginPinch();
+      }
+    };
+    const onMove = (e) => {
+      if (!state.lightboxOpen || !pointers.has(e.pointerId)) return;
+      const point = pointers.get(e.pointerId);
+      point.x = e.clientX;
+      point.y = e.clientY;
+      if (!gesture) return;
+      if (gesture.type === "pinch" && pointers.size >= 2) {
+        const two = getTwoPointers();
+        const a = two[0][1];
+        const b = two[1][1];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const midX = (a.x + b.x) / 2;
+        const midY = (a.y + b.y) / 2;
+        const rawScale = gesture.startScale * (dist / gesture.startDist);
+        const nextScale = Math.max(1, Math.min(LIGHTBOX_ZOOM_MAX, rawScale));
+        const startPx = gesture.startMidX - gesture.cx;
+        const startPy = gesture.startMidY - gesture.cy;
+        const localX = (startPx - gesture.startTx) / gesture.startScale;
+        const localY = (startPy - gesture.startTy) / gesture.startScale;
+        const px = midX - gesture.cx;
+        const py = midY - gesture.cy;
+        const clamped = clampLightboxPan(nextScale, px - nextScale * localX, py - nextScale * localY);
+        lightboxZoom.scale = nextScale;
+        lightboxZoom.tx = clamped.tx;
+        lightboxZoom.ty = clamped.ty;
+        applyLightboxZoom(false);
+        return;
+      }
+      if (gesture.type === "pan" && e.pointerId === gesture.pointerId) {
+        const dx = e.clientX - gesture.startX;
+        const dy = e.clientY - gesture.startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) gesture.moved = true;
+        const clamped = clampLightboxPan(lightboxZoom.scale, gesture.startTx + dx, gesture.startTy + dy);
+        lightboxZoom.tx = clamped.tx;
+        lightboxZoom.ty = clamped.ty;
+        applyLightboxZoom(false);
+        return;
+      }
+      if (gesture.type === "swipe" && e.pointerId === gesture.pointerId) {
+        if (Math.abs(e.clientX - gesture.startX) > 8 || Math.abs(e.clientY - gesture.startY) > 8) gesture.moved = true;
+      }
+    };
+    const onUp = (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      const point = pointers.get(e.pointerId);
+      point.x = e.clientX;
+      point.y = e.clientY;
+      pointers.delete(e.pointerId);
+      try { media.releasePointerCapture(e.pointerId); } catch (err) {}
+      const g = gesture;
+      if (g && g.type === "pinch") {
+        if (lightboxZoom.scale <= 1.01) resetLightboxZoom();
+        if (pointers.size === 1) {
+          const rem = Array.from(pointers.entries())[0];
+          rebaseRemainingPointer(rem[0], rem[1]);
+        } else if (pointers.size >= 2) {
+          beginPinch();
+        } else {
+          gesture = null;
+        }
+        return;
+      }
+      if (g && g.type === "pan" && e.pointerId === g.pointerId) {
+        if (!g.moved && pointers.size === 0) {
+          registerTouchTap(e);
+        }
+        if (lightboxZoom.scale <= 1.01) resetLightboxZoom();
+        if (pointers.size === 1) {
+          const rem = Array.from(pointers.entries())[0];
+          rebaseRemainingPointer(rem[0], rem[1]);
+        } else if (pointers.size >= 2) {
+          beginPinch();
+        } else {
+          gesture = null;
+        }
+        return;
+      }
+      if (g && g.type === "swipe" && e.pointerId === g.pointerId) {
+        gesture = null;
+        const dx = e.clientX - g.startX;
+        const dy = e.clientY - g.startY;
+        if (!g.moved && Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+          if (pointers.size === 0) registerTouchTap(e);
+          return;
+        }
+        if (g.moved && lightboxZoom.scale <= 1.01 && Math.abs(dx) >= 40 && Math.abs(dy) < Math.abs(dx) * 0.85) {
+          stepLightbox(dx < 0 ? 1 : -1);
+        }
+        return;
+      }
+      if (pointers.size === 0) gesture = null;
+    };
+    const onCancel = (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      try { media.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (pointers.size === 1) {
+        const rem = Array.from(pointers.entries())[0];
+        rebaseRemainingPointer(rem[0], rem[1]);
+      } else if (pointers.size >= 2) {
+        beginPinch();
+      } else {
+        gesture = null;
+        if (lightboxZoom.scale <= 1.01) resetLightboxZoom();
+      }
+    };
+    resetLightboxGestures = () => {
+      pointers.clear();
+      gesture = null;
+      clearTapCandidate();
+    };
+    media.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onCancel, { passive: true });
+    media.addEventListener("dblclick", (e) => {
+      if (!state.lightboxOpen) return;
+      const now = performance.now();
+      if (lastPointerType !== "mouse" || now - lastTouchZoomAt < 600) return;
+      e.preventDefault();
+      toggleLightboxZoomAt(e.clientX, e.clientY);
     });
-    media.addEventListener("pointerup", (e) => {
-      if (!touch || e.pointerId !== touch.id) return;
-      const dx = e.clientX - touch.x;
-      const dy = e.clientY - touch.y;
-      touch = null;
-      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) stepLightbox(dx < 0 ? 1 : -1);
-    });
-    media.addEventListener("pointercancel", () => { touch = null; });
+    media.addEventListener("wheel", (e) => {
+      if (!state.lightboxOpen) return;
+      e.preventDefault();
+      const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      const factor = Math.exp(-delta * 0.0014);
+      const next = Math.max(1, Math.min(LIGHTBOX_ZOOM_MAX, lightboxZoom.scale * factor));
+      setLightboxZoom(next, e.clientX, e.clientY, false);
+    }, { passive: false });
+    media.addEventListener("dragstart", (e) => e.preventDefault());
   }
+  window.addEventListener("resize", () => {
+    if (!state.lightboxOpen) return;
+    const clamped = clampLightboxPan(lightboxZoom.scale, lightboxZoom.tx, lightboxZoom.ty);
+    if (clamped.tx !== lightboxZoom.tx || clamped.ty !== lightboxZoom.ty) {
+      lightboxZoom.tx = clamped.tx;
+      lightboxZoom.ty = clamped.ty;
+      applyLightboxZoom(false);
+    }
+  }, { passive: true });
   document.addEventListener("keydown", (e) => {
     if (!state.lightboxOpen) return;
     if (e.key === "Escape") {
       e.preventDefault();
-      closeLightbox();
+      if (lightboxZoom.scale > 1.01) setLightboxZoom(1, null, null, true);
+      else closeLightbox();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
       stepLightbox(-1);
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
       stepLightbox(1);
+    } else if (e.key === "+" || e.key === "=") {
+      e.preventDefault();
+      zoomLightboxStep(1);
+    } else if (e.key === "-" || e.key === "_") {
+      e.preventDefault();
+      zoomLightboxStep(-1);
+    } else if (e.key === "0") {
+      e.preventDefault();
+      setLightboxZoom(1, null, null, true);
     }
   });
 }
@@ -3549,72 +4204,297 @@ function bindSpotlight(scope = document) {
   });
 }
 
-/* 通用液态玻璃滑动高亮组件：顶栏导航与技能选中态共用；后续摄影分类栏 / 手机导航可直接复用 */
+/* 通用液态玻璃分段控制器：点击直达 + 长按/拖滑放大预览 + 移出回弹 */
+const liquidControllerMap = new WeakMap();
+let activeLiquidPress = null;
+
 function createLiquidHighlighter(container, pill, itemSelector) {
-  let lastX = 0;
-  let lastY = 0;
-  let hasMoved = false;
-  let glideTimer = null;
-  let settleTimer = null;
   if (!container || !pill) {
-    return { move() {}, refresh() {} };
+    return { move() {}, refresh() {}, cancel() {} };
   }
+  const existing = liquidControllerMap.get(container);
+  if (existing) {
+    existing.update(pill, itemSelector);
+    return existing.api;
+  }
+  const state = {
+    container,
+    pill,
+    itemSelector: itemSelector || ".active",
+    hasMoved: false,
+    activeTarget: null,
+    previewTarget: null,
+    press: null,
+    suppressClick: false,
+    glideTimer: null,
+    settleTimer: null,
+    suppressTimer: null,
+    pressApi: null,
+    api: null,
+    update: null
+  };
+
+  const measure = (target) => ({
+    x: target.offsetLeft,
+    y: target.offsetTop,
+    w: target.offsetWidth,
+    h: target.offsetHeight
+  });
+
+  const clearLensTarget = () => {
+    if (state.previewTarget) {
+      state.previewTarget.classList.remove("is-lens-target");
+      state.previewTarget = null;
+    }
+  };
+
+  const setLensTarget = (target) => {
+    if (state.previewTarget === target) return;
+    clearLensTarget();
+    if (target) {
+      state.previewTarget = target;
+      target.classList.add("is-lens-target");
+    }
+  };
+
+  const setPillGeometry = (target, sx = 1, sy = 1) => {
+    const p = state.pill;
+    if (!p || !target) return false;
+    const m = measure(target);
+    if (m.w <= 0 || m.h <= 0) return false;
+    p.style.width = `${m.w}px`;
+    p.style.height = `${m.h}px`;
+    p.style.transform = `translate3d(${m.x}px, ${m.y}px, 0) scale(${sx}, ${sy})`;
+    p.classList.add("ready");
+    state.hasMoved = true;
+    return true;
+  };
 
   const move = (target, instant = false) => {
-    if (!target) return;
-    const w = target.offsetWidth;
-    const h = target.offsetHeight;
-    if (w <= 0 || h <= 0) return;
-    const x = target.offsetLeft;
-    const y = target.offsetTop;
-
-    if (instant || !hasMoved) {
-      lastX = x;
-      lastY = y;
-      hasMoved = true;
-      clearTimeout(settleTimer);
-      pill.style.removeProperty("will-change");
-      pill.style.transition = "none";
-      pill.style.width = `${w}px`;
-      pill.style.height = `${h}px`;
-      pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      pill.classList.add("ready");
-      void pill.offsetWidth;
-      pill.style.transition = "";
+    if (!target || !target.isConnected) return;
+    if (state.press) return;
+    clearLensTarget();
+    const p = state.pill;
+    if (!p) return;
+    p.classList.remove("is-pressing");
+    const m = measure(target);
+    if (m.w <= 0 || m.h <= 0) return;
+    state.activeTarget = target;
+    if (instant || !state.hasMoved) {
+      clearTimeout(state.settleTimer);
+      p.classList.remove("is-settling", "gliding");
+      p.style.transition = "none";
+      setPillGeometry(target, 1, 1);
+      void p.offsetWidth;
+      p.style.transition = "";
       return;
     }
-
-    const travel = Math.abs(x - lastX) + Math.abs(y - lastY);
-    lastX = x;
-    lastY = y;
-    const stretchX = 1 + Math.min(0.18, travel / 760);
-    const squashY = Math.max(0.88, 1 - (stretchX - 1) * 0.6);
-
-    pill.classList.add("ready");
-    pill.classList.remove("gliding");
-    void pill.offsetWidth;
-    pill.classList.add("gliding");
-    pill.style.willChange = "transform, width, height";
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(() => pill.style.removeProperty("will-change"), 620);
-
-    pill.style.width = `${w}px`;
-    pill.style.height = `${h}px`;
-    pill.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${stretchX.toFixed(3)}, ${squashY.toFixed(3)})`;
-    clearTimeout(glideTimer);
-    glideTimer = setTimeout(() => {
-      pill.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1, 1)`;
-    }, 180);
+    p.classList.remove("gliding");
+    void p.offsetWidth;
+    p.classList.add("gliding");
+    clearTimeout(state.glideTimer);
+    state.glideTimer = setTimeout(() => {
+      if (state.pill) state.pill.classList.remove("gliding");
+    }, 580);
+    setPillGeometry(target, 1, 1);
   };
 
   const refresh = (instant = false) => {
-    const target = container.querySelector(`${itemSelector}.active`) || container.querySelector(itemSelector);
+    if (state.press || !state.pill) return;
+    const target = state.container.querySelector(`${state.itemSelector}.active`) || state.container.querySelector(state.itemSelector);
     if (!target) return;
-    move(target, instant || !pill.classList.contains("ready"));
+    move(target, instant || !state.pill.classList.contains("ready") || !state.hasMoved);
   };
 
-  return { move, refresh };
+  const blockClickOnce = () => {
+    state.suppressClick = true;
+    clearTimeout(state.suppressTimer);
+    state.suppressTimer = setTimeout(() => {
+      state.suppressClick = false;
+    }, 180);
+  };
+
+  const finishSettle = () => {
+    const p = state.pill;
+    if (!p) return;
+    p.classList.remove("is-pressing", "gliding");
+    p.classList.add("is-settling");
+    clearTimeout(state.settleTimer);
+    state.settleTimer = setTimeout(() => {
+      if (state.pill) state.pill.classList.remove("is-settling");
+    }, 560);
+  };
+
+  const findItemAt = (clientX, clientY) => {
+    const rect = state.container.getBoundingClientRect();
+    if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
+    const items = Array.from(state.container.querySelectorAll(state.itemSelector));
+    let nearest = null;
+    let best = Infinity;
+    for (const item of items) {
+      const r = item.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) return item;
+      const dx = clientX < r.left ? r.left - clientX : (clientX > r.right ? clientX - r.right : 0);
+      const dy = clientY < r.top ? r.top - clientY : (clientY > r.bottom ? clientY - r.bottom : 0);
+      const dist = dx + dy;
+      if (dist < best) {
+        best = dist;
+        nearest = item;
+      }
+    }
+    return nearest;
+  };
+
+  const cancelPress = () => {
+    const press = state.press;
+    if (!press) return;
+    state.press = null;
+    if (activeLiquidPress === state.pressApi) activeLiquidPress = null;
+    clearLensTarget();
+    finishSettle();
+    blockClickOnce();
+    const base = press.base && press.base.isConnected
+      ? press.base
+      : state.container.querySelector(`${state.itemSelector}.active`);
+    if (base) setPillGeometry(base, 1, 1);
+  };
+
+  const pressApi = {
+    move(ev) {
+      const press = state.press;
+      if (!press || ev.pointerId !== press.id) return;
+      if (ev.pointerType === "mouse" && ev.buttons === 0) {
+        cancelPress();
+        return;
+      }
+      const dx = ev.clientX - press.startX;
+      const dy = ev.clientY - press.startY;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) press.moved = true;
+      const target = findItemAt(ev.clientX, ev.clientY);
+      if (!target) return;
+      if (target !== press.target) {
+        press.target = target;
+        setLensTarget(target);
+        setPillGeometry(target, 1.08, 1.15);
+      }
+    },
+    up(ev) {
+      const press = state.press;
+      if (!press || ev.pointerId !== press.id) return;
+      state.press = null;
+      if (activeLiquidPress === state.pressApi) activeLiquidPress = null;
+      clearLensTarget();
+      finishSettle();
+      const target = findItemAt(ev.clientX, ev.clientY);
+      if (!target) {
+        blockClickOnce();
+        const base = press.base && press.base.isConnected
+          ? press.base
+          : state.container.querySelector(`${state.itemSelector}.active`);
+        if (base) setPillGeometry(base, 1, 1);
+        return;
+      }
+      setPillGeometry(target, 1, 1);
+      if (press.moved || target !== press.source) {
+        try {
+          target.click();
+        } catch (err) {
+          showToast("切换失败，请重试");
+        }
+        blockClickOnce();
+      }
+    },
+    cancel() {
+      cancelPress();
+    }
+  };
+  state.pressApi = pressApi;
+
+  state.update = (nextPill, nextSelector) => {
+    if (state.press) cancelPress();
+    if (activeLiquidPress === state.pressApi) activeLiquidPress = null;
+    clearTimeout(state.glideTimer);
+    clearTimeout(state.settleTimer);
+    clearTimeout(state.suppressTimer);
+    clearLensTarget();
+    if (state.pill) state.pill.classList.remove("is-pressing", "is-settling", "gliding");
+    state.pill = nextPill;
+    state.itemSelector = nextSelector || state.itemSelector;
+    state.hasMoved = false;
+    state.activeTarget = null;
+    state.press = null;
+    state.suppressClick = false;
+    if (nextPill) nextPill.classList.remove("is-pressing", "is-settling", "gliding");
+  };
+
+  state.api = { move, refresh, cancel: () => pressApi.cancel() };
+
+  const onPointerDown = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const target = e.target && e.target.closest ? e.target.closest(state.itemSelector) : null;
+    if (!target || !state.container.contains(target)) return;
+    if (activeLiquidPress && activeLiquidPress !== state.pressApi) activeLiquidPress.cancel();
+    if (state.press) cancelPress();
+    const active = state.container.querySelector(`${state.itemSelector}.active`);
+    const base = active || state.activeTarget || target;
+    state.press = {
+      id: e.pointerId,
+      pointerType: e.pointerType || "mouse",
+      source: target,
+      target,
+      base,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: false
+    };
+    state.activeTarget = base;
+    clearTimeout(state.suppressTimer);
+    state.suppressClick = false;
+    clearTimeout(state.settleTimer);
+    clearTimeout(state.glideTimer);
+    if (state.pill) {
+      state.pill.classList.remove("is-settling", "gliding", "is-pressing");
+      void state.pill.offsetWidth;
+      state.pill.classList.add("is-pressing");
+    }
+    setLensTarget(target);
+    setPillGeometry(target, 1.08, 1.15);
+    activeLiquidPress = pressApi;
+  };
+
+  state.container.addEventListener("pointerdown", onPointerDown);
+  state.container.addEventListener("click", (e) => {
+    if (!state.suppressClick) return;
+    state.suppressClick = false;
+    clearTimeout(state.suppressTimer);
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  state.container.addEventListener("contextmenu", (e) => {
+    if (state.press) e.preventDefault();
+  });
+  state.container.addEventListener("dragstart", (e) => {
+    e.preventDefault();
+  });
+  state.container.classList.add("liquid-seg");
+
+  liquidControllerMap.set(container, state);
+  return state.api;
 }
+
+window.addEventListener("pointermove", (e) => {
+  if (activeLiquidPress) activeLiquidPress.move(e);
+}, { passive: true });
+window.addEventListener("pointerup", (e) => {
+  if (activeLiquidPress) activeLiquidPress.up(e);
+}, { passive: true });
+window.addEventListener("pointercancel", () => {
+  if (activeLiquidPress) activeLiquidPress.cancel();
+}, { passive: true });
+window.addEventListener("blur", () => {
+  if (activeLiquidPress) activeLiquidPress.cancel();
+});
 
 window.SysyqyLiquidSegmented = { create: createLiquidHighlighter };
 
