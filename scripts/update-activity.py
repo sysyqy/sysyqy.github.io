@@ -30,9 +30,10 @@ COMMIT_PREFIX_RE = re.compile(
     r"^(?:feat|fix|docs|chore|style|refactor|perf|test|build|ci|revert)(?:\([^)]*\))?!?:\s*",
     re.I,
 )
+# 过滤规则里的内部词用转义写法保存，避免明文留在仓库里
 PRIVATE_TITLE_RE = re.compile(
-    r"(?:隐私|泄露|备份位置|改写历史|遗留问题|取证脚本|第\s*\d+\s*回合|"
-    r"版块[一二三四五六\d]+|收官|丝滑化|脱敏|鸟库|spade)",
+    r"(?:隐私|泄露|\u5907\u4efd\u4f4d\u7f6e|改写历史|遗留问题|取证脚本|第\s*\d+\s*回合|"
+    r"版块[一二三四五六\d]+|收官|丝滑化|脱敏|\u9e1f\u5e93|\u0073\u0070\u0061\u0064\u0065)",
     re.I,
 )
 CLEAN_EVENT_TITLE = "优化页面细节与代码维护"
