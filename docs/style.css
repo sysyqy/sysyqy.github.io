@@ -192,7 +192,7 @@ html[data-theme="dark"] {
   padding: 0;
 }
 
-/* 主题切换仅走轻量背景色过渡，已移除 View Transition 全屏裁剪特效 */
+/* 主题切换：不支持圆形扩散或处于互斥场景时只走底色过渡 */
 
 html {
   background-color: var(--bg);
@@ -675,6 +675,164 @@ html[data-theme="dark"] .mobile-nav-link.active {
   transform: translateY(0) scale(0.94);
 }
 
+/* 顶栏日夜拨钮：视觉 54×28，按钮本体撑满 54×44 命中区 */
+.theme-switch {
+  width: 54px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-switch:focus-visible {
+  outline: none;
+}
+
+.theme-switch:focus-visible .theme-switch-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-switch-track {
+  position: relative;
+  display: block;
+  width: 54px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12), 0 1px 0 rgba(255, 255, 255, 0.62);
+  transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.22s var(--ease-bounce);
+}
+
+.theme-switch:hover .theme-switch-track {
+  border-color: var(--hairline-strong);
+}
+
+.theme-switch:active .theme-switch-track {
+  transform: scale(0.96);
+}
+
+html[data-theme="dark"] .theme-switch-track {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.52), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.theme-switch-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.38s ease;
+}
+
+.theme-switch-sky-day {
+  opacity: 1;
+  background: linear-gradient(180deg, #9bd3f8 0%, #c4e8fc 58%, #e8f6ff 100%);
+}
+
+.theme-switch-sky-night {
+  opacity: 0;
+  background: linear-gradient(180deg, #121c3a 0%, #090f22 100%);
+}
+
+html[data-theme="dark"] .theme-switch-sky-day {
+  opacity: 0;
+}
+
+html[data-theme="dark"] .theme-switch-sky-night {
+  opacity: 1;
+}
+
+.theme-switch-clouds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform 0.42s var(--ease-bounce), opacity 0.3s ease;
+}
+
+html[data-theme="dark"] .theme-switch-clouds {
+  transform: translateY(7px);
+  opacity: 0;
+}
+
+.theme-switch-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: scale(0.72);
+  transform-origin: 68% 42%;
+  opacity: 0;
+  transition: transform 0.42s var(--ease-bounce), opacity 0.34s ease 0.05s;
+}
+
+html[data-theme="dark"] .theme-switch-stars {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.theme-switch-orb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+  pointer-events: none;
+  transform: translateX(0);
+  transition: transform 0.44s var(--ease-bounce);
+}
+
+html[data-theme="dark"] .theme-switch-orb {
+  transform: translateX(26px);
+}
+
+.theme-orb-sun,
+.theme-orb-moon {
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  display: block;
+  transition: opacity 0.3s ease, transform 0.42s var(--ease-bounce);
+}
+
+.theme-orb-sun {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  filter: drop-shadow(0 0 3px rgba(255, 208, 102, 0.62));
+}
+
+.theme-orb-moon {
+  opacity: 0;
+  transform: scale(0.58) rotate(-28deg);
+  filter: drop-shadow(0 0 3px rgba(196, 214, 255, 0.4));
+}
+
+html[data-theme="dark"] .theme-orb-sun {
+  opacity: 0;
+  transform: scale(0.58) rotate(28deg);
+}
+
+html[data-theme="dark"] .theme-orb-moon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
 /* 主容器 */
 .page {
   position: relative;
@@ -778,19 +936,6 @@ html[data-theme="dark"] .mobile-nav-link.active {
 .card-sm {
   border-radius: var(--radius-md);
   padding: var(--space-3);
-}
-
-/* 全站统一进场：只用 GPU 合成属性（transform / opacity）+ 单次触发，绝不回滚重播 */
-.reveal-item {
-  opacity: 0;
-  transform: translateX(-14px);
-  transition: opacity 0.52s var(--ease-apple), transform 0.62s var(--ease-apple);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-.reveal-item.is-visible {
-  opacity: 1;
-  transform: translateX(0);
 }
 
 /* Hero */
@@ -4513,6 +4658,118 @@ html[data-theme="dark"] .lightbox-media {
   }
 }
 
+/* 首屏入场直接由 CSS 在首帧确定，结束后不保留动画属性 */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#home .hero-main {
+  animation: hero-enter 0.42s var(--ease-apple) backwards;
+}
+
+#home .hero-profile {
+  animation: hero-enter 0.46s var(--ease-apple) 50ms backwards;
+}
+
+/* 差异化进场：只在进入视口前挂初始态，播放完移除类名与内联提示 */
+.reveal-head {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.42s var(--ease-apple), transform 0.46s var(--ease-apple);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-card {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.46s var(--ease-apple), transform 0.52s var(--ease-apple);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-stage {
+  opacity: 0;
+  transform: scale(0.975);
+  transition: opacity 0.46s var(--ease-apple), transform 0.56s var(--ease-apple);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-fade {
+  opacity: 0;
+  transition: opacity 0.44s var(--ease-apple);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-head.is-revealed,
+.reveal-card.is-revealed,
+.reveal-fade.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-stage.is-revealed {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 全屏圆形扩散切主题：新快照从拨钮圆心裁开，旧快照不参与交叉淡入 */
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-vt-reveal 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes theme-vt-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50vw) var(--vt-y, 0px));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50vw) var(--vt-y, 0px));
+  }
+}
+
+/* 过渡期间停掉无关悬停补间、底色与拨钮自身补间，避免快照捕获中间态 */
+html.theme-vt-running,
+html.theme-vt-running body,
+html.theme-vt-running .topbar,
+html.theme-vt-running .nav-glass-pill,
+html.theme-vt-running .mobile-nav,
+html.theme-vt-running .gallery-stage,
+html.theme-vt-running .gallery-track,
+html.theme-vt-running .gallery-shot,
+html.theme-vt-running .gallery-thumbs,
+html.theme-vt-running .lightbox,
+html.theme-vt-running .gallery-wall {
+  transition-duration: 0s;
+}
+
+html.theme-vt-running body :is(.card, .btn, .icon-btn, .pill, .chip, .badge, .nav-link, .mobile-nav-link, .brand, .skill-tile, .about-card, .about-toggle, .about-link, .social-card, .repo-card, .repo-source-btn, .repo-demo-btn, .event-link, .events-more, .now-link, .panel-link, .gallery-wall-open, .gallery-wall-close, .gallery-wall-item, .gallery-filter, .gallery-ctrl, .gallery-status, .gallery-thumb, .lightbox-close, .lightbox-nav, .to-top) {
+  transition-duration: 0s;
+}
+
+html.theme-vt-running .card::before {
+  transition-duration: 0s;
+}
+
+html.theme-vt-running .theme-switch-track,
+html.theme-vt-running .theme-switch-track * {
+  transition-duration: 0s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -4523,5 +4780,12 @@ html[data-theme="dark"] .lightbox-media {
   }
   .dot-grid-live {
     display: none;
+  }
+  .reveal-head,
+  .reveal-card,
+  .reveal-stage,
+  .reveal-fade {
+    opacity: 1;
+    transform: none;
   }
 }

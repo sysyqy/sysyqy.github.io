@@ -22,8 +22,8 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./style.css?v=20261216h" />
-  <script src="./app.js?v=20261216h" defer></script>
+  <link rel="stylesheet" href="./style.css?v=20261216i" />
+  <script src="./app.js?v=20261216i" defer></script>
 </head>
 <body>
   <div id="scroll-progress" aria-hidden="true"></div>
@@ -58,8 +58,57 @@
             <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
           </svg>
         </a>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深浅主题" title="切换深浅主题">
-          <svg id="theme-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="深色模式" title="切换深浅主题（T）">
+          <span class="theme-switch-track" aria-hidden="true">
+            <span class="theme-switch-sky theme-switch-sky-day">
+              <svg class="theme-switch-clouds" viewBox="0 0 54 28" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="theme-cloud-fade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+                    <stop offset="1" stop-color="#ffffff" stop-opacity="0.62"/>
+                  </linearGradient>
+                </defs>
+                <path d="M-2 22c4-5 11-5 15-1 3-5 10-5 13 0 5-3 11-2 14 2 4-2 10-1 13 3v6H-2z" fill="url(#theme-cloud-fade)"/>
+                <path d="M2 26c5-3 11-3 16 0 4-2 10-2 15 0 5-2 11-1 16 2v3H2z" fill="#ffffff" fill-opacity="0.72"/>
+              </svg>
+            </span>
+            <span class="theme-switch-sky theme-switch-sky-night">
+              <svg class="theme-switch-stars" viewBox="0 0 54 28">
+                <circle cx="8.5" cy="8" r="0.85" fill="#ffffff" fill-opacity="0.88"/>
+                <circle cx="18" cy="5.5" r="0.55" fill="#ffffff" fill-opacity="0.65"/>
+                <circle cx="27" cy="10" r="0.7" fill="#ffffff" fill-opacity="0.75"/>
+                <circle cx="35" cy="5" r="0.8" fill="#ffffff" fill-opacity="0.85"/>
+                <circle cx="15" cy="17" r="0.55" fill="#ffffff" fill-opacity="0.5"/>
+                <circle cx="40.5" cy="17" r="0.55" fill="#ffffff" fill-opacity="0.55"/>
+              </svg>
+            </span>
+            <span class="theme-switch-orb">
+              <svg class="theme-orb-sun" viewBox="0 0 20 20">
+                <defs>
+                  <radialGradient id="theme-sun-fill" cx="38%" cy="34%" r="72%">
+                    <stop offset="0" stop-color="#fff6c8"/>
+                    <stop offset="0.55" stop-color="#ffd56a"/>
+                    <stop offset="1" stop-color="#f7b238"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="10" cy="10" r="8.2" fill="#ffe18a" fill-opacity="0.28"/>
+                <circle cx="10" cy="10" r="5.8" fill="url(#theme-sun-fill)"/>
+              </svg>
+              <svg class="theme-orb-moon" viewBox="0 0 20 20">
+                <defs>
+                  <radialGradient id="theme-moon-fill" cx="36%" cy="30%" r="78%">
+                    <stop offset="0" stop-color="#f3f5fa"/>
+                    <stop offset="0.6" stop-color="#cdd3df"/>
+                    <stop offset="1" stop-color="#a6afc0"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="10" cy="10" r="5.9" fill="url(#theme-moon-fill)"/>
+                <circle cx="8.2" cy="8.2" r="1.25" fill="#8e98ac" fill-opacity="0.55"/>
+                <circle cx="12" cy="10.4" r="0.95" fill="#8e98ac" fill-opacity="0.48"/>
+                <circle cx="9.1" cy="12.3" r="0.72" fill="#8e98ac" fill-opacity="0.4"/>
+              </svg>
+            </span>
+          </span>
         </button>
       </div>
     </header>

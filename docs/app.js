@@ -320,7 +320,6 @@ const state = {
   lightboxList: null,
   lightboxIndex: 0,
   renderSigs: {},
-  revealedSections: new Set(),
   liveTodayPushCount: 0,
   heatmapBaseTotal: 0,
   heatmapBoost: 0
@@ -597,6 +596,7 @@ function renderAbout() {
     toggle.addEventListener("click", () => toggleAboutCard(card));
   });
   state.activeAboutId = null;
+  observeReveals();
 }
 
 function renderSkills(skills) {
@@ -730,6 +730,7 @@ function renderNow() {
       </li>
     `;
   }).join("");
+  observeReveals();
 }
 
 /* 摄影集：左右镜像 3D 叠卡 + 液态玻璃分类/控制条 + 进度滑轨 + 胶片缩略图 + 全屏毛玻璃灯箱 */
@@ -2022,6 +2023,7 @@ function renderSocial() {
   }).join("");
 
   bindSpotlight(grid);
+  observeReveals();
 }
 
 async function loadContent() {
@@ -3135,6 +3137,7 @@ function initDotField() {
   let hasPointer = false;
   let activeColor = "46, 109, 164";
   let dirty = null;
+  let suspended = false;
 
   const readColor = () => {
     const value = getComputedStyle(document.documentElement).getPropertyValue("--dot-live-rgb").trim();
@@ -3243,6 +3246,7 @@ function initDotField() {
   };
 
   const onMove = (e) => {
+    if (suspended) return;
     if (e.pointerType && e.pointerType !== "mouse") return;
     if (e.clientX < 0 || e.clientY < 0 || e.clientX > width || e.clientY > height) return;
     pointerX = e.clientX;
@@ -3268,9 +3272,28 @@ function initDotField() {
     resizeTimer = setTimeout(resize, 120);
   }, { passive: true });
 
+  const pause = () => {
+    suspended = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    running = false;
+    hasPointer = false;
+    lastMove = 0;
+    clearDirty();
+    dots.clear();
+    if (width > 0 && height > 0) ctx.clearRect(0, 0, width, height);
+    canvas.dataset.state = "idle";
+  };
+
+  const resume = () => {
+    suspended = false;
+  };
+
   window.SysyqyDotField = {
     isRunning: () => running,
-    refresh: readColor
+    refresh: readColor,
+    pause,
+    resume
   };
 }
 
@@ -3505,12 +3528,15 @@ if (toTopBtn) {
   });
 }
 
-/* 深浅主题切换：只切 data-theme 与图标，颜色过渡完全交给 CSS 轻量完成 */
+/* 深浅主题：拨钮状态、theme-color 与全屏圆形扩散统一入口 */
 const root = document.documentElement;
-const themeIcon = document.getElementById("theme-icon");
 const themeBtn = document.getElementById("theme-toggle");
 const metaThemeColor = document.getElementById("meta-theme-color");
 const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+const reducedMotionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = reducedMotionMedia.matches;
+const THEME_COLOR = { light: "#f2f2f7", dark: "#0b0b0f" };
+const THEME_VT_FALLBACK_MS = 1200;
 
 function getPreferredTheme() {
   const param = new URLSearchParams(window.location.search).get("theme");
@@ -3522,17 +3548,50 @@ function getPreferredTheme() {
 
 function applyTheme(theme) {
   root.setAttribute("data-theme", theme);
-  if (metaThemeColor) {
-    metaThemeColor.setAttribute("content", theme === "dark" ? "#0b0b0f" : "#f2f2f7");
+  if (metaThemeColor) metaThemeColor.setAttribute("content", THEME_COLOR[theme] || THEME_COLOR.light);
+  if (themeBtn) {
+    themeBtn.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
+    themeBtn.setAttribute("aria-label", "深色模式");
   }
-  themeIcon.innerHTML = theme === "dark"
-    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
-    : '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
   if (window.SysyqyDotField) window.SysyqyDotField.refresh();
 }
 
 let currentTheme = getPreferredTheme();
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let activeThemeTransition = null;
+let themeTransitionSeq = 0;
+let themeVtCleanupTimer = null;
+
+function writeThemeVtVars() {
+  const rect = themeBtn ? themeBtn.getBoundingClientRect() : null;
+  const x = rect && rect.width ? rect.left + rect.width / 2 : window.innerWidth / 2;
+  const y = rect && rect.height ? rect.top + rect.height / 2 : 0;
+  const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+  const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+  const r = Math.ceil(Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y))) + 2;
+  root.style.setProperty("--vt-x", `${x.toFixed(1)}px`);
+  root.style.setProperty("--vt-y", `${y.toFixed(1)}px`);
+  root.style.setProperty("--vt-r", `${r}px`);
+}
+
+function canUseThemeVt() {
+  if (!document.startViewTransition) return false;
+  if (reducedMotionMedia.matches || document.hidden) return false;
+  if (galleryDragActive || galleryProgressDragging) return false;
+  if (galleryThumbsOpen || state.lightboxOpen || state.galleryWallOpen) return false;
+  return true;
+}
+
+function pauseThemeAux() {
+  root.classList.add("theme-vt-running");
+  if (window.SysyqyDotField && window.SysyqyDotField.pause) window.SysyqyDotField.pause();
+  if (typeof pauseGalleryAuto === "function") pauseGalleryAuto();
+}
+
+function resumeThemeAux() {
+  root.classList.remove("theme-vt-running");
+  if (window.SysyqyDotField && window.SysyqyDotField.resume) window.SysyqyDotField.resume();
+  if (typeof restartGalleryAuto === "function") restartGalleryAuto();
+}
 
 /* KPI 数字平滑递增 */
 function animateNumber(el, target) {
@@ -3564,7 +3623,17 @@ function animateNumber(el, target) {
   el._numRaf = requestAnimationFrame(tick);
 }
 
-/* 进场动效：GPU 属性 + 单次触发，完成后立刻清空延迟与 will-change，绝不回滚重播 */
+/* 差异化进场：只在进入视口前挂初始态，播完立刻摘掉类名与内联提示 */
+const REVEAL_CLASSES = ["reveal-head", "reveal-card", "reveal-stage", "reveal-fade"];
+const REVEAL_GRID_SELECTORS = [
+  "#activity .grid > .card",
+  "#about-cards > .about-card",
+  "#social-grid > .social-card",
+  "#projects-grid > .repo-card"
+];
+const REVEAL_MAX_DELAY = 170;
+const pendingRevealEls = new Set();
+
 function clearRevealHints(el) {
   el.style.removeProperty("--reveal-delay");
   el.style.removeProperty("transition-delay");
@@ -3572,13 +3641,19 @@ function clearRevealHints(el) {
 }
 
 function finishReveal(el) {
-  el.classList.remove("reveal-item", "is-visible");
+  REVEAL_CLASSES.forEach((cls) => el.classList.remove(cls));
+  el.classList.remove("is-revealed");
   clearRevealHints(el);
   el.dataset.revealDone = "1";
+  pendingRevealEls.delete(el);
 }
 
 function markRevealed(el) {
-  if (!el || el.dataset.revealDone === "1" || el.classList.contains("is-visible")) return;
+  if (!el || el.dataset.revealDone === "1") return;
+  if (!REVEAL_CLASSES.some((cls) => el.classList.contains(cls))) {
+    el.dataset.revealDone = "1";
+    return;
+  }
   let finished = false;
   const done = (e) => {
     if (e && e.target !== el) return;
@@ -3589,7 +3664,7 @@ function markRevealed(el) {
   };
   el.addEventListener("transitionend", done);
   el.style.willChange = "opacity, transform";
-  el.classList.add("is-visible");
+  el.classList.add("is-revealed");
   setTimeout(() => {
     if (finished) return;
     finished = true;
@@ -3598,78 +3673,142 @@ function markRevealed(el) {
   }, 1100);
 }
 
-/* 各区块一次性滚动错峰进场：进入视口触发一次后立即 unobserve，已显示元素永不再隐藏 */
 const revealObserver = (reducedMotion || typeof IntersectionObserver === "undefined")
   ? null
   : new IntersectionObserver((entries, obs) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         obs.unobserve(entry.target);
-        const sec = entry.target.closest(".section");
-        if (sec && sec.id) state.revealedSections.add(sec.id);
         markRevealed(entry.target);
       });
     }, { threshold: 0.01, rootMargin: "0px 0px -28px 0px" });
 
-function observeReveals() {
-  ["about", "activity", "gallery", "social", "projects"].forEach((id) => {
-    const sec = document.getElementById(id);
-    if (!sec) return;
-    const items = [];
-    sec.querySelectorAll(".section-head").forEach((el) => items.push({ el, delay: 0 }));
-    sec.querySelectorAll(".card").forEach((el, idx) => {
-      items.push({ el, delay: Math.min(idx * 55, 220) });
-    });
-    const alreadyRevealed = state.revealedSections.has(id);
-    items.forEach(({ el, delay }) => {
-      if (el.dataset.revealBound === "1" || el.dataset.revealDone === "1") return;
-      el.dataset.revealBound = "1";
-      if (reducedMotion || !revealObserver || alreadyRevealed) {
-        clearRevealHints(el);
-        el.dataset.revealDone = "1";
-        return;
-      }
-      el.style.setProperty("--reveal-delay", `${delay}ms`);
-      el.classList.add("reveal-item");
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight - 28 && rect.bottom > 0) {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            state.revealedSections.add(id);
-            markRevealed(el);
-          });
-        });
-        return;
-      }
-      revealObserver.observe(el);
-    });
+function isRevealInView(el) {
+  const rect = el.getBoundingClientRect();
+  const vw = window.innerWidth || document.documentElement.clientWidth;
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  return rect.bottom > 0 && rect.top < vh && rect.right > 0 && rect.left < vw;
+}
+
+function prepareReveal(el, type, delay = 0) {
+  if (!el || el.dataset.revealBound === "1" || el.dataset.revealDone === "1") return;
+  el.dataset.revealBound = "1";
+  if (reducedMotion || !revealObserver || isRevealInView(el)) {
+    el.dataset.revealDone = "1";
+    clearRevealHints(el);
+    return;
+  }
+  const clamped = Math.max(0, Math.min(REVEAL_MAX_DELAY, Math.round(delay)));
+  if (clamped > 0) el.style.setProperty("--reveal-delay", `${clamped}ms`);
+  el.classList.add(`reveal-${type}`);
+  pendingRevealEls.add(el);
+  revealObserver.observe(el);
+}
+
+function observeGridReveals(selector) {
+  const nodes = Array.from(document.querySelectorAll(selector));
+  if (!nodes.length) return;
+  const rowKey = (el) => Math.round(el.offsetTop / 4) * 4;
+  const tops = Array.from(new Set(nodes.map(rowKey))).sort((a, b) => a - b);
+  const rowCols = new Map();
+  nodes.forEach((el) => {
+    const row = Math.max(0, tops.indexOf(rowKey(el)));
+    const col = rowCols.get(row) || 0;
+    rowCols.set(row, col + 1);
+    const delay = Math.min(row * 70 + col * 45, REVEAL_MAX_DELAY);
+    prepareReveal(el, "card", delay);
   });
 }
 
-/* 轻量主题切换：无全屏 View Transition 裁剪，只走 CSS 底色过渡，切换即响应 */
+function observeReveals() {
+  if (revealObserver) {
+    pendingRevealEls.forEach((el) => {
+      if (el.isConnected) return;
+      revealObserver.unobserve(el);
+      pendingRevealEls.delete(el);
+    });
+  }
+  document.querySelectorAll("main .section > .section-head").forEach((el) => prepareReveal(el, "head", 0));
+  REVEAL_GRID_SELECTORS.forEach(observeGridReveals);
+  prepareReveal(document.getElementById("gallery-stage"), "stage", 0);
+  prepareReveal(document.querySelector("#gallery .gallery-controls"), "fade", 70);
+  prepareReveal(document.querySelector("#gallery .gallery-progress"), "fade", 120);
+}
+
+function commitTheme(theme) {
+  currentTheme = theme;
+  safeStorageSet("sysyqy-theme", theme);
+  applyTheme(theme);
+}
+
+function finishThemeTransition(token) {
+  if (token !== themeTransitionSeq) return;
+  if (themeVtCleanupTimer !== null) {
+    clearTimeout(themeVtCleanupTimer);
+    themeVtCleanupTimer = null;
+  }
+  activeThemeTransition = null;
+  resumeThemeAux();
+}
+
 function switchTheme(nextTheme) {
   if (nextTheme !== "light" && nextTheme !== "dark") return;
+  if (nextTheme === currentTheme) return;
+  if (activeThemeTransition) {
+    const prev = activeThemeTransition;
+    activeThemeTransition = null;
+    try { prev.skipTransition(); } catch {}
+  }
+  const token = ++themeTransitionSeq;
   currentTheme = nextTheme;
-  safeStorageSet("sysyqy-theme", nextTheme);
-  applyTheme(nextTheme);
+  if (themeVtCleanupTimer !== null) {
+    clearTimeout(themeVtCleanupTimer);
+    themeVtCleanupTimer = null;
+  }
+  if (typeof pauseGalleryAuto === "function") pauseGalleryAuto();
+  if (!canUseThemeVt()) {
+    resumeThemeAux();
+    commitTheme(nextTheme);
+    return;
+  }
+  writeThemeVtVars();
+  pauseThemeAux();
+  let vt;
+  try {
+    vt = document.startViewTransition(() => {
+      if (token !== themeTransitionSeq) return;
+      commitTheme(nextTheme);
+    });
+  } catch {
+    resumeThemeAux();
+    commitTheme(nextTheme);
+    return;
+  }
+  activeThemeTransition = vt;
+  const done = () => finishThemeTransition(token);
+  if (vt.ready && typeof vt.ready.catch === "function") vt.ready.catch(() => {});
+  if (vt.finished) vt.finished.then(done, done);
+  themeVtCleanupTimer = setTimeout(done, THEME_VT_FALLBACK_MS);
 }
 
 darkMedia.addEventListener("change", (e) => {
   if (!safeStorageGet("sysyqy-theme")) {
     currentTheme = e.matches ? "dark" : "light";
     applyTheme(currentTheme);
+    if (typeof restartGalleryAuto === "function") restartGalleryAuto();
   }
 });
 
-themeBtn.addEventListener("click", () => {
-  const next = currentTheme === "dark" ? "light" : "dark";
-  switchTheme(next);
-});
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+    const next = currentTheme === "dark" ? "light" : "dark";
+    switchTheme(next);
+  });
+}
 
 /* 无干扰快捷键：非输入状态下按 T 快速切换深浅主题 */
 document.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-  if (state.lightboxOpen) return;
   const t = e.target;
   if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
   if (e.key === "t" || e.key === "T") {
