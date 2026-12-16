@@ -9,6 +9,7 @@ import {
   prefersReducedMotion
 } from "./utils.js";
 import { initTheme, switchTheme, getCurrentTheme } from "./theme.js";
+import { initSky } from "./sky.js";
 import {
   initTopbar,
   measureSections,
@@ -278,6 +279,7 @@ if (refreshBtn) {
 }
 
 initTheme();
+initSky();
 initEventsToggle();
 initGallery();
 initGalleryWall();

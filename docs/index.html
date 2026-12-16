@@ -22,15 +22,29 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217f" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217f" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217f" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217f" />
-  <link rel="stylesheet" href="./css/sections.css?v=20261217f" />
-  <link rel="stylesheet" href="./css/gallery.css?v=20261217f" />
-  <script type="module" src="./js/main.js?v=20261217f"></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217g" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217g" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217g" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217g" />
+  <link rel="stylesheet" href="./css/sections.css?v=20261217g" />
+  <link rel="stylesheet" href="./css/gallery.css?v=20261217g" />
+  <link rel="stylesheet" href="./css/sky.css?v=20261217g" />
+  <script type="module" src="./js/main.js?v=20261217g"></script>
 </head>
 <body>
+  <div id="sky-layer" class="sky-layer" aria-hidden="true">
+    <div class="sky-wash sky-wash-a"></div>
+    <div class="sky-wash sky-wash-b"></div>
+    <div class="sky-stars"></div>
+    <div class="sky-milkyway"></div>
+    <div class="sky-eclipse-glow"></div>
+    <div class="sky-meteor-field" aria-hidden="true">
+      <span class="sky-meteor"></span>
+      <span class="sky-meteor"></span>
+      <span class="sky-meteor"></span>
+      <span class="sky-meteor"></span>
+    </div>
+  </div>
   <div id="scroll-progress" aria-hidden="true"></div>
   <div class="ambient-glow" aria-hidden="true"></div>
 
@@ -398,6 +412,7 @@
     <footer class="footer">
       <span id="footer-copy">sysyqy · Serve the people</span>
       <a href="https://github.com/sysyqy" target="_blank" rel="noopener">github.com/sysyqy</a>
+      <span id="sky-footer-note" class="sky-footer-note" hidden></span>
     </footer>
   </div>
 

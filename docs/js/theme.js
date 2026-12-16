@@ -39,6 +39,7 @@ function applyTheme(theme) {
     themeBtn.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
     themeBtn.setAttribute("aria-label", theme === "dark" ? "切换到浅色模式" : "切换到深色模式");
   }
+  window.dispatchEvent(new CustomEvent("sysyqy:themechange", { detail: { theme } }));
 }
 
 let currentTheme = getPreferredTheme();
