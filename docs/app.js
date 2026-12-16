@@ -7,6 +7,10 @@ const CACHE_TTL_MS = 60 * 1000;
 const REPOS_CACHE_TTL_MS = 5 * 60 * 1000;
 const EVENTS_CACHE_TTL_MS = 5 * 60 * 1000;
 const FEATURED_REPOS = ["afterglow"];
+const REPO_PREVIEWS = {
+  afterglow: "assets/previews/afterglow.webp",
+  "ai-workflow": "assets/previews/ai-workflow.webp"
+};
 let liveApiBlocked = false;
 const COLLAPSE_LIMIT = 4;
 const EVENTS_LIMIT = 24;
@@ -256,32 +260,28 @@ const DEFAULT_CONTENT = {
       name: "YouTube",
       handle: "sysyqy",
       url: "https://www.youtube.com/@sysyqy",
-      desc: "把折腾过程拍成视频，聊 AI 工作流和效率工具",
-      tags: ["视频教程", "AI 工作流", "上手演示"]
+      desc: "s.q.y"
     },
     {
       brand: "bilibili",
       name: "哔哩哔哩",
       handle: "sysyqy",
       url: "https://space.bilibili.com/1076254026",
-      desc: "更完整的实机演示和踩坑记录，适合慢慢看",
-      tags: ["实机演示", "踩坑复盘", "效率工具"]
+      desc: "江山如此多娇"
     },
     {
       brand: "xiaohongshu",
       name: "小红书",
       handle: "sysyqy",
       url: "https://www.xiaohongshu.com/user/profile/66c89f7d000000001d0213a7",
-      desc: "图文笔记和日常灵感，随手记录折腾里的小发现",
-      tags: ["图文笔记", "效率心得", "日常灵感"]
+      desc: "江山如此多娇，你也要一直开心呀。内容“虚构”"
     },
     {
       brand: "douyin",
       name: "抖音",
       handle: "sysyqy",
       url: "https://www.douyin.com/user/MS4wLjABAAAAOtWEwr5aElwF272-b5SJ_Mq2UyH5fte8-qaBERSwgA1rcu7qg7MSJba2QMf7UOw6",
-      desc: "短平快的工具技巧和生活碎片",
-      tags: ["短视频", "工具技巧", "生活记录"]
+      desc: "江山如此多娇 我想 你也要一直开心呀～"
     }
   ],
   gallery: [],
@@ -1982,7 +1982,7 @@ function initLightbox() {
   });
 }
 
-/* 我的频道：克制品牌名片卡 + 本地圆形头像，整卡直达 */
+/* 我的频道：无头像宽卡，整卡直达 */
 function renderSocial() {
   const c = state.content || DEFAULT_CONTENT;
   const list = Array.isArray(c.socials) && c.socials.length > 0 ? c.socials : DEFAULT_CONTENT.socials;
@@ -1998,26 +1998,20 @@ function renderSocial() {
     const name = s.name || SOCIAL_NAMES[brand] || brand;
     const handle = String(s.handle || "sysyqy").replace(/^@/, "");
     const url = s.url || "#";
-    const desc = String(s.desc || "").replace(/[。.\s]+$/g, "");
-    const avatar = `avatars/${encodeURIComponent(brand)}.webp`;
+    const desc = String(s.desc || "").replace(/\s+/g, " ").trim();
     return `
-      <a class="card card-interactive social-card" data-brand="${escapeHtml(brand)}" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(name)} · ${escapeHtml(handle)}">
+      <a class="card card-interactive social-card" data-brand="${escapeHtml(brand)}" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(name)} · @${escapeHtml(handle)}">
         <span class="social-head">
-          <span class="social-avatar-wrap">
-            <img class="social-avatar" src="${avatar}" alt="${escapeHtml(name)} 头像" loading="lazy" decoding="async" draggable="false" onerror="this.onerror=null;this.src='assets/avatar.png';" />
-            <span class="social-platform-badge" aria-hidden="true">${icon}</span>
-          </span>
-          <span class="social-arrow" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
-          </span>
-        </span>
-        <span class="social-body">
-          <span class="social-id-row">
+          <span class="social-icon" aria-hidden="true">${icon}</span>
+          <span class="social-id">
             <span class="social-name">${escapeHtml(name)}</span>
             <span class="social-handle">@${escapeHtml(handle)}</span>
           </span>
-          <span class="social-desc">${escapeHtml(desc)}</span>
+          <span class="social-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </span>
         </span>
+        <span class="social-desc">${escapeHtml(desc)}</span>
       </a>
     `;
   }).join("");
@@ -2973,7 +2967,7 @@ function renderProjects(animate = true) {
   const soloClass = visible.length === 1 ? "solo" : (visible.length === 2 ? "pair" : "");
 
   if (!visible.length) {
-    grid.innerHTML = `<div class="card card-sm repo-card solo" style="cursor:default;min-height:110px;padding:24px;justify-content:center;align-items:center;color:var(--text-muted);">暂无公开项目，点击右上角刷新重试</div>`;
+    grid.innerHTML = `<div class="card card-sm repo-card solo" style="cursor:default;min-height:110px;padding:24px;justify-content:center;align-items:center;color:var(--text-muted);">暂时没有读到公开项目，点刷新按钮再试一次</div>`;
     return;
   }
 
@@ -2985,8 +2979,8 @@ function renderProjects(animate = true) {
     const timeTitle = createdExact ? `创建于 ${createdExact}，更新于 ${updatedExact}` : `更新于 ${updatedExact}`;
     const langDotColor = readableLangColor(p.language, "#2e6da4");
     const langRgb = hexToRgbTriplet(langDotColor);
-    const previewUrl = p.preview || `https://opengraph.githubassets.com/1/${GITHUB_USER}/${encodeURIComponent(p.name)}`;
-    const descText = p.desc || "公开仓库，点击查看代码与更新记录";
+    const previewUrl = p.preview || REPO_PREVIEWS[p.name] || "";
+    const descText = p.desc || "暂无仓库简介";
 
     return `
       <article class="card repo-card ${soloClass}" data-href="${escapeHtml(primaryUrl)}" role="link" tabindex="0" aria-label="${escapeHtml(p.name)}，点击打开 GitHub 仓库">
@@ -2999,7 +2993,7 @@ function renderProjects(animate = true) {
             </span>
             <span class="repo-fallback-lines"><span></span><span></span><span></span></span>
           </div>
-          <img class="repo-preview-img" src="${escapeHtml(previewUrl)}" alt="" loading="lazy" decoding="async" draggable="false" referrerpolicy="no-referrer" onload="this.classList.add('loaded')" onerror="this.remove()" />
+          ${previewUrl ? `<img class="repo-preview-img" src="${escapeHtml(previewUrl)}" alt="" loading="lazy" decoding="async" draggable="false" onload="this.classList.add('loaded')" onerror="this.remove()" />` : ""}
         </div>
         <div class="repo-body">
           <div class="project-top">

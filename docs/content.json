@@ -69,48 +69,28 @@
       "name": "YouTube",
       "handle": "sysyqy",
       "url": "https://www.youtube.com/@sysyqy",
-      "desc": "把折腾过程拍成视频，聊 AI 工作流和效率工具",
-      "tags": [
-        "视频教程",
-        "AI 工作流",
-        "上手演示"
-      ]
+      "desc": "s.q.y"
     },
     {
       "brand": "bilibili",
       "name": "哔哩哔哩",
       "handle": "sysyqy",
       "url": "https://space.bilibili.com/1076254026",
-      "desc": "更完整的实机演示和踩坑记录，适合慢慢看",
-      "tags": [
-        "实机演示",
-        "踩坑复盘",
-        "效率工具"
-      ]
+      "desc": "江山如此多娇"
     },
     {
       "brand": "xiaohongshu",
       "name": "小红书",
       "handle": "sysyqy",
       "url": "https://www.xiaohongshu.com/user/profile/66c89f7d000000001d0213a7",
-      "desc": "图文笔记和日常灵感，随手记录折腾里的小发现",
-      "tags": [
-        "图文笔记",
-        "效率心得",
-        "日常灵感"
-      ]
+      "desc": "江山如此多娇，你也要一直开心呀。内容“虚构”"
     },
     {
       "brand": "douyin",
       "name": "抖音",
       "handle": "sysyqy",
       "url": "https://www.douyin.com/user/MS4wLjABAAAAOtWEwr5aElwF272-b5SJ_Mq2UyH5fte8-qaBERSwgA1rcu7qg7MSJba2QMf7UOw6",
-      "desc": "短平快的工具技巧和生活碎片",
-      "tags": [
-        "短视频",
-        "工具技巧",
-        "生活记录"
-      ]
+      "desc": "江山如此多娇 我想 你也要一直开心呀～"
     }
   ],
   "gallery": [
