@@ -10,6 +10,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 
 USERNAME = os.environ.get("GH_USERNAME", "sysyqy")
 EXCLUDE_PROJECTS = {"sysyqy", "sysyqy.github.io"}
@@ -204,6 +205,131 @@ def build_projects_snapshot(nodes: list[dict]) -> list[dict]:
     return projects
 
 
+def github_get_json(url: str, token: str):
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "User-Agent": "sysyqy-site-sync",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_public_events(token: str, limit: int = 6) -> list[dict]:
+    """拉取公开 events，筛出 Push/Create/Release 并规整为前端统一结构。"""
+    raw = github_get_json(
+        f"https://api.github.com/users/{USERNAME}/events/public?per_page=20", token
+    )
+    if not isinstance(raw, list):
+        return []
+    picked = [
+        ev
+        for ev in raw
+        if isinstance(ev, dict)
+        and ev.get("type") in ("PushEvent", "CreateEvent", "ReleaseEvent")
+    ][:limit]
+
+    events: list[dict] = []
+    for ev in picked:
+        etype = ev.get("type")
+        repo_full = ((ev.get("repo") or {}).get("name")) or ""
+        if not repo_full:
+            continue
+        repo = repo_full.split("/")[-1]
+        base = f"https://github.com/{repo_full}"
+        payload = ev.get("payload") or {}
+        created = ev.get("created_at") or ""
+        item = None
+
+        if etype == "PushEvent":
+            commits = payload.get("commits") or []
+            head = payload.get("head") or ""
+            message = ""
+            for c in commits:
+                if isinstance(c, dict) and c.get("sha") == head:
+                    message = str(c.get("message") or "")
+                    break
+            if not message and commits and isinstance(commits[-1], dict):
+                message = str(commits[-1].get("message") or "")
+            if not message and head:
+                # 公开 events 接口的 PushEvent 不再附带提交列表，按 head 补拉提交说明
+                try:
+                    commit = github_get_json(
+                        f"https://api.github.com/repos/{repo_full}/commits/{head}", token
+                    )
+                    message = str(((commit.get("commit") or {}).get("message")) or "")
+                except Exception:
+                    message = ""
+            title = (message.splitlines()[0].strip() if message else "") or "推送了新的提交"
+            branch = str(payload.get("ref") or "").replace("refs/heads/", "")
+            size = int(payload.get("size") or len(commits) or 0)
+            bits = []
+            if branch:
+                bits.append(branch)
+            if size > 1:
+                bits.append(f"{size} 次提交")
+            item = {
+                "type": "push",
+                "kind": "推送",
+                "repo": repo,
+                "title": title,
+                "detail": " · ".join(bits),
+                "time": created,
+                "url": f"{base}/commit/{head}" if head else base,
+            }
+
+        elif etype == "CreateEvent":
+            ref_type = str(payload.get("ref_type") or "")
+            ref = str(payload.get("ref") or "")
+            if ref_type == "repository":
+                title, url = "创建了仓库", base
+            elif ref_type == "branch":
+                title, url = f"新建分支 {ref}".strip(), f"{base}/tree/{quote(ref)}"
+            elif ref_type == "tag":
+                title, url = f"发布标签 {ref}".strip(), f"{base}/releases/tag/{quote(ref)}"
+            else:
+                title = f"新建 {ref_type or '引用'} {ref}".strip() if ref else "新建引用"
+                url = base
+            item = {
+                "type": "create",
+                "kind": "新建",
+                "repo": repo,
+                "title": title,
+                "detail": "",
+                "time": created,
+                "url": url,
+            }
+
+        else:  # ReleaseEvent
+            rel = payload.get("release") or {}
+            tag = str(rel.get("tag_name") or "").strip()
+            name = str(rel.get("name") or "").strip()
+            if tag:
+                title = f"发布 {tag}"
+            elif name:
+                title = f"发布 {name}"
+            else:
+                title = "发布了新版本"
+            item = {
+                "type": "release",
+                "kind": "发布",
+                "repo": repo,
+                "title": title,
+                "detail": name if name and tag and name != tag else "",
+                "time": created,
+                "url": rel.get("html_url") or f"{base}/releases",
+            }
+
+        if item:
+            events.append(item)
+        if len(events) >= limit:
+            break
+    return events
+
+
 def main() -> int:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
     if not token:
@@ -219,6 +345,18 @@ def main() -> int:
     cc = user["contributionsCollection"]
     cal = cc["contributionCalendar"]
     repos = (user.get("repositories") or {}).get("nodes") or []
+
+    try:
+        recent_events = fetch_public_events(token)
+    except Exception as exc:
+        print(f"WARN: 拉取公开 events 失败 ({exc})，沿用现有 recentEvents。", file=sys.stderr)
+        recent_events = []
+    if not recent_events and OUT_FILE.exists():
+        try:
+            prev_data = json.loads(OUT_FILE.read_text(encoding="utf-8"))
+            recent_events = prev_data.get("recentEvents") or []
+        except Exception:
+            recent_events = []
 
     total_stars = sum(int(r.get("stargazerCount") or 0) for r in repos)
     total_forks = sum(int(r.get("forkCount") or 0) for r in repos)
@@ -257,6 +395,7 @@ def main() -> int:
                 prev["publicProjects"] = len(projects)
                 prev["projects"] = projects
                 prev["languages"] = languages
+                prev["recentEvents"] = recent_events
                 prev["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
                 OUT_FILE.write_text(
                     json.dumps(prev, ensure_ascii=False, separators=(",", ":")),
@@ -289,6 +428,7 @@ def main() -> int:
         "recent30": recent_30,
         "languages": languages,
         "projects": projects,
+        "recentEvents": recent_events,
         "weeks": weeks,
     }
 

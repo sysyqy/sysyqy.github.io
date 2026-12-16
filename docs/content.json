@@ -23,6 +23,70 @@
       "desc": "把学过的内容、配过的环境和排过的坑整理成清楚的笔记，方便以后自己和别人直接用。"
     }
   ],
+  "updates": [
+    {
+      "date": "2026.12",
+      "tag": "进行中",
+      "title": "打磨 Afterglow 朝霞晚霞物理预报引擎",
+      "desc": "把云量、气溶胶与大气散射模型串起来，持续校准朝霞与晚霞的预报效果。"
+    },
+    {
+      "date": "2026.12",
+      "tag": "上线",
+      "title": "升级个人主页与多平台频道聚合",
+      "desc": "重做极简毛玻璃界面，加入实时 GitHub 动态与各平台内容入口。"
+    },
+    {
+      "date": "2026.12",
+      "tag": "折腾",
+      "title": "整理 AI 多工具协作流",
+      "desc": "让不同 AI 工具共用同一份规则与记忆，把重复的杂活交给自动化。"
+    },
+    {
+      "date": "2026.11",
+      "tag": "沉淀",
+      "title": "归档常用脚本与踩坑笔记",
+      "desc": "把顺手写的小工具和排障过程整理成可以直接复用的教程。"
+    }
+  ],
+  "socials": [
+    {
+      "brand": "youtube",
+      "name": "YouTube",
+      "handle": "@sysyqy",
+      "url": "https://www.youtube.com/@sysyqy",
+      "domain": "youtube.com",
+      "desc": "把折腾过程拍成视频：AI 工作流、效率工具和上手演示。",
+      "tags": ["视频教程", "AI 工作流", "上手演示"]
+    },
+    {
+      "brand": "bilibili",
+      "name": "哔哩哔哩",
+      "handle": "UID 1076254026",
+      "url": "https://space.bilibili.com/1076254026",
+      "domain": "bilibili.com",
+      "desc": "更完整的实机演示与踩坑复盘，适合慢慢看。",
+      "tags": ["实机演示", "踩坑复盘", "效率工具"]
+    },
+    {
+      "brand": "xiaohongshu",
+      "name": "小红书",
+      "handle": "sysyqy",
+      "url": "https://www.xiaohongshu.com/user/profile/66c89f7d000000001d0213a7",
+      "domain": "xiaohongshu.com",
+      "desc": "图文笔记与日常灵感，记录折腾过程里的小发现。",
+      "tags": ["图文笔记", "效率心得", "日常灵感"]
+    },
+    {
+      "brand": "douyin",
+      "name": "抖音",
+      "handle": "sysyqy",
+      "url": "https://www.douyin.com/user/MS4wLjABAAAAOtWEwr5aElwF272-b5SJ_Mq2UyH5fte8-qaBERSwgA1rcu7qg7MSJba2QMf7UOw6",
+      "domain": "douyin.com",
+      "desc": "短平快的工具技巧和生活碎片。",
+      "tags": ["短视频", "工具技巧", "生活记录"]
+    }
+  ],
   "skills": [
     {
       "id": "python",

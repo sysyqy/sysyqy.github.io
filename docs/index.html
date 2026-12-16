@@ -208,7 +208,7 @@
     }
 
     .topbar {
-      max-width: 1200px;
+      max-width: 1320px;
       width: 100%;
       height: 60px;
       margin: 0 auto;
@@ -232,7 +232,7 @@
     }
 
     .topbar.is-scrolled {
-      max-width: 992px;
+      max-width: 1152px;
       height: 54px;
       padding: 0 16px;
       border-color: var(--hairline-strong);
@@ -463,7 +463,7 @@
     .page {
       position: relative;
       z-index: 1;
-      max-width: 1040px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: var(--space-4) var(--space-3) 0;
     }
@@ -1540,6 +1540,539 @@
       color: var(--text);
     }
 
+    /* 最新动态：近期开发动态 + 近期在忙 · Now */
+    .activity-events-card {
+      grid-column: span 7;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-direction: column;
+      min-height: 296px;
+    }
+
+    .activity-now-card {
+      grid-column: span 5;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--hairline);
+      padding: 2px 9px 2px 7px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      position: relative;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #30d158;
+      flex-shrink: 0;
+    }
+
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: rgba(48, 209, 88, 0.34);
+      animation: live-breathe 2.6s ease-in-out infinite;
+    }
+
+    @keyframes live-breathe {
+      0%, 100% { transform: scale(0.55); opacity: 0.6; }
+      50% { transform: scale(1); opacity: 0.12; }
+    }
+
+    .live-badge.is-fallback .live-dot {
+      background: var(--text-muted);
+    }
+
+    .live-badge.is-fallback .live-dot::after {
+      animation: none;
+      opacity: 0.18;
+    }
+
+    .event-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      margin: 0 -8px;
+    }
+
+    .event-item + .event-item {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .event-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 8px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 0.18s ease;
+    }
+
+    .event-link:hover {
+      background: var(--surface-subtle);
+    }
+
+    .event-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--surface-subtle);
+      border: 1px solid var(--hairline);
+      color: var(--text-secondary);
+      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .event-link:hover .event-icon {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .event-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .event-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .event-repo {
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 1px 8px;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .event-kind {
+      font-size: 11px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .event-kind[data-kind="push"] { color: var(--accent); }
+    .event-kind[data-kind="create"] { color: #8e44ad; }
+    html[data-theme="dark"] .event-kind[data-kind="create"] { color: #d0a2ff; }
+    .event-kind[data-kind="release"] { color: #1a7f37; }
+    html[data-theme="dark"] .event-kind[data-kind="release"] { color: #4ade80; }
+
+    .event-detail {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .event-title {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.18s ease;
+    }
+
+    .event-link:hover .event-title {
+      color: var(--accent);
+    }
+
+    .event-time {
+      flex-shrink: 0;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .event-empty {
+      list-style: none;
+      padding: 24px 8px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .event-empty a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .now-timeline {
+      list-style: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+      margin-top: 2px;
+      padding-left: 3px;
+    }
+
+    .now-item {
+      position: relative;
+      padding-left: 22px;
+    }
+
+    .now-item::before {
+      content: "";
+      position: absolute;
+      left: 7.5px;
+      top: 18px;
+      bottom: -19px;
+      width: 1px;
+      background: var(--hairline);
+    }
+
+    .now-item:last-child::before {
+      display: none;
+    }
+
+    .now-node {
+      position: absolute;
+      left: 3px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--surface-solid);
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .now-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .now-date {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+    }
+
+    .now-tag {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.6;
+      padding: 1px 8px;
+      border-radius: 999px;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+    }
+
+    .now-tag.is-progress {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .now-tag.is-live {
+      color: #1a7f37;
+      background: rgba(52, 199, 89, 0.12);
+    }
+
+    html[data-theme="dark"] .now-tag.is-live {
+      color: #4ade80;
+      background: rgba(52, 199, 89, 0.16);
+    }
+
+    .now-tag.is-tinker {
+      color: #8e44ad;
+      background: rgba(175, 82, 222, 0.12);
+    }
+
+    html[data-theme="dark"] .now-tag.is-tinker {
+      color: #d0a2ff;
+      background: rgba(191, 90, 242, 0.18);
+    }
+
+    .now-tag.is-note {
+      color: #b25000;
+      background: rgba(255, 159, 10, 0.13);
+    }
+
+    html[data-theme="dark"] .now-tag.is-note {
+      color: #ffb340;
+      background: rgba(255, 159, 10, 0.16);
+    }
+
+    .now-title {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .now-desc {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      line-height: 1.66;
+      color: var(--text-secondary);
+    }
+
+    /* 内容与频道：2×2 平台预览卡片 */
+    .social-card {
+      --brand: var(--accent);
+      --brand-rgb: 0, 113, 227;
+      grid-column: span 6;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 214px;
+      padding: var(--space-3) var(--space-3) 14px;
+      cursor: pointer;
+    }
+
+    .social-card[data-brand="youtube"] { --brand: #ff0033; --brand-rgb: 255, 0, 51; }
+    .social-card[data-brand="bilibili"] { --brand: #00a1d6; --brand-rgb: 0, 161, 214; }
+    .social-card[data-brand="xiaohongshu"] { --brand: #ff2442; --brand-rgb: 255, 36, 66; }
+    .social-card[data-brand="douyin"] { --brand: #161823; --brand-rgb: 22, 24, 35; }
+    html[data-theme="dark"] .social-card[data-brand="douyin"] { --brand: #fe2c55; --brand-rgb: 254, 44, 85; }
+
+    .social-card:hover {
+      border-color: rgba(var(--brand-rgb), 0.30);
+      box-shadow: var(--card-shadow-hover), 0 0 0 3px rgba(var(--brand-rgb), 0.055);
+    }
+
+    .social-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .social-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .social-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(var(--brand-rgb), 0.10);
+      color: var(--brand);
+      transition: background-color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .social-icon svg {
+      width: 21px;
+      height: 21px;
+      display: block;
+    }
+
+    .social-card:hover .social-icon {
+      background: rgba(var(--brand-rgb), 0.145);
+      transform: scale(1.03);
+    }
+
+    .social-id {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .social-name {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .social-handle {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .social-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .social-arrow svg {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .social-card:hover .social-arrow {
+      color: var(--brand);
+      background: rgba(var(--brand-rgb), 0.08);
+    }
+
+    .social-card:hover .social-arrow svg {
+      transform: translate(2px, -2px);
+    }
+
+    .social-desc {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .social-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .social-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .social-domain {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.01em;
+      color: var(--text-muted);
+    }
+
+    .social-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .social-copy:hover {
+      color: var(--text);
+      border-color: var(--hairline-strong);
+      background: var(--surface-hover);
+    }
+
+    .social-copy:active {
+      transform: scale(0.95);
+    }
+
+    /* 回到顶部悬浮毛玻璃按钮 */
+    .to-top {
+      position: fixed;
+      right: max(20px, env(safe-area-inset-right));
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 28;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      color: var(--text-secondary);
+      box-shadow: var(--card-shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+      pointer-events: none;
+      transition:
+        opacity 0.28s ease,
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.18s ease,
+        border-color 0.18s ease,
+        background-color 0.18s ease;
+    }
+
+    .to-top.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .to-top:hover {
+      color: var(--text);
+      border-color: var(--accent-border);
+      background: var(--surface-hover);
+    }
+
+    .to-top:active {
+      transform: scale(0.94);
+    }
+
+    .to-top:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     @media (hover: none) {
       :root {
         --surface: rgba(255, 255, 255, 0.96);
@@ -1547,7 +2080,7 @@
       html[data-theme="dark"] {
         --surface: rgba(22, 22, 28, 0.94);
       }
-      .card, .topbar {
+      .card, .topbar, .to-top {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
       }
@@ -1566,10 +2099,22 @@
       .about-card.span-6,
       .activity-curve-card,
       .activity-lang-card,
+      .activity-events-card,
+      .activity-now-card,
       .skills-grid-card,
       .skills-detail-card,
-      .repo-card {
+      .repo-card,
+      .social-card {
         grid-column: span 12;
+      }
+
+      .nav-link {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      .topbar {
+        gap: 10px;
       }
 
       .hero-main {
@@ -1608,9 +2153,37 @@
       .activity-heatmap-card,
       .activity-curve-card,
       .activity-lang-card,
+      .activity-events-card,
+      .activity-now-card,
       .repo-card,
       .repo-card.solo {
         padding: 20px 16px;
+      }
+      .activity-events-card {
+        min-height: 240px;
+      }
+      .social-card {
+        min-height: auto;
+        padding: 20px 16px 14px;
+      }
+      .event-list {
+        margin: 0 -6px;
+      }
+      .event-link {
+        gap: 9px;
+        padding: 9px 6px;
+      }
+      .event-detail {
+        max-width: 110px;
+      }
+      .event-repo {
+        max-width: 128px;
+      }
+      .to-top {
+        right: max(16px, env(safe-area-inset-right));
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        width: 42px;
+        height: 42px;
       }
       .hm-hover-hint {
         text-align: left;
@@ -1621,9 +2194,15 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
       *, *::before, *::after {
         transition: none !important;
         animation: none !important;
+      }
+      .live-dot::after {
+        display: none;
       }
     }
   </style>
@@ -1650,6 +2229,7 @@
         <a class="nav-link" href="#activity">动态</a>
         <a class="nav-link" href="#skills">技能</a>
         <a class="nav-link" href="#projects">项目</a>
+        <a class="nav-link" href="#social">频道</a>
       </nav>
 
       <div class="nav-right">
@@ -1808,6 +2388,34 @@
             </div>
             <div class="mini-pills num" id="activity-pills"></div>
           </div>
+
+          <!-- 最新动态：近期开发动态 -->
+          <article class="card activity-events-card" aria-label="近期开发动态">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">近期开发动态</h3>
+                <span class="live-badge" id="events-source-badge">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span id="events-source-text">实时同步</span>
+                </span>
+              </div>
+              <a class="panel-stat" href="https://github.com/sysyqy" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+            <ul class="event-list" id="events-list" aria-live="polite">
+              <li class="event-empty">正在同步公开动态…</li>
+            </ul>
+          </article>
+
+          <!-- 最新动态：近期在忙 · Now -->
+          <article class="card activity-now-card" aria-label="近期在忙">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">近期在忙 · Now</h3>
+              </div>
+              <span class="panel-stat">正在推进的事</span>
+            </div>
+            <ol class="now-timeline" id="now-timeline"></ol>
+          </article>
         </div>
       </section>
 
@@ -1850,6 +2458,15 @@
 
         <div id="projects-grid" class="grid"></div>
       </section>
+
+      <!-- 内容与频道 -->
+      <section id="social" class="section" aria-label="内容与频道">
+        <div class="section-head">
+          <h2 class="section-title">内容与频道</h2>
+          <span class="section-sub">全平台同步更新</span>
+        </div>
+        <div id="social-grid" class="grid"></div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -1858,6 +2475,9 @@
     </footer>
   </div>
 
+  <button id="to-top" class="to-top" type="button" aria-label="回到顶部" title="回到顶部" tabindex="-1" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
   <div id="chart-tooltip" class="chart-tooltip num" role="status" aria-live="polite"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -1865,8 +2485,44 @@
     const GITHUB_USER = "sysyqy";
     const EXCLUDE_REPOS = new Set(["sysyqy", "sysyqy.github.io"]);
     const CACHE_KEY = "sysyqy-gh-v9";
+    const EVENTS_CACHE_KEY = "sysyqy-events-v1";
     const CACHE_TTL_MS = 60 * 1000;
     const COLLAPSE_LIMIT = 4;
+    const EVENTS_LIMIT = 6;
+    const GITHUB_EVENTS_API = `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=20`;
+
+    /* 隐私模式 / 内置浏览器下 storage 可能直接抛错，统一安全读写 */
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch {
+        // 忽略存储失败
+      }
+    }
+
+    function safeSessionGet(key) {
+      try {
+        return window.sessionStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    function safeSessionSet(key, value) {
+      try {
+        window.sessionStorage.setItem(key, value);
+      } catch {
+        // 忽略存储失败
+      }
+    }
 
     const CATEGORY_RULES = [
       { name: "AI 与效率", topics: ["ai", "ai-workflow", "agent", "agents", "llm", "prompt", "prompt-engineering", "claude-code", "codex", "antigravity"] },
@@ -1896,6 +2552,33 @@
 
     const GITHUB_MARK_SOLID_16 = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>';
 
+    const SOCIAL_ICONS = {
+      youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M21.6 7.2a2.7 2.7 0 00-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 002.4 7.2 28.4 28.4 0 002 12a28.4 28.4 0 00.4 4.8 2.7 2.7 0 001.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 001.9-1.9A28.4 28.4 0 0022 12a28.4 28.4 0 00-.4-4.8zM10 8.7v6.6l5.7-3.3L10 8.7z"/></svg>',
+      bilibili: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M17.3 3.5a1 1 0 011.4 1.4L17 6.6h.5A4.5 4.5 0 0122 11.1v3.7a4.5 4.5 0 01-4.5 4.5h-11A4.5 4.5 0 012 14.8v-3.7a4.5 4.5 0 014.5-4.5H7L5.3 4.9a1 1 0 011.4-1.4l2.8 2.9h5l2.8-2.9zM8 10.4a1.3 1.3 0 00-1.3 1.3v1.6a1.3 1.3 0 002.6 0v-1.6A1.3 1.3 0 008 10.4zm8 0a1.3 1.3 0 00-1.3 1.3v1.6a1.3 1.3 0 002.6 0v-1.6A1.3 1.3 0 0016 10.4z"/></svg>',
+      xiaohongshu: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="6"/><text x="12" y="16.1" text-anchor="middle" font-size="10.8" font-weight="700" font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#ffffff">红</text></svg>',
+      douyin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.45 2.15 1.8 3.5 3.9 3.8v2.85a7.3 7.3 0 01-3.9-1.25v6.1a5.95 5.95 0 11-5.95-5.95c.35 0 .68.03 1 .09v3.05a2.95 2.95 0 102 2.81V3h2.95z"/></svg>'
+    };
+
+    const SOCIAL_NAMES = {
+      youtube: "YouTube",
+      bilibili: "哔哩哔哩",
+      xiaohongshu: "小红书",
+      douyin: "抖音"
+    };
+
+    const EVENT_ICONS = {
+      push: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></svg>',
+      create: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+      release: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg>'
+    };
+
+    const TAG_TONES = {
+      "进行中": "is-progress",
+      "上线": "is-live",
+      "折腾": "is-tinker",
+      "沉淀": "is-note"
+    };
+
     const DEFAULT_CONTENT = {
       profile: {
         signature: "sysyqy",
@@ -1918,6 +2601,70 @@
           icon: "book",
           title: "记笔记和踩坑教程",
           desc: "把学过的内容、配过的环境和排过的坑整理成清楚的笔记，方便以后自己和别人直接用。"
+        }
+      ],
+      updates: [
+        {
+          date: "2026.12",
+          tag: "进行中",
+          title: "打磨 Afterglow 朝霞晚霞物理预报引擎",
+          desc: "把云量、气溶胶与大气散射模型串起来，持续校准朝霞与晚霞的预报效果。"
+        },
+        {
+          date: "2026.12",
+          tag: "上线",
+          title: "升级个人主页与多平台频道聚合",
+          desc: "重做极简毛玻璃界面，加入实时 GitHub 动态与各平台内容入口。"
+        },
+        {
+          date: "2026.12",
+          tag: "折腾",
+          title: "整理 AI 多工具协作流",
+          desc: "让不同 AI 工具共用同一份规则与记忆，把重复的杂活交给自动化。"
+        },
+        {
+          date: "2026.11",
+          tag: "沉淀",
+          title: "归档常用脚本与踩坑笔记",
+          desc: "把顺手写的小工具和排障过程整理成可以直接复用的教程。"
+        }
+      ],
+      socials: [
+        {
+          brand: "youtube",
+          name: "YouTube",
+          handle: "@sysyqy",
+          url: "https://www.youtube.com/@sysyqy",
+          domain: "youtube.com",
+          desc: "把折腾过程拍成视频：AI 工作流、效率工具和上手演示。",
+          tags: ["视频教程", "AI 工作流", "上手演示"]
+        },
+        {
+          brand: "bilibili",
+          name: "哔哩哔哩",
+          handle: "UID 1076254026",
+          url: "https://space.bilibili.com/1076254026",
+          domain: "bilibili.com",
+          desc: "更完整的实机演示与踩坑复盘，适合慢慢看。",
+          tags: ["实机演示", "踩坑复盘", "效率工具"]
+        },
+        {
+          brand: "xiaohongshu",
+          name: "小红书",
+          handle: "sysyqy",
+          url: "https://www.xiaohongshu.com/user/profile/66c89f7d000000001d0213a7",
+          domain: "xiaohongshu.com",
+          desc: "图文笔记与日常灵感，记录折腾过程里的小发现。",
+          tags: ["图文笔记", "效率心得", "日常灵感"]
+        },
+        {
+          brand: "douyin",
+          name: "抖音",
+          handle: "sysyqy",
+          url: "https://www.douyin.com/user/MS4wLjABAAAAOtWEwr5aElwF272-b5SJ_Mq2UyH5fte8-qaBERSwgA1rcu7qg7MSJba2QMf7UOw6",
+          domain: "douyin.com",
+          desc: "短平快的工具技巧和生活碎片。",
+          tags: ["短视频", "工具技巧", "生活记录"]
         }
       ],
       skills: [
@@ -2035,6 +2782,8 @@
         `;
       }).join("");
       bindSpotlight(aboutGrid);
+      renderNow();
+      renderSocial();
       observeReveals();
 
       const skills = Array.isArray(c.skills) && c.skills.length > 0 ? c.skills : DEFAULT_CONTENT.skills;
@@ -2091,6 +2840,121 @@
       } else {
         updateText();
       }
+    }
+
+    /* 近期在忙 · Now 竖向时间线 */
+    function renderNow() {
+      const c = state.content || DEFAULT_CONTENT;
+      const updates = Array.isArray(c.updates) && c.updates.length > 0 ? c.updates : DEFAULT_CONTENT.updates;
+      const timeline = document.getElementById("now-timeline");
+      if (!timeline) return;
+      timeline.innerHTML = updates.map((u) => {
+        const tag = String(u.tag || "进展");
+        const tone = TAG_TONES[tag] || "";
+        return `
+          <li class="now-item">
+            <span class="now-node" aria-hidden="true"></span>
+            <div class="now-row">
+              <span class="now-date num">${escapeHtml(u.date || "")}</span>
+              <span class="now-tag ${tone}">${escapeHtml(tag)}</span>
+            </div>
+            <h4 class="now-title">${escapeHtml(u.title || "")}</h4>
+            ${u.desc ? `<p class="now-desc">${escapeHtml(u.desc)}</p>` : ""}
+          </li>
+        `;
+      }).join("");
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {
+        // 降级到 execCommand
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    /* 内容与频道：2×2 平台预览卡片 */
+    function renderSocial() {
+      const c = state.content || DEFAULT_CONTENT;
+      const list = Array.isArray(c.socials) && c.socials.length > 0 ? c.socials : DEFAULT_CONTENT.socials;
+      const grid = document.getElementById("social-grid");
+      if (!grid) return;
+      grid.innerHTML = list.map((s) => {
+        const brand = String(s.brand || "link");
+        const icon = SOCIAL_ICONS[brand] || SOCIAL_ICONS.youtube;
+        const name = s.name || SOCIAL_NAMES[brand] || brand;
+        const url = s.url || "#";
+        const domain = s.domain || String(url).replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+        const tags = (Array.isArray(s.tags) ? s.tags : [])
+          .map((t) => `<span class="chip">${escapeHtml(t)}</span>`)
+          .join("");
+        return `
+          <article class="card card-interactive social-card" data-brand="${escapeHtml(brand)}" data-href="${escapeHtml(url)}" role="link" tabindex="0" aria-label="${escapeHtml(name)}：${escapeHtml(s.desc || "")}">
+            <div class="social-top">
+              <span class="social-icon" aria-hidden="true">${icon}</span>
+              <span class="social-id">
+                <h3 class="social-name">${escapeHtml(name)}</h3>
+                <span class="social-handle">${escapeHtml(s.handle || "")}</span>
+              </span>
+              <span class="social-arrow" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </span>
+            </div>
+            <p class="social-desc">${escapeHtml(s.desc || "")}</p>
+            <div class="social-tags">${tags}</div>
+            <div class="social-foot">
+              <span class="social-domain">${escapeHtml(domain)}</span>
+              <button type="button" class="social-copy" data-url="${escapeHtml(url)}" aria-label="复制 ${escapeHtml(name)} 链接">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                <span>复制链接</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      bindSpotlight(grid);
+
+      grid.querySelectorAll(".social-card[data-href]").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".social-copy")) return;
+          window.open(card.dataset.href, "_blank", "noopener");
+        });
+        card.addEventListener("keydown", (e) => {
+          if (e.target.closest(".social-copy")) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            window.open(card.dataset.href, "_blank", "noopener");
+          }
+        });
+      });
+
+      grid.querySelectorAll(".social-copy").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const ok = await copyText(btn.dataset.url || "");
+          showToast(ok ? "已复制链接" : "复制失败，请手动复制");
+        });
+      });
     }
 
     async function loadContent() {
@@ -2415,15 +3279,223 @@
       pills.innerHTML = items.map((html) => `<span class="mini-pill">${html}</span>`).join("");
     }
 
-    async function loadActivity() {
-      try {
-        const resp = await fetch("data/activity.json", { cache: "no-store" });
-        if (!resp.ok) throw new Error("activity load failed");
-        const data = await resp.json();
-        renderActivity(data);
-      } catch {
-        document.getElementById("heatmap-summary").textContent = "暂未加载到贡献数据";
+    function relativeTime(iso) {
+      const t = new Date(iso).getTime();
+      if (!t || Number.isNaN(t)) return "";
+      const diff = Date.now() - t;
+      if (diff < 45000) return "刚刚";
+      const min = Math.floor(diff / 60000);
+      if (min < 60) return `${Math.max(1, min)} 分钟前`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr} 小时前`;
+      const day = Math.floor(hr / 24);
+      if (day < 7) return `${day} 天前`;
+      if (day < 30) return `${Math.floor(day / 7)} 周前`;
+      const mo = Math.floor(day / 30);
+      if (mo < 12) return `${mo} 个月前`;
+      return `${Math.floor(mo / 12)} 年前`;
+    }
+
+    /* 将 GitHub 公开事件规整成前端统一结构 */
+    function normalizeGitHubEvent(ev) {
+      if (!ev || typeof ev !== "object") return null;
+      const repoFull = (ev.repo && ev.repo.name) || "";
+      if (!repoFull) return null;
+      const repo = repoFull.split("/").pop();
+      const base = `https://github.com/${repoFull}`;
+      const payload = ev.payload || {};
+      const time = ev.created_at || "";
+
+      if (ev.type === "PushEvent") {
+        const commits = Array.isArray(payload.commits) ? payload.commits : [];
+        const head = payload.head || (commits.length ? commits[commits.length - 1].sha : "");
+        const headCommit = commits.find((c) => c && c.sha === head) || commits[commits.length - 1] || {};
+        const title = String(headCommit.message || "").split("\n")[0].trim();
+        const branch = String(payload.ref || "").replace(/^refs\/heads\//, "");
+        const count = Number(payload.size) || commits.length || 0;
+        const bits = [];
+        if (branch) bits.push(branch);
+        if (count > 1) bits.push(`${count} 次提交`);
+        return { type: "push", kind: "推送", repo, title, detail: bits.join(" · "), time, url: head ? `${base}/commit/${head}` : base };
       }
+
+      if (ev.type === "CreateEvent") {
+        const refType = payload.ref_type || "";
+        const ref = payload.ref || "";
+        if (refType === "repository") return { type: "create", kind: "新建", repo, title: "创建了仓库", detail: "", time, url: base };
+        if (refType === "branch") return { type: "create", kind: "新建", repo, title: `新建分支 ${ref}`.trim(), detail: "", time, url: `${base}/tree/${encodeURIComponent(ref)}` };
+        if (refType === "tag") return { type: "create", kind: "新建", repo, title: `发布标签 ${ref}`.trim(), detail: "", time, url: `${base}/releases/tag/${encodeURIComponent(ref)}` };
+        return { type: "create", kind: "新建", repo, title: ref ? `新建 ${refType || "引用"} ${ref}` : "新建引用", detail: "", time, url: base };
+      }
+
+      if (ev.type === "ReleaseEvent") {
+        const rel = payload.release || {};
+        const tag = String(rel.tag_name || "").trim();
+        const name = String(rel.name || "").trim();
+        const title = tag ? `发布 ${tag}` : (name ? `发布 ${name}` : "发布了新版本");
+        return { type: "release", kind: "发布", repo, title, detail: name && tag && name !== tag ? name : "", time, url: rel.html_url || `${base}/releases` };
+      }
+
+      return null;
+    }
+
+    /* 兼容 activity.json 里 recentEvents 快照字段 */
+    function normalizeStoredEvent(ev) {
+      if (!ev || typeof ev !== "object") return null;
+      const repo = String(ev.repo || "").split("/").pop();
+      if (!repo) return null;
+      const type = ["push", "create", "release"].includes(ev.type) ? ev.type : "push";
+      return {
+        type,
+        kind: ev.kind || (type === "push" ? "推送" : type === "create" ? "新建" : "发布"),
+        repo,
+        title: ev.title || "",
+        detail: ev.detail || "",
+        time: ev.time || "",
+        url: ev.url || `https://github.com/${GITHUB_USER}`
+      };
+    }
+
+    function renderEvents(items, mode = "live") {
+      const listEl = document.getElementById("events-list");
+      if (!listEl) return;
+      const badge = document.getElementById("events-source-badge");
+      const badgeText = document.getElementById("events-source-text");
+      if (badge) badge.classList.toggle("is-fallback", mode !== "live");
+      if (badgeText) badgeText.textContent = mode === "live" ? "实时同步" : "离线快照";
+
+      if (!items.length) {
+        listEl.innerHTML = `<li class="event-empty">暂无公开动态，<a href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">去 GitHub 看看</a></li>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((ev) => {
+        const kind = ev.kind || "动态";
+        const kindKey = ev.type || "push";
+        const icon = EVENT_ICONS[kindKey] || EVENT_ICONS.push;
+        const title = ev.title || (kindKey === "push" ? "推送了新的提交" : "更新了仓库");
+        const detail = ev.detail ? `<span class="event-detail">${escapeHtml(ev.detail)}</span>` : "";
+        const exact = formatLocalDateTime(ev.time);
+        return `
+          <li class="event-item">
+            <a class="event-link" href="${escapeHtml(ev.url || `https://github.com/${GITHUB_USER}`)}" target="_blank" rel="noopener" title="${escapeHtml(`${ev.repo} · ${title}`)}">
+              <span class="event-icon" aria-hidden="true">${icon}</span>
+              <span class="event-body">
+                <span class="event-head">
+                  <span class="event-repo">${escapeHtml(ev.repo || "GitHub")}</span>
+                  <span class="event-kind" data-kind="${escapeHtml(kindKey)}">${escapeHtml(kind)}</span>
+                  ${detail}
+                </span>
+                <span class="event-title">${escapeHtml(title)}</span>
+              </span>
+              <span class="event-time num" data-time="${escapeHtml(ev.time || "")}" title="${escapeHtml(exact)}">${escapeHtml(relativeTime(ev.time))}</span>
+            </a>
+          </li>
+        `;
+      }).join("");
+    }
+
+    async function fetchLiveEvents() {
+      const headers = { Accept: "application/vnd.github+json" };
+      const resp = await fetch(GITHUB_EVENTS_API, { headers });
+      if (!resp.ok) throw new Error("events api failed");
+      const raw = await resp.json();
+      const picked = (Array.isArray(raw) ? raw : [])
+        .filter((ev) => ev && (ev.type === "PushEvent" || ev.type === "CreateEvent" || ev.type === "ReleaseEvent"))
+        .slice(0, EVENTS_LIMIT);
+
+      const mapped = picked
+        .map((rawEv) => ({ raw: rawEv, item: normalizeGitHubEvent(rawEv) }))
+        .filter((x) => x.item);
+
+      // 公开 events 接口的 PushEvent 不再附带提交列表，按 head 补拉最近一次提交说明
+      await Promise.all(mapped.map(async ({ raw: rawEv, item }) => {
+        if (!item || item.type !== "push" || item.title) return;
+        const repoFull = (rawEv.repo && rawEv.repo.name) || "";
+        const head = (rawEv.payload && rawEv.payload.head) || "";
+        if (!repoFull || !head) return;
+        try {
+          const cr = await fetch(`https://api.github.com/repos/${repoFull}/commits/${head}`, { headers });
+          if (!cr.ok) return;
+          const cj = await cr.json();
+          const msg = String((cj.commit && cj.commit.message) || "").split("\n")[0].trim();
+          if (msg) item.title = msg;
+          if (cj.html_url) item.url = cj.html_url;
+        } catch {
+          // 单条补拉失败不影响其余动态
+        }
+      }));
+
+      mapped.forEach(({ item }) => {
+        if (item.type === "push" && !item.title) item.title = "推送了新的提交";
+      });
+
+      return mapped.map((x) => x.item).slice(0, EVENTS_LIMIT);
+    }
+
+    async function loadRecentEvents(force = false) {
+      const listEl = document.getElementById("events-list");
+      if (!listEl) return;
+
+      if (!force) {
+        try {
+          const cachedRaw = safeSessionGet(EVENTS_CACHE_KEY);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw);
+            if (cached && Date.now() - cached.ts < CACHE_TTL_MS && Array.isArray(cached.items) && cached.items.length) {
+              renderEvents(cached.items, "live");
+              return;
+            }
+          }
+        } catch {
+          // 缓存损坏则重新拉取
+        }
+      }
+
+      try {
+        const items = await fetchLiveEvents();
+        if (!items.length) throw new Error("no events");
+        safeSessionSet(EVENTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), items }));
+        renderEvents(items, "live");
+        return;
+      } catch {
+        // 实时接口失败或限流：回退 activity.json 里的 recentEvents 快照
+      }
+
+      if (!state.activity && activityPromise) {
+        try {
+          await activityPromise;
+        } catch {
+          // 忽略，直接渲染空态
+        }
+      }
+      const fallbackRaw = state.activity && Array.isArray(state.activity.recentEvents) ? state.activity.recentEvents : [];
+      const fallback = fallbackRaw.map(normalizeStoredEvent).filter(Boolean).slice(0, EVENTS_LIMIT);
+      renderEvents(fallback, "fallback");
+    }
+
+    function refreshEventTimes() {
+      document.querySelectorAll(".event-time[data-time]").forEach((el) => {
+        const text = relativeTime(el.dataset.time);
+        if (text) el.textContent = text;
+      });
+    }
+
+    let activityPromise = null;
+    function loadActivity() {
+      activityPromise = (async () => {
+        try {
+          const resp = await fetch("data/activity.json", { cache: "no-store" });
+          if (!resp.ok) throw new Error("activity load failed");
+          const data = await resp.json();
+          renderActivity(data);
+          return data;
+        } catch {
+          document.getElementById("heatmap-summary").textContent = "暂未加载到贡献数据";
+          return null;
+        }
+      })();
+      return activityPromise;
     }
 
     async function loadGitHub(force = false) {
@@ -2435,10 +3507,14 @@
       try {
         let payload = null;
         if (!force) {
-          const cachedRaw = sessionStorage.getItem(CACHE_KEY);
+          const cachedRaw = safeSessionGet(CACHE_KEY);
           if (cachedRaw) {
-            const cached = JSON.parse(cachedRaw);
-            if (Date.now() - cached.ts < CACHE_TTL_MS) payload = cached.data;
+            try {
+              const cached = JSON.parse(cachedRaw);
+              if (cached && Date.now() - cached.ts < CACHE_TTL_MS) payload = cached.data;
+            } catch {
+              payload = null;
+            }
           }
         }
         if (!payload) {
@@ -2450,7 +3526,7 @@
           if (!uResp.ok || !rResp.ok) throw new Error("API error");
           const [user, rawRepos] = await Promise.all([uResp.json(), rResp.json()]);
           payload = { user, rawRepos };
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: payload }));
+          safeSessionSet(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: payload }));
         }
         hydrate(payload.user, payload.rawRepos);
         if (force) showToast("已刷新最新项目与数据");
@@ -2646,6 +3722,7 @@
     document.getElementById("refresh-btn").addEventListener("click", () => {
       loadGitHub(true);
       loadActivity();
+      loadRecentEvents(true);
     });
 
     function bindSpotlight(scope = document) {
@@ -2663,7 +3740,7 @@
     /* 真实液态玻璃弹性液滴滑动导航 */
     const navLinks = Array.from(document.querySelectorAll(".nav-link"));
     const navPill = document.getElementById("nav-glass-pill");
-    const sectionIds = ["home", "about", "activity", "skills", "projects"];
+    const sectionIds = ["home", "about", "activity", "skills", "projects", "social"];
     let activeSection = "home";
     let scrollLockUntil = 0;
     let glideTimer = null;
@@ -2759,17 +3836,34 @@
 
     const topbarEl = document.querySelector(".topbar");
     const progressEl = document.getElementById("scroll-progress");
+    const toTopBtn = document.getElementById("to-top");
     function syncTopbarScroll() {
-      if (topbarEl) topbarEl.classList.toggle("is-scrolled", window.scrollY > 80);
+      const y = window.scrollY;
+      if (topbarEl) topbarEl.classList.toggle("is-scrolled", y > 80);
       if (progressEl) {
         const max = document.documentElement.scrollHeight - window.innerHeight;
-        const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
         progressEl.style.transform = `scaleX(${p.toFixed(4)})`;
-        progressEl.style.opacity = window.scrollY > 24 ? "0.85" : "0";
+        progressEl.style.opacity = y > 24 ? "0.85" : "0";
+      }
+      if (toTopBtn) {
+        const show = y > 500;
+        toTopBtn.classList.toggle("show", show);
+        toTopBtn.tabIndex = show ? 0 : -1;
+        toTopBtn.setAttribute("aria-hidden", show ? "false" : "true");
       }
     }
     syncTopbarScroll();
     window.addEventListener("scroll", syncTopbarScroll, { passive: true });
+
+    if (toTopBtn) {
+      toTopBtn.addEventListener("click", () => {
+        scrollLockUntil = Date.now() + 720;
+        setActiveNav("home", false);
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        history.replaceState(null, "", "#home");
+      });
+    }
 
     /* 零卡顿深浅主题切换（View Transition 圆形扩散合成 + 降级直切） */
     const root = document.documentElement;
@@ -2781,7 +3875,7 @@
     function getPreferredTheme() {
       const param = new URLSearchParams(window.location.search).get("theme");
       if (param === "light" || param === "dark") return param;
-      const saved = localStorage.getItem("sysyqy-theme");
+      const saved = safeStorageGet("sysyqy-theme");
       if (saved === "light" || saved === "dark") return saved;
       return darkMedia.matches ? "dark" : "light";
     }
@@ -2873,7 +3967,7 @@
         }, { threshold: 0.08, rootMargin: "0px 0px -36px 0px" });
 
     function observeReveals() {
-      ["about", "activity", "skills", "projects"].forEach((id) => {
+      ["about", "activity", "skills", "projects", "social"].forEach((id) => {
         const sec = document.getElementById(id);
         if (!sec) return;
         const items = [];
@@ -3056,7 +4150,7 @@
 
     function switchThemeSmooth(nextTheme, originEl) {
       currentTheme = nextTheme;
-      localStorage.setItem("sysyqy-theme", nextTheme);
+      safeStorageSet("sysyqy-theme", nextTheme);
 
       const performSwitch = () => {
         root.classList.add("theme-switching");
@@ -3085,7 +4179,7 @@
     }
 
     darkMedia.addEventListener("change", (e) => {
-      if (!localStorage.getItem("sysyqy-theme")) {
+      if (!safeStorageGet("sysyqy-theme")) {
         currentTheme = e.matches ? "dark" : "light";
         root.classList.add("theme-switching");
         applyTheme(currentTheme);
@@ -3098,8 +4192,24 @@
       switchThemeSmooth(next, themeBtn);
     });
 
+    /* 无干扰快捷键：非输入状态下按 T 快速切换深浅主题 */
+    document.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      const t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (e.key === "t" || e.key === "T") {
+        e.preventDefault();
+        if (e.repeat) return;
+        const next = currentTheme === "dark" ? "light" : "dark";
+        switchThemeSmooth(next, themeBtn);
+      }
+    });
+
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) requestDotsFrame();
+      if (!document.hidden) {
+        requestDotsFrame();
+        refreshEventTimes();
+      }
     });
 
     window.addEventListener("resize", () => {
@@ -3132,6 +4242,7 @@
 
     window.addEventListener("pointerdown", (e) => {
       if (reducedMotion) return;
+      if (ripples.length >= 5) ripples.shift();
       ripples.push({ x: e.clientX, y: e.clientY, radius: 4, life: 1 });
       requestDotsFrame();
     }, { passive: true });
@@ -3147,6 +4258,7 @@
     }
     loadContent();
     loadActivity();
+    loadRecentEvents();
     loadGitHub(false);
   </script>
 </body>
