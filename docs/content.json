@@ -1,5 +1,5 @@
 {
-  "_如何修改": "直接改下面引号里的中文内容并保存提交，网页约 30 秒后自动更新；注意保留英文双引号和逗号。about 里的 icon 可选：terminal、cube、book、code、spark、heart。",
+  "_如何修改": "直接改下面引号里的中文内容并保存提交，网页约 30 秒后自动更新；注意保留英文双引号和逗号。about 里的 icon 可选：terminal、cube、book、code、spark、heart；gallery 里把 src 填成 photos/文件名.webp 或 .jpg（文件放到 docs/photos/），src 留空会显示内置渐变示例卡。",
   "profile": {
     "signature": "sysyqy",
     "serveMotto": "Serve the people",
@@ -8,16 +8,19 @@
   },
   "about": [
     {
+      "tab": "小工具",
       "icon": "terminal",
       "title": "写点顺手的小工具",
       "desc": "平时电脑和生活里嫌麻烦的事，随手写个脚本或小工具解决，顺便开源出来。"
     },
     {
+      "tab": "AI 与效率",
       "icon": "cube",
       "title": "折腾 AI 与效率流",
       "desc": "探索怎么让不同的 AI 工具配合得更稳、更省心，把重复的杂活交给自动化。"
     },
     {
+      "tab": "笔记教程",
       "icon": "book",
       "title": "记笔记和踩坑教程",
       "desc": "把学过的内容、配过的环境和排过的坑整理成清楚的笔记，方便以后自己和别人直接用。"
@@ -53,18 +56,16 @@
     {
       "brand": "youtube",
       "name": "YouTube",
-      "handle": "@sysyqy",
+      "handle": "sysyqy",
       "url": "https://www.youtube.com/@sysyqy",
-      "domain": "youtube.com",
       "desc": "把折腾过程拍成视频：AI 工作流、效率工具和上手演示。",
       "tags": ["视频教程", "AI 工作流", "上手演示"]
     },
     {
       "brand": "bilibili",
       "name": "哔哩哔哩",
-      "handle": "UID 1076254026",
+      "handle": "sysyqy",
       "url": "https://space.bilibili.com/1076254026",
-      "domain": "bilibili.com",
       "desc": "更完整的实机演示与踩坑复盘，适合慢慢看。",
       "tags": ["实机演示", "踩坑复盘", "效率工具"]
     },
@@ -73,7 +74,6 @@
       "name": "小红书",
       "handle": "sysyqy",
       "url": "https://www.xiaohongshu.com/user/profile/66c89f7d000000001d0213a7",
-      "domain": "xiaohongshu.com",
       "desc": "图文笔记与日常灵感，记录折腾过程里的小发现。",
       "tags": ["图文笔记", "效率心得", "日常灵感"]
     },
@@ -82,9 +82,31 @@
       "name": "抖音",
       "handle": "sysyqy",
       "url": "https://www.douyin.com/user/MS4wLjABAAAAOtWEwr5aElwF272-b5SJ_Mq2UyH5fte8-qaBERSwgA1rcu7qg7MSJba2QMf7UOw6",
-      "domain": "douyin.com",
       "desc": "短平快的工具技巧和生活碎片。",
       "tags": ["短视频", "工具技巧", "生活记录"]
+    }
+  ],
+  "gallery": [
+    {
+      "src": "",
+      "title": "晨光海岸线",
+      "location": "示例作品 · 海湾",
+      "meta": "35mm · f/4 · 1/500s",
+      "aspect": "4 / 5"
+    },
+    {
+      "src": "",
+      "title": "雾色远山",
+      "location": "示例作品 · 山脊",
+      "meta": "50mm · f/5.6 · ISO 100",
+      "aspect": "3 / 2"
+    },
+    {
+      "src": "",
+      "title": "暮色云隙",
+      "location": "示例作品 · 天际",
+      "meta": "28mm · f/2.8 · 1/125s",
+      "aspect": "1 / 1"
     }
   ],
   "skills": [
