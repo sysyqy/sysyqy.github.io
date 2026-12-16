@@ -2,7 +2,6 @@ import { state } from "./state.js";
 import { safeStorageGet, safeStorageSet } from "./utils.js";
 import {
   galleryDragActive,
-  galleryProgressDragging,
   galleryThumbsOpen,
   pauseGalleryAuto,
   restartGalleryAuto
@@ -66,7 +65,7 @@ function writeThemeVtVars() {
 function canUseThemeVt() {
   if (!document.startViewTransition) return false;
   if (reducedMotionMedia.matches || document.hidden) return false;
-  if (galleryDragActive || galleryProgressDragging) return false;
+  if (galleryDragActive) return false;
   if (galleryThumbsOpen || state.lightboxOpen || state.galleryWallOpen) return false;
   return true;
 }

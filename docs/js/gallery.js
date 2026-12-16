@@ -2,7 +2,7 @@ import { openLightbox } from "./lightbox.js";
 import { createImagePreloadCache, escapeHtml, pad2, prefersReducedMotion } from "./utils.js";
 import { DEFAULT_CONTENT, state } from "./state.js";
 import { createLiquidHighlighter } from "./liquid.js";
-/* 摄影集：纯 2D 原比例水平长廊 + 液态玻璃分类/控制条 + 进度滑轨 + 胶片缩略图 + 全屏毛玻璃灯箱 */
+/* 摄影集：纯 2D 原比例水平长廊 + 液态玻璃分类/控制条 + 胶片缩略图 + 全屏毛玻璃灯箱 */
 export const GALLERY_FILTERS = [
   { key: "all", label: "全部" },
   { key: "鸟类摄影", label: "鸟类摄影" },
@@ -13,7 +13,6 @@ export let galleryFilterHighlighter = null;
 
 export let galleryThumbsOpen = false;
 export let galleryThumbsSuppressClick = false;
-export let galleryProgressDragging = false;
 export let galleryDragActive = false;
 export let galleryHovered = false;
 export let galleryFocused = false;
@@ -33,8 +32,9 @@ let galleryWrapToken = 0;
 let galleryWrapTimer = 0;
 let galleryWrapTarget = -1;
 let galleryWrapEndHandler = null;
+let galleryWrapClone = null;
 
-function cancelGalleryWrapSnap(snapToReal = true) {
+function clearGalleryWrapHandlers() {
   clearTimeout(galleryWrapTimer);
   galleryWrapTimer = 0;
   if (galleryWrapEndHandler) {
@@ -42,11 +42,30 @@ function cancelGalleryWrapSnap(snapToReal = true) {
     if (track) track.removeEventListener("transitionend", galleryWrapEndHandler);
     galleryWrapEndHandler = null;
   }
-  if (galleryWrapTarget < 0) return;
-  const targetIdx = galleryWrapTarget;
+}
+
+function stopGalleryWrapState() {
+  clearGalleryWrapHandlers();
+  if (galleryWrapClone) galleryWrapClone.classList.remove("is-wrap-active");
+  galleryWrapClone = null;
   galleryWrapTarget = -1;
   galleryWrapToken += 1;
-  if (snapToReal) centerGalleryStage(targetIdx, false);
+}
+
+function cancelGalleryWrapSnap(snapToReal = true) {
+  if (galleryWrapTarget < 0) {
+    clearGalleryWrapHandlers();
+    return;
+  }
+  const targetIdx = galleryWrapTarget;
+  stopGalleryWrapState();
+  if (!snapToReal) return;
+  const items = state.galleryList || [];
+  state.galleryIndex = targetIdx;
+  syncGalleryShotClasses(items, targetIdx);
+  syncGalleryShotWindow(items, targetIdx);
+  centerGalleryStage(targetIdx, false);
+  scheduleGalleryNeighbors();
 }
 
 const galleryPreloadLru = createImagePreloadCache(GALLERY_PRELOAD_MAX);
@@ -78,6 +97,11 @@ export function getGalleryWindowRadius() {
 
 export function getGalleryPreloadRadius() {
   return isCompactGallery() ? 1 : 3;
+}
+
+export function getGalleryCloneCount(n) {
+  const total = Math.max(0, Number(n) || 0);
+  return total > 1 ? Math.min(3, total - 1) : 0;
 }
 
 export function getGalleryList() {
@@ -124,7 +148,7 @@ export function isGalleryAutoBlocked() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
   if (document.hidden) return true;
   if (state.lightboxOpen || state.galleryWallOpen) return true;
-  if (galleryThumbsOpen || galleryProgressDragging || galleryDragActive) return true;
+  if (galleryThumbsOpen || galleryDragActive) return true;
   if (galleryHovered || galleryFocused) return true;
   if (!galleryInView) return true;
   return !isGalleryVisibleNow();
@@ -393,13 +417,16 @@ export function loadGalleryActiveImage(card, item) {
   if (img.complete && img.naturalWidth > 0) reveal();
 }
 
-/* 只挂当前索引前后滑动窗口里的图片节点，外侧卡片保留空壳 */
+/* 滑动窗口预挂载：真实卡片按当前索引前后窗口挂图，克隆槽按虚拟位置同步并保留正在回绕的克隆 */
 export function syncGalleryShotWindow(items, cur) {
   const track = document.getElementById("gallery-track");
   if (!track) return;
   const n = items.length;
   if (!n) return;
   const radius = getGalleryWindowRadius();
+  const cloneCount = getGalleryCloneCount(n);
+  const leftEdge = cur < cloneCount;
+  const rightEdge = cur >= n - cloneCount;
   const desired = new Set();
   const order = [0];
   for (let d = 1; d <= radius; d += 1) order.push(d, -d);
@@ -424,6 +451,15 @@ export function syncGalleryShotWindow(items, cur) {
     const idx = Number(card.dataset.index) || 0;
     const item = items[idx];
     if (!item) return;
+    const side = card.dataset.clone;
+    const pos = Number(card.dataset.clonePos);
+    const edgeCovered = (side === "prev" && leftEdge) || (side === "next" && rightEdge);
+    const inWindow = Number.isFinite(pos) && pos >= cur - radius && pos <= cur + radius;
+    const isWrapClone = galleryWrapTarget >= 0 && card === galleryWrapClone;
+    if (!edgeCovered && !inWindow && !isWrapClone) {
+      releaseGalleryShotImage(card);
+      return;
+    }
     let img = card.querySelector("img");
     if (!img) {
       img = createGalleryShotImage(item);
@@ -441,11 +477,14 @@ export function syncGalleryShotClasses(items, cur) {
   if (!track) return;
   const n = items.length;
   const radius = getGalleryWindowRadius();
+  const wrapActive = galleryWrapTarget >= 0 && Boolean(galleryWrapClone);
   track.querySelectorAll(".gallery-shot").forEach((el) => {
     if (el.classList.contains("gallery-clone")) {
-      el.classList.remove("is-active");
-      el.setAttribute("aria-hidden", "true");
-      el.removeAttribute("aria-current");
+      const active = wrapActive && el === galleryWrapClone;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-hidden", active ? "false" : "true");
+      if (active) el.setAttribute("aria-current", "true");
+      else el.removeAttribute("aria-current");
       el.tabIndex = -1;
       return;
     }
@@ -453,7 +492,7 @@ export function syncGalleryShotClasses(items, cur) {
     let d = i - cur;
     if (d > n / 2) d -= n;
     else if (d < -n / 2) d += n;
-    const active = d === 0;
+    const active = d === 0 && !wrapActive;
     el.classList.toggle("is-active", active);
     el.setAttribute("aria-hidden", Math.abs(d) <= radius ? "false" : "true");
     if (active) el.setAttribute("aria-current", "true");
@@ -566,48 +605,28 @@ export function buildGalleryStage() {
   track.style.transform = "translate3d(0px, 0, 0)";
   galleryTrackX = 0;
   const fragment = document.createDocumentFragment();
-  const makeClone = (item, idx, side) => {
+  const makeClone = (item, idx, side, pos) => {
     const clone = createGalleryShot(item, idx);
     clone.classList.add("gallery-clone", `gallery-clone-${side}`);
     clone.dataset.clone = side;
+    clone.dataset.clonePos = String(pos);
     clone.setAttribute("aria-hidden", "true");
-    clone.setAttribute("aria-label", `相邻作品：${item.title || "未命名作品"}`);
+    clone.setAttribute("aria-label", `${side === "prev" ? "左侧相邻作品" : "右侧相邻作品"}：${item.title || "未命名作品"}`);
     clone.tabIndex = -1;
     return clone;
   };
-  if (items.length > 1) {
-    fragment.appendChild(makeClone(items[items.length - 1], items.length - 1, "prev"));
+  const cloneCount = getGalleryCloneCount(items.length);
+  for (let j = cloneCount; j >= 1; j -= 1) {
+    const idx = items.length - j;
+    fragment.appendChild(makeClone(items[idx], idx, "prev", -j));
   }
   items.forEach((item, idx) => fragment.appendChild(createGalleryShot(item, idx)));
-  if (items.length > 1) {
-    fragment.appendChild(makeClone(items[0], 0, "next"));
+  for (let j = 0; j < cloneCount; j += 1) {
+    fragment.appendChild(makeClone(items[j], j, "next", items.length + j));
   }
   track.appendChild(fragment);
   renderGalleryThumbs(items);
   applyGalleryShotSizes(items);
-}
-
-export function updateGalleryProgress(n, cur) {
-  const progress = document.getElementById("gallery-progress");
-  const fill = document.getElementById("gallery-progress-fill");
-  const thumb = document.getElementById("gallery-progress-thumb");
-  if (!progress || !fill || !thumb) return;
-  if (!n) {
-    fill.style.transform = "scaleX(0)";
-    thumb.style.left = "0%";
-    progress.setAttribute("aria-valuemin", "1");
-    progress.setAttribute("aria-valuemax", "1");
-    progress.setAttribute("aria-valuenow", "1");
-    progress.setAttribute("aria-valuetext", "暂无作品");
-    return;
-  }
-  const ratio = n > 1 ? cur / (n - 1) : 0;
-  fill.style.transform = `scaleX(${ratio.toFixed(4)})`;
-  thumb.style.left = `${(ratio * 100).toFixed(3)}%`;
-  progress.setAttribute("aria-valuemin", "1");
-  progress.setAttribute("aria-valuemax", String(n));
-  progress.setAttribute("aria-valuenow", String(cur + 1));
-  progress.setAttribute("aria-valuetext", `第 ${cur + 1} / ${n} 张`);
 }
 
 export function scrollActiveThumbIntoView() {
@@ -677,7 +696,6 @@ export function updateGalleryStage(options = {}) {
       const b = document.getElementById(id);
       if (b) b.disabled = true;
     });
-    updateGalleryProgress(0, 0);
     updateGalleryThumbsActive(-1);
     pauseGalleryAuto();
     return;
@@ -691,12 +709,10 @@ export function updateGalleryStage(options = {}) {
   const text = `${label} · ${pad2(cur + 1)} / ${pad2(n)}`;
   if (statusText && statusText.textContent !== text) {
     statusText.textContent = text;
-    if (!galleryProgressDragging) {
-      statusText.classList.remove("is-changing");
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => statusText.classList.add("is-changing"));
-      });
-    }
+    statusText.classList.remove("is-changing");
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => statusText.classList.add("is-changing"));
+    });
   }
   if (statusBtn) {
     statusBtn.setAttribute("aria-label", `${text}，点击${galleryThumbsOpen ? "收起" : "展开"}缩略图`);
@@ -705,7 +721,6 @@ export function updateGalleryStage(options = {}) {
     const b = document.getElementById(id);
     if (b) b.disabled = n < 2;
   });
-  updateGalleryProgress(n, cur);
   updateGalleryThumbsActive(cur);
   scheduleGalleryNeighbors();
   restartGalleryAuto();
@@ -724,10 +739,13 @@ function animateGalleryWrap(cloneEl, targetIdx, animate) {
     updateGalleryStage({ animate: false });
     return;
   }
+  clearGalleryWrapHandlers();
   galleryWrapToken += 1;
   const token = galleryWrapToken;
   galleryWrapTarget = targetIdx;
+  galleryWrapClone = cloneEl;
   state.galleryIndex = targetIdx;
+  cloneEl.classList.add("is-wrap-active");
   updateGalleryStage({ animate: false, skipCenter: true });
   const cloneX = stage.clientWidth / 2 - (cloneEl.offsetLeft + cloneEl.offsetWidth / 2);
   galleryTrackX = cloneX;
@@ -735,15 +753,18 @@ function animateGalleryWrap(cloneEl, targetIdx, animate) {
   track.style.transform = `translate3d(${cloneX.toFixed(2)}px, 0, 0)`;
   const snap = () => {
     if (token !== galleryWrapToken) return;
-    clearTimeout(galleryWrapTimer);
-    galleryWrapTimer = 0;
-    if (galleryWrapEndHandler) {
-      track.removeEventListener("transitionend", galleryWrapEndHandler);
-      galleryWrapEndHandler = null;
-    }
+    clearGalleryWrapHandlers();
+    const clone = galleryWrapClone;
+    const target = galleryWrapTarget;
+    galleryWrapClone = null;
     galleryWrapTarget = -1;
     galleryWrapToken += 1;
-    centerGalleryStage(targetIdx, false);
+    if (clone) clone.classList.remove("is-wrap-active");
+    const items = state.galleryList || [];
+    state.galleryIndex = target;
+    syncGalleryShotClasses(items, target);
+    syncGalleryShotWindow(items, target);
+    centerGalleryStage(target, false);
     scheduleGalleryNeighbors();
   };
   galleryWrapEndHandler = (ev) => {
@@ -759,22 +780,43 @@ export function setGalleryIndex(next, options = {}) {
   if (!n) return;
   const raw = Number(next) || 0;
   const target = ((raw % n) + n) % n;
-  const cur = ((state.galleryIndex % n) + n) % n;
   const animate = options.animate !== false;
+  if (galleryWrapTarget >= 0) {
+    const interrupted = galleryWrapTarget;
+    const track = document.getElementById("gallery-track");
+    const stage = document.getElementById("gallery-stage");
+    const items = state.galleryList || [];
+    stopGalleryWrapState();
+    state.galleryIndex = interrupted;
+    syncGalleryShotClasses(items, interrupted);
+    syncGalleryShotWindow(items, interrupted);
+    if (track) {
+      const shot = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${interrupted}"]`);
+      if (shot) {
+        const centerX = (stage ? stage.clientWidth : 0) / 2 - (shot.offsetLeft + shot.offsetWidth / 2);
+        galleryTrackX = centerX;
+        track.classList.add("no-transition");
+        track.style.transform = `translate3d(${centerX.toFixed(2)}px, 0, 0)`;
+        void track.offsetWidth;
+        if (animate && !prefersReducedMotion()) track.classList.remove("no-transition");
+      }
+    }
+  }
+  const cur = ((state.galleryIndex % n) + n) % n;
   if (n > 1 && animate && !prefersReducedMotion() && !options.skipWrap && cur !== target) {
     const forwardWrap = cur === n - 1 && target === 0;
     const backwardWrap = cur === 0 && target === n - 1;
     if (forwardWrap || backwardWrap) {
       const track = document.getElementById("gallery-track");
-      const clone = track ? track.querySelector(forwardWrap ? ".gallery-clone-next" : ".gallery-clone-prev") : null;
+      const clone = track
+        ? track.querySelector(forwardWrap ? `.gallery-clone-next[data-clone-pos="${n}"]` : '.gallery-clone-prev[data-clone-pos="-1"]')
+        : null;
       if (clone) {
-        cancelGalleryWrapSnap(true);
         animateGalleryWrap(clone, target, true);
         return;
       }
     }
   }
-  cancelGalleryWrapSnap(true);
   state.galleryIndex = target;
   updateGalleryStage(options);
 }
@@ -808,8 +850,6 @@ export function initGallery() {
   const next = document.getElementById("gallery-next");
   const track = document.getElementById("gallery-track");
   const statusBtn = document.getElementById("gallery-status");
-  const progress = document.getElementById("gallery-progress");
-  const progressRail = progress ? progress.querySelector(".gallery-progress-rail") : null;
   const thumbsTrack = document.getElementById("gallery-thumbs-track");
   if (!stage || !track) return;
   if (prev) prev.addEventListener("click", () => stepGallery(-1));
@@ -872,7 +912,7 @@ export function initGallery() {
   const activateGalleryShot = (shot) => {
     if (!shot) return;
     const idx = Number(shot.dataset.index) || 0;
-    if (shot.classList.contains("is-active")) {
+    if (shot.classList.contains("is-active") || idx === state.galleryIndex) {
       openLightbox(idx);
     } else if (idx !== state.galleryIndex) {
       setGalleryIndex(idx);
@@ -1025,70 +1065,6 @@ export function initGallery() {
       stepGallery(dir);
     }
   }, { passive: false });
-
-  // 进度滑轨：点击直达 + 按住拖动实时切图
-  if (progress && progressRail) {
-    let progressPointer = null;
-    const indexFromClientX = (clientX) => {
-      const n = (state.galleryList || []).length;
-      if (!n) return 0;
-      const rect = progressRail.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
-      return Math.round(ratio * Math.max(0, n - 1));
-    };
-    const applyProgressClientX = (clientX) => {
-      const n = (state.galleryList || []).length;
-      if (n < 1) return;
-      const idx = indexFromClientX(clientX);
-      if (idx !== state.galleryIndex) setGalleryIndex(idx);
-    };
-    progress.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      if ((state.galleryList || []).length < 1) return;
-      e.preventDefault();
-      progressPointer = e.pointerId;
-      galleryProgressDragging = true;
-      pauseGalleryAuto();
-      progress.classList.add("dragging");
-      try { progress.setPointerCapture(e.pointerId); } catch (err) { /* 捕获失败时仍由 window 监听收尾 */ }
-      applyProgressClientX(e.clientX);
-    });
-    progress.addEventListener("pointermove", (e) => {
-      if (progressPointer === null || e.pointerId !== progressPointer) return;
-      if (e.pointerType === "mouse" && e.buttons === 0) {
-        endProgress(e);
-        return;
-      }
-      applyProgressClientX(e.clientX);
-    });
-    const endProgress = (e) => {
-      if (progressPointer === null || (e && e.pointerId !== undefined && e.pointerId !== progressPointer)) return;
-      progressPointer = null;
-      galleryProgressDragging = false;
-      progress.classList.remove("dragging");
-      restartGalleryAuto();
-    };
-    progress.addEventListener("pointerup", endProgress);
-    progress.addEventListener("pointercancel", endProgress);
-    window.addEventListener("pointerup", endProgress, { passive: true });
-    window.addEventListener("pointercancel", endProgress, { passive: true });
-    window.addEventListener("blur", () => endProgress());
-    progress.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        stepGallery(-1);
-      } else if (e.key === "ArrowRight") {
-        e.preventDefault();
-        stepGallery(1);
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        setGalleryIndex(0);
-      } else if (e.key === "End") {
-        e.preventDefault();
-        setGalleryIndex((state.galleryList || []).length - 1);
-      }
-    });
-  }
 
   // 缩略图选图带
   if (thumbsTrack) {

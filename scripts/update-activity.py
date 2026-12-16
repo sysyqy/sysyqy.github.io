@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 USERNAME = os.environ.get("GH_USERNAME", "sysyqy")
 CST = timezone(timedelta(hours=8))
@@ -450,6 +450,142 @@ def fetch_public_repos(token: str) -> list[dict]:
     return repos
 
 
+def fetch_github_html(url: str, timeout: int = 25) -> str:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+HTML_LICENSE_MAP = {
+    "MIT License": "MIT",
+    "Apache License 2.0": "Apache-2.0",
+    "GNU General Public License v3.0": "GPL-3.0",
+    "GNU General Public License v2.0": "GPL-2.0",
+    "BSD 2-Clause \"Simplified\" License": "BSD-2-Clause",
+    "BSD 3-Clause \"New\" or \"Revised\" License": "BSD-3-Clause",
+    "GNU Affero General Public License v3.0": "AGPL-3.0",
+    "Mozilla Public License 2.0": "MPL-2.0",
+    "The Unlicense": "Unlicense",
+    "Other": "NOASSERTION",
+}
+
+
+def fetch_repo_page_meta_html(name: str) -> tuple[str, str]:
+    """从公开仓库页提取 homepage 与创建时间，失败时返回空串。"""
+    html = fetch_github_html(f"https://github.com/{quote(USERNAME)}/{quote(name)}")
+    homepage = ""
+    for raw_link in re.findall(r'href="(https?://[^"]+)"[^>]*rel="nofollow"', html):
+        link = unescape(raw_link)
+        host = (urlparse(link).hostname or "").lower()
+        if not host or host in {"github.com", "www.github.com", "localhost", "127.0.0.1"}:
+            continue
+        if host.endswith("githubusercontent.com") or host.endswith("github.io") and host != f"{USERNAME}.github.io":
+            continue
+        homepage = link
+        break
+    created_match = re.search(r'"createdAt":"([^"]+)"', html)
+    created_at = created_match.group(1) if created_match else ""
+    return homepage, created_at
+
+
+def fetch_public_repos_html(prev_repos: list[dict] | None = None) -> list[dict]:
+    """REST 限流或未设置 Token 时的兜底：解析公开仓库列表页与仓库页元数据。"""
+    prev_home = {
+        str(r.get("name") or ""): str(r.get("homepage") or "")
+        for r in (prev_repos or [])
+        if isinstance(r, dict) and r.get("name")
+    }
+    repos: list[dict] = []
+    seen: set[str] = set()
+    total_blocks = 0
+    for page in range(1, 6):
+        url = f"https://github.com/{quote(USERNAME)}?tab=repositories&per_page=100&page={page}"
+        html = fetch_github_html(url)
+        blocks = re.findall(r'<li[^>]*itemprop="owns"[^>]*>.*?</li>', html, re.S)
+        if not blocks:
+            break
+        total_blocks += len(blocks)
+        stop = False
+        for block in blocks:
+            name_m = re.search(
+                rf'href="/{re.escape(USERNAME)}/([^"/]+)"\s+itemprop="name codeRepository"',
+                block,
+            )
+            if not name_m:
+                continue
+            name = unescape(name_m.group(1))
+            if not name or name in seen:
+                continue
+            seen.add(name)
+            desc_m = re.search(r'itemprop="description">\s*(.*?)\s*</p>', block, re.S)
+            description = ""
+            if desc_m:
+                description = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", desc_m.group(1)))).strip()
+            lang_m = re.search(r'itemprop="programmingLanguage">\s*([^<]+?)\s*<', block)
+            stars_m = re.search(
+                rf'href="/{re.escape(USERNAME)}/{re.escape(name)}/stargazers"[\s\S]*?</svg>\s*([\d,]+)',
+                block,
+            )
+            forks_m = re.search(
+                rf'href="/{re.escape(USERNAME)}/{re.escape(name)}/(?:forks|network/members)"[\s\S]*?</svg>\s*([\d,]+)',
+                block,
+            )
+            upd_m = re.search(r'<relative-time[^>]*datetime="([^"]+)"', block)
+            updated_at = upd_m.group(1) if upd_m else ""
+            topics = []
+            for topic in re.findall(r'href="/topics/([^"]+)"', block):
+                topic = unescape(topic)
+                if topic and topic not in topics:
+                    topics.append(topic)
+            lic_m = re.search(r'<svg[^>]*law[^>]*>.*?</svg>\s*([^<]+?)\s*</span>\s*Updated', block, re.S)
+            lic_text = unescape(lic_m.group(1)).strip() if lic_m else ""
+            spdx = HTML_LICENSE_MAP.get(lic_text, lic_text)
+            if spdx == "NOASSERTION":
+                spdx = ""
+            homepage = ""
+            created_at = ""
+            try:
+                homepage, created_at = fetch_repo_page_meta_html(name)
+            except Exception as exc:
+                print(f"WARN: 读取仓库页 {name} 失败 ({exc})，使用旧主页字段。", file=sys.stderr)
+            if not homepage:
+                homepage = prev_home.get(name, "")
+            repos.append(
+                normalize_public_repo(
+                    {
+                        "name": name,
+                        "description": description,
+                        "html_url": f"https://github.com/{USERNAME}/{name}",
+                        "homepage": homepage,
+                        "language": lang_m.group(1).strip() if lang_m else "",
+                        "stargazers_count": int(stars_m.group(1).replace(",", "")) if stars_m else 0,
+                        "forks_count": int(forks_m.group(1).replace(",", "")) if forks_m else 0,
+                        "updated_at": updated_at,
+                        "pushed_at": updated_at,
+                        "fork": "Forked from" in block,
+                        "archived": ">Archived<" in block,
+                        "topics": topics,
+                        "license": {"spdx_id": spdx},
+                        "created_at": created_at,
+                    }
+                )
+            )
+        if len(blocks) < 100:
+            stop = True
+        if stop:
+            break
+    if total_blocks == 0:
+        raise RuntimeError("公开仓库页未解析到仓库列表")
+    repos.sort(key=lambda r: str(r.get("pushed_at") or r.get("updated_at") or ""), reverse=True)
+    return repos
+
+
 def repos_from_graphql_nodes(nodes: list[dict]) -> list[dict]:
     """REST 不可用时的兜底：把 GraphQL 公开仓库节点映射成同一 repos 结构。"""
     repos: list[dict] = []
@@ -792,7 +928,12 @@ def update_activity_snapshot(token: str) -> bool:
     try:
         repos = fetch_public_repos(token)
     except Exception as exc:
-        print(f"WARN: 拉取公开仓库失败 ({exc})，保留现有仓库快照。", file=sys.stderr)
+        print(f"WARN: 拉取公开仓库 REST 失败 ({exc})，改用公开仓库页兜底。", file=sys.stderr)
+        try:
+            repos = fetch_public_repos_html(prev.get("repos") or [])
+            print(f"INFO: 公开仓库页兜底解析到 {len(repos)} 个仓库。", file=sys.stderr)
+        except Exception as html_exc:
+            print(f"WARN: 公开仓库页兜底失败 ({html_exc})，保留现有仓库快照。", file=sys.stderr)
 
     if not repos:
         prev_repos = prev.get("repos") or []

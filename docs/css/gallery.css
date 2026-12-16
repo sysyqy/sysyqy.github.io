@@ -1,4 +1,4 @@
-/* 摄影集：纯 2D 原比例水平长廊 + 液态玻璃控制条 + 进度滑轨 + 胶片缩略图 */
+/* 摄影集：纯 2D 原比例水平长廊 + 液态玻璃控制条 + 胶片缩略图 */
 .gallery-filters {
   position: relative;
   display: inline-flex;
@@ -180,9 +180,6 @@
   transition: opacity 0.32s ease;
 }
 
-.gallery-shot.gallery-clone {
-  pointer-events: none;
-}
 
 .gallery-shot:focus-visible {
   outline: 2px solid var(--accent);
@@ -329,66 +326,6 @@
   opacity: 0.9;
 }
 
-.gallery-progress {
-  width: min(100%, 560px);
-  padding: 11px 4px 5px;
-  cursor: pointer;
-  touch-action: none;
-  outline: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.gallery-progress-rail {
-  position: relative;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-track);
-  border: 1px solid var(--glass-track-border);
-  box-shadow: var(--glass-track-shadow);
-}
-
-.gallery-progress-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--accent) 0%, var(--progress-fill-end) 100%);
-  transform-origin: left center;
-  transform: scaleX(0);
-  opacity: 0.84;
-  transition: transform 0.32s var(--ease-apple);
-}
-
-.gallery-progress-thumb {
-  position: absolute;
-  top: 50%;
-  left: 0%;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--glass-pill-bg);
-  border: 1px solid var(--glass-pill-border);
-  box-shadow: var(--glass-pill-shadow);
-  backdrop-filter: blur(8px) saturate(160%);
-  -webkit-backdrop-filter: blur(8px) saturate(160%);
-  transition: left 0.32s var(--ease-apple), transform 0.22s var(--ease-apple);
-}
-
-.gallery-progress:hover .gallery-progress-thumb,
-.gallery-progress:focus-visible .gallery-progress-thumb {
-  transform: translate(-50%, -50%) scale(1.16);
-}
-
-.gallery-progress.dragging .gallery-progress-fill,
-.gallery-progress.dragging .gallery-progress-thumb {
-  transition: none;
-}
-
-.gallery-progress:focus-visible .gallery-progress-rail {
-  outline: 2px solid var(--accent);
-  outline-offset: 5px;
-}
 
 .gallery-thumbs {
   position: absolute;
@@ -1151,7 +1088,6 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   .gallery-status,
   .gallery-thumbs,
   .lightbox-exif,
-  .gallery-progress-thumb,
   .gallery-wall-backdrop {
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
@@ -1172,9 +1108,6 @@ html[data-theme="dark"] .gallery-wall-item:hover {
     background: var(--glass-surface);
   }
 
-.gallery-progress-thumb {
-    background: var(--progress-thumb-bg);
-  }
 
 .lightbox-backdrop {
     background: var(--lightbox-bg-solid);
@@ -1328,10 +1261,6 @@ html[data-theme="dark"] .gallery-wall-item:hover {
     gap: 6px;
   }
 
-.gallery-progress {
-    width: min(100%, 340px);
-    padding: 10px 4px 4px;
-  }
 
 .gallery-thumbs {
     width: min(94vw, 380px);

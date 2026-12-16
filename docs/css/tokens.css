@@ -123,7 +123,6 @@
   --social-avatar-shadow: 0 4px 12px rgba(15, 23, 42, 0.10), inset 0 1px 0 var(--glass-highlight);
   --xiaohongshu-mark-highlight: rgba(255, 255, 255, 0.24);
   --gallery-shot-top-dim: rgba(10, 14, 22, 0.08);
-  --progress-fill-end: rgba(127, 176, 221, 0.86);
   --gallery-thumb-active-shadow: 0 0 0 2px var(--accent-soft), 0 6px 14px rgba(15, 23, 42, 0.14);
   --gallery-thumb-active-ring: rgba(255, 255, 255, 0.52);
   --gallery-thumb-active-shadow-dark: 0 0 0 2px rgba(var(--accent-rgb), 0.78), 0 5px 14px rgba(0, 0, 0, 0.46);
@@ -186,7 +185,6 @@
   --badge-on-image-bg: rgba(15, 23, 42, 0.54);
   --badge-on-image-bg-hover: rgba(15, 23, 42, 0.72);
   --badge-on-image-text: #ffffff;
-  --progress-thumb-bg: rgba(255, 255, 255, 0.88);
 
   /* 字体：正文系统无衬线；衬线标题与箴言走本地子集；数字与代码走等宽栈 */
   --font-serif: "Newsreader", "Noto Serif SC Subset", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
@@ -339,7 +337,6 @@ html[data-theme="dark"] {
   --brand-xiaohongshu-mark: #f7f5f0;
   --badge-on-image-bg: rgba(17, 16, 15, 0.62);
   --badge-on-image-bg-hover: rgba(17, 16, 15, 0.78);
-  --progress-thumb-bg: rgba(236, 234, 228, 0.62);
 
   /* 来时路时间轴（暗色） */
   --timeline-line: linear-gradient(180deg, rgba(120, 167, 216, 0.44) 0%, rgba(120, 167, 216, 0.16) 58%, rgba(120, 167, 216, 0) 100%);

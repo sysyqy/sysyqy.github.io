@@ -139,8 +139,8 @@
 .hero-sig-box {
   height: 126px;
   overflow: visible;
-  margin: -4px 0 16px;
-  padding-left: 10px;
+  margin: -8px 0 16px;
+  padding-left: 14px;
 }
 
 .hero-title {
@@ -150,7 +150,7 @@
   letter-spacing: 0.6px;
   line-height: 1.22;
   color: var(--sig-color);
-  margin-left: -0.081em;
+  margin-left: 0;
   padding: 2px 8px 10px 0;
   display: block;
 }
@@ -162,7 +162,7 @@
   color: var(--rose);
   line-height: 1.2;
   margin-top: -14px;
-  margin-left: 0.72em;
+  margin-left: 0;
   padding: 0 0 4px;
 }
 
@@ -2438,13 +2438,13 @@ html[data-theme="dark"] .social-cover-mark {
   }
 
 .hero-sig-box {
-    height: 116px;
-    margin-top: -3px;
-    padding-left: 8px;
+    height: 120px;
+    margin-top: -7px;
+    padding-left: 12px;
   }
 
 .hero-serve {
-    margin-left: 0.78em;
+    margin-left: 0;
   }
 
 .about-tab {

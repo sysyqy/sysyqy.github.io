@@ -156,7 +156,6 @@ function observeReveals() {
   REVEAL_GRID_SELECTORS.forEach(observeGridReveals);
   prepareReveal(document.getElementById("gallery-stage"), "stage", 0);
   prepareReveal(document.querySelector("#gallery .gallery-controls"), "fade", 70);
-  prepareReveal(document.querySelector("#gallery .gallery-progress"), "fade", 120);
 }
 
 onAppEvent("reveals:refresh", observeReveals);
