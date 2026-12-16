@@ -90,7 +90,6 @@
 
 #gallery {
   padding-bottom: 0;
-  transition: padding-bottom 0.34s var(--ease-apple);
 }
 
 #gallery.is-thumbs-open {
@@ -128,7 +127,7 @@
   height: 100%;
   pointer-events: none;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-mid) var(--ease-apple);
 }
 
 .gallery-track.no-transition,
@@ -162,7 +161,7 @@
   pointer-events: auto;
   transform: scale(0.955);
   box-shadow: var(--gallery-shot-shadow);
-  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-mid) var(--ease-apple);
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
@@ -177,7 +176,7 @@
   opacity: 1;
   pointer-events: none;
   z-index: 1;
-  transition: opacity 0.32s ease;
+  transition: opacity var(--motion-fast) ease;
 }
 
 
@@ -460,7 +459,7 @@ html.page-scroll-locked {
   background: transparent;
   visibility: hidden;
   pointer-events: none;
-  transition: visibility 0s linear 0.34s;
+  transition: visibility 0s linear 0.28s;
   isolation: isolate;
 }
 
@@ -745,7 +744,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   background: transparent;
   visibility: hidden;
   pointer-events: none;
-  transition: visibility 0s linear 0.34s;
+  transition: visibility 0s linear 0.28s;
   isolation: isolate;
 }
 
@@ -1527,7 +1526,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
-  transition: transform 0.34s var(--ease-apple);
+  transition: transform 220ms var(--ease-apple);
 }
 
 .map-pin:hover .map-pin-thumb img {

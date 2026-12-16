@@ -73,7 +73,7 @@
   padding: var(--space-4);
   box-shadow: var(--content-card-shadow);
   overflow: hidden;
-  transition: background-color 0.28s ease, border-color 0.24s ease, box-shadow 0.32s var(--ease-apple), transform 0.36s var(--ease-apple);
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, transform var(--motion-mid) var(--ease-apple);
 }
 
 .card::before {
@@ -1224,7 +1224,7 @@
 }
 
 .repo-card.is-related-pulse {
-  animation: related-card-pulse 0.95s var(--ease-apple) 2;
+  animation: related-card-pulse 0.55s var(--ease-apple) 2;
 }
 
 .repo-card:hover {
@@ -1400,7 +1400,7 @@ html[data-theme="dark"] .repo-preview-fallback {
   object-fit: cover;
   object-position: top center;
   opacity: 0;
-  transition: opacity 0.32s ease;
+  transition: opacity var(--motion-fast) ease;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
@@ -2130,7 +2130,7 @@ html[data-theme="dark"] .repo-preview-fallback {
   color: rgba(var(--brand-rgb), 0.16);
   pointer-events: none;
   transform: rotate(-8deg);
-  transition: transform 0.42s var(--ease-apple);
+  transition: transform var(--motion-mid) var(--ease-apple);
 }
 
 .social-cover-mark svg {
@@ -2788,11 +2788,11 @@ html[data-theme="dark"] .social-cover-mark {
 }
 
 #home .hero-main {
-  animation: hero-enter 0.42s var(--ease-apple) backwards;
+  animation: hero-enter var(--motion-mid) var(--ease-apple) backwards;
 }
 
 #home .hero-profile {
-  animation: hero-enter 0.46s var(--ease-apple) 50ms backwards;
+  animation: hero-enter 300ms var(--ease-apple) 50ms backwards;
 }
 
 html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-main,

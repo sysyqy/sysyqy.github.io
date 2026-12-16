@@ -13,7 +13,7 @@ const themeBtn = document.getElementById("theme-toggle");
 const metaThemeColor = document.getElementById("meta-theme-color");
 const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
 const reducedMotionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
-const THEME_COLOR = { light: "#f3f0ea", dark: "#171615" };
+const THEME_COLOR = { light: "#f3f0ea", dark: "#0c111b" };
 const THEME_VT_FALLBACK_MS = 1200;
 
 function getPreferredTheme() {

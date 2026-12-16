@@ -103,7 +103,8 @@ export function measureSections() {
 export function applyScrollState() {
   scrollTicking = false;
   const y = window.scrollY;
-  const docHeight = Math.max(measuredDocHeight || 0, document.documentElement.scrollHeight);
+  // 滚动帧只用缓存文档高度，不读取 scrollHeight，避免强制同步布局
+  const docHeight = measuredDocHeight || document.documentElement.scrollHeight;
   const maxScroll = Math.max(0, docHeight - viewportH);
 
   // 顶栏收缩迟滞阈值：下滚超过 56px 收缩，回滚到 20px 以内才恢复，杜绝临界点抽搐

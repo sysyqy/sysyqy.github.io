@@ -10,7 +10,7 @@
 /* 思源宋体本地子集：只保留箴言与各板块标题用到的字 */
 @font-face {
   font-family: "Noto Serif SC Subset";
-  src: url("../fonts/serif-cn-subset.woff2?v=20261217k") format("woff2");
+  src: url("../fonts/serif-cn-subset.woff2?v=20261217l") format("woff2");
   font-weight: 500 600;
   font-style: normal;
   font-display: swap;
@@ -212,28 +212,28 @@ button,
 /* 差异化进场：只在进入视口前挂初始态，播放完移除类名与内联提示 */
 .reveal-head {
   opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.42s var(--ease-apple), transform 0.46s var(--ease-apple);
+  transform: translateY(4px);
+  transition: opacity var(--motion-mid) var(--ease-apple), transform var(--motion-mid) var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-card {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.46s var(--ease-apple), transform 0.52s var(--ease-apple);
+  transform: translateY(8px);
+  transition: opacity var(--motion-mid) var(--ease-apple), transform var(--motion-mid) var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-stage {
   opacity: 0;
-  transform: scale(0.975);
-  transition: opacity 0.46s var(--ease-apple), transform 0.56s var(--ease-apple);
+  transform: scale(0.988);
+  transition: opacity var(--motion-mid) var(--ease-apple), transform 300ms var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-fade {
   opacity: 0;
-  transition: opacity 0.44s var(--ease-apple);
+  transition: opacity 240ms var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -253,6 +253,20 @@ button,
   html {
     scroll-behavior: auto;
   }
+}
+
+/* 切主题快照期间停掉全站过渡，避免上百个节点同时重算样式和重绘阴影 */
+html.theme-vt-running.theme-vt-running,
+html.theme-vt-running.theme-vt-running body {
+  transition-duration: 0s;
+  transition-delay: 0s;
+}
+
+html.theme-vt-running.theme-vt-running.theme-vt-running body *,
+html.theme-vt-running.theme-vt-running.theme-vt-running body *::before,
+html.theme-vt-running.theme-vt-running.theme-vt-running body *::after {
+  transition-duration: 0s;
+  transition-delay: 0s;
 }
 
 /* 系统开启“减弱动效”时由入口脚本挂到 html 上，用更高特异性覆盖动画 */

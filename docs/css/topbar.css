@@ -77,11 +77,9 @@
   justify-content: space-between;
   gap: 16px;
   transition:
-    width 0.46s var(--ease-apple),
-    max-width 0.46s var(--ease-apple),
-    background-color 0.28s ease,
-    border-color 0.28s ease,
-    box-shadow 0.32s var(--ease-apple);
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
 }
 
 /* 滚动只换材质明暗与投影；桌面端在下方单独收窄宽度，垂直高度与顶部偏移保持锁死 */
@@ -102,9 +100,9 @@
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
   .topbar {
     transition:
-      background-color 0.28s ease,
-      border-color 0.28s ease,
-      box-shadow 0.32s var(--ease-apple);
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      box-shadow var(--motion-fast) ease;
   }
 }
 
@@ -335,7 +333,7 @@ html[data-theme="dark"] .theme-switch-track {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transition: opacity 0.38s ease;
+  transition: opacity var(--motion-mid) ease;
 }
 
 .theme-switch-sky-day {
@@ -364,7 +362,7 @@ html[data-theme="dark"] .theme-switch-sky-night {
   display: block;
   transform: translateY(0);
   opacity: 1;
-  transition: transform 0.42s var(--ease-bounce), opacity 0.3s ease;
+  transition: transform var(--motion-mid) var(--ease-bounce), opacity 200ms ease;
 }
 
 html[data-theme="dark"] .theme-switch-clouds {
@@ -381,7 +379,7 @@ html[data-theme="dark"] .theme-switch-clouds {
   transform: scale(0.72);
   transform-origin: 68% 42%;
   opacity: 0;
-  transition: transform 0.42s var(--ease-bounce), opacity 0.34s ease 0.05s;
+  transition: transform var(--motion-mid) var(--ease-bounce), opacity 200ms ease 30ms;
 }
 
 html[data-theme="dark"] .theme-switch-stars {
@@ -398,7 +396,7 @@ html[data-theme="dark"] .theme-switch-stars {
   z-index: 1;
   pointer-events: none;
   transform: translateX(0);
-  transition: transform 0.44s var(--ease-bounce);
+  transition: transform var(--motion-mid) var(--ease-spring);
 }
 
 html[data-theme="dark"] .theme-switch-orb {
@@ -412,7 +410,7 @@ html[data-theme="dark"] .theme-switch-orb {
   width: 20px;
   height: 20px;
   display: block;
-  transition: opacity 0.3s ease, transform 0.42s var(--ease-bounce);
+  transition: opacity 220ms ease, transform 240ms var(--ease-apple);
 }
 
 .theme-orb-sun {
@@ -460,11 +458,11 @@ html[data-theme="dark"] .theme-orb-moon {
   transform: translateY(10px) scale(0.92);
   pointer-events: none;
   transition:
-    opacity 0.28s ease,
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.18s ease,
-    border-color 0.18s ease,
-    background-color 0.18s ease;
+    opacity 200ms ease,
+    transform var(--motion-mid) var(--ease-apple),
+    color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
 }
 
 .to-top.show {

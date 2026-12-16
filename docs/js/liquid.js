@@ -86,11 +86,33 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     }
   };
 
-  const setPillGeometry = (target, sx = 1, sy = 1) => {
+  // 尺寸变化只在落位瞬间写一次 width/height，视觉形变全部交给 transform 过渡，避免逐帧布局
+  const setPillGeometry = (target, sx = 1, sy = 1, morph = false) => {
     const p = state.pill;
     if (!p || !target) return false;
     const m = measure(target);
     if (m.w <= 0 || m.h <= 0) return false;
+    if (morph && p.classList.contains("ready") && state.hasMoved) {
+      const pRect = p.getBoundingClientRect();
+      const cRect = state.container.getBoundingClientRect();
+      if (pRect.width > 0.5 && pRect.height > 0.5 && cRect.width > 0) {
+        const curCx = pRect.left - cRect.left + pRect.width / 2;
+        const curCy = pRect.top - cRect.top + pRect.height / 2;
+        const invX = Math.max(0.2, Math.min(5, pRect.width / m.w));
+        const invY = Math.max(0.2, Math.min(5, pRect.height / m.h));
+        p.style.transition = "none";
+        p.style.width = `${m.w}px`;
+        p.style.height = `${m.h}px`;
+        p.style.transform = `translate3d(${curCx - m.w / 2}px, ${curCy - m.h / 2}px, 0) scale(${invX}, ${invY})`;
+        // 先把起点姿态提交到计算样式，再恢复 CSS 过渡并滑向目标姿态
+        void p.offsetWidth;
+        p.style.transition = "";
+        p.style.transform = `translate3d(${m.x}px, ${m.y}px, 0) scale(${sx}, ${sy})`;
+        p.classList.add("ready");
+        state.hasMoved = true;
+        return true;
+      }
+    }
     p.style.width = `${m.w}px`;
     p.style.height = `${m.h}px`;
     p.style.transform = `translate3d(${m.x}px, ${m.y}px, 0) scale(${sx}, ${sy})`;
@@ -136,8 +158,8 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     clearTimeout(state.glideTimer);
     state.glideTimer = setTimeout(() => {
       if (state.pill) state.pill.classList.remove("gliding");
-    }, 580);
-    setPillGeometry(target, 1, 1);
+    }, 360);
+    setPillGeometry(target, 1, 1, true);
   };
 
   const refresh = (instant = false) => {
@@ -164,7 +186,7 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     clearTimeout(state.settleTimer);
     state.settleTimer = setTimeout(() => {
       if (state.pill) state.pill.classList.remove("is-settling");
-    }, 560);
+    }, 420);
   };
 
   const findItemAt = (clientX, clientY, press) => {
@@ -218,7 +240,7 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     const base = press.base && press.base.isConnected
       ? press.base
       : state.container.querySelector(`${state.itemSelector}.active`);
-    if (base) setPillGeometry(base, 1, 1);
+    if (base) setPillGeometry(base, 1, 1, true);
   };
 
   const pressApi = {
@@ -237,7 +259,7 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
       if (target !== press.target) {
         press.target = target;
         setLensTarget(target);
-        setPillGeometry(target, 1.08, 1.15);
+        setPillGeometry(target, 1.08, 1.15, true);
       }
     },
     up(ev) {
@@ -254,10 +276,10 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
         const base = press.base && press.base.isConnected
           ? press.base
           : state.container.querySelector(`${state.itemSelector}.active`);
-        if (base) setPillGeometry(base, 1, 1);
+        if (base) setPillGeometry(base, 1, 1, true);
         return;
       }
-      setPillGeometry(target, 1, 1);
+      setPillGeometry(target, 1, 1, true);
       if (press.moved || target !== press.source) {
         try {
           target.click();
@@ -282,7 +304,10 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     cancelAnimationFrame(state.glideRaf);
     state.glideRaf = 0;
     clearLensTarget();
-    if (state.pill) state.pill.classList.remove("is-pressing", "is-settling", "gliding");
+    if (state.pill) {
+      state.pill.classList.remove("is-pressing", "is-settling", "gliding");
+      state.pill.style.transition = "";
+    }
     state.pill = nextPill;
     state.itemSelector = nextSelector || state.itemSelector;
     state.hasMoved = false;
@@ -338,7 +363,7 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
       state.pill.classList.add("is-pressing");
     }
     setLensTarget(target);
-    setPillGeometry(target, 1.08, 1.15);
+    setPillGeometry(target, 1.08, 1.15, true);
     activeLiquidPress = pressApi;
   };
 
