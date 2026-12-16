@@ -203,11 +203,13 @@
       position: sticky;
       top: 0;
       z-index: 30;
+      height: 74px;
       padding: 14px var(--space-3) 0;
     }
 
     .topbar {
       max-width: 1040px;
+      width: 100%;
       height: 60px;
       margin: 0 auto;
       padding: 0 18px;
@@ -221,6 +223,17 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      transition:
+        width 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        max-width 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .topbar.is-scrolled {
+      max-width: 860px;
+      height: 54px;
+      padding: 0 14px;
     }
 
     .brand {
@@ -1519,6 +1532,10 @@
       .skill-tiles {
         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
+
+      .topbar.is-scrolled {
+        width: 94%;
+      }
     }
 
     @media (max-width: 640px) {
@@ -1526,6 +1543,7 @@
         display: none;
       }
       .topbar-wrap {
+        height: 70px;
         padding: 10px 14px 0;
       }
       .page {
@@ -2683,6 +2701,14 @@
       }
       setActiveNav(current, false);
     }, { passive: true });
+
+    const topbarEl = document.querySelector(".topbar");
+    function syncTopbarScroll() {
+      if (!topbarEl) return;
+      topbarEl.classList.toggle("is-scrolled", window.scrollY > 80);
+    }
+    syncTopbarScroll();
+    window.addEventListener("scroll", syncTopbarScroll, { passive: true });
 
     /* 零卡顿深浅主题切换（View Transition 圆形扩散合成 + 降级直切） */
     const root = document.documentElement;
