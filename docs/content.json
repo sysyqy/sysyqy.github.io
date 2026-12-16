@@ -1,5 +1,5 @@
 {
-  "_如何修改": "直接改下面引号里的中文内容并保存提交，网页约 30 秒后自动更新；注意保留英文双引号和逗号。about 里的 icon 可选：terminal、cube、book、code、spark、heart；gallery 里把 src 填成 photos/文件名.webp 或 .jpg（文件放到 docs/photos/），src 留空会显示内置渐变示例卡。",
+  "_如何修改": "直接改下面引号里的中文内容并保存提交，网页约 30 秒后自动更新；注意保留英文双引号和逗号。about 里的 icon 可选：camera、terminal、cube、book、code、spark、heart；gallery 里每条填 src（如 photos/Photography/photo-01.webp）、category（鸟类摄影 / 风光人文）、title、实际宽高 w / h，可选 exif（camera、lens、focal、aperture、shutter、iso，只写有值的安全字段）。",
   "profile": {
     "signature": "sysyqy",
     "serveMotto": "Serve the people",
@@ -8,22 +8,40 @@
   },
   "about": [
     {
-      "tab": "小工具",
+      "icon": "camera",
+      "title": "摄影与影像",
+      "desc": "周末背着相机往山里和江边跑，拍鸟也拍城市里的光影与烟火气；每次按快门前想清楚取景、光线和参数，回来再把后期思路顺手记下来。",
+      "chips": [
+        "鸟类摄影",
+        "风光人文"
+      ]
+    },
+    {
       "icon": "terminal",
       "title": "写点顺手的小工具",
-      "desc": "平时电脑和生活里嫌麻烦的事，随手写个脚本或小工具解决，顺便开源出来。"
+      "desc": "电脑和生活里嫌麻烦的事，随手用 Python 或 PowerShell 写个脚本解决，从批量整理文件到定时备份，跑顺了就开源出来给同样需要的人用。",
+      "chips": [
+        "Python 脚本",
+        "Windows 自动化"
+      ]
     },
     {
-      "tab": "AI 与效率",
       "icon": "cube",
       "title": "折腾 AI 与效率流",
-      "desc": "探索怎么让不同的 AI 工具配合得更稳、更省心，把重复的杂活交给自动化。"
+      "desc": "摸索怎么让不同的 AI 工具配合得更稳、更省心，把规则、记忆和重复劳动交给自动流程，把精力留给真正要动脑的部分。",
+      "chips": [
+        "AI 协作",
+        "自动化流程"
+      ]
     },
     {
-      "tab": "笔记教程",
       "icon": "book",
       "title": "记笔记和踩坑教程",
-      "desc": "把学过的内容、配过的环境和排过的坑整理成清楚的笔记，方便以后自己和别人直接用。"
+      "desc": "把学过的内容、配过的环境和排过的坑整理成结构清楚的 Markdown 笔记与教程，方便以后自己回看，也希望能帮到遇到同样问题的人。",
+      "chips": [
+        "Markdown 笔记",
+        "踩坑教程"
+      ]
     }
   ],
   "updates": [
@@ -59,7 +77,11 @@
       "handle": "sysyqy",
       "url": "https://www.youtube.com/@sysyqy",
       "desc": "把折腾过程拍成视频：AI 工作流、效率工具和上手演示。",
-      "tags": ["视频教程", "AI 工作流", "上手演示"]
+      "tags": [
+        "视频教程",
+        "AI 工作流",
+        "上手演示"
+      ]
     },
     {
       "brand": "bilibili",
@@ -67,7 +89,11 @@
       "handle": "sysyqy",
       "url": "https://space.bilibili.com/1076254026",
       "desc": "更完整的实机演示与踩坑复盘，适合慢慢看。",
-      "tags": ["实机演示", "踩坑复盘", "效率工具"]
+      "tags": [
+        "实机演示",
+        "踩坑复盘",
+        "效率工具"
+      ]
     },
     {
       "brand": "xiaohongshu",
@@ -75,7 +101,11 @@
       "handle": "sysyqy",
       "url": "https://www.xiaohongshu.com/user/profile/66c89f7d000000001d0213a7",
       "desc": "图文笔记与日常灵感，记录折腾过程里的小发现。",
-      "tags": ["图文笔记", "效率心得", "日常灵感"]
+      "tags": [
+        "图文笔记",
+        "效率心得",
+        "日常灵感"
+      ]
     },
     {
       "brand": "douyin",
@@ -83,30 +113,685 @@
       "handle": "sysyqy",
       "url": "https://www.douyin.com/user/MS4wLjABAAAAOtWEwr5aElwF272-b5SJ_Mq2UyH5fte8-qaBERSwgA1rcu7qg7MSJba2QMf7UOw6",
       "desc": "短平快的工具技巧和生活碎片。",
-      "tags": ["短视频", "工具技巧", "生活记录"]
+      "tags": [
+        "短视频",
+        "工具技巧",
+        "生活记录"
+      ]
     }
   ],
   "gallery": [
     {
-      "src": "",
-      "title": "晨光海岸线",
-      "location": "示例作品 · 海湾",
-      "meta": "35mm · f/4 · 1/500s",
-      "aspect": "4 / 5"
+      "src": "photos/Photography/photo-01.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 01",
+      "w": 1600,
+      "h": 2400,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "24-70mm F2.8 DG DN | Art 019",
+        "focal": "67.6mm",
+        "aperture": "f/2.8",
+        "shutter": "1/3200s",
+        "iso": "ISO 100"
+      }
     },
     {
-      "src": "",
-      "title": "雾色远山",
-      "location": "示例作品 · 山脊",
-      "meta": "50mm · f/5.6 · ISO 100",
-      "aspect": "3 / 2"
+      "src": "photos/Photography/photo-02.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 02",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "Canon EOS 200D II",
+        "lens": "EF-S18-55mm f/4-5.6 IS STM",
+        "focal": "18mm",
+        "aperture": "f/11",
+        "shutter": "1.3s",
+        "iso": "ISO 100"
+      }
     },
     {
-      "src": "",
-      "title": "暮色云隙",
-      "location": "示例作品 · 天际",
-      "meta": "28mm · f/2.8 · 1/125s",
-      "aspect": "1 / 1"
+      "src": "photos/Photography/photo-03.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 03",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "SONY ILCE-7M3",
+        "lens": "FE 24-105mm F4 G OSS",
+        "focal": "24mm",
+        "aperture": "f/4",
+        "shutter": "1/800s",
+        "iso": "ISO 50"
+      }
+    },
+    {
+      "src": "photos/Photography/photo-04.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 04",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "SONY ILCE-7M3",
+        "lens": "FE 24-105mm F4 G OSS",
+        "focal": "94mm",
+        "aperture": "f/4",
+        "shutter": "1/400s",
+        "iso": "ISO 100"
+      }
+    },
+    {
+      "src": "photos/Photography/photo-05.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 05",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "Canon EOS R7",
+        "lens": "RF24-105mm F4-7.1 IS STM",
+        "focal": "24mm",
+        "aperture": "f/6.7",
+        "shutter": "1/750s",
+        "iso": "ISO 100"
+      }
+    },
+    {
+      "src": "photos/Photography/photo-06.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 06",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "Canon EOS R7",
+        "lens": "RF24-105mm F4-7.1 IS STM",
+        "focal": "30mm",
+        "aperture": "f/9",
+        "shutter": "1/400s",
+        "iso": "ISO 100"
+      }
+    },
+    {
+      "src": "photos/Photography/photo-07.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 07",
+      "w": 2400,
+      "h": 1800,
+      "exif": {
+        "camera": "DJI FC3682",
+        "lens": "20.7 mm",
+        "focal": "6.72mm",
+        "aperture": "f/1.7",
+        "shutter": "1/500s",
+        "iso": "ISO 100"
+      }
+    },
+    {
+      "src": "photos/Photography/photo-08.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 08",
+      "w": 2400,
+      "h": 1037,
+      "exif": {
+        "camera": "DJI FC3682",
+        "lens": "20.7 mm",
+        "focal": "6.72mm",
+        "aperture": "f/1.7",
+        "shutter": "1/100s",
+        "iso": "ISO 100"
+      }
+    },
+    {
+      "src": "photos/Photography/photo-09.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 09",
+      "w": 2400,
+      "h": 1479,
+      "exif": {
+        "camera": "Canon EOS 200D II",
+        "lens": "EF-S55-250mm f/4-5.6 IS II",
+        "focal": "250mm",
+        "aperture": "f/5.6",
+        "shutter": "1/320s",
+        "iso": "ISO 100"
+      }
+    },
+    {
+      "src": "photos/Photography/photo-10.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 10",
+      "w": 1600,
+      "h": 2400,
+      "exif": {
+        "camera": "Canon EOS 200D II",
+        "lens": "EF-S18-55mm f/4-5.6 IS STM",
+        "focal": "18mm",
+        "aperture": "f/5.6",
+        "shutter": "1/5s",
+        "iso": "ISO 100"
+      }
+    },
+    {
+      "src": "photos/Photography/photo-11.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 11",
+      "w": 1600,
+      "h": 2400,
+      "exif": {
+        "focal": "70mm",
+        "aperture": "f/2.8",
+        "shutter": "1/2000s",
+        "iso": "ISO 100"
+      }
+    },
+    {
+      "src": "photos/Photography/photo-12.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 12",
+      "w": 1279,
+      "h": 1748
+    },
+    {
+      "src": "photos/Photography/photo-13.webp",
+      "category": "风光人文",
+      "title": "风光人文 · 13",
+      "w": 1280,
+      "h": 1920
+    },
+    {
+      "src": "photos/bird/bird-01.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 01",
+      "w": 2400,
+      "h": 1920,
+      "exif": {
+        "camera": "Canon EOS 200D II",
+        "lens": "EF-S55-250mm f/4-5.6 IS II",
+        "focal": "250mm",
+        "aperture": "f/5.6",
+        "shutter": "1/2000s",
+        "iso": "ISO 400"
+      }
+    },
+    {
+      "src": "photos/bird/bird-02.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 02",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "Canon EOS 200D II",
+        "lens": "EF-S55-250mm f/4-5.6 IS II",
+        "focal": "240mm",
+        "aperture": "f/5.6",
+        "shutter": "1/500s",
+        "iso": "ISO 200"
+      }
+    },
+    {
+      "src": "photos/bird/bird-03.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 03",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/1000s",
+        "iso": "ISO 1600"
+      }
+    },
+    {
+      "src": "photos/bird/bird-04.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 04",
+      "w": 2400,
+      "h": 1775,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/1000s",
+        "iso": "ISO 4000"
+      }
+    },
+    {
+      "src": "photos/bird/bird-05.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 05",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/1000s",
+        "iso": "ISO 1250"
+      }
+    },
+    {
+      "src": "photos/bird/bird-06.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 06",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/7.1",
+        "shutter": "1/1000s",
+        "iso": "ISO 2000"
+      }
+    },
+    {
+      "src": "photos/bird/bird-07.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 07",
+      "w": 1600,
+      "h": 2400,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "200mm",
+        "aperture": "f/5.6",
+        "shutter": "1/800s",
+        "iso": "ISO 640"
+      }
+    },
+    {
+      "src": "photos/bird/bird-08.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 08",
+      "w": 2400,
+      "h": 1669,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/1250s",
+        "iso": "ISO 4000"
+      }
+    },
+    {
+      "src": "photos/bird/bird-09.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 09",
+      "w": 2400,
+      "h": 1684,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/1250s",
+        "iso": "ISO 250"
+      }
+    },
+    {
+      "src": "photos/bird/bird-10.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 10",
+      "w": 2400,
+      "h": 1697,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/1600s",
+        "iso": "ISO 800"
+      }
+    },
+    {
+      "src": "photos/bird/bird-11.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 11",
+      "w": 2400,
+      "h": 1582,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/1000s",
+        "iso": "ISO 640"
+      }
+    },
+    {
+      "src": "photos/bird/bird-12.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 12",
+      "w": 2400,
+      "h": 1706,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/1250s",
+        "iso": "ISO 800"
+      }
+    },
+    {
+      "src": "photos/bird/bird-13.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 13",
+      "w": 2400,
+      "h": 1861,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/8",
+        "shutter": "1/800s",
+        "iso": "ISO 320"
+      }
+    },
+    {
+      "src": "photos/bird/bird-14.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 14",
+      "w": 2400,
+      "h": 1857,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/8",
+        "shutter": "1/1250s",
+        "iso": "ISO 400"
+      }
+    },
+    {
+      "src": "photos/bird/bird-15.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 15",
+      "w": 2400,
+      "h": 1792,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/8",
+        "shutter": "1/1250s",
+        "iso": "ISO 8000"
+      }
+    },
+    {
+      "src": "photos/bird/bird-16.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 16",
+      "w": 2400,
+      "h": 1737,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/8",
+        "shutter": "1/1250s",
+        "iso": "ISO 1600"
+      }
+    },
+    {
+      "src": "photos/bird/bird-17.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 17",
+      "w": 2400,
+      "h": 1713,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "250mm",
+        "aperture": "f/8",
+        "shutter": "1/3200s",
+        "iso": "ISO 800"
+      }
+    },
+    {
+      "src": "photos/bird/bird-18.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 18",
+      "w": 2400,
+      "h": 1645,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/8",
+        "shutter": "1/1600s",
+        "iso": "ISO 6400"
+      }
+    },
+    {
+      "src": "photos/bird/bird-19.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 19",
+      "w": 2400,
+      "h": 1506,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/800s",
+        "iso": "ISO 2000"
+      }
+    },
+    {
+      "src": "photos/bird/bird-20.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 20",
+      "w": 2400,
+      "h": 1480,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "400mm",
+        "aperture": "f/6.3",
+        "shutter": "1/800s",
+        "iso": "ISO 10000"
+      }
+    },
+    {
+      "src": "photos/bird/bird-21.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 21",
+      "w": 2400,
+      "h": 1870,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/200s",
+        "iso": "ISO 10000"
+      }
+    },
+    {
+      "src": "photos/bird/bird-22.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 22",
+      "w": 2400,
+      "h": 1711,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "594mm",
+        "aperture": "f/6.3",
+        "shutter": "1/2500s",
+        "iso": "ISO 640"
+      }
+    },
+    {
+      "src": "photos/bird/bird-23.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 23",
+      "w": 2400,
+      "h": 2118,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/640s",
+        "iso": "ISO 10000"
+      }
+    },
+    {
+      "src": "photos/bird/bird-24.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 24",
+      "w": 2400,
+      "h": 1807,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/800s",
+        "iso": "ISO 3200"
+      }
+    },
+    {
+      "src": "photos/bird/bird-25.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 25",
+      "w": 1506,
+      "h": 1307,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/800s",
+        "iso": "ISO 800"
+      }
+    },
+    {
+      "src": "photos/bird/bird-26.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 26",
+      "w": 2021,
+      "h": 2400,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/1250s",
+        "iso": "ISO 12800"
+      }
+    },
+    {
+      "src": "photos/bird/bird-27.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 27",
+      "w": 2400,
+      "h": 1543,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/640s",
+        "iso": "ISO 6400"
+      }
+    },
+    {
+      "src": "photos/bird/bird-28.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 28",
+      "w": 2400,
+      "h": 1786,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 200-600mm F5.6-6.3 G OSS",
+        "focal": "600mm",
+        "aperture": "f/6.3",
+        "shutter": "1/4000s",
+        "iso": "ISO 640"
+      }
+    },
+    {
+      "src": "photos/bird/bird-29.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 29",
+      "w": 1600,
+      "h": 2400,
+      "exif": {
+        "camera": "SONY ILCE-1M2",
+        "lens": "FE 24-70mm F2.8 GM II",
+        "focal": "24mm",
+        "aperture": "f/2.8",
+        "shutter": "1/160s",
+        "iso": "ISO 100"
+      }
+    },
+    {
+      "src": "photos/bird/bird-30.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 30",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "24-70mm F2.8 DG DN | Art 019",
+        "focal": "70mm",
+        "aperture": "f/2.8",
+        "shutter": "1/320s",
+        "iso": "ISO 3200"
+      }
+    },
+    {
+      "src": "photos/bird/bird-31.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 31",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "SONY ILCE-7M4",
+        "lens": "24-70mm F2.8 DG DN | Art 019",
+        "focal": "24mm",
+        "aperture": "f/18",
+        "shutter": "30s",
+        "iso": "ISO 50"
+      }
+    },
+    {
+      "src": "photos/bird/bird-32.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 32",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "NIKON Z6_3",
+        "lens": "NIKKOR Z 100-400mm f/4.5-5.6 VR S",
+        "focal": "400mm",
+        "aperture": "f/5.6",
+        "shutter": "1/1600s",
+        "iso": "ISO 2200"
+      }
+    },
+    {
+      "src": "photos/bird/bird-33.webp",
+      "category": "鸟类摄影",
+      "title": "鸟类摄影 · 33",
+      "w": 2400,
+      "h": 1600,
+      "exif": {
+        "camera": "Canon EOS 200D II",
+        "lens": "EF-S55-250mm f/4-5.6 IS II",
+        "focal": "250mm",
+        "aperture": "f/5.6",
+        "shutter": "1/1000s",
+        "iso": "ISO 200"
+      }
     }
   ],
   "skills": [
@@ -115,56 +800,88 @@
       "name": "Python",
       "cat": "主力语言",
       "desc": "平时最顺手的语言，用来写自动化小脚本、数据整理和快速验证想法，几十分钟就能跑出原型。",
-      "chips": ["自动化脚本", "数据处理", "原型开发"]
+      "chips": [
+        "自动化脚本",
+        "数据处理",
+        "原型开发"
+      ]
     },
     {
       "id": "powershell",
       "name": "PowerShell",
       "cat": "Windows 自动化",
       "desc": "在 Windows 上做批量文件整理、定时备份和系统排障的主力工具，比手动点点点省事得多。",
-      "chips": ["Windows", "系统排障", "批处理"]
+      "chips": [
+        "Windows",
+        "系统排障",
+        "批处理"
+      ]
     },
     {
       "id": "shell",
       "name": "Shell / Bash",
       "cat": "命令行工具",
       "desc": "写轻量命令行脚本，配合 macOS 和 Linux 环境跑一键初始化与日常自动化任务。",
-      "chips": ["Linux", "命令行", "跨平台"]
+      "chips": [
+        "Linux",
+        "命令行",
+        "跨平台"
+      ]
     },
     {
       "id": "web",
       "name": "HTML / CSS",
       "cat": "界面与排版",
       "desc": "喜欢干净耐看的极简排版，常用原生 HTML 与 CSS Grid 搭个人页面和项目介绍页。",
-      "chips": ["极简排版", "响应式", "浅深双主题"]
+      "chips": [
+        "极简排版",
+        "响应式",
+        "浅深双主题"
+      ]
     },
     {
       "id": "js",
       "name": "JavaScript",
       "cat": "前端交互",
       "desc": "给静态页面加顺滑的小交互、Canvas 背景动效，以及对接 GitHub 等公开接口拉取实时数据。",
-      "chips": ["Canvas", "交互动效", "接口对接"]
+      "chips": [
+        "Canvas",
+        "交互动效",
+        "接口对接"
+      ]
     },
     {
       "id": "ai",
       "name": "AI 协作",
       "cat": "提效方向",
       "desc": "把日常开发、排障和文档整理跟各类 AI 工具结合起来，摸索好用、不折腾的协作方式。",
-      "chips": ["智能体协作", "提示词", "工作流"]
+      "chips": [
+        "智能体协作",
+        "提示词",
+        "工作流"
+      ]
     },
     {
       "id": "git",
       "name": "Git & GitHub",
       "cat": "代码托管",
       "desc": "用 Git 管理日常代码与笔记版本，用 GitHub Actions 和 Pages 自动更新与部署静态网站。",
-      "chips": ["版本控制", "自动部署", "静态托管"]
+      "chips": [
+        "版本控制",
+        "自动部署",
+        "静态托管"
+      ]
     },
     {
       "id": "docs",
       "name": "文档与设计",
       "cat": "表达与沉淀",
       "desc": "习惯把学到的知识和踩过的坑写成结构清晰的 Markdown 文档，配干净的示意图方便回看。",
-      "chips": ["Markdown", "矢量图", "知识整理"]
+      "chips": [
+        "Markdown",
+        "矢量图",
+        "知识整理"
+      ]
     }
   ]
 }

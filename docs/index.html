@@ -886,171 +886,84 @@
       font-size: 12.5px;
     }
 
-    /* 关于我：苹果 Keynote 式横向切换舞台 + 内置技能抽屉 */
-    .about-shell {
-      padding: 0;
+    /* 关于我：紧凑 4 列卡片 + 从左到右错峰滑入 + 底部折叠技能抽屉 */
+    .about-grid {
+      justify-content: flex-start;
+      align-items: stretch;
+    }
+
+    .about-card {
+      grid-column: span 3;
       display: flex;
       flex-direction: column;
-    }
-
-    .about-stage-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 20px 24px 0;
-    }
-
-    .about-tabs {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      padding: 4px;
-      border-radius: 999px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--hairline);
-    }
-
-    .about-tab {
-      position: relative;
-      z-index: 1;
-      height: 30px;
-      padding: 0 14px;
-      border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 500;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: color 0.22s var(--ease-apple), background-color 0.28s var(--ease-apple), box-shadow 0.28s var(--ease-apple);
-    }
-
-    .about-tab:hover {
-      color: var(--text);
-    }
-
-    .about-tab.active {
-      color: var(--text);
-      background: var(--surface-solid);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.06);
-    }
-
-    .about-tab:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-    }
-
-    .about-arrows {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .about-arrow {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-    }
-
-    .about-viewport {
-      position: relative;
-      overflow: hidden;
-      margin-top: 4px;
-      transition: height 0.46s var(--ease-apple);
-    }
-
-    .about-slide {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      padding: 22px 32px 34px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
+      align-items: flex-start;
+      text-align: left;
+      padding: 22px 22px 20px;
+      min-height: 222px;
       opacity: 0;
-      transform: translateX(24px);
-      pointer-events: none;
-      transition: opacity 0.32s var(--ease-apple), transform 0.44s var(--ease-apple);
+      transform: translateX(-18px);
+      transition: opacity 0.5s ease, transform 0.58s var(--ease-apple);
       will-change: opacity, transform;
     }
 
-    .about-slide.from-left {
-      transform: translateX(-24px);
-      transition: none;
-    }
-
-    .about-slide.active {
+    .about-card.about-in {
       opacity: 1;
       transform: translateX(0);
-      pointer-events: auto;
     }
 
-    .about-slide.leaving-left {
-      opacity: 0;
-      transform: translateX(-24px);
-    }
-
-    .about-slide.leaving-right {
-      opacity: 0;
-      transform: translateX(24px);
-    }
-
-    .about-slide-num {
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.09em;
-      color: var(--text-muted);
-      margin-bottom: 16px;
+    .about-card:hover {
+      border-color: var(--hairline-strong);
+      box-shadow: var(--card-shadow-hover);
     }
 
     .about-icon-wrap {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: var(--accent-soft);
       color: var(--accent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(0, 113, 227, 0.10);
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0, 113, 227, 0.10);
       transition: transform 0.4s var(--ease-apple), background-color 0.3s ease;
     }
 
-    .about-slide.active:hover .about-icon-wrap {
-      transform: translateY(-2px) scale(1.03);
+    .about-card:hover .about-icon-wrap {
+      transform: translateY(-2px) scale(1.04);
     }
 
     .about-title {
       font-family: var(--font-sans);
-      font-size: 26px;
+      font-size: 17.5px;
       font-weight: 600;
-      letter-spacing: -0.025em;
-      line-height: 1.25;
-      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin-bottom: 8px;
       color: var(--text);
     }
 
     .about-desc {
       font-family: var(--font-sans);
-      font-size: 14.5px;
+      font-size: 13.5px;
       color: var(--text-secondary);
-      line-height: 1.72;
-      max-width: 520px;
+      line-height: 1.7;
+    }
+
+    .about-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 14px;
     }
 
     /* 内置默认收起的技能与工具抽屉 */
     .skills-drawer {
-      border-top: 1px solid var(--hairline);
+      margin-top: 16px;
+      padding: 0;
+      border-radius: var(--radius-lg);
     }
 
     .skills-drawer-toggle {
@@ -2441,118 +2354,234 @@
       margin-top: auto;
     }
 
-    /* 摄影集：苹果画廊风卡片网格 */
-    .gallery-card {
-      grid-column: span 4;
+    /* 摄影集：Apple Cover Flow 3D 旋转叠卡 */
+    .gallery-filters {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .gallery-filter {
+      height: 28px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.22s ease, background-color 0.28s var(--ease-apple), box-shadow 0.28s var(--ease-apple);
+    }
+
+    .gallery-filter:hover {
+      color: var(--text);
+    }
+
+    .gallery-filter.active {
+      color: var(--text);
+      background: var(--surface-solid);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .gallery-filter:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .gallery-stage {
+      --shot-h: 350px;
       position: relative;
-      display: block;
-      width: 100%;
-      padding: 0;
-      border-radius: var(--radius-lg);
+      height: 450px;
+      perspective: 1300px;
+      perspective-origin: 50% 50%;
       overflow: hidden;
-      cursor: zoom-in;
-      text-align: left;
-      color: #fff;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .gallery-track {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+
+    .gallery-track.is-swapping {
+      animation: gallery-swap 0.42s var(--ease-apple);
+    }
+
+    @keyframes gallery-swap {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .gallery-shot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      height: var(--shot-h);
+      width: calc(var(--shot-h) * var(--ar, 1.3333));
+      max-width: min(560px, 82vw);
+      padding: 0;
+      border: 0;
+      border-radius: 18px;
+      overflow: hidden;
       background: var(--surface-subtle);
-      aspect-ratio: var(--shot-aspect, 4 / 3);
+      cursor: pointer;
       font: inherit;
+      color: #fff;
       -webkit-appearance: none;
       appearance: none;
+      transform: translate(-50%, -50%) translateX(0) translateZ(-320px) rotateY(0deg) scale(0.6);
+      opacity: 0;
+      filter: brightness(0.8);
+      z-index: 1;
+      pointer-events: none;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.38), 0 14px 30px rgba(0, 0, 0, 0.24), 0 4px 10px rgba(0, 0, 0, 0.16);
+      transition: transform 0.54s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease, filter 0.42s ease;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
     }
 
-    .gallery-card:focus-visible {
+    .gallery-shot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .gallery-shot:focus-visible {
       outline: 2px solid var(--accent);
-      outline-offset: 3px;
+      outline-offset: 4px;
     }
 
-    .gallery-media {
-      position: absolute;
-      inset: 0;
+    .gallery-shot img {
       display: block;
-      overflow: hidden;
-    }
-
-    .gallery-fallback {
-      position: absolute;
-      inset: 0;
-      display: block;
-    }
-
-    .gallery-media svg,
-    .gallery-media img {
-      position: absolute;
-      inset: 0;
       width: 100%;
       height: 100%;
-      display: block;
       object-fit: cover;
-      transition: transform 0.7s var(--ease-apple);
-    }
-
-    .gallery-img {
-      opacity: 0;
-      z-index: 1;
-      transition: opacity 0.4s ease, transform 0.7s var(--ease-apple);
-    }
-
-    .gallery-img.loaded {
-      opacity: 1;
-    }
-
-    .gallery-card:hover .gallery-media svg,
-    .gallery-card:hover .gallery-media img {
-      transform: scale(1.03);
-    }
-
-    .gallery-scrim {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      background: linear-gradient(180deg, rgba(8, 12, 24, 0) 46%, rgba(8, 12, 24, 0.48) 100%);
       pointer-events: none;
+      -webkit-user-drag: none;
     }
 
-    .gallery-caption {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
+    .gallery-shot.is-active {
+      transform: translate(-50%, -50%) translateX(var(--drag-x, 0px)) translateZ(0) rotateY(var(--drag-ry, 0deg)) scale(1);
+      opacity: 1;
+      filter: brightness(1);
+      z-index: 5;
+      pointer-events: auto;
+      cursor: zoom-in;
+    }
+
+    .gallery-shot.is-left-1 {
+      transform: translate(-50%, -50%) translateX(-56%) translateZ(-130px) rotateY(18deg) scale(0.84);
+      opacity: 0.8;
+      filter: brightness(0.92);
+      z-index: 4;
+      pointer-events: auto;
+    }
+
+    .gallery-shot.is-right-1 {
+      transform: translate(-50%, -50%) translateX(56%) translateZ(-130px) rotateY(-18deg) scale(0.84);
+      opacity: 0.8;
+      filter: brightness(0.92);
+      z-index: 4;
+      pointer-events: auto;
+    }
+
+    .gallery-shot.is-left-2 {
+      transform: translate(-50%, -50%) translateX(-98%) translateZ(-240px) rotateY(28deg) scale(0.7);
+      opacity: 0.42;
+      filter: brightness(0.84);
       z-index: 3;
+      pointer-events: auto;
+    }
+
+    .gallery-shot.is-right-2 {
+      transform: translate(-50%, -50%) translateX(98%) translateZ(-240px) rotateY(-28deg) scale(0.7);
+      opacity: 0.42;
+      filter: brightness(0.84);
+      z-index: 3;
+      pointer-events: auto;
+    }
+
+    .gallery-shot.is-dragging {
+      transition: none;
+    }
+
+    .gallery-controls {
       display: flex;
-      flex-direction: column;
-      gap: 5px;
-      padding: 18px 18px 16px;
-      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35);
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 4px;
     }
 
-    .gallery-caption-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+    .gallery-ctrl {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-apple);
     }
 
-    .gallery-title {
+    .gallery-ctrl:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+      border-color: var(--accent-border);
+    }
+
+    .gallery-ctrl:active {
+      transform: scale(0.94);
+    }
+
+    .gallery-ctrl:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .gallery-ctrl:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .gallery-status {
+      min-width: 176px;
+      text-align: center;
       font-family: var(--font-sans);
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      line-height: 1.3;
-    }
-
-    .gallery-loc {
-      font-family: var(--font-sans);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 500;
-      opacity: 0.82;
-    }
-
-    .gallery-meta {
-      font-family: var(--font-sans);
-      font-size: 11.5px;
-      opacity: 0.78;
       letter-spacing: 0.01em;
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(15, 23, 42, 0.05);
+      white-space: nowrap;
     }
 
     /* 全屏毛玻璃灯箱（Lightbox） */
@@ -2592,7 +2621,7 @@
     .lightbox-shell {
       position: relative;
       z-index: 1;
-      width: min(100%, 920px);
+      width: min(100%, 1120px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -2613,14 +2642,15 @@
     }
 
     .lightbox-media {
-      width: min(100%, 720px, calc(64vh * var(--lb-ratio, 1.3333)));
-      max-height: 64vh;
-      aspect-ratio: var(--lb-aspect, 4 / 3);
-      border-radius: 20px;
+      width: min(100%, 1120px, calc(76vh * var(--lb-ratio, 1.3333)));
+      max-height: 76vh;
+      aspect-ratio: var(--lb-ratio, 1.3333);
+      border-radius: 16px;
       overflow: hidden;
       position: relative;
-      background: var(--surface-subtle);
+      background: transparent;
       box-shadow: 0 26px 70px rgba(15, 23, 42, 0.24), 0 2px 6px rgba(15, 23, 42, 0.10);
+      touch-action: pan-y;
     }
 
     html[data-theme="dark"] .lightbox-media {
@@ -2641,13 +2671,7 @@
       width: 100%;
       height: 100%;
       display: block;
-      object-fit: cover;
-    }
-
-    .lightbox-fallback {
-      position: absolute;
-      inset: 0;
-      display: block;
+      object-fit: contain;
     }
 
     .lightbox-img {
@@ -2662,7 +2686,7 @@
     }
 
     .lightbox-caption {
-      width: min(100%, 720px);
+      width: min(100%, 1120px);
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
@@ -2871,6 +2895,12 @@
       }
     }
 
+    @media (max-width: 1024px) {
+      .about-card {
+        grid-column: span 6;
+      }
+    }
+
     @media (max-width: 900px) {
       .hero-main,
       .hero-profile,
@@ -2883,11 +2913,6 @@
       .repo-card,
       .social-card {
         grid-column: span 12;
-      }
-
-      .gallery-card {
-        grid-column: span 12;
-        aspect-ratio: 16 / 10;
       }
 
       .nav-link {
@@ -2950,25 +2975,10 @@
       .social-preview {
         height: 138px;
       }
-      .about-stage-head {
-        padding: 16px 16px 0;
-      }
-      .about-slide {
-        padding: 18px 18px 28px;
-      }
-      .about-slide-num {
-        margin-bottom: 12px;
-      }
-      .about-icon-wrap {
-        width: 46px;
-        height: 46px;
-        margin-bottom: 12px;
-      }
-      .about-title {
-        font-size: 22px;
-      }
-      .about-desc {
-        font-size: 14px;
+      .about-card {
+        grid-column: span 12;
+        min-height: 0;
+        padding: 18px 18px 16px;
       }
       .skills-drawer-toggle {
         padding: 14px 16px;
@@ -2982,8 +2992,17 @@
       .skills-detail-card {
         padding: 20px 18px;
       }
-      .gallery-caption {
-        padding: 16px 14px 14px;
+      .gallery-stage {
+        height: 340px;
+        --shot-h: 245px;
+      }
+      .gallery-status {
+        min-width: 148px;
+        font-size: 12.5px;
+        padding: 7px 12px;
+      }
+      .gallery-controls {
+        gap: 10px;
       }
       .lightbox {
         padding: 62px 14px 18px;
@@ -3145,52 +3164,39 @@
         </aside>
       </section>
 
-      <!-- 关于我：Keynote 式横向切换舞台 + 内置技能抽屉 -->
+      <!-- 关于我：紧凑 4 列卡片 + 底部折叠技能抽屉 -->
       <section id="about" class="section" aria-label="关于我">
         <div class="section-head">
           <h2 class="section-title">关于我</h2>
-          <span class="section-sub" id="about-sub">3 个切面</span>
+          <span class="section-sub" id="about-sub">4 个切面</span>
         </div>
-        <div id="about-stage" class="card about-shell">
-          <div class="about-stage-head">
-            <div class="about-tabs" id="about-tabs" role="tablist" aria-label="关于我切换"></div>
-            <div class="about-arrows">
-              <button type="button" class="icon-btn about-arrow" id="about-prev" aria-label="上一项" title="上一项">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-              </button>
-              <button type="button" class="icon-btn about-arrow" id="about-next" aria-label="下一项" title="下一项">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-              </button>
-            </div>
-          </div>
-          <div class="about-viewport" id="about-viewport" aria-live="polite"></div>
+        <div id="about-cards" class="grid about-grid" aria-live="polite"></div>
 
-          <div class="skills-drawer" id="skills-drawer">
-            <button type="button" class="skills-drawer-toggle" id="skills-drawer-toggle" aria-expanded="false" aria-controls="skills-drawer-panel">
-              <span class="skills-drawer-label">
-                <span class="skills-drawer-glyph" aria-hidden="true">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7L3 12l5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg>
-                </span>
-                <span id="skills-drawer-text">展开技能与工具 · 8 项</span>
+        <div class="card skills-drawer" id="skills-drawer">
+          <button type="button" class="skills-drawer-toggle" id="skills-drawer-toggle" aria-expanded="false" aria-controls="skills-drawer-panel">
+            <span class="skills-drawer-label">
+              <span class="skills-drawer-glyph" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7L3 12l5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg>
               </span>
-              <svg class="drawer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="skills-drawer-panel" id="skills-drawer-panel" aria-hidden="true" inert>
-              <div class="skills-drawer-inner">
-                <div class="skills-drawer-content">
-                  <div class="skills-drawer-grid">
-                    <div class="skills-grid-card">
-                      <div id="skill-tiles" class="skill-tiles"></div>
-                    </div>
-                    <aside class="skills-detail-card" aria-live="polite">
-                      <div class="skill-detail-body" id="skill-detail-body">
-                        <div class="skill-detail-cat" id="skill-detail-cat"></div>
-                        <h3 class="skill-detail-name" id="skill-detail-name"></h3>
-                        <p class="skill-detail-desc" id="skill-detail-desc"></p>
-                        <div class="skill-chips" id="skill-detail-chips"></div>
-                      </div>
-                    </aside>
+              <span id="skills-drawer-text">展开技能与工具 · 8 项</span>
+            </span>
+            <svg class="drawer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="skills-drawer-panel" id="skills-drawer-panel" aria-hidden="true" inert>
+            <div class="skills-drawer-inner">
+              <div class="skills-drawer-content">
+                <div class="skills-drawer-grid">
+                  <div class="skills-grid-card">
+                    <div id="skill-tiles" class="skill-tiles"></div>
                   </div>
+                  <aside class="skills-detail-card" aria-live="polite">
+                    <div class="skill-detail-body" id="skill-detail-body">
+                      <div class="skill-detail-cat" id="skill-detail-cat"></div>
+                      <h3 class="skill-detail-name" id="skill-detail-name"></h3>
+                      <p class="skill-detail-desc" id="skill-detail-desc"></p>
+                      <div class="skill-chips" id="skill-detail-chips"></div>
+                    </div>
+                  </aside>
                 </div>
               </div>
             </div>
@@ -3198,13 +3204,24 @@
         </div>
       </section>
 
-      <!-- 摄影集 -->
+      <!-- 摄影集：Apple Cover Flow 3D 旋转叠卡 -->
       <section id="gallery" class="section" aria-label="摄影集">
         <div class="section-head">
           <h2 class="section-title">摄影集</h2>
-          <span class="section-sub" id="gallery-count">光影切片</span>
+          <div class="gallery-filters" id="gallery-filters" role="tablist" aria-label="摄影分类切换"></div>
         </div>
-        <div id="gallery-grid" class="grid"></div>
+        <div id="gallery-stage" class="gallery-stage" aria-roledescription="轮播">
+          <div id="gallery-track" class="gallery-track" aria-live="polite"></div>
+        </div>
+        <div class="gallery-controls">
+          <button type="button" class="gallery-ctrl" id="gallery-prev" aria-label="上一张" title="上一张（←）">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <span class="gallery-status num" id="gallery-status">加载中…</span>
+          <button type="button" class="gallery-ctrl" id="gallery-next" aria-label="下一张" title="下一张（→）">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
       </section>
 
       <!-- 我的频道 -->
@@ -3424,6 +3441,7 @@
     ];
 
     const ABOUT_ICONS = {
+      camera: '<path d="M4 8.5A2.5 2.5 0 016.5 6h1.6l1.2-2h5.4l1.2 2h1.6A2.5 2.5 0 0120 8.5v9A2.5 2.5 0 0117.5 20h-11A2.5 2.5 0 014 17.5v-9z"/><circle cx="12" cy="13" r="3.4"/>',
       terminal: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10l3 2.5L8 15M13 15h3"/>',
       cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
       book: '<path d="M4 5.5A2.5 2.5 0 016.5 3H12v18H6.5A2.5 2.5 0 014 18.5v-13z"/><path d="M20 5.5A2.5 2.5 0 0017.5 3H12v18h5.5a2.5 2.5 0 002.5-2.5v-13z"/>',
@@ -3481,22 +3499,28 @@
       },
       about: [
         {
-          tab: "小工具",
+          icon: "camera",
+          title: "摄影与影像",
+          desc: "周末背着相机往山里和江边跑，拍鸟也拍城市里的光影与烟火气；每次按快门前想清楚取景、光线和参数，回来再把后期思路顺手记下来。",
+          chips: ["鸟类摄影", "风光人文"]
+        },
+        {
           icon: "terminal",
           title: "写点顺手的小工具",
-          desc: "平时电脑和生活里嫌麻烦的事，随手写个脚本或小工具解决，顺便开源出来。"
+          desc: "电脑和生活里嫌麻烦的事，随手用 Python 或 PowerShell 写个脚本解决，从批量整理文件到定时备份，跑顺了就开源出来给同样需要的人用。",
+          chips: ["Python 脚本", "Windows 自动化"]
         },
         {
-          tab: "AI 与效率",
           icon: "cube",
           title: "折腾 AI 与效率流",
-          desc: "探索怎么让不同的 AI 工具配合得更稳、更省心，把重复的杂活交给自动化。"
+          desc: "摸索怎么让不同的 AI 工具配合得更稳、更省心，把规则、记忆和重复劳动交给自动流程，把精力留给真正要动脑的部分。",
+          chips: ["AI 协作", "自动化流程"]
         },
         {
-          tab: "笔记教程",
           icon: "book",
           title: "记笔记和踩坑教程",
-          desc: "把学过的内容、配过的环境和排过的坑整理成清楚的笔记，方便以后自己和别人直接用。"
+          desc: "把学过的内容、配过的环境和排过的坑整理成结构清楚的 Markdown 笔记与教程，方便以后自己回看，也希望能帮到遇到同样问题的人。",
+          chips: ["Markdown 笔记", "踩坑教程"]
         }
       ],
       updates: [
@@ -3559,29 +3583,7 @@
           tags: ["短视频", "工具技巧", "生活记录"]
         }
       ],
-      gallery: [
-        {
-          src: "",
-          title: "晨光海岸线",
-          location: "示例作品 · 海湾",
-          meta: "35mm · f/4 · 1/500s",
-          aspect: "4 / 5"
-        },
-        {
-          src: "",
-          title: "雾色远山",
-          location: "示例作品 · 山脊",
-          meta: "50mm · f/5.6 · ISO 100",
-          aspect: "3 / 2"
-        },
-        {
-          src: "",
-          title: "暮色云隙",
-          location: "示例作品 · 天际",
-          meta: "28mm · f/2.8 · 1/125s",
-          aspect: "1 / 1"
-        }
-      ],
+      gallery: [],
       skills: [
         { id: "python", name: "Python", cat: "主力语言", desc: "平时最顺手的语言，用来写自动化小脚本、数据整理和快速验证想法，几十分钟就能跑出原型。", chips: ["自动化脚本", "数据处理", "原型开发"] },
         { id: "powershell", name: "PowerShell", cat: "Windows 自动化", desc: "在 Windows 上做批量文件整理、定时备份和系统排障的主力工具，比手动点点点省事得多。", chips: ["Windows", "系统排障", "批处理"] },
@@ -3601,8 +3603,10 @@
       activeCategory: "all",
       activeSkillId: "python",
       expanded: false,
-      aboutIndex: 0,
-      lightboxIndex: 0,
+      galleryFilter: "all",
+      galleryIndex: 0,
+      galleryList: [],
+      gallerySuppressClick: false,
       lightboxOpen: false,
       lightboxLastFocus: null,
       renderSigs: {},
@@ -3703,147 +3707,103 @@
       renderSkillDetail(skills, false);
     }
 
-    /* 关于我：Keynote 式横向切换舞台 */
+    /* 关于我：紧凑 4 列卡片 + 从左到右错峰滑入 */
     function getAboutItems() {
       const c = state.content || DEFAULT_CONTENT;
       return Array.isArray(c.about) && c.about.length > 0 ? c.about : DEFAULT_CONTENT.about;
     }
 
-    function syncAboutHeight() {
-      const viewport = document.getElementById("about-viewport");
-      if (!viewport) return;
-      const active = viewport.querySelector(".about-slide.active");
-      if (!active) return;
-      const h = active.scrollHeight;
-      if (h > 0) viewport.style.height = `${h}px`;
+    let aboutObserver = null;
+
+    function playAboutCards() {
+      const cards = Array.from(document.querySelectorAll("#about-cards .about-card"));
+      if (!cards.length) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) {
+        cards.forEach((el) => {
+          el.style.removeProperty("transition-delay");
+          el.classList.add("about-in");
+        });
+        return;
+      }
+      const clearDelay = (el) => {
+        el.style.removeProperty("transition-delay");
+        el.removeEventListener("transitionend", onEnd);
+      };
+      const onEnd = (e) => {
+        if (e && e.target !== e.currentTarget) return;
+        clearDelay(e.currentTarget);
+      };
+      cards.forEach((el, idx) => {
+        el.classList.remove("about-in");
+        el.style.transitionDelay = `${idx * 70}ms`;
+      });
+      const wrap = document.getElementById("about-cards");
+      if (wrap) void wrap.offsetWidth;
+      cards.forEach((el, idx) => {
+        el.classList.add("about-in");
+        el.addEventListener("transitionend", onEnd);
+        // 兜底：过渡被跳过或中断时也清理延迟，避免 hover 发粘
+        setTimeout(() => clearDelay(el), 640 + idx * 70);
+      });
+    }
+
+    function initAboutReveal() {
+      const wrap = document.getElementById("about-cards");
+      if (!wrap) return;
+      const start = () => {
+        state.revealedSections.add("about");
+        requestAnimationFrame(() => requestAnimationFrame(playAboutCards));
+      };
+      if (reducedMotion || typeof IntersectionObserver === "undefined" || state.revealedSections.has("about")) {
+        playAboutCards();
+        return;
+      }
+      if (aboutObserver) aboutObserver.disconnect();
+      const rect = wrap.getBoundingClientRect();
+      if (rect.top < window.innerHeight - 36 && rect.bottom > 0) {
+        start();
+        return;
+      }
+      aboutObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          obs.unobserve(entry.target);
+          start();
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
+      aboutObserver.observe(wrap);
     }
 
     function renderAbout() {
       const items = getAboutItems();
-      const sig = JSON.stringify(items);
-      const viewport = document.getElementById("about-viewport");
-      const tabsEl = document.getElementById("about-tabs");
+      const wrap = document.getElementById("about-cards");
       const sub = document.getElementById("about-sub");
-      if (!viewport || !tabsEl) return;
+      if (!wrap) return;
+      const sig = JSON.stringify(items);
       if (state.renderSigs.about === sig) return;
       state.renderSigs.about = sig;
 
-      if (state.aboutIndex >= items.length) state.aboutIndex = 0;
-
-      tabsEl.innerHTML = items.map((item, idx) => {
-        const label = item.tab || item.title || `切面 ${idx + 1}`;
-        return `<button type="button" class="about-tab" role="tab" data-about-index="${idx}" aria-selected="${idx === state.aboutIndex}" tabindex="${idx === state.aboutIndex ? 0 : -1}">${escapeHtml(label)}</button>`;
-      }).join("");
-
-      viewport.innerHTML = items.map((item, idx) => {
+      wrap.innerHTML = items.map((item) => {
         const iconPath = ABOUT_ICONS[item.icon] || ABOUT_ICONS.spark;
-        const active = idx === state.aboutIndex;
+        const chips = (Array.isArray(item.chips) ? item.chips : [])
+          .slice(0, 2)
+          .map((ch) => `<span class="chip">${escapeHtml(ch)}</span>`)
+          .join("");
         return `
-          <article class="about-slide ${active ? "active" : ""}" role="tabpanel" aria-hidden="${active ? "false" : "true"}">
-            <div class="about-slide-num num">${String(idx + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}</div>
+          <article class="card about-card">
             <span class="about-icon-wrap" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPath}</svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPath}</svg>
             </span>
             <h3 class="about-title">${escapeHtml(item.title || "")}</h3>
             <p class="about-desc">${escapeHtml(item.desc || "")}</p>
+            ${chips ? `<div class="about-chips">${chips}</div>` : ""}
           </article>
         `;
       }).join("");
 
       if (sub) sub.textContent = `${items.length} 个切面`;
-
-      tabsEl.querySelectorAll(".about-tab").forEach((tab) => {
-        const idx = Number(tab.dataset.aboutIndex) || 0;
-        tab.classList.toggle("active", idx === state.aboutIndex);
-        tab.setAttribute("aria-selected", idx === state.aboutIndex ? "true" : "false");
-        tab.tabIndex = idx === state.aboutIndex ? 0 : -1;
-      });
-
-      viewport.style.height = "";
-      syncAboutHeight();
-      requestAnimationFrame(syncAboutHeight);
-    }
-
-    function goAboutSlide(nextIdx, dir) {
-      const slides = Array.from(document.querySelectorAll("#about-viewport .about-slide"));
-      const tabs = Array.from(document.querySelectorAll("#about-tabs .about-tab"));
-      if (!slides.length || nextIdx < 0 || nextIdx >= slides.length) return;
-      const old = slides[state.aboutIndex];
-      const next = slides[nextIdx];
-      if (!next || next === old) return;
-
-      const reduce = reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const viewport = document.getElementById("about-viewport");
-      const d = dir < 0 ? -1 : 1;
-      state.aboutIndex = nextIdx;
-
-      if (viewport) {
-        const targetH = next.scrollHeight;
-        if (targetH > 0) viewport.style.height = `${targetH}px`;
-      }
-
-      if (old) {
-        old.classList.remove("active");
-        old.classList.add(d > 0 ? "leaving-left" : "leaving-right");
-        old.setAttribute("aria-hidden", "true");
-        setTimeout(() => {
-          old.classList.remove("leaving-left", "leaving-right");
-        }, reduce ? 0 : 460);
-      }
-
-      next.classList.remove("leaving-left", "leaving-right");
-      if (d < 0) {
-        next.classList.add("from-left");
-        void next.offsetWidth;
-        next.classList.add("active");
-        next.classList.remove("from-left");
-      } else {
-        void next.offsetWidth;
-        next.classList.add("active");
-      }
-      next.setAttribute("aria-hidden", "false");
-
-      tabs.forEach((tab, i) => {
-        const on = i === nextIdx;
-        tab.classList.toggle("active", on);
-        tab.setAttribute("aria-selected", on ? "true" : "false");
-        tab.tabIndex = on ? 0 : -1;
-      });
-
-      if (!reduce) setTimeout(syncAboutHeight, 480);
-    }
-
-    function stepAbout(dir) {
-      const slides = document.querySelectorAll("#about-viewport .about-slide");
-      const n = slides.length;
-      if (n < 2) return;
-      const next = (state.aboutIndex + dir + n) % n;
-      goAboutSlide(next, dir);
-    }
-
-    function initAboutStage() {
-      const tabsEl = document.getElementById("about-tabs");
-      const prevBtn = document.getElementById("about-prev");
-      const nextBtn = document.getElementById("about-next");
-      if (tabsEl) {
-        tabsEl.addEventListener("click", (e) => {
-          const tab = e.target.closest(".about-tab");
-          if (!tab) return;
-          const idx = Number(tab.dataset.aboutIndex) || 0;
-          if (idx === state.aboutIndex) return;
-          goAboutSlide(idx, idx > state.aboutIndex ? 1 : -1);
-        });
-        tabsEl.addEventListener("keydown", (e) => {
-          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-          e.preventDefault();
-          const dir = e.key === "ArrowRight" ? 1 : -1;
-          stepAbout(dir);
-          const activeTab = document.querySelector("#about-tabs .about-tab.active");
-          if (activeTab) activeTab.focus();
-        });
-      }
-      if (prevBtn) prevBtn.addEventListener("click", () => stepAbout(-1));
-      if (nextBtn) nextBtn.addEventListener("click", () => stepAbout(1));
+      initAboutReveal();
     }
 
     function updateSkillsDrawerLabel() {
@@ -3945,182 +3905,276 @@
       }).join("");
     }
 
-    function normalizeAspect(v) {
-      const s = String(v || "").trim();
-      if (/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(s)) return s.replace(/\s+/g, " ");
-      return "4 / 3";
-    }
+    /* 摄影集：Apple Cover Flow 3D 旋转叠卡 + 全屏毛玻璃灯箱 */
+    const GALLERY_FILTERS = [
+      { key: "all", label: "全部" },
+      { key: "鸟类摄影", label: "鸟类摄影" },
+      { key: "风光人文", label: "风光人文" }
+    ];
 
     function getGalleryList() {
       const c = state.content || DEFAULT_CONTENT;
       return Array.isArray(c.gallery) && c.gallery.length > 0 ? c.gallery : DEFAULT_CONTENT.gallery;
     }
 
-    /* 内置渐变矢量示例作品（src 留空或图片加载失败时兜底） */
-    function galleryArt(index, variant = "card") {
-      const k = ((Number(index) || 0) % 3 + 3) % 3;
-      const uid = `ga-${k}-${variant}`;
-      if (k === 0) {
-        return `<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
-          <defs>
-            <linearGradient id="${uid}-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#dbe9ff"/><stop offset="52%" stop-color="#f7e6e2"/><stop offset="100%" stop-color="#ffd8c2"/>
-            </linearGradient>
-            <linearGradient id="${uid}-sea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#a8c8f0"/><stop offset="100%" stop-color="#5f8fd0"/>
-            </linearGradient>
-            <radialGradient id="${uid}-sun" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#fff7ea" stop-opacity="0.98"/><stop offset="55%" stop-color="#ffe2b8" stop-opacity="0.55"/><stop offset="100%" stop-color="#ffe2b8" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="800" height="1000" fill="url(#${uid}-sky)"/>
-          <circle cx="520" cy="400" r="250" fill="url(#${uid}-sun)"/>
-          <circle cx="520" cy="400" r="92" fill="#fff8ee" opacity="0.95"/>
-          <path d="M0 640 Q 180 604 360 636 T 800 624 V1000 H0Z" fill="url(#${uid}-sea)" opacity="0.92"/>
-          <path d="M0 716 Q 170 684 340 716 T 800 704 V1000 H0Z" fill="#4b7cbd" opacity="0.34"/>
-          <path d="M0 796 Q 200 764 420 796 T 800 784 V1000 H0Z" fill="#3f6fb0" opacity="0.30"/>
-          <path d="M300 704 Q 420 690 540 704" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <path d="M420 760 Q 520 748 620 760" stroke="#ffffff" stroke-opacity="0.38" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <circle cx="180" cy="250" r="3" fill="#ffffff" opacity="0.5"/>
-          <circle cx="250" cy="190" r="2" fill="#ffffff" opacity="0.4"/>
-        </svg>`;
-      }
-      if (k === 1) {
-        return `<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
-          <defs>
-            <linearGradient id="${uid}-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#dfe2fb"/><stop offset="48%" stop-color="#e9e5f8"/><stop offset="100%" stop-color="#f7e8e2"/>
-            </linearGradient>
-            <linearGradient id="${uid}-m1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#93a2cb"/><stop offset="100%" stop-color="#6f80ad"/>
-            </linearGradient>
-            <linearGradient id="${uid}-m2" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#7683b2"/><stop offset="100%" stop-color="#525f8c"/>
-            </linearGradient>
-            <radialGradient id="${uid}-mist" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.68"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="800" height="1000" fill="url(#${uid}-sky)"/>
-          <ellipse cx="300" cy="480" rx="420" ry="120" fill="url(#${uid}-mist)" opacity="0.7"/>
-          <path d="M-20 780 L170 520 L310 692 L470 470 L640 710 L820 560 V1000 H-20Z" fill="url(#${uid}-m1)" opacity="0.72"/>
-          <ellipse cx="400" cy="690" rx="440" ry="86" fill="url(#${uid}-mist)" opacity="0.55"/>
-          <path d="M-20 870 L150 704 L330 842 L520 642 L700 842 L820 764 V1000 H-20Z" fill="url(#${uid}-m2)" opacity="0.84"/>
-          <ellipse cx="380" cy="900" rx="520" ry="110" fill="url(#${uid}-mist)" opacity="0.5"/>
-          <path d="M510 350 q 12 -9 24 0 M546 342 q 10 -8 20 0" stroke="#ffffff" stroke-opacity="0.65" stroke-width="3" fill="none" stroke-linecap="round"/>
-        </svg>`;
-      }
-      return `<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
-        <defs>
-          <linearGradient id="${uid}-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#c9d9ff"/><stop offset="42%" stop-color="#f2d8e7"/><stop offset="78%" stop-color="#ffd4b8"/><stop offset="100%" stop-color="#ffe7d2"/>
-          </linearGradient>
-          <radialGradient id="${uid}-sun" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#fff5df" stop-opacity="0.95"/><stop offset="58%" stop-color="#ffd9b0" stop-opacity="0.45"/><stop offset="100%" stop-color="#ffd9b0" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="${uid}-cloud" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <rect width="800" height="1000" fill="url(#${uid}-sky)"/>
-        <circle cx="400" cy="640" r="240" fill="url(#${uid}-sun)"/>
-        <circle cx="400" cy="640" r="88" fill="#fff6e6" opacity="0.92"/>
-        <ellipse cx="230" cy="468" rx="210" ry="50" fill="#ffffff" opacity="0.34"/>
-        <ellipse cx="610" cy="380" rx="180" ry="42" fill="#ffffff" opacity="0.28"/>
-        <ellipse cx="480" cy="548" rx="260" ry="58" fill="url(#${uid}-cloud)" opacity="0.65"/>
-        <path d="M0 822 Q 200 782 420 816 T 800 802 V1000 H0Z" fill="#8087c0" opacity="0.52"/>
-        <path d="M0 892 Q 220 858 440 886 T 800 874 V1000 H0Z" fill="#525a92" opacity="0.62"/>
-        <path d="M150 760 Q 280 744 410 760" stroke="#ffffff" stroke-opacity="0.42" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <path d="M430 786 Q 540 774 660 786" stroke="#ffffff" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round"/>
-      </svg>`;
+    function getFilteredGallery() {
+      const list = getGalleryList();
+      if (state.galleryFilter === "all") return list;
+      return list.filter((it) => it.category === state.galleryFilter);
     }
 
-    /* 摄影集网格 */
-    function renderGallery() {
-      const list = getGalleryList();
-      const grid = document.getElementById("gallery-grid");
-      const count = document.getElementById("gallery-count");
-      if (!grid) return;
-      const sig = JSON.stringify(list);
-      if (state.renderSigs.gallery === sig) return;
-      state.renderSigs.gallery = sig;
-      if (count) count.textContent = `${list.length} 张 · 点击查看`;
+    function getGalleryRatio(item) {
+      const w = Number(item && item.w) || 0;
+      const h = Number(item && item.h) || 0;
+      const r = w > 0 && h > 0 ? w / h : 4 / 3;
+      return Math.min(1.55, Math.max(0.72, r));
+    }
 
-      grid.innerHTML = list.map((item, idx) => {
-        const aspect = normalizeAspect(item.aspect);
-        const hasSrc = typeof item.src === "string" && item.src.trim().length > 0;
-        const fallbackArt = galleryArt(idx, "card");
-        const media = hasSrc
-          ? `<span class="gallery-fallback">${fallbackArt}</span><img class="gallery-img" src="${escapeHtml(item.src.trim())}" alt="${escapeHtml(item.title || "")}" loading="lazy" decoding="async" />`
-          : fallbackArt;
+    function getGalleryRawRatio(item) {
+      const w = Number(item && item.w) || 0;
+      const h = Number(item && item.h) || 0;
+      return w > 0 && h > 0 ? w / h : 4 / 3;
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function renderGalleryFilters() {
+      const host = document.getElementById("gallery-filters");
+      if (!host) return;
+      host.innerHTML = GALLERY_FILTERS.map((f) => {
+        const active = state.galleryFilter === f.key;
+        return `<button type="button" class="gallery-filter ${active ? "active" : ""}" role="tab" aria-selected="${active}" data-filter="${escapeHtml(f.key)}">${escapeHtml(f.label)}</button>`;
+      }).join("");
+      host.querySelectorAll(".gallery-filter").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.filter || "all";
+          if (key === state.galleryFilter) return;
+          state.galleryFilter = key;
+          state.galleryIndex = 0;
+          renderGalleryFilters();
+          buildGalleryStage(true);
+          updateGalleryStage();
+        });
+      });
+    }
+
+    function buildGalleryStage(animateSwap = false) {
+      const track = document.getElementById("gallery-track");
+      if (!track) return;
+      const items = getFilteredGallery();
+      state.galleryList = items;
+      if (state.galleryIndex >= items.length) state.galleryIndex = 0;
+      if (state.galleryIndex < 0) state.galleryIndex = Math.max(0, items.length - 1);
+      track.innerHTML = items.map((item, idx) => {
+        const ar = getGalleryRatio(item);
+        const title = item.title || "未命名作品";
         return `
-          <button type="button" class="card card-interactive gallery-card" data-gallery-index="${idx}" style="--shot-aspect: ${aspect};" aria-label="查看摄影作品：${escapeHtml(item.title || "未命名")}">
-            <span class="gallery-media">${media}</span>
-            <span class="gallery-scrim" aria-hidden="true"></span>
-            <span class="gallery-caption">
-              <span class="gallery-caption-top">
-                <span class="gallery-title">${escapeHtml(item.title || "未命名作品")}</span>
-                <span class="gallery-loc">${escapeHtml(item.location || "")}</span>
-              </span>
-              <span class="gallery-meta num">${escapeHtml(item.meta || "")}</span>
-            </span>
+          <button type="button" class="gallery-shot" data-index="${idx}" style="--ar: ${ar.toFixed(4)};" aria-label="查看作品：${escapeHtml(title)}">
+            <img src="${escapeHtml(String(item.src || "").trim())}" alt="${escapeHtml(title)}" draggable="false" loading="lazy" decoding="async" />
           </button>
         `;
       }).join("");
+      if (animateSwap) {
+        track.classList.remove("is-swapping");
+        void track.offsetWidth;
+        track.classList.add("is-swapping");
+      }
+    }
 
-      bindSpotlight(grid);
-
-      grid.querySelectorAll(".gallery-img").forEach((img) => {
-        const markLoaded = () => img.classList.add("loaded");
-        if (img.complete && img.naturalWidth > 0) markLoaded();
-        img.addEventListener("load", markLoaded);
-        img.addEventListener("error", () => {
-          const fb = img.closest(".gallery-media")?.querySelector(".gallery-fallback");
-          if (fb) fb.style.display = "";
-          img.remove();
-        });
-      });
-
-      grid.querySelectorAll(".gallery-card").forEach((card) => {
-        card.addEventListener("click", () => openLightbox(Number(card.dataset.galleryIndex) || 0));
+    function preloadGalleryNeighbors() {
+      const items = state.galleryList || [];
+      const n = items.length;
+      if (n < 2) return;
+      [1, -1].forEach((delta) => {
+        const it = items[(state.galleryIndex + delta + n) % n];
+        if (!it || !it.src) return;
+        const img = new Image();
+        img.decoding = "async";
+        img.src = it.src;
       });
     }
 
-    /* 全屏毛玻璃灯箱 */
-    function renderLightbox() {
+    function updateGalleryStage() {
+      const track = document.getElementById("gallery-track");
+      const status = document.getElementById("gallery-status");
+      if (!track) return;
+      const items = state.galleryList || [];
+      const n = items.length;
+      if (!n) {
+        if (status) status.textContent = "暂无作品";
+        ["gallery-prev", "gallery-next"].forEach((id) => {
+          const b = document.getElementById(id);
+          if (b) b.disabled = true;
+        });
+        return;
+      }
+      state.galleryIndex = ((state.galleryIndex % n) + n) % n;
+      const cur = state.galleryIndex;
+      track.querySelectorAll(".gallery-shot").forEach((el) => {
+        const i = Number(el.dataset.index) || 0;
+        let d = i - cur;
+        if (d > n / 2) d -= n;
+        else if (d < -n / 2) d += n;
+        el.classList.remove("is-active", "is-left-1", "is-left-2", "is-right-1", "is-right-2", "is-dragging");
+        el.style.removeProperty("--drag-x");
+        el.style.removeProperty("--drag-ry");
+        if (d === 0) el.classList.add("is-active");
+        else if (d === -1) el.classList.add("is-left-1");
+        else if (d === -2) el.classList.add("is-left-2");
+        else if (d === 1) el.classList.add("is-right-1");
+        else if (d === 2) el.classList.add("is-right-2");
+        el.setAttribute("aria-hidden", Math.abs(d) <= 2 ? "false" : "true");
+        el.tabIndex = d === 0 ? 0 : -1;
+      });
+      if (status) {
+        const label = state.galleryFilter === "all" ? "全部" : state.galleryFilter;
+        status.textContent = `${label} · ${pad2(cur + 1)} / ${pad2(n)}`;
+      }
+      ["gallery-prev", "gallery-next"].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) b.disabled = n < 2;
+      });
+      preloadGalleryNeighbors();
+    }
+
+    function setGalleryIndex(next) {
+      const n = (state.galleryList || []).length;
+      if (!n) return;
+      state.galleryIndex = ((Number(next) || 0) % n + n) % n;
+      updateGalleryStage();
+    }
+
+    function stepGallery(dir) {
+      const n = (state.galleryList || []).length;
+      if (n < 2) return;
+      setGalleryIndex(state.galleryIndex + dir);
+    }
+
+    function renderGallery() {
       const list = getGalleryList();
-      const total = list.length;
+      const sig = JSON.stringify(list);
+      if (state.renderSigs.gallery === sig) return;
+      state.renderSigs.gallery = sig;
+      if (!GALLERY_FILTERS.some((f) => f.key === state.galleryFilter)) state.galleryFilter = "all";
+      state.galleryIndex = 0;
+      renderGalleryFilters();
+      buildGalleryStage(false);
+      updateGalleryStage();
+    }
+
+    function initGallery() {
+      const stage = document.getElementById("gallery-stage");
+      const prev = document.getElementById("gallery-prev");
+      const next = document.getElementById("gallery-next");
+      const track = document.getElementById("gallery-track");
+      if (!stage || !track) return;
+      if (prev) prev.addEventListener("click", () => stepGallery(-1));
+      if (next) next.addEventListener("click", () => stepGallery(1));
+
+      let drag = null;
+
+      track.addEventListener("click", (e) => {
+        const shot = e.target.closest(".gallery-shot");
+        if (!shot) return;
+        if (state.gallerySuppressClick) {
+          state.gallerySuppressClick = false;
+          return;
+        }
+        const idx = Number(shot.dataset.index) || 0;
+        if (shot.classList.contains("is-active")) {
+          openLightbox(idx);
+        } else if (idx !== state.galleryIndex) {
+          setGalleryIndex(idx);
+        }
+      });
+
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (!(state.galleryList || []).length) return;
+        drag = {
+          id: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          dx: 0,
+          moved: false,
+          active: track.querySelector(".gallery-shot.is-active")
+        };
+      });
+
+      stage.addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.startX;
+        const dy = e.clientY - drag.startY;
+        if (!drag.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+          drag.moved = true;
+          if (drag.active) drag.active.classList.add("is-dragging");
+          // 确认是横向拖拽后再捕获指针，避免普通点击被重定向到舞台导致点不开
+          try { stage.setPointerCapture(e.pointerId); } catch (err) { /* 忽略捕获失败 */ }
+        }
+        if (!drag.moved) return;
+        const clamped = Math.max(-160, Math.min(160, dx));
+        drag.dx = dx;
+        if (drag.active) {
+          drag.active.style.setProperty("--drag-x", `${clamped}px`);
+          drag.active.style.setProperty("--drag-ry", `${(clamped * 0.035).toFixed(2)}deg`);
+        }
+      });
+
+      const endDrag = (e) => {
+        if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+        const dx = drag.dx || 0;
+        const moved = drag.moved;
+        const active = drag.active;
+        drag = null;
+        if (active) {
+          active.classList.remove("is-dragging");
+          active.style.removeProperty("--drag-x");
+          active.style.removeProperty("--drag-ry");
+        }
+        if (!moved) return;
+        state.gallerySuppressClick = true;
+        setTimeout(() => { state.gallerySuppressClick = false; }, 80);
+        if (dx <= -38) stepGallery(1);
+        else if (dx >= 38) stepGallery(-1);
+      };
+
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
+
+      document.addEventListener("keydown", (e) => {
+        if (state.lightboxOpen) return;
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const t = e.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+        const sec = document.getElementById("gallery");
+        if (!sec) return;
+        const rect = sec.getBoundingClientRect();
+        if (rect.bottom < window.innerHeight * 0.2 || rect.top > window.innerHeight * 0.85) return;
+        e.preventDefault();
+        stepGallery(e.key === "ArrowRight" ? 1 : -1);
+      });
+    }
+
+    /* 全屏毛玻璃灯箱：object-fit: contain 完整展示原比例高清图 */
+    function renderLightbox() {
+      const items = state.galleryList && state.galleryList.length ? state.galleryList : getFilteredGallery();
+      const total = items.length;
       if (!total) return;
-      if (state.lightboxIndex >= total) state.lightboxIndex = 0;
-      if (state.lightboxIndex < 0) state.lightboxIndex = total - 1;
-      const idx = state.lightboxIndex;
-      const item = list[idx] || {};
+      state.galleryIndex = ((state.galleryIndex % total) + total) % total;
+      const idx = state.galleryIndex;
+      const item = items[idx] || {};
       const media = document.getElementById("lightbox-media");
       if (media) {
-        const aspect = normalizeAspect(item.aspect);
-        const [aw, ah] = aspect.split(" / ").map(Number);
-        const ratio = aw > 0 && ah > 0 ? aw / ah : 4 / 3;
-        media.style.setProperty("--lb-aspect", aspect);
-        media.style.setProperty("--lb-ratio", ratio.toFixed(4));
-        const hasSrc = typeof item.src === "string" && item.src.trim().length > 0;
-        const fallback = galleryArt(idx, "lb");
-        media.innerHTML = hasSrc
-          ? `<span class="lightbox-fallback">${fallback}</span><img class="lightbox-img" src="${escapeHtml(item.src.trim())}" alt="${escapeHtml(item.title || "")}" />`
-          : fallback;
+        media.style.setProperty("--lb-ratio", getGalleryRawRatio(item).toFixed(4));
+        media.innerHTML = `<img class="lightbox-img" src="${escapeHtml(String(item.src || "").trim())}" alt="${escapeHtml(item.title || "")}" draggable="false" />`;
         const img = media.querySelector(".lightbox-img");
         if (img) {
-          const markLoaded = () => {
-            img.classList.add("loaded");
-            const fb = media.querySelector(".lightbox-fallback");
-            if (fb) fb.style.display = "none";
-          };
+          const markLoaded = () => img.classList.add("loaded");
           if (img.complete && img.naturalWidth > 0) markLoaded();
           img.addEventListener("load", markLoaded);
-          img.addEventListener("error", () => {
-            const fb = media.querySelector(".lightbox-fallback");
-            if (fb) fb.style.display = "";
-            img.remove();
-          });
         }
         media.classList.remove("swap");
         void media.offsetWidth;
@@ -4130,10 +4184,10 @@
       const titleEl = document.getElementById("lightbox-title");
       const metaEl = document.getElementById("lightbox-meta");
       const locEl = document.getElementById("lightbox-location");
-      if (idxEl) idxEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+      if (idxEl) idxEl.textContent = `${pad2(idx + 1)} / ${pad2(total)}`;
       if (titleEl) titleEl.textContent = item.title || "未命名作品";
-      if (metaEl) metaEl.textContent = item.meta || "";
-      if (locEl) locEl.textContent = item.location || "";
+      if (metaEl) metaEl.textContent = item.w && item.h ? `${item.w} × ${item.h}` : "";
+      if (locEl) locEl.textContent = item.category || "";
       ["lightbox-prev", "lightbox-next"].forEach((id) => {
         const btn = document.getElementById(id);
         if (btn) btn.disabled = total < 2;
@@ -4141,14 +4195,16 @@
     }
 
     function openLightbox(index) {
-      const list = getGalleryList();
-      if (!list.length) return;
-      state.lightboxIndex = Math.max(0, Math.min(list.length - 1, Number(index) || 0));
-      const trigger = document.querySelector(`.gallery-card[data-gallery-index="${state.lightboxIndex}"]`);
-      const active = document.activeElement;
-      state.lightboxLastFocus = active && active.closest && active.closest(".gallery-card") ? active : trigger;
+      const items = state.galleryList && state.galleryList.length ? state.galleryList : getFilteredGallery();
+      if (!items.length) return;
+      state.galleryIndex = Math.max(0, Math.min(items.length - 1, Number(index) || 0));
+      const activeEl = document.activeElement;
+      state.lightboxLastFocus = activeEl && activeEl.closest && activeEl.closest(".gallery-shot")
+        ? activeEl
+        : document.querySelector(".gallery-shot.is-active");
       const lb = document.getElementById("lightbox");
       if (!lb) return;
+      updateGalleryStage();
       renderLightbox();
       state.lightboxOpen = true;
       lb.classList.add("open");
@@ -4169,16 +4225,17 @@
         const btn = document.getElementById(id);
         if (btn) btn.disabled = false;
       });
-      if (state.lightboxLastFocus && typeof state.lightboxLastFocus.focus === "function") {
-        state.lightboxLastFocus.focus();
+      const focusTarget = document.querySelector(".gallery-shot.is-active") || state.lightboxLastFocus;
+      if (focusTarget && typeof focusTarget.focus === "function") {
+        try { focusTarget.focus({ preventScroll: true }); } catch (err) { focusTarget.focus(); }
       }
       state.lightboxLastFocus = null;
     }
 
     function stepLightbox(dir) {
-      const list = getGalleryList();
-      if (list.length < 2) return;
-      state.lightboxIndex = (state.lightboxIndex + dir + list.length) % list.length;
+      const n = (state.galleryList || []).length;
+      if (n < 2) return;
+      setGalleryIndex(state.galleryIndex + dir);
       renderLightbox();
     }
 
@@ -4188,12 +4245,37 @@
       const closeBtn = document.getElementById("lightbox-close");
       const prev = document.getElementById("lightbox-prev");
       const next = document.getElementById("lightbox-next");
+      const media = document.getElementById("lightbox-media");
       if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
       if (prev) prev.addEventListener("click", () => stepLightbox(-1));
       if (next) next.addEventListener("click", () => stepLightbox(1));
       lb.addEventListener("click", (e) => {
-        if (e.target === lb || (e.target && e.target.closest("[data-lightbox-close]"))) closeLightbox();
+        const t = e.target;
+        if (!t) return;
+        if (t === lb || t.closest("[data-lightbox-close]")) {
+          closeLightbox();
+          return;
+        }
+        // 点击图片与文字说明以外的空白处也关闭
+        if (t.closest(".lightbox-figure") && !t.closest(".lightbox-media") && !t.closest(".lightbox-caption")) {
+          closeLightbox();
+        }
       });
+      if (media) {
+        let touch = null;
+        media.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          touch = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        });
+        media.addEventListener("pointerup", (e) => {
+          if (!touch || e.pointerId !== touch.id) return;
+          const dx = e.clientX - touch.x;
+          const dy = e.clientY - touch.y;
+          touch = null;
+          if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) stepLightbox(dx < 0 ? 1 : -1);
+        });
+        media.addEventListener("pointercancel", () => { touch = null; });
+      }
       document.addEventListener("keydown", (e) => {
         if (!state.lightboxOpen) return;
         if (e.key === "Escape") {
@@ -5367,7 +5449,7 @@
         }, { threshold: 0.08, rootMargin: "0px 0px -36px 0px" });
 
     function observeReveals() {
-      ["about", "gallery", "social", "projects", "activity"].forEach((id) => {
+      ["gallery", "social", "projects", "activity"].forEach((id) => {
         const sec = document.getElementById(id);
         if (!sec) return;
         const items = [];
@@ -5628,7 +5710,6 @@
         resize();
         requestDotsFrame();
       }
-      syncAboutHeight();
       setActiveNav(activeSection, true);
     });
 
@@ -5657,8 +5738,8 @@
       requestDotsFrame();
     }, { passive: true });
 
-    initAboutStage();
     initSkillsDrawer();
+    initGallery();
     initLightbox();
     resize();
     applyTheme(currentTheme);
@@ -5668,7 +5749,6 @@
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         setActiveNav(activeSection, true);
-        syncAboutHeight();
       });
     }
     loadContent();
