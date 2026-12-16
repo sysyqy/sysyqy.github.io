@@ -10,7 +10,7 @@
 
 ## 目录结构
 
-- `docs/index.html`：主页静态源码（浅/深双主题 + 凹凸点阵背景）
+- `docs/index.html`：主页静态源码（浅/深双主题 + 静态纸感微光背景）
 - `docs/content.json`：个人资料、关于我与技能文案配置（可直接修改）
 - `docs/data/activity.json`：近一年贡献热力图、曲线、语言占比与项目快照
 - `scripts/update-activity.py`：从 GitHub GraphQL API 同步活跃数据的脚本

@@ -27,13 +27,22 @@
 
 :root {
   /* 基础表面与文字 */
-  --bg: #f2f2f7;
+  --bg: #f3f0ea;
   --surface: rgba(255, 255, 255, 0.68);
   --surface-solid: #ffffff;
   --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.60) 100%);
+  --hero-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.48) 100%);
   --surface-hover: rgba(255, 255, 255, 0.84);
   --surface-subtle: rgba(255, 255, 255, 0.44);
-  --topbar-bg: rgba(255, 255, 255, 0.72);
+  --topbar-bg: rgba(255, 255, 255, 0.56);
+  --topbar-bg-scrolled: rgba(255, 255, 255, 0.68);
+  --topbar-border: rgba(255, 255, 255, 0.52);
+  --topbar-border-scrolled: rgba(255, 255, 255, 0.66);
+  --topbar-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 28px rgba(15, 23, 42, 0.05);
+  --topbar-shadow-scrolled: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 4px 12px rgba(15, 23, 42, 0.05), 0 18px 42px rgba(15, 23, 42, 0.075);
+  --btn-primary-bg: linear-gradient(180deg, #3a3a41 0%, #2c2c33 100%);
+  --btn-primary-border: rgba(255, 255, 255, 0.12);
+  --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 1px 2px rgba(15, 23, 42, 0.12), 0 8px 18px rgba(15, 23, 42, 0.10);
 
   /* 极淡细边框 */
   --hairline: rgba(15, 23, 42, 0.07);
@@ -59,8 +68,6 @@
   --aurora-grad: conic-gradient(from 0deg, #2e6da4 0deg, #6677c8 78deg, #b07cd6 152deg, #e78aa0 224deg, #55b7e0 300deg, #2e6da4 360deg);
   --avatar-glow-opacity: 0.22;
   --spotlight: rgba(46, 109, 164, 0.055);
-  --dot-color: rgba(15, 23, 42, 0.11);
-  --dot-live-rgb: 46, 109, 164;
   --toast-bg: rgba(29, 29, 31, 0.92);
   --toast-text: #f5f5f7;
   --hm-0: #e7ebf2;
@@ -69,9 +76,10 @@
   --hm-3: #1c88f5;
   --hm-4: #0058c7;
   --chart-grid: rgba(0, 0, 0, 0.06);
-  --ambient-blue: rgba(114, 164, 255, 0.10);
-  --ambient-lavender: rgba(178, 152, 255, 0.09);
-  --ambient-peach: rgba(255, 170, 132, 0.085);
+  --ambient-blue: rgba(198, 224, 246, 0.58);
+  --ambient-lavender: rgba(226, 218, 242, 0.42);
+  --ambient-peach: rgba(255, 238, 218, 0.62);
+  --grain-opacity: 0.035;
   --preview-veil: rgba(255, 255, 255, 0.42);
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -127,9 +135,18 @@ html[data-theme="dark"] {
   --surface: rgba(24, 24, 33, 0.66);
   --surface-solid: #16161c;
   --card-bg: linear-gradient(180deg, rgba(30, 30, 42, 0.76) 0%, rgba(20, 20, 29, 0.64) 100%);
+  --hero-card-bg: var(--card-bg);
   --surface-hover: rgba(34, 34, 46, 0.86);
   --surface-subtle: rgba(255, 255, 255, 0.055);
-  --topbar-bg: rgba(20, 20, 28, 0.68);
+  --topbar-bg: rgba(20, 20, 28, 0.56);
+  --topbar-bg-scrolled: rgba(20, 20, 28, 0.72);
+  --topbar-border: rgba(255, 255, 255, 0.10);
+  --topbar-border-scrolled: rgba(255, 255, 255, 0.16);
+  --topbar-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.36);
+  --topbar-shadow-scrolled: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 18px 46px rgba(0, 0, 0, 0.55);
+  --btn-primary-bg: linear-gradient(180deg, #f7f7fa 0%, #e3e3ea 100%);
+  --btn-primary-border: rgba(255, 255, 255, 0.36);
+  --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 20px rgba(0, 0, 0, 0.26);
   --hairline: rgba(255, 255, 255, 0.085);
   --hairline-strong: rgba(255, 255, 255, 0.18);
   --shadow-1: inset 0 1px 0 rgba(255, 255, 255, 0.065), 0 10px 30px rgba(0, 0, 0, 0.36);
@@ -148,8 +165,6 @@ html[data-theme="dark"] {
   --aurora-grad: conic-gradient(from 0deg, #7fb0dd 0deg, #7c83d8 82deg, #b184dd 156deg, #e88ca4 226deg, #5cc0e4 302deg, #7fb0dd 360deg);
   --avatar-glow-opacity: 0.18;
   --spotlight: rgba(127, 176, 221, 0.08);
-  --dot-color: rgba(245, 245, 247, 0.09);
-  --dot-live-rgb: 127, 176, 221;
   --toast-bg: rgba(245, 245, 247, 0.94);
   --toast-text: #1d1d1f;
   --hm-0: #22232c;
@@ -158,9 +173,10 @@ html[data-theme="dark"] {
   --hm-3: #1e7ee6;
   --hm-4: #47a6ff;
   --chart-grid: rgba(255, 255, 255, 0.07);
-  --ambient-blue: rgba(64, 140, 255, 0.12);
-  --ambient-lavender: rgba(139, 108, 255, 0.10);
-  --ambient-peach: rgba(255, 144, 104, 0.055);
+  --ambient-blue: rgba(64, 132, 224, 0.10);
+  --ambient-lavender: rgba(126, 102, 214, 0.075);
+  --ambient-peach: rgba(255, 152, 106, 0.035);
+  --grain-opacity: 0.028;
   --preview-veil: rgba(255, 255, 255, 0.06);
   --lightbox-bg: rgba(8, 8, 12, 0.76);
   --lightbox-caption: rgba(245, 245, 247, 0.86);
@@ -226,43 +242,30 @@ body {
   transition: background-color 0.28s ease, color 0.28s ease;
 }
 
-/* 极克制的氛围径向渐变微光（淡蓝 / 淡紫 / 暖桃，浅深主题自适应） */
+/* 静态纸感微光底：极淡氛围渐变 + 轻噪点，无动画无交互 */
 .ambient-glow {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(58% 44% at 10% 0%, var(--ambient-blue), transparent 70%),
-    radial-gradient(52% 42% at 90% 2%, var(--ambient-lavender), transparent 72%),
-    radial-gradient(66% 50% at 52% 102%, var(--ambient-peach), transparent 70%);
+    radial-gradient(58% 46% at 8% 0%, var(--ambient-blue), transparent 72%),
+    radial-gradient(52% 44% at 92% 2%, var(--ambient-lavender), transparent 74%),
+    radial-gradient(68% 54% at 50% 104%, var(--ambient-peach), transparent 72%);
 }
 
-/* 静态微点阵常驻承底；桌面端互动画布只在鼠标附近按需绘制 */
-.dot-grid {
-  position: fixed;
+.ambient-glow::after {
+  content: "";
+  position: absolute;
   inset: 0;
-  z-index: 0;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
   pointer-events: none;
-  background-image: radial-gradient(circle, var(--dot-color) 1px, transparent 1.3px);
-  background-size: 24px 24px;
-  background-position: 12px 12px;
-  contain: strict;
-}
-
-.dot-grid-live {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  contain: strict;
 }
 
 /* 背景区、顶栏导航、按钮、标签胶囊、统计数据与图表标签、摄影集舞台及控制条禁止误选文字；简介与正文说明保持可复制 */
 .ambient-glow,
-.dot-grid,
 .topbar-wrap,
 .topbar,
 .brand,
@@ -427,6 +430,7 @@ html[data-theme="dark"] .mobile-nav-link.active {
   z-index: 30;
   height: 74px;
   padding: 14px var(--space-3) 0;
+  background: transparent;
 }
 
 .topbar {
@@ -437,10 +441,10 @@ html[data-theme="dark"] .mobile-nav-link.active {
   padding: 0 18px;
   border-radius: var(--radius-lg);
   background: var(--topbar-bg);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid var(--hairline);
-  box-shadow: var(--shadow-1);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--topbar-border);
+  box-shadow: var(--topbar-shadow);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -453,8 +457,9 @@ html[data-theme="dark"] .mobile-nav-link.active {
 
 /* 滚动只换材质明暗与投影，不改宽高内边距，头像坐标保持不动 */
 .topbar.is-scrolled {
-  border-color: var(--hairline-strong);
-  box-shadow: var(--shadow-2);
+  background: var(--topbar-bg-scrolled);
+  border-color: var(--topbar-border-scrolled);
+  box-shadow: var(--topbar-shadow-scrolled);
 }
 
 #scroll-progress {
@@ -944,8 +949,15 @@ html[data-theme="dark"] .theme-orb-moon {
   padding: var(--space-5);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   min-height: 332px;
+  background: var(--hero-card-bg);
+}
+
+.hero-main > div:first-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .hero-profile {
@@ -973,6 +985,7 @@ html[data-theme="dark"] .theme-orb-moon {
   letter-spacing: 0.6px;
   line-height: 1.22;
   color: var(--sig-color);
+  margin-left: -0.081em;
   padding: 2px 8px 10px 0;
   display: block;
 }
@@ -984,13 +997,15 @@ html[data-theme="dark"] .theme-orb-moon {
   color: var(--rose);
   line-height: 1.2;
   margin-top: -14px;
-  padding: 0 0 4px 14px;
+  margin-left: -0.097em;
+  padding: 0 0 4px;
 }
 
 /* 箴言：思源宋体本地子集，安静克制的印刷质感，两行无标点 */
 .hero-motto {
   max-width: 540px;
-  margin-bottom: var(--space-4);
+  margin-top: auto;
+  margin-bottom: 0;
   font-family: var(--font-motto);
   font-size: 21px;
   font-weight: 500;
@@ -1011,6 +1026,7 @@ html[data-theme="dark"] .theme-orb-moon {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  margin-top: 18px;
 }
 
 /* 静态彩色细环头像框，去掉长期滤镜动画，滚动与低端机都稳定 */
@@ -1185,12 +1201,14 @@ html[data-theme="dark"] .theme-orb-moon {
 }
 
 .btn-primary {
-  background: var(--text);
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-border);
+  box-shadow: var(--btn-primary-shadow);
   color: var(--surface-solid);
 }
 
 .btn-primary:hover {
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 .btn-ghost {
@@ -3064,16 +3082,16 @@ html[data-theme="dark"] .social-card:hover .social-icon {
 }
 
 .gallery-stage {
-  --main-h: 416px;
+  --main-h: 448px;
   --side-w: 224px;
   --side-h: 310px;
   --side-2-w: 184px;
   --side-2-h: 256px;
   --main-w: calc(var(--main-h) * var(--gallery-ar, 1.3333));
-  --slot-1: calc(var(--main-w) / 2 + var(--side-w) / 2 - 26px);
-  --slot-2: calc(var(--main-w) / 2 + var(--side-w) - 26px + var(--side-2-w) / 2 - 30px);
+  --slot-1: calc(var(--main-w) / 2 + var(--side-w) / 2 - 44px);
+  --slot-2: calc(var(--main-w) / 2 + var(--side-w) - 44px + var(--side-2-w) / 2 - 40px);
   position: relative;
-  height: 500px;
+  height: 512px;
   perspective: 1450px;
   perspective-origin: 50% 50%;
   overflow: hidden;
@@ -3082,8 +3100,8 @@ html[data-theme="dark"] .social-card:hover .social-icon {
   user-select: none;
   -webkit-user-select: none;
   isolation: isolate;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
 }
 
 .gallery-stage.is-dragging {
@@ -3133,7 +3151,9 @@ html[data-theme="dark"] .social-card:hover .social-icon {
   border: 0;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: var(--surface-subtle);
+  background: #0f131a;
+  background-clip: padding-box;
+  -webkit-background-clip: padding-box;
   cursor: pointer;
   font: inherit;
   color: #fff;
@@ -3164,16 +3184,6 @@ html[data-theme="dark"] .social-card:hover .social-icon {
   transition: opacity 0.32s ease;
 }
 
-.gallery-shot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  pointer-events: none;
-  z-index: 2;
-}
-
 .gallery-shot:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
@@ -3201,10 +3211,6 @@ html[data-theme="dark"] .social-card:hover .social-icon {
   box-shadow: 0 24px 56px -26px rgba(30, 50, 80, 0.26), 0 8px 22px -14px rgba(30, 50, 80, 0.13);
 }
 
-.gallery-shot.is-active img {
-  object-fit: contain;
-}
-
 .gallery-shot.is-active::before {
   opacity: 0;
 }
@@ -3221,7 +3227,7 @@ html[data-theme="dark"] .social-card:hover .social-icon {
 
 .gallery-shot.is-left-1::before,
 .gallery-shot.is-right-1::before {
-  opacity: 0.28;
+  opacity: 0.10;
 }
 
 .gallery-shot.is-left-1 {
@@ -3243,7 +3249,7 @@ html[data-theme="dark"] .social-card:hover .social-icon {
 
 .gallery-shot.is-left-2::before,
 .gallery-shot.is-right-2::before {
-  opacity: 0.60;
+  opacity: 0.24;
 }
 
 .gallery-shot.is-left-2 {
@@ -3564,16 +3570,8 @@ html[data-theme="dark"] .gallery-shot.is-right-1 {
   box-shadow: 0 18px 42px -20px rgba(0, 0, 0, 0.68), 0 6px 16px -10px rgba(0, 0, 0, 0.48);
 }
 
-html[data-theme="dark"] .gallery-shot::after {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
-}
-
 html[data-theme="dark"] .gallery-shot.is-active {
   box-shadow: 0 26px 60px -22px rgba(0, 0, 0, 0.72), 0 8px 22px -12px rgba(0, 0, 0, 0.50);
-}
-
-html[data-theme="dark"] .gallery-shot.is-active::after {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
 }
 
 /* 全部相册墙：独立索引的缩略图网格 */
@@ -4112,17 +4110,18 @@ html[data-theme="dark"] .lightbox-media {
   :root {
     --surface: rgba(255, 255, 255, 0.86);
     --surface-subtle: rgba(255, 255, 255, 0.56);
-    --topbar-bg: rgba(255, 255, 255, 0.88);
+    --topbar-bg: rgba(255, 255, 255, 0.56);
+    --topbar-bg-scrolled: rgba(255, 255, 255, 0.70);
     --card-bg: rgba(255, 255, 255, 0.82);
   }
   html[data-theme="dark"] {
     --surface: rgba(24, 24, 33, 0.84);
     --surface-subtle: rgba(255, 255, 255, 0.065);
-    --topbar-bg: rgba(20, 20, 28, 0.86);
+    --topbar-bg: rgba(20, 20, 28, 0.56);
+    --topbar-bg-scrolled: rgba(20, 20, 28, 0.70);
     --card-bg: rgba(24, 24, 33, 0.82);
   }
   .card,
-  .topbar,
   .to-top,
   .lightbox-close,
   .lightbox-nav,
@@ -4137,6 +4136,10 @@ html[data-theme="dark"] .lightbox-media {
   .gallery-wall {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+  .hero-main {
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
   .liquid-thumb {
     background: rgba(255, 255, 255, 0.78);
@@ -4208,9 +4211,6 @@ html[data-theme="dark"] .lightbox-media {
   }
   .card-interactive:active, .about-toggle:active, .social-card:active, .repo-card:active {
     transform: scale(0.985);
-  }
-  .dot-grid-live {
-    display: none;
   }
 }
 
@@ -4776,9 +4776,6 @@ html.theme-vt-running .theme-switch-track * {
   *, *::before, *::after {
     transition: none !important;
     animation: none !important;
-  }
-  .dot-grid-live {
-    display: none;
   }
   .reveal-head,
   .reveal-card,
