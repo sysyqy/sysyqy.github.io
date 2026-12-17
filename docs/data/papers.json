@@ -14,6 +14,23 @@
       "coverAccent": "#426b93",
       "contentFile": "data/papers/site-architecture.json",
       "updated": "2026-12-17"
+    },
+    {
+      "slug": "recframe-design",
+      "title": "RecFrame：录屏时哪些事该默认做好",
+      "subtitle": "V0.1 设计方案：快捷键、保存位置、边框和待机占用",
+      "category": "工具原理",
+      "date": "2026-12-17",
+      "readMinutes": 4,
+      "summary": "这是一份还没实现的录屏工具设计稿。先定默认操作和平台边界，内存与帧率表现等程序做出来后再测。",
+      "tags": [
+        "RecFrame",
+        "录屏",
+        "设计方案"
+      ],
+      "coverAccent": "#426b93",
+      "contentFile": "data/papers/recframe-design.json",
+      "updated": "2026-12-17"
     }
   ]
 }
