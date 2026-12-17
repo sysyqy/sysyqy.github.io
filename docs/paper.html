@@ -29,34 +29,35 @@
   </script>
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217t" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217t" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217t" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217t" />
-  <link rel="stylesheet" href="./css/papers.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217u" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217u" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217u" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217u" />
+  <link rel="stylesheet" href="./css/papers.css?v=20261217u" />
 </head>
 <body class="library-page paper-page">
-  <div class="ambient-glow library-ambient" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
 
-  <div class="reader-bar-wrap">
-    <header class="reader-bar">
-      <div class="reader-bar-left">
-        <a class="reader-link" href="./papers.html">
-          <span aria-hidden="true">←</span>
-          <span>返回文库</span>
-        </a>
-        <a class="reader-link reader-link-home" href="./index.html">主页</a>
-      </div>
-      <div class="reader-current-title" id="reader-current-title" aria-live="polite"></div>
-      <div class="reader-bar-right">
-        <button class="reader-toc-toggle" id="toc-toggle" type="button" aria-controls="paper-toc-wrap" aria-expanded="false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h10"/>
-          </svg>
-          <span>目录</span>
-        </button>
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <a class="brand" href="./index.html" title="回到主页">
+        <span class="brand-avatar-ring">
+          <span class="brand-avatar-inner">
+            <img class="brand-avatar" src="assets/avatar.png" alt="sysyqy" />
+          </span>
+        </span>
+        <span id="brand-name">sysyqy</span>
+      </a>
+
+      <nav class="nav-center" id="nav-center" aria-label="主导航">
+        <span class="liquid-thumb nav-glass-pill" id="nav-glass-pill" aria-hidden="true"></span>
+        <a class="nav-link" href="./index.html">主页</a>
+        <a class="nav-link active" href="./papers.html" aria-current="page">文库</a>
+      </nav>
+
+      <div class="nav-right">
         <a class="icon-btn" href="https://github.com/sysyqy" target="_blank" rel="noopener" aria-label="GitHub" title="前往 GitHub">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
           </svg>
         </a>
@@ -114,20 +115,23 @@
         </button>
       </div>
     </header>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="板块快捷导航">
+      <span class="liquid-thumb mobile-nav-pill" id="mobile-nav-pill" aria-hidden="true"></span>
+      <a class="mobile-nav-link" href="./index.html">主页</a>
+      <a class="mobile-nav-link active" href="./papers.html" aria-current="page">文库</a>
+    </nav>
   </div>
 
   <div class="paper-toc-scrim" id="paper-toc-scrim" aria-hidden="true"></div>
 
   <main class="paper-shell" id="paper-shell">
-    <div class="paper-toc-wrap" id="paper-toc-wrap" aria-hidden="true">
+    <div class="paper-toc-wrap" id="paper-toc-wrap">
       <aside class="paper-toc" aria-label="文章目录">
         <div class="toc-head">
           <span class="toc-label">CONTENTS</span>
           <span class="toc-count" id="toc-count">00 节</span>
         </div>
-        <nav class="toc-list" id="toc-list" aria-label="章节目录">
-          <span class="toc-pill" id="toc-pill" aria-hidden="true"></span>
-        </nav>
+        <nav class="toc-list" id="toc-list" aria-label="章节目录"></nav>
         <div class="toc-progress">
           <div class="toc-progress-row">
             <span class="toc-percent" id="toc-percent">0%</span>
@@ -140,10 +144,28 @@
       </aside>
     </div>
 
-    <article class="paper-article" id="paper-article">
-      <div class="papers-empty">正在读取文章…</div>
+    <article class="paper-article is-loading" id="paper-article" aria-busy="true">
+      <div class="paper-skeleton" aria-hidden="true">
+        <span class="sk-line sk-kicker"></span>
+        <span class="sk-line sk-title"></span>
+        <span class="sk-line sk-title short"></span>
+        <span class="sk-line sk-sub"></span>
+        <span class="sk-line sk-meta"></span>
+        <span class="sk-line sk-p"></span>
+        <span class="sk-line sk-p"></span>
+        <span class="sk-line sk-p short"></span>
+        <span class="sk-line sk-p"></span>
+        <span class="sk-line sk-p short"></span>
+      </div>
     </article>
   </main>
+
+  <button class="toc-toggle" id="toc-toggle" type="button" aria-controls="paper-toc-wrap" aria-expanded="false" disabled>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h10"/>
+    </svg>
+    <span>目录</span>
+  </button>
 
   <footer class="library-footer">
     <span>© 2026 sysyqy</span>
@@ -153,15 +175,18 @@
     <div class="library-footer"><span>阅读页需要 JavaScript 读取文章数据，请开启后刷新。</span></div>
   </noscript>
 
-  <script type="module" src="./js/paper.js?v=20261217t"></script>
+  <script type="module" src="./js/paper.js?v=20261217u"></script>
   <script>
     window.setTimeout(function () {
       if (window.__paperState && window.__paperState !== "loading") return;
       var article = document.getElementById("paper-article");
       if (!article || article.querySelector(".paper-error")) return;
-      article.innerHTML = '<div class="paper-error"><h1 class="paper-error-title">这篇内容没有打开</h1><p class="paper-error-text">页面脚本没有正常启动，网络或缓存出了问题。请刷新页面重试。</p><div class="paper-error-actions"><button class="btn-paper btn-paper-primary" type="button" onclick="location.reload()">刷新重试</button><a class="btn-paper" href="./papers.html">← 返回文库</a></div></div>';
       var toc = document.getElementById("paper-toc-wrap");
+      var toggle = document.getElementById("toc-toggle");
       if (toc) toc.hidden = true;
+      if (toggle) toggle.hidden = true;
+      article.className = "paper-article";
+      article.innerHTML = '<div class="paper-error"><h1 class="paper-error-title">这篇内容没有打开</h1><p class="paper-error-text">页面脚本没有正常启动，网络或缓存出了问题。请刷新页面重试。</p><div class="paper-error-actions"><button class="btn-paper btn-paper-primary" type="button" onclick="location.reload()">刷新重试</button><a class="btn-paper" href="./papers.html">← 返回文库</a></div></div>';
       window.__paperState = "error";
     }, 12000);
   </script>

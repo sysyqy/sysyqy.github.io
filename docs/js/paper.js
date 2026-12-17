@@ -17,8 +17,21 @@ const tocPercent = document.getElementById("toc-percent");
 const progressFill = document.getElementById("toc-track-fill");
 const tocScrim = document.getElementById("paper-toc-scrim");
 const tocToggle = document.getElementById("toc-toggle");
-const currentTitleEl = document.getElementById("reader-current-title");
 const mobileQuery = window.matchMedia("(max-width: 980px)");
+
+const PAPER_SKELETON = `
+  <div class="paper-skeleton" aria-hidden="true">
+    <span class="sk-line sk-kicker"></span>
+    <span class="sk-line sk-title"></span>
+    <span class="sk-line sk-title short"></span>
+    <span class="sk-line sk-sub"></span>
+    <span class="sk-line sk-meta"></span>
+    <span class="sk-line sk-p"></span>
+    <span class="sk-line sk-p"></span>
+    <span class="sk-line sk-p short"></span>
+    <span class="sk-line sk-p"></span>
+    <span class="sk-line sk-p short"></span>
+  </div>`;
 
 let meta = null;
 let docData = null;
@@ -27,15 +40,14 @@ let nextPaper = null;
 let tocLinks = [];
 let tocMetrics = [];
 let sectionTops = [];
-let heroBottom = 0;
 let maxScroll = 1;
 let activeId = "";
 let lastPercent = -1;
-let lastTitleVisible = null;
 let drawerOpen = false;
 let ticking = false;
 let resizeRaf = 0;
 let eventsBound = false;
+let stickyTopOffset = 94;
 
 function pad2(n) {
   return String(n).padStart(2, "0");
@@ -43,6 +55,19 @@ function pad2(n) {
 
 function formatDate(date) {
   return String(date || "").replaceAll("-", ".");
+}
+
+function readStickyTopOffset() {
+  const raw = window.getComputedStyle(root).getPropertyValue("--library-topbar-h");
+  const topbarHeight = Number.parseFloat(raw) || 74;
+  stickyTopOffset = topbarHeight + 20;
+  return stickyTopOffset;
+}
+
+function readingLabel(value) {
+  const mins = Number(value);
+  if (!Number.isFinite(mins) || mins <= 0) return "";
+  return `约 ${Math.round(mins)} 分钟`;
 }
 
 function renderBlock(block, isFirstBlock, isLeadSection) {
@@ -85,16 +110,23 @@ function renderBlock(block, isFirstBlock, isLeadSection) {
 
 function renderArticle() {
   const sections = Array.isArray(docData.sections) ? docData.sections : [];
+  const category = docData.category || meta.category || "笔记";
+  const dateText = formatDate(docData.date || meta.date);
+  const minutesText = readingLabel(docData.readMinutes || meta.readMinutes);
+  const metaParts = [dateText, minutesText].filter(Boolean)
+    .map((part) => `<span>${escapeHtml(part)}</span>`)
+    .join('<span class="meta-dot" aria-hidden="true">·</span>');
+
   const hero = `
     <header class="paper-hero" id="paper-hero">
-      <div class="paper-hero-kicker">
-        <span>${escapeHtml(docData.category || meta.category || "笔记")}</span>
-      </div>
+      <a class="paper-back" href="./papers.html">
+        <span aria-hidden="true">←</span>
+        <span>返回文库</span>
+      </a>
+      <div class="paper-hero-kicker"><span>${escapeHtml(category)}</span></div>
       <h1 class="paper-title">${escapeHtml(docData.title || meta.title)}</h1>
       ${docData.subtitle ? `<p class="paper-subtitle">${escapeHtml(docData.subtitle)}</p>` : ""}
-      <div class="paper-meta">
-        <span>${escapeHtml(formatDate(docData.date || meta.date))}</span>
-      </div>
+      <div class="paper-meta">${metaParts}</div>
     </header>`;
 
   const bodyHtml = sections
@@ -144,13 +176,17 @@ function renderArticle() {
       </div>
     </footer>`;
 
+  articleEl.className = "paper-article";
+  articleEl.removeAttribute("aria-busy");
   articleEl.innerHTML = hero + bodyHtml + end;
+  articleEl.classList.add("is-loaded");
 }
 
 function renderToc() {
   const sections = Array.isArray(docData.sections) ? docData.sections : [];
   if (tocCount) tocCount.textContent = `${pad2(sections.length)} 节`;
   if (tocList) {
+    tocList.scrollTop = 0;
     tocList.innerHTML =
       '<span class="toc-pill" id="toc-pill" aria-hidden="true"></span>' +
       sections
@@ -194,20 +230,15 @@ function setActiveSection(sectionId, instant = false) {
 }
 
 function refreshMetrics() {
-  if (!docData) return;
+  if (!docData || !articleEl) return;
+  readStickyTopOffset();
   const y = window.scrollY || 0;
   const sections = Array.from(articleEl.querySelectorAll(".paper-section"));
   sectionTops = sections.map((el) => {
     const rect = el.getBoundingClientRect();
     return rect.top + y;
   });
-  const hero = document.getElementById("paper-hero");
-  if (hero) {
-    const rect = hero.getBoundingClientRect();
-    heroBottom = rect.bottom + y;
-  }
-  const docHeight = document.documentElement.scrollHeight;
-  maxScroll = Math.max(1, docHeight - window.innerHeight);
+  maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 
   if (tocList) {
     const listRect = tocList.getBoundingClientRect();
@@ -220,13 +251,10 @@ function refreshMetrics() {
     });
   }
 
-  if (!activeId && tocLinks[0]) {
-    setActiveSection(tocLinks[0].dataset.section || "", true);
-  } else if (activeId) {
-    updatePill(activeId, true);
+  if (tocLinks[0]) {
+    setActiveSection(activeId || tocLinks[0].dataset.section || "", true);
   }
   lastPercent = -1;
-  lastTitleVisible = null;
   applyScrollState();
 }
 
@@ -235,7 +263,6 @@ function applyScrollState() {
   if (!docData) return;
   const y = window.scrollY || 0;
 
-  // 阅读进度：只改 transform 与文本，读屏零布局访问
   const p = Math.min(1, Math.max(0, y / maxScroll));
   if (progressFill) progressFill.style.transform = `scaleX(${p.toFixed(4)})`;
   const percent = Math.round(p * 100);
@@ -244,9 +271,7 @@ function applyScrollState() {
     if (tocPercent) tocPercent.textContent = `${percent}%`;
   }
 
-  // 当前章节：使用 refreshMetrics 缓存的区间坐标
-  const isMobile = mobileQuery.matches;
-  const probe = y + (isMobile ? 118 : 136);
+  const probe = y + stickyTopOffset + 18;
   let active = tocLinks[0] ? tocLinks[0].dataset.section : "";
   for (let i = 0; i < sectionTops.length; i += 1) {
     if (sectionTops[i] <= probe) active = tocLinks[i] ? tocLinks[i].dataset.section : active;
@@ -256,12 +281,6 @@ function applyScrollState() {
     active = tocLinks[tocLinks.length - 1].dataset.section || active;
   }
   if (active) setActiveSection(active, false);
-
-  const visible = y > heroBottom - (isMobile ? 86 : 104);
-  if (visible !== lastTitleVisible) {
-    lastTitleVisible = visible;
-    if (currentTitleEl) currentTitleEl.classList.toggle("is-visible", visible);
-  }
 }
 
 function onScroll() {
@@ -280,6 +299,7 @@ function scheduleRefresh() {
 
 function setDrawer(open, restoreFocus = false) {
   if (!mobileQuery.matches) open = false;
+  if (open && !docData) open = false;
   drawerOpen = open;
   if (tocWrap) {
     tocWrap.classList.toggle("is-open", open);
@@ -292,33 +312,45 @@ function setDrawer(open, restoreFocus = false) {
   }
   if (tocToggle) tocToggle.setAttribute("aria-expanded", open ? "true" : "false");
   body.classList.toggle("toc-open", open);
-  if (!open && restoreFocus && tocToggle) tocToggle.focus();
+  if (!open && restoreFocus && tocToggle && !tocToggle.disabled) {
+    tocToggle.focus({ preventScroll: true });
+  }
 }
 
 function syncDrawerMode() {
   if (mobileQuery.matches) {
     setDrawer(false);
-  } else {
-    drawerOpen = false;
-    if (tocWrap) {
-      tocWrap.classList.remove("is-open");
-      tocWrap.inert = false;
-      tocWrap.setAttribute("aria-hidden", "false");
-    }
-    if (tocScrim) {
-      tocScrim.classList.remove("is-open");
-      tocScrim.setAttribute("aria-hidden", "true");
-    }
-    if (tocToggle) tocToggle.setAttribute("aria-expanded", "false");
-    body.classList.remove("toc-open");
+    return;
   }
+  drawerOpen = false;
+  if (tocWrap) {
+    tocWrap.classList.remove("is-open");
+    tocWrap.inert = false;
+    tocWrap.setAttribute("aria-hidden", "false");
+  }
+  if (tocScrim) {
+    tocScrim.classList.remove("is-open");
+    tocScrim.setAttribute("aria-hidden", "true");
+  }
+  if (tocToggle) tocToggle.setAttribute("aria-expanded", "false");
+  body.classList.remove("toc-open");
+}
+
+function scrollToSection(sectionId, smooth = true) {
+  const index = tocLinks.findIndex((item) => item.dataset.section === sectionId);
+  if (index < 0) return;
+  const targetY = Math.max(0, sectionTops[index] - stickyTopOffset);
+  const behavior = smooth && !prefersReducedMotion() ? "smooth" : "auto";
+  window.scrollTo({ top: targetY, behavior });
 }
 
 function bindEvents() {
   if (eventsBound) return;
   eventsBound = true;
+
   if (tocToggle) {
     tocToggle.addEventListener("click", () => {
+      if (!docData || tocToggle.disabled) return;
       setDrawer(!drawerOpen);
     });
   }
@@ -327,23 +359,16 @@ function bindEvents() {
   }
   if (tocList) {
     tocList.addEventListener("click", (event) => {
-      const link = event.target.closest(".toc-link");
+      const link = event.target && event.target.closest ? event.target.closest(".toc-link") : null;
       if (!link) return;
       event.preventDefault();
-      const sectionId = link.dataset.section;
-      const index = tocLinks.findIndex((item) => item.dataset.section === sectionId);
-      if (index < 0) return;
-      const offset = mobileQuery.matches ? 74 : 92;
-      const targetY = Math.max(0, sectionTops[index] - offset);
-      setActiveSection(sectionId, false);
+      const sectionId = link.dataset.section || "";
+      if (!sectionId) return;
       if (mobileQuery.matches) setDrawer(false);
-      if (prefersReducedMotion()) {
-        window.scrollTo({ top: targetY, behavior: "auto" });
-      } else {
-        window.scrollTo({ top: targetY, behavior: "smooth" });
-      }
+      setActiveSection(sectionId, false);
+      scrollToSection(sectionId, true);
       try {
-        history.replaceState(null, "", `#sec-${sectionId}`);
+        window.history.replaceState(null, "", `#sec-${sectionId}`);
       } catch {
         // 非法 hash 时忽略
       }
@@ -351,6 +376,7 @@ function bindEvents() {
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", scheduleRefresh, { passive: true });
+  window.addEventListener("orientationchange", scheduleRefresh, { passive: true });
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && drawerOpen) setDrawer(false, true);
   });
@@ -362,8 +388,9 @@ function bindEvents() {
 
 function renderError(message) {
   if (shell) shell.classList.add("is-error");
-  if (currentTitleEl) currentTitleEl.textContent = "文库";
   if (articleEl) {
+    articleEl.className = "paper-article";
+    articleEl.removeAttribute("aria-busy");
     articleEl.innerHTML = `
       <div class="paper-error">
         <h1 class="paper-error-title">这篇内容没有打开</h1>
@@ -375,7 +402,46 @@ function renderError(message) {
         </div>
       </div>`;
   }
-  if (tocWrap) tocWrap.hidden = true;
+  if (tocWrap) {
+    tocWrap.hidden = true;
+    tocWrap.classList.remove("is-open");
+  }
+  if (tocScrim) tocScrim.classList.remove("is-open");
+  if (tocToggle) {
+    tocToggle.hidden = true;
+    tocToggle.disabled = true;
+    tocToggle.setAttribute("aria-expanded", "false");
+  }
+  body.classList.remove("toc-open");
+}
+
+function resetLoadingUi() {
+  if (shell) shell.classList.remove("is-error");
+  tocLinks = [];
+  tocMetrics = [];
+  sectionTops = [];
+  activeId = "";
+  lastPercent = -1;
+  maxScroll = 1;
+  if (tocList) tocList.innerHTML = "";
+  if (tocCount) tocCount.textContent = "00 节";
+  if (tocPercent) tocPercent.textContent = "0%";
+  if (progressFill) progressFill.style.transform = "scaleX(0)";
+  if (tocWrap) {
+    tocWrap.hidden = false;
+    tocWrap.classList.remove("is-open");
+  }
+  if (tocToggle) {
+    tocToggle.hidden = false;
+    tocToggle.disabled = true;
+    tocToggle.setAttribute("aria-expanded", "false");
+  }
+  if (articleEl) {
+    articleEl.className = "paper-article is-loading";
+    articleEl.setAttribute("aria-busy", "true");
+    articleEl.innerHTML = PAPER_SKELETON;
+  }
+  syncDrawerMode();
 }
 
 const LOAD_TIMEOUT_MS = 12000;
@@ -383,15 +449,14 @@ let loadSeq = 0;
 
 function setPaperState(value) {
   window.__paperState = value;
-  document.documentElement.dataset.paperState = value;
+  root.dataset.paperState = value;
 }
 
 async function loadPaper() {
   const seq = ++loadSeq;
   setPaperState("loading");
-  if (shell) shell.classList.remove("is-error");
-  if (tocWrap) tocWrap.hidden = false;
-  if (articleEl) articleEl.innerHTML = '<div class="papers-empty" role="status">正在读取文章…</div>';
+  resetLoadingUi();
+
   try {
     const indexRes = await fetchWithTimeout("./data/papers.json", { cache: "no-cache" }, LOAD_TIMEOUT_MS);
     if (!indexRes.ok) throw new Error("文库索引读取失败");
@@ -407,19 +472,19 @@ async function loadPaper() {
     if (!contentRes.ok) throw new Error("文章正文读取失败");
     docData = await contentRes.json();
     if (seq !== loadSeq) return;
+
     docData.slug = docData.slug || meta.slug;
     docData.category = docData.category || meta.category;
     docData.date = docData.date || meta.date;
     docData.readMinutes = docData.readMinutes || meta.readMinutes;
 
-    const pageTitle = `${docData.title || meta.title} · 文库`;
-    document.title = pageTitle;
+    document.title = `${docData.title || meta.title} · 文库`;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute("content", docData.summary || meta.summary || "");
-    if (currentTitleEl) currentTitleEl.textContent = docData.title || meta.title;
 
     renderArticle();
     renderToc();
+    if (tocToggle) tocToggle.disabled = false;
     bindEvents();
     syncDrawerMode();
     refreshMetrics();
@@ -428,11 +493,12 @@ async function loadPaper() {
       document.fonts.ready.then(refreshMetrics).catch(() => {});
     }
     window.setTimeout(refreshMetrics, 320);
+
     if (window.location.hash) {
       const id = window.location.hash.replace(/^#sec-/, "");
       const index = tocLinks.findIndex((link) => link.dataset.section === id);
       if (index >= 0) {
-        const targetY = Math.max(0, sectionTops[index] - (mobileQuery.matches ? 74 : 92));
+        const targetY = Math.max(0, sectionTops[index] - readStickyTopOffset());
         window.scrollTo({ top: targetY, behavior: "auto" });
         applyScrollState();
       }
