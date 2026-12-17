@@ -120,7 +120,8 @@
             "<a href=\"https://github.com/mmozeiko/wcap\" target=\"_blank\" rel=\"noreferrer\">WCap 项目说明</a>",
             "<a href=\"https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowdisplayaffinity\" target=\"_blank\" rel=\"noreferrer\">Microsoft：SetWindowDisplayAffinity</a>",
             "<a href=\"https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture\" target=\"_blank\" rel=\"noreferrer\">Microsoft：Windows screen capture</a>",
-            "<a href=\"https://developer.apple.com/documentation/screencapturekit\" target=\"_blank\" rel=\"noreferrer\">Apple：ScreenCaptureKit</a>"
+            "<a href=\"https://developer.apple.com/documentation/screencapturekit\" target=\"_blank\" rel=\"noreferrer\">Apple：ScreenCaptureKit</a>",
+            "<a href=\"https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html\" target=\"_blank\" rel=\"noreferrer\">XDG Desktop Portal：ScreenCast</a>"
           ]
         }
       ]
