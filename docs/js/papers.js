@@ -1,6 +1,6 @@
 import { initLibraryShell } from "./library-shell.js";
 import { createLiquidHighlighter } from "./liquid.js";
-import { escapeHtml, prefersReducedMotion } from "./utils.js";
+import { escapeHtml, prefersReducedMotion, fetchWithTimeout } from "./utils.js";
 
 initLibraryShell();
 
@@ -62,7 +62,7 @@ function renderTags(tags) {
 function setFocusPanel(paper, index) {
   if (!paper) return;
   focusedSlug = paper.slug;
-  if (focusNo) focusNo.textContent = `NO.${pad2(index + 1)}`;
+  if (focusNo) focusNo.textContent = formatDate(paper.date || "");
   if (focusCategory) focusCategory.textContent = paper.category || "未分类";
   if (focusTitle) focusTitle.textContent = paper.title;
   if (focusSummary) focusSummary.textContent = paper.summary || "";
@@ -71,7 +71,6 @@ function setFocusPanel(paper, index) {
     focusRead.href = `./paper.html?slug=${encodeURIComponent(paper.slug)}`;
     focusRead.textContent = "阅读全文";
   }
-  if (focusSlug) focusSlug.textContent = `paper.html?slug=${paper.slug}`;
   grid.querySelectorAll(".book-card").forEach((card) => {
     card.classList.toggle("is-focused", card.dataset.slug === paper.slug);
   });
@@ -87,7 +86,7 @@ async function loadChapters(paper) {
   focusChapters.innerHTML = '<li><span class="focus-chapter-no">··</span><span>读取章节目录…</span></li>';
   if (focusChaptersCount) focusChaptersCount.textContent = "—";
   try {
-    const res = await fetch(`./${paper.contentFile}`, { cache: "no-cache" });
+    const res = await fetchWithTimeout(`./${paper.contentFile}`, { cache: "no-cache" }, 12000);
     if (!res.ok) throw new Error("内容未找到");
     const data = await res.json();
     const sections = Array.isArray(data.sections) ? data.sections : [];
@@ -170,7 +169,6 @@ function createBookCard(paper, index) {
     <span class="book-veil" aria-hidden="true"></span>
     <span class="book-glint" aria-hidden="true"></span>
     <span class="book-top">
-      <span class="book-no">NO.${pad2(index + 1)}</span>
       <span class="book-category">${escapeHtml(paper.category || "未分类")}</span>
     </span>
     <span class="book-cover">
@@ -180,8 +178,6 @@ function createBookCard(paper, index) {
     <span class="book-summary">${escapeHtml(paper.summary || "")}</span>
     <span class="book-meta">
       <span>${escapeHtml(formatDate(paper.date))}</span>
-      <span class="book-meta-dot" aria-hidden="true"></span>
-      <span>约 ${escapeHtml(String(paper.readMinutes || 0))} 分钟</span>
     </span>
     <span class="book-cta">
       <span>阅读全文</span>
@@ -213,9 +209,9 @@ function renderBooks() {
   const note = document.createElement("div");
   note.className = "shelf-note";
   note.innerHTML = `
-    <div class="shelf-note-kicker">NOTES</div>
-    <div class="shelf-note-title">按编号整理</div>
-    <p class="shelf-note-text">每篇文章写清设计取舍、实现细节与已知边界，后续内容按同一套编号整理。</p>
+    <div class="shelf-note-kicker">写在前面</div>
+    <div class="shelf-note-title">这里会写什么</div>
+    <p class="shelf-note-text">做网站和小工具时留下的记录。有些是踩过的坑，有些是最后采用的做法，篇幅不长，尽量写清楚。</p>
   `;
   grid.appendChild(note);
 
@@ -273,7 +269,7 @@ async function loadPapers() {
   if (!grid) return;
   setStatus("正在读取文库…");
   try {
-    const res = await fetch("./data/papers.json", { cache: "no-cache" });
+    const res = await fetchWithTimeout("./data/papers.json", { cache: "no-cache" }, 12000);
     if (!res.ok) throw new Error("文库索引未找到");
     const data = await res.json();
     papers = Array.isArray(data.papers) ? data.papers.filter((item) => item && item.slug) : [];
@@ -287,11 +283,19 @@ async function loadPapers() {
     renderBooks();
     setStatus("");
   } catch {
-    grid.innerHTML = '<div class="papers-empty">文库索引读取失败，请刷新或稍后再试。</div>';
+    grid.innerHTML = '<div class="papers-empty">文库索引读取失败，请检查网络后再试。<button type="button" class="btn-paper" id="papers-retry">重新读取</button></div>';
     setStatus("");
     if (focusTitle) focusTitle.textContent = "暂时读不到文库";
-    if (focusSummary) focusSummary.textContent = "papers.json 没有成功加载。";
+    if (focusSummary) focusSummary.textContent = "文章索引没有成功加载，稍后可以再试一次。";
   }
+}
+
+if (grid) {
+  grid.addEventListener("click", (event) => {
+    const btn = event.target && event.target.closest ? event.target.closest("#papers-retry") : null;
+    if (!btn) return;
+    loadPapers();
+  });
 }
 
 loadPapers();

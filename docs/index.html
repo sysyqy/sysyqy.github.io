@@ -25,15 +25,15 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/sections.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/gallery.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/timeline.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/sky.css?v=20261217r" />
-  <script type="module" src="./js/main.js?v=20261217r"></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/sections.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/gallery.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/timeline.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/sky.css?v=20261217t" />
+  <script type="module" src="./js/main.js?v=20261217t"></script>
 </head>
 <body>
   <div id="sky-layer" class="sky-layer" aria-hidden="true">
@@ -114,7 +114,7 @@
         <a class="nav-link active" href="#home">首页</a>
         <a class="nav-link" href="#activity">动态</a>
         <a class="nav-link" href="#about">关于</a>
-        <a class="nav-link" href="#timeline">来时路</a>
+        <a class="nav-link" href="#timeline">这些年</a>
         <a class="nav-link" href="#gallery">摄影</a>
         <a class="nav-link" href="#social">频道</a>
         <a class="nav-link" href="#projects">项目</a>
@@ -186,7 +186,7 @@
       <a class="mobile-nav-link active" href="#home">首页</a>
       <a class="mobile-nav-link" href="#activity">动态</a>
       <a class="mobile-nav-link" href="#about">关于</a>
-      <a class="mobile-nav-link" href="#timeline">来时路</a>
+      <a class="mobile-nav-link" href="#timeline">这些年</a>
       <a class="mobile-nav-link" href="#gallery">摄影</a>
       <a class="mobile-nav-link" href="#social">频道</a>
       <a class="mobile-nav-link" href="#projects">项目</a>
@@ -377,12 +377,12 @@
         <div id="about-cards" class="about-shell" aria-live="polite"></div>
       </section>
 
-      <!-- 来时路：个人时间轴（手动里程碑 + 年度照片节点） -->
-      <section id="timeline" class="section timeline-section" aria-label="来时路">
+      <!-- 这些年：个人时间轴（手动里程碑 + 年度照片节点） -->
+      <section id="timeline" class="section timeline-section" aria-label="这些年">
         <div class="section-head">
           <div class="section-heading">
             <span class="section-eyebrow">TIMELINE</span>
-            <h2 class="section-title">来时路</h2>
+            <h2 class="section-title">这些年</h2>
             <span class="section-rule" aria-hidden="true"></span>
           </div>
         </div>
@@ -390,7 +390,7 @@
           <button type="button" class="timeline-nav timeline-nav-prev" id="timeline-prev" aria-label="向左查看上一段时间轴" title="向左">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
           </button>
-          <div id="timeline-track" class="timeline-track" role="list" tabindex="0" aria-label="来时路横向时间轴" aria-live="polite"></div>
+          <div id="timeline-track" class="timeline-track" role="list" tabindex="0" aria-label="这些年横向时间轴" aria-live="polite"></div>
           <button type="button" class="timeline-nav timeline-nav-next" id="timeline-next" aria-label="向右查看下一段时间轴" title="向右">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
@@ -420,6 +420,10 @@
         </div>
         <div id="gallery-stage" class="gallery-stage" aria-roledescription="轮播">
           <div id="gallery-track" class="gallery-track"></div>
+          <div class="gallery-fallback" id="gallery-fallback" hidden role="status">
+            <p class="gallery-fallback-text" id="gallery-fallback-text">正在读取作品…</p>
+            <button type="button" class="gallery-fallback-btn" id="gallery-retry" hidden>重新读取</button>
+          </div>
         </div>
         <div class="gallery-dock">
           <div class="gallery-controls">
@@ -486,12 +490,16 @@
         </div>
         <a class="library-card" id="library-card" href="./paper.html?slug=site-architecture">
           <div class="library-card-main">
-            <span class="library-card-meta" id="library-card-meta">2026.12.17 · 约 18 分钟</span>
+            <span class="library-card-meta" id="library-card-meta">2026.12.17</span>
             <h3 class="library-card-title" id="library-card-title">这个网站的结构与实现</h3>
-            <p class="library-card-summary" id="library-card-summary">目录结构、缓存策略、照片脱敏、摄影长廊、天空计算，以及已知边界。</p>
+            <p class="library-card-summary" id="library-card-summary">一个没有后端的个人网站，我怎样把照片、文字和一片夜空放进去。</p>
           </div>
           <span class="library-card-cta">阅读 <span aria-hidden="true">→</span></span>
         </a>
+        <div class="library-actions">
+          <a class="library-all-link" href="./papers.html">查看全部文章 <span aria-hidden="true">→</span></a>
+          <span class="library-hint">目前 1 篇 · 最近更新 2026.12.17</span>
+        </div>
       </section>
 
     </main>
@@ -582,6 +590,17 @@
   </button>
   <div id="chart-tooltip" class="chart-tooltip num" role="status" aria-live="polite"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
+  <script>
+    window.setTimeout(function () {
+      if (window.__siteBooted) return;
+      var fallback = document.getElementById("gallery-fallback");
+      var text = document.getElementById("gallery-fallback-text");
+      var retry = document.getElementById("gallery-retry");
+      if (!fallback || !fallback.hidden) return;
+      fallback.hidden = false;
+      if (text) text.textContent = "页面脚本没有正常启动，作品暂时显示不出来。请刷新页面重试。";
+      if (retry) { retry.hidden = false; retry.onclick = function () { location.reload(); }; }
+    }, 12000);
+  </script>
 </body>
 </html>

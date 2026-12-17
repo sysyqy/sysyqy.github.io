@@ -703,8 +703,41 @@ html.page-scroll-locked {
   outline-offset: 2px;
 }
 
+.gallery-wall-item.has-meta::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(8, 12, 20, 0) 0%, rgba(8, 12, 20, 0.46) 100%);
+  pointer-events: none;
+}
+
+.gallery-wall-meta {
+  position: absolute;
+  left: 8px;
+  right: 34px;
+  bottom: 7px;
+  z-index: 2;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-align: left;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
 .gallery-wall-num {
   position: absolute;
+  z-index: 2;
   right: 7px;
   bottom: 7px;
   padding: 2px 6px;
@@ -1533,6 +1566,24 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   transform: scale(1.06);
 }
 
+.map-pin-label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-surface-hover);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
 .map-pin-count {
   position: absolute;
   top: -7px;
@@ -1815,4 +1866,81 @@ html.reduce-motion .map-album,
 html.reduce-motion .map-pin,
 html.reduce-motion .map-control {
   transition: none;
+}
+
+/* 摄影长廊：两端柔和渐隐 + 读取失败/加载中兜底 */
+.gallery-stage {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
+}
+
+.gallery-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.gallery-fallback[hidden] {
+  display: none;
+}
+
+.gallery-fallback-text {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.gallery-fallback-btn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gallery-fallback-btn[hidden] {
+  display: none;
+}
+
+.gallery-fallback-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .gallery-stage {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+  }
+}
+
+.gallery-shot.is-image-failed::after {
+  content: "照片暂时没加载出来";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--badge-on-image-text);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
 }

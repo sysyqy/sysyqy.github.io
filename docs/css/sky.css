@@ -287,12 +287,12 @@ html[data-theme="dark"][data-sky-eclipse="lunar"] .sky-eclipse-glow {
     radial-gradient(56% 44% at 10% 10%, rgba(138, 66, 50, 0.11) 0%, transparent 70%);
 }
 
-/* 浅色入夜：淡月雾浅银蓝灰底，卡片和文字完全沿用浅色体系，不铺银河与星点 */
+/* 浅色入夜：蓝灰夜色底，卡片和顶栏带一点淡暗蓝灰，不再接近纯白 */
 html:not([data-theme="dark"])[data-sky-night="1"] {
-  --content-card-bg: linear-gradient(180deg, rgba(252, 253, 255, 0.8) 0%, rgba(246, 249, 253, 0.7) 100%);
+  --content-card-bg: linear-gradient(180deg, rgba(214, 223, 235, 0.86) 0%, rgba(203, 214, 228, 0.76) 100%);
   --hero-card-bg: var(--content-card-bg);
-  --glass-surface: rgba(250, 252, 255, 0.78);
-  --glass-surface-hover: rgba(255, 255, 255, 0.9);
+  --glass-surface: rgba(214, 223, 235, 0.82);
+  --glass-surface-hover: rgba(223, 231, 240, 0.9);
 }
 
 html:not([data-theme="dark"])[data-sky-night="1"] .ambient-glow {
@@ -462,12 +462,12 @@ html.sky-initial .sky-eclipse-glow {
   transition: none;
 }
 
-/* 主题切换的圆形快照期间不播天空自身过渡，避免两套状态叠影 */
-html.theme-vt-running .sky-wash,
-html.theme-vt-running .sky-stars::before,
-html.theme-vt-running .sky-milkyway,
-html.theme-vt-running .sky-moon,
-html.theme-vt-running .sky-eclipse-glow {
+/* 主题切换时天空直接落到新状态，不叠播自己的长过渡 */
+html.theme-switching .sky-wash,
+html.theme-switching .sky-stars::before,
+html.theme-switching .sky-milkyway,
+html.theme-switching .sky-moon,
+html.theme-switching .sky-eclipse-glow {
   transition-duration: 0s;
 }
 

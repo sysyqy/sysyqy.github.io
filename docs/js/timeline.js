@@ -2,9 +2,9 @@ import { openGalleryFromTimeline } from "./album.js";
 import { onAppEvent, state } from "./state.js";
 import { escapeHtml, prefersReducedMotion } from "./utils.js";
 
-/* 来时路：横向紧凑时间轴；手动里程碑 + 年度精选照片节点，按 content.json 顺序渲染 */
+/* 这些年：横向紧凑时间轴；手动里程碑 + 年度精选照片节点，按 content.json 顺序渲染 */
 const FALLBACK_NODES = [
-  { date: "2023.01.29", title: "加入 GitHub", text: "开始写下第一批顺手小工具。" }
+  { date: "2023.01.29", title: "加入 GitHub", text: "开始创作，把做过的东西慢慢整理上来。" }
 ];
 
 function formatDay(takenAt) {
@@ -55,10 +55,29 @@ function renderNode(node, index) {
   const title = escapeHtml(String(node && node.title ? node.title : ""));
   const text = String(node && node.text ? node.text : "").trim();
   const autoYear = Number.isInteger(node && node.autoYear) ? node.autoYear : null;
+  const autoMonth = typeof (node && node.autoMonth) === "string" ? node.autoMonth : null;
   const photos = Array.isArray(node && node.photos) ? node.photos.filter(Boolean) : [];
   const isYear = autoYear !== null || photos.length > 0;
   const count = Number.isInteger(node && node.count) ? node.count : photos.length;
   const side = index % 2 === 0 ? "is-above" : "is-below";
+
+  if (autoMonth) {
+    const selected = photos.slice(0, 4);
+    const photosHtml = selected.length
+      ? `<div class="timeline-photos">${selected.map(renderPhotoCard).join("")}</div>`
+      : "";
+    const countChip = count > 0 ? `<span class="timeline-count num">${count} 张</span>` : "";
+    return `<article class="timeline-item timeline-item-month ${side}" role="listitem" data-timeline-kind="month" data-timeline-month="${escapeHtml(autoMonth)}">
+      <span class="timeline-dot" aria-hidden="true"></span>
+      <div class="timeline-card timeline-card-month">
+        <header class="timeline-card-head">
+          <span class="timeline-year-chip num">${date}</span>
+          ${countChip}
+        </header>
+        ${photosHtml}
+      </div>
+    </article>`;
+  }
 
   if (isYear) {
     const selected = photos.slice(0, 4);
@@ -170,7 +189,17 @@ export function renderTimeline() {
   const timeline = state.content && state.content.timeline;
   const rawNodes = timeline && Array.isArray(timeline.nodes) ? timeline.nodes : null;
   const nodes = rawNodes && rawNodes.length ? rawNodes : FALLBACK_NODES;
-  track.innerHTML = `<div class="timeline-canvas">${nodes.map(renderNode).filter(Boolean).join("")}</div>`;
+  const flatNodes = [];
+  nodes.forEach((node) => {
+    if (!node) return;
+    flatNodes.push(node);
+    if (Array.isArray(node.months)) {
+      node.months.forEach((month) => {
+        if (month && month.autoMonth) flatNodes.push(month);
+      });
+    }
+  });
+  track.innerHTML = `<div class="timeline-canvas">${flatNodes.map(renderNode).filter(Boolean).join("")}</div>`;
   scheduleTimelineNav();
 }
 

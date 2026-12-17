@@ -55,10 +55,17 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   }
 }
 
+export const REPO_CATEGORY_OVERRIDES = {
+  "watch-echo": "AI 与效率",
+  "afterglow": "摄影与工具",
+  "livephoto": "摄影与工具",
+  "ai-workflow": "教程笔记"
+};
+
 export const CATEGORY_RULES = [
-  { name: "AI 与效率", topics: ["ai", "ai-workflow", "agent", "agents", "llm", "prompt", "prompt-engineering", "claude-code", "codex", "antigravity"] },
+  { name: "AI 与效率", topics: ["ai", "ai-workflow", "agent", "agents", "llm", "prompt", "prompt-engineering", "claude-code", "codex", "antigravity", "watch-echo"] },
   { name: "教程笔记", topics: ["knowledge-base", "wiki", "guide", "guides", "tutorial", "tutorials", "notes", "note", "docs", "learning", "awesome", "教程", "笔记"] },
-  { name: "小工具", topics: ["tool", "tools", "cli", "script", "scripts", "utility", "desktop", "automation", "windows"] }
+  { name: "摄影与工具", topics: ["photography", "photo", "camera", "weather-app", "live-photo", "livephoto", "sunset", "sunrise"] }
 ];
 
 export const COMMIT_PREFIX_RE = /^(?:feat|fix|docs|chore|style|refactor|perf|test|build|ci|revert)(?:\([^)]*\))?!?:\s*/i;
@@ -221,15 +228,17 @@ export function formatRepoSize(kb) {
 }
 
 export function classifyRepo(r) {
+  const name = String((r && r.name) || "").trim();
+  if (REPO_CATEGORY_OVERRIDES[name]) return REPO_CATEGORY_OVERRIDES[name];
   const topics = new Set((r.topics || []).map((t) => t.toLowerCase()));
-  const text = `${r.name || ""} ${r.description || ""}`.toLowerCase();
+  const text = `${name} ${r.description || ""}`.toLowerCase();
   for (const rule of CATEGORY_RULES) {
     if (rule.topics.some((t) => topics.has(t))) return rule.name;
   }
   for (const rule of CATEGORY_RULES) {
     if (rule.topics.some((kw) => text.includes(kw))) return rule.name;
   }
-  return "小工具";
+  return "AI 与效率";
 }
 
 export function trimEndPeriod(value) {

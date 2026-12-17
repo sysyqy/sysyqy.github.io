@@ -1,5 +1,5 @@
 import { initLibraryShell } from "./library-shell.js";
-import { escapeHtml, prefersReducedMotion } from "./utils.js";
+import { escapeHtml, prefersReducedMotion, fetchWithTimeout } from "./utils.js";
 
 initLibraryShell();
 
@@ -35,6 +35,7 @@ let lastTitleVisible = null;
 let drawerOpen = false;
 let ticking = false;
 let resizeRaf = 0;
+let eventsBound = false;
 
 function pad2(n) {
   return String(n).padStart(2, "0");
@@ -84,30 +85,16 @@ function renderBlock(block, isFirstBlock, isLeadSection) {
 
 function renderArticle() {
   const sections = Array.isArray(docData.sections) ? docData.sections : [];
-  const index = Number(meta.index || 0);
-  const tags = (Array.isArray(docData.tags) ? docData.tags : [])
-    .map((tag) => `<span class="paper-tag">${escapeHtml(tag)}</span>`)
-    .join("");
-
   const hero = `
     <header class="paper-hero" id="paper-hero">
       <div class="paper-hero-kicker">
-        <span>NO.${pad2(index + 1)}</span>
-        <span class="paper-hero-sep" aria-hidden="true"></span>
-        <span>${escapeHtml(docData.category || meta.category || "文库")}</span>
-        <span class="paper-hero-sep" aria-hidden="true"></span>
-        <span class="paper-hero-muted">PAPERS &amp; NOTES</span>
+        <span>${escapeHtml(docData.category || meta.category || "笔记")}</span>
       </div>
       <h1 class="paper-title">${escapeHtml(docData.title || meta.title)}</h1>
       ${docData.subtitle ? `<p class="paper-subtitle">${escapeHtml(docData.subtitle)}</p>` : ""}
       <div class="paper-meta">
         <span>${escapeHtml(formatDate(docData.date || meta.date))}</span>
-        <span class="paper-meta-dot" aria-hidden="true"></span>
-        <span>约 ${escapeHtml(String(docData.readMinutes || meta.readMinutes || 0))} 分钟阅读</span>
-        <span class="paper-meta-dot" aria-hidden="true"></span>
-        <span>${pad2(sections.length)} 个章节</span>
       </div>
-      ${tags ? `<div class="paper-hero-tags">${tags}</div>` : ""}
     </header>`;
 
   const bodyHtml = sections
@@ -119,7 +106,6 @@ function renderArticle() {
       return `
         <section class="paper-section" id="sec-${escapeHtml(section.id)}" data-section="${escapeHtml(section.id)}">
           <div class="paper-section-head">
-            <span class="paper-section-no">${escapeHtml(section.number || pad2(sectionIndex + 1))}</span>
             <h2 class="paper-section-title">${escapeHtml(section.title || "")}</h2>
           </div>
           ${inner}
@@ -135,7 +121,6 @@ function renderArticle() {
             ? `<a class="pager-link" href="./paper.html?slug=${encodeURIComponent(prevPaper.slug)}">
                 <span class="pager-dir">← 上一篇</span>
                 <span class="pager-title">${escapeHtml(prevPaper.title)}</span>
-                <span class="pager-meta">约 ${escapeHtml(String(prevPaper.readMinutes || 0))} 分钟</span>
               </a>`
             : "<span></span>"
         }
@@ -144,7 +129,6 @@ function renderArticle() {
             ? `<a class="pager-link is-next" href="./paper.html?slug=${encodeURIComponent(nextPaper.slug)}">
                 <span class="pager-dir">下一篇 →</span>
                 <span class="pager-title">${escapeHtml(nextPaper.title)}</span>
-                <span class="pager-meta">约 ${escapeHtml(String(nextPaper.readMinutes || 0))} 分钟</span>
               </a>`
             : "<span></span>"
         }
@@ -153,11 +137,10 @@ function renderArticle() {
 
   const end = `
     <footer class="paper-end">
-      <div class="paper-end-label">END OF PAPER</div>
       ${pager}
       <div class="paper-end-actions">
         <a class="btn-paper btn-paper-primary" href="./papers.html">← 返回文库</a>
-        <span class="paper-end-note">${prevPaper || nextPaper ? "上一篇与下一篇会随文库文章自动接续。" : "当前只有这一册，后续文章会在这里自动接续。"}</span>
+        <span class="paper-end-note">${prevPaper || nextPaper ? "上一篇和下一篇都在上面了。" : "目前只写了这一篇，之后有新文章会放在这里。"}</span>
       </div>
     </footer>`;
 
@@ -332,6 +315,8 @@ function syncDrawerMode() {
 }
 
 function bindEvents() {
+  if (eventsBound) return;
+  eventsBound = true;
   if (tocToggle) {
     tocToggle.addEventListener("click", () => {
       setDrawer(!drawerOpen);
@@ -384,7 +369,8 @@ function renderError(message) {
         <h1 class="paper-error-title">这篇内容没有打开</h1>
         <p class="paper-error-text">${escapeHtml(message || "文章数据读取失败，请返回文库重新选择。")}</p>
         <div class="paper-error-actions">
-          <a class="btn-paper btn-paper-primary" href="./papers.html">← 返回文库</a>
+          <button type="button" class="btn-paper btn-paper-primary" id="paper-retry">重新读取</button>
+          <a class="btn-paper" href="./papers.html">← 返回文库</a>
           <a class="btn-paper" href="./index.html">回到主页</a>
         </div>
       </div>`;
@@ -392,24 +378,35 @@ function renderError(message) {
   if (tocWrap) tocWrap.hidden = true;
 }
 
+const LOAD_TIMEOUT_MS = 12000;
+let loadSeq = 0;
+
+function setPaperState(value) {
+  window.__paperState = value;
+  document.documentElement.dataset.paperState = value;
+}
+
 async function loadPaper() {
+  const seq = ++loadSeq;
+  setPaperState("loading");
+  if (shell) shell.classList.remove("is-error");
+  if (tocWrap) tocWrap.hidden = false;
+  if (articleEl) articleEl.innerHTML = '<div class="papers-empty" role="status">正在读取文章…</div>';
   try {
-    const indexRes = await fetch("./data/papers.json", { cache: "no-cache" });
+    const indexRes = await fetchWithTimeout("./data/papers.json", { cache: "no-cache" }, LOAD_TIMEOUT_MS);
     if (!indexRes.ok) throw new Error("文库索引读取失败");
     const indexData = await indexRes.json();
     const papers = Array.isArray(indexData.papers) ? indexData.papers : [];
     const foundIndex = papers.findIndex((item) => item.slug === slug);
-    if (foundIndex < 0) {
-      renderError(`文库中没有找到 slug 为「${slug}」的文章。`);
-      return;
-    }
+    if (foundIndex < 0) throw new Error(`文库中没有找到 slug 为「${slug}」的文章。`);
     meta = { ...papers[foundIndex], index: foundIndex };
     prevPaper = foundIndex > 0 ? papers[foundIndex - 1] : null;
     nextPaper = foundIndex < papers.length - 1 ? papers[foundIndex + 1] : null;
 
-    const contentRes = await fetch(`./${meta.contentFile}`, { cache: "no-cache" });
+    const contentRes = await fetchWithTimeout(`./${meta.contentFile}`, { cache: "no-cache" }, LOAD_TIMEOUT_MS);
     if (!contentRes.ok) throw new Error("文章正文读取失败");
     docData = await contentRes.json();
+    if (seq !== loadSeq) return;
     docData.slug = docData.slug || meta.slug;
     docData.category = docData.category || meta.category;
     docData.date = docData.date || meta.date;
@@ -440,9 +437,28 @@ async function loadPaper() {
         applyScrollState();
       }
     }
+    setPaperState("ready");
   } catch (err) {
-    renderError(err && err.message ? err.message : "文章数据读取失败");
+    if (seq !== loadSeq) return;
+    const timedOut = err && (err.name === "AbortError" || err.name === "TimeoutError");
+    const rawMessage = err && err.message ? String(err.message) : "";
+    const networkDown = /Failed to fetch|NetworkError|Load failed/i.test(rawMessage);
+    const message = timedOut
+      ? "读取超时了，网络卡住或者文件没回应。检查网络后点「重新读取」。"
+      : networkDown
+        ? "网络断开，或者文章文件暂时读不到。检查网络后再点一次「重新读取」。"
+        : (rawMessage || "文章数据读取失败");
+    renderError(message);
+    setPaperState("error");
   }
+}
+
+if (articleEl) {
+  articleEl.addEventListener("click", (event) => {
+    const btn = event.target && event.target.closest ? event.target.closest("#paper-retry") : null;
+    if (!btn) return;
+    loadPaper();
+  });
 }
 
 loadPaper();

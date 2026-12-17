@@ -29,11 +29,11 @@
   </script>
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/papers.css?v=20261217r" />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/papers.css?v=20261217t" />
 </head>
 <body class="library-page">
   <div class="ambient-glow library-ambient" aria-hidden="true"></div>
@@ -130,14 +130,14 @@
   <main class="papers-main">
     <header class="papers-hero">
       <div>
-        <div class="papers-eyebrow">PAPERS &amp; NOTES</div>
+        <div class="papers-eyebrow">记录与笔记</div>
         <h1 class="papers-title">文库</h1>
-        <p class="papers-intro">记录网站的设计与实现；工程笔记和研究文章也按编号归档在这里。</p>
+        <p class="papers-intro">这里放我写网站、做小工具时留下的记录。有些是踩过的坑，有些是最后采用的做法。</p>
       </div>
       <div class="papers-stats" aria-label="馆藏统计">
         <span class="papers-stat"><strong id="papers-total">01</strong> 篇文章</span>
         <span class="papers-stat"><strong id="papers-categories-count">01</strong> 个分类</span>
-        <span class="papers-stat">按编号整理</span>
+        <span class="papers-stat">最近更新 2026.12.17</span>
       </div>
     </header>
 
@@ -154,15 +154,15 @@
           <div class="papers-empty" id="papers-status">正在读取文库…</div>
         </div>
         <div class="shelf-foot">
-          <span>按编号整理</span>
-          <span>编号 / 分类 / 摘要 / 时长</span>
+          <span>按时间记录</span>
+          <span>标题 / 分类 / 摘要</span>
         </div>
       </section>
 
       <aside class="paper-focus" aria-label="当前聚焦篇目">
         <div class="focus-kicker">
-          <span id="focus-no">NO.01</span>
-          <span id="focus-category">网站原理</span>
+          <span id="focus-no">2026.12.17</span>
+          <span id="focus-category">建站记录</span>
         </div>
         <h2 class="focus-title" id="focus-title">正在读取文库…</h2>
         <p class="focus-summary" id="focus-summary"></p>
@@ -175,7 +175,7 @@
         <div class="focus-actions">
           <a class="btn-paper btn-paper-primary" id="focus-read" href="./paper.html?slug=site-architecture">阅读全文</a>
         </div>
-        <div class="focus-slug" id="focus-slug">paper.html?slug=site-architecture</div>
+        <div class="focus-slug" id="focus-slug" hidden></div>
       </aside>
     </div>
   </main>
@@ -188,6 +188,14 @@
     <div class="papers-main"><div class="papers-empty">文库需要 JavaScript 读取文章数据，请开启后刷新。</div></div>
   </noscript>
 
-  <script type="module" src="./js/papers.js?v=20261217r"></script>
+  <script type="module" src="./js/papers.js?v=20261217t"></script>
+  <script>
+    window.setTimeout(function () {
+      var status = document.getElementById("papers-status");
+      if (!status || status.hidden) return;
+      if (status.textContent.indexOf("正在读取") < 0) return;
+      status.innerHTML = '文库读取超时了。请检查网络后<button class="btn-paper" type="button" onclick="location.reload()">刷新重试</button>';
+    }, 12000);
+  </script>
 </body>
 </html>

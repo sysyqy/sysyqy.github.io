@@ -132,11 +132,15 @@ function buildWallGroups(items) {
     const groups = [];
     const byKey = new Map();
     items.forEach((item) => {
-      const year = Number(item && item.year) || (item && item.takenAt ? Number(String(item.takenAt).slice(0, 4)) : 0);
-      const key = year >= 2024 ? String(year) : "更早";
+      const taken = String((item && item.takenAt) || "").trim();
+      const match = taken.match(/^(\d{4})-(\d{2})/);
+      const month = match ? Number(match[2]) : 0;
+      const valid = Boolean(match && month >= 1 && month <= 12);
+      const key = valid ? `${match[1]}-${match[2]}` : "unknown";
+      const label = valid ? `${match[1]} 年 ${month} 月` : "未标日期";
       let group = byKey.get(key);
       if (!group) {
-        group = { key, label: key, count: 0, entries: [], showHead: true };
+        group = { key, label, count: 0, entries: [], showHead: true };
         byKey.set(key, group);
         groups.push(group);
       }
@@ -176,12 +180,17 @@ function buildColumnsHtml(entries, colCount, gap, colWidth) {
     heights[best] += colWidth / ratio + gap;
     const title = (item && item.title) || "未命名作品";
     const thumbSrc = getGalleryWallThumbSrc(item);
+    const taken = String((item && item.takenAt) || "").trim();
+    const dateLabel = /^\d{4}-\d{2}-\d{2}/.test(taken) ? taken.slice(0, 10).replace(/-/g, ".") : "";
+    const locationLabel = String((item && item.location) || "").trim();
+    const meta = [locationLabel, dateLabel].filter(Boolean).join(" · ");
     const imgHtml = thumbSrc
       ? `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" />`
       : "";
     buckets[best].push(`
-      <button type="button" class="gallery-wall-item" data-wall-index="${wallIndex}" style="--wall-ratio:${ratio.toFixed(6)};" aria-label="查看第 ${wallIndex + 1} 张：${escapeHtml(title)}">
+      <button type="button" class="gallery-wall-item${meta ? " has-meta" : ""}" data-wall-index="${wallIndex}" style="--wall-ratio:${ratio.toFixed(6)};" aria-label="查看第 ${wallIndex + 1} 张：${escapeHtml(meta || title)}">
         ${imgHtml}
+        ${meta ? `<span class="gallery-wall-meta" aria-hidden="true">${escapeHtml(meta)}</span>` : ""}
         <span class="gallery-wall-num" aria-hidden="true">${pad2(wallIndex + 1)}</span>
       </button>
     `);

@@ -1,4 +1,4 @@
-/* 来时路：横向紧凑时间轴（水平细轴 + 上下错落节点卡），颜色统一走 tokens */
+/* 这些年：横向紧凑时间轴（水平细轴 + 上下错落节点卡），颜色统一走 tokens */
 .timeline-section {
   position: relative;
 }
@@ -394,4 +394,29 @@
   .timeline-item-year .timeline-card {
     padding: 9px 10px;
   }
+}
+
+/* 年月层级：月份节点卡 + 时间轴两端渐隐 */
+.timeline-item-month {
+  width: 236px;
+}
+
+.timeline-item-month .timeline-card {
+  padding: 9px 10px;
+  gap: 6px;
+}
+
+.timeline-item-month .timeline-photos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.timeline-item-month .timeline-year-chip {
+  background: var(--glass-tag-bg);
+  border-color: var(--glass-tag-border);
+  color: var(--text-secondary);
+}
+
+.timeline-track {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
 }

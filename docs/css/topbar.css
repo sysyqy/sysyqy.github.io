@@ -618,39 +618,17 @@ html[data-theme="dark"] .theme-switch.is-pressing .theme-switch-track {
   }
 }
 
-@keyframes theme-vt-reveal {
-  from {
-    clip-path: circle(0px at var(--vt-x, 50vw) var(--vt-y, 0px));
-  }
-  to {
-    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50vw) var(--vt-y, 0px));
-  }
+/* 日夜拨钮：玻璃高光层，让轨道更像实体拨件 */
+.theme-switch-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.04) 42%, rgba(0, 0, 0, 0.10) 100%);
+  pointer-events: none;
 }
 
-/* 过渡期间停掉无关悬停补间、底色与拨钮自身补间，避免快照捕获中间态 */
-html.theme-vt-running,
-html.theme-vt-running body,
-html.theme-vt-running .topbar,
-html.theme-vt-running .nav-glass-pill,
-html.theme-vt-running .mobile-nav,
-html.theme-vt-running .gallery-stage,
-html.theme-vt-running .gallery-track,
-html.theme-vt-running .gallery-shot,
-html.theme-vt-running .gallery-thumbs,
-html.theme-vt-running .lightbox,
-html.theme-vt-running .gallery-wall {
-  transition-duration: 0s;
-}
-
-html.theme-vt-running body :is(.card, .btn, .icon-btn, .pill, .chip, .badge, .nav-link, .mobile-nav-link, .brand, .skill-tile, .about-tab, .about-panel, .about-panel-view, .skill-detail-body, .about-link, .social-card, .social-arrow, .social-cover-mark, .social-avatar-frame, .repo-card, .repo-source-btn, .repo-demo-btn, .event-link, .events-more, .now-link, .panel-link, .gallery-wall-open, .gallery-wall-close, .gallery-wall-item, .gallery-filter, .gallery-ctrl, .gallery-status, .gallery-thumb, .lightbox-close, .lightbox-nav, .to-top) {
-  transition-duration: 0s;
-}
-
-html.theme-vt-running .card::before {
-  transition-duration: 0s;
-}
-
-html.theme-vt-running .theme-switch-track,
-html.theme-vt-running .theme-switch-track * {
-  transition-duration: 0s;
+.theme-switch-orb {
+  z-index: 3;
 }

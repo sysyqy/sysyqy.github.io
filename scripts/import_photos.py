@@ -52,12 +52,12 @@ BATCH_TITLE_PREFIX = "photo"
 DEFAULT_TIMELINE_NOTE = (
     "nodes 按时间先后排列。手动文字节点直接加在 nodes 里，例如 "
     '{"date":"2022","title":"标题","text":"一句事实描述"}；'
-    '带 "autoYear" 的年度照片节点由 scripts/import_photos.py 根据实际导入照片的拍摄年份自动重建，'
-    "有哪一年就生成哪一年，请不要手改 photos 数组。"
+    '带 "autoYear" 的年度照片节点与带 "autoMonth" 的月份节点由 scripts/import_photos.py 按实际导入照片的拍摄日期自动重建，'
+    "年度节点的 months 数组保存全年各月索引，不要手改 photos 数组。"
 )
 DEFAULT_MANUAL_NODES = [
     {"date": "2008.08.12", "title": "起点", "text": ""},
-    {"date": "2023", "title": "加入 GitHub", "text": "开始写下第一批顺手小工具。"},
+    {"date": "2023", "title": "加入 GitHub", "text": "开始创作，把做过的东西慢慢整理上来。"},
 ]
 
 # 离线城市/区县中心表：只保存公开城市或区县中心坐标，绝不回写原图精确 GPS。
@@ -679,12 +679,28 @@ def rebuild_timeline(content: dict) -> dict:
     auto_nodes = []
     for year in sorted(by_year):
         items = by_year[year]
+        by_month: dict[str, list[dict]] = defaultdict(list)
+        for item in items:
+            m = re.match(r"^(\d{4})-(\d{2})", str(item.get("takenAt") or ""))
+            if m:
+                by_month[m.group(0)].append(item)
+        months = []
+        for ym in sorted(by_month):
+            month_items = by_month[ym]
+            months.append({
+                "date": ym.replace("-", "."),
+                "title": f"{ym[:4]} 年 {int(ym[5:7])} 月",
+                "autoMonth": ym,
+                "count": len(month_items),
+                "photos": pick_timeline_photos(month_items, 4),
+            })
         auto_nodes.append({
             "date": str(year),
             "title": str(year),
             "autoYear": year,
             "count": len(items),
             "photos": pick_timeline_photos(items, 8),
+            "months": months,
         })
     nodes = manual_nodes + auto_nodes
     nodes.sort(key=lambda n: timeline_sort_key(str(n.get("date") or "")))
@@ -973,7 +989,7 @@ def main(argv: list[str] | None = None) -> int:
     rebuild_timeline(content)
     howto = content.get("_如何修改")
     if isinstance(howto, str) and "timeline" not in howto:
-        content["_如何修改"] = howto + "；timeline.nodes 为来时路节点，手动文字节点直接追加，带 autoYear 的照片年度节点由 scripts/import_photos.py 按导入照片真实年份自动重建；导入照片可带 takenAt、year、location（城市/区县名称）与 coords（脱敏中心坐标 [经度, 纬度]）。"
+        content["_如何修改"] = howto + "；timeline.nodes 为这些年节点，手动文字节点直接追加，带 autoYear 的照片年度节点由 scripts/import_photos.py 按导入照片真实年份自动重建；导入照片可带 takenAt、year、location（城市/区县名称）与 coords（脱敏中心坐标 [经度, 纬度]）。"
     with content_path.open("w", encoding="utf-8") as fh:
         json.dump(content, fh, ensure_ascii=False, indent=2)
         fh.write("\n")

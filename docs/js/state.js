@@ -25,7 +25,7 @@ export const DEFAULT_CONTENT = {
     signature: "sysyqy",
     serveMotto: "Serve the people",
     motto: "一切优秀的作品  皆始于一个敢迈出的开始\n绝非一步到位的构想",
-    bio: "既然随时都可以开始，那为什么不是现在。平时拍鸟和风光，也是天文爱好者，夜里会抬头认星、等月相变化"
+    bio: "既然随时都可以开始，那为什么不是现在。"
   },
   about: [
     {
@@ -33,11 +33,12 @@ export const DEFAULT_CONTENT = {
       icon: "camera",
       title: "摄影与影像",
       desc: "拍鸟，也拍城市和山野里的光影",
-      intro: "常带一支长焦在林子和水边等鸟，也会在清晨和傍晚拍城市与山野的光线；平时也是天文爱好者，会留意月相和星空的方位",
+      intro: "常带一支长焦在林子和水边等鸟，也会在清晨和傍晚拍城市与山野的光线",
       directionsTitle: "拍摄方向与记录",
       directions: [
         { name: "鸟类摄影", desc: "记录湿地、林地与城市公园里的鸟类行为和季节变化" },
-        { name: "风光与人文", desc: "拍清晨傍晚的天气、山野层次和街区的日常片段" }
+        { name: "风光与人文", desc: "拍清晨傍晚的天气、山野层次和街区的日常片段" },
+        { name: "天文观测", desc: "记月相、认星座，偶尔守着日子等一场流星或月食" }
       ],
       awards: [],
       link: { label: "查看摄影集", href: "#gallery" }
@@ -45,7 +46,7 @@ export const DEFAULT_CONTENT = {
     {
       id: "tools",
       icon: "terminal",
-      title: "写点顺手的小工具",
+      title: "写点实用的东西",
       desc: "嫌重复操作麻烦，随手写点 Python 和脚本解决",
       intro: "主要用脚本处理文件整理、批量任务和网页小功能",
       link: { label: "查看开源项目", href: "#projects" }
@@ -107,6 +108,8 @@ export const DEFAULT_CONTENT = {
 
 export const state = {
   content: DEFAULT_CONTENT,
+  contentStatus: "loading",
+  contentError: "",
   activity: null,
   channels: {},
   repoPreviews: {},

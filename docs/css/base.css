@@ -31,7 +31,6 @@
   padding: 0;
 }
 
-/* 主题切换：不支持圆形扩散或处于互斥场景时只走底色过渡 */
 html {
   background-color: var(--bg);
   color-scheme: light;
@@ -42,7 +41,6 @@ html {
   text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.28s ease;
 }
 
 html[data-theme="dark"] {
@@ -62,7 +60,6 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  transition: background-color 0.28s ease, color 0.28s ease;
 }
 
 /* 静态纸感微光底：极淡氛围渐变 + 轻噪点，无动画无交互 */
@@ -255,16 +252,12 @@ button,
   }
 }
 
-/* 切主题快照期间停掉全站过渡，避免上百个节点同时重算样式和重绘阴影 */
-html.theme-vt-running.theme-vt-running,
-html.theme-vt-running.theme-vt-running body {
-  transition-duration: 0s;
-  transition-delay: 0s;
-}
-
-html.theme-vt-running.theme-vt-running.theme-vt-running body *,
-html.theme-vt-running.theme-vt-running.theme-vt-running body *::before,
-html.theme-vt-running.theme-vt-running.theme-vt-running body *::after {
+/* 切主题时整页颜色直接落定，只保留昼夜拨钮自己的短补间 */
+html.theme-switching.theme-switching.theme-switching,
+html.theme-switching.theme-switching.theme-switching body,
+html.theme-switching.theme-switching.theme-switching body *:not([class^="theme-"]):not([class*=" theme-"]),
+html.theme-switching.theme-switching.theme-switching body *::before,
+html.theme-switching.theme-switching.theme-switching body *::after {
   transition-duration: 0s;
   transition-delay: 0s;
 }

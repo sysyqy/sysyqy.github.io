@@ -172,7 +172,7 @@ function fitCameraToLocations(instant = true) {
   const padLeft = isMobile ? 30 : Math.min(110, fw * 0.13);
   const padRight = isMobile ? 88 : Math.min(110, fw * 0.13);
   const padTop = isMobile ? 54 : Math.min(66, fh * 0.18);
-  const padBottom = isMobile ? 44 : Math.min(66, fh * 0.18);
+  const padBottom = isMobile ? 68 : Math.min(92, fh * 0.25);
   const availW = Math.max(40, fw - padLeft - padRight);
   const availH = Math.max(40, fh - padTop - padBottom);
   const spanX = Math.max(1.5, maxX - minX);
@@ -292,12 +292,18 @@ function renderPins() {
     .map((cluster, idx) => {
       const active = cluster.locations.some((loc) => placeIncludes(activePlace, loc.location));
       const names = cluster.locations.map((loc) => loc.location);
-      const label = names.length === 1 ? names[0] : `${names.slice(0, 3).join("、")}${names.length > 3 ? " 等" : ""}`;
+      const baseNames = Array.from(new Set(names.map((name) => String(name).split("·")[0].trim())));
+      if (typeof activePlace === "string" && baseNames.includes(activePlace)) {
+        baseNames.splice(baseNames.indexOf(activePlace), 1);
+        baseNames.unshift(activePlace);
+      }
+      const label = baseNames.length <= 3 ? baseNames.join("、") : `${baseNames.slice(0, 3).join("、")} 等`;
       const thumb = cluster.thumb ? `<img src="${escapeHtml(cluster.thumb)}" alt="" loading="lazy" decoding="async" draggable="false" />` : "";
       const countText = cluster.count > 999 ? "999+" : String(cluster.count);
       return `<button type="button" class="map-pin ${active ? "is-active" : ""}" data-cluster-index="${idx}" data-world-x="${cluster.wx.toFixed(3)}" data-world-y="${cluster.wy.toFixed(3)}" aria-label="筛选 ${escapeHtml(label)} 的 ${cluster.count} 张照片" title="${escapeHtml(label)} · ${cluster.count} 张">
         <span class="map-pin-thumb">${thumb}</span>
         <span class="map-pin-count num">${countText}</span>
+        <span class="map-pin-label" aria-hidden="true">${escapeHtml(label)}</span>
       </button>`;
     })
     .join("");

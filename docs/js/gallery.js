@@ -385,16 +385,18 @@ export function loadGalleryActiveImage(card, item, isActive = true) {
   }
   img.dataset.srcUrl = url;
   img.classList.remove("is-ready", "is-instant");
-  card.classList.remove("is-loaded");
+  card.classList.remove("is-loaded", "is-image-failed");
   let handled = false;
   const reveal = () => {
     if (handled) return;
     if (!img.isConnected || img.dataset.srcUrl !== url || !img.naturalWidth) return;
     handled = true;
+    card.classList.remove("is-image-failed");
     const finish = () => {
       if (!img.isConnected || img.dataset.srcUrl !== url) return;
       img.classList.remove("is-instant");
       img.classList.add("is-ready");
+      card.classList.remove("is-image-failed");
       if (!isActive) {
         card.classList.add("is-loaded");
       } else {
@@ -410,10 +412,24 @@ export function loadGalleryActiveImage(card, item, isActive = true) {
       finish();
     }
   };
+  let retried = false;
   const fail = () => {
     if (!img.isConnected || img.dataset.srcUrl !== url) return;
-    img.remove();
+    if (!retried) {
+      retried = true;
+      setTimeout(() => {
+        if (!img.isConnected || img.dataset.srcUrl !== url || img.classList.contains("is-ready")) return;
+        img.removeAttribute("src");
+        img.addEventListener("error", fail, { once: true });
+        img.src = url;
+        if (img.complete && img.naturalWidth > 0) reveal();
+      }, 1200);
+      return;
+    }
+    img.removeAttribute("src");
+    img.classList.remove("is-ready", "is-instant");
     card.classList.remove("is-loaded");
+    card.classList.add("is-image-failed");
     if (card.classList.contains("is-active")) setTimeout(scheduleGalleryNeighbors, 80);
   };
   img.addEventListener("load", reveal, { once: true });
@@ -687,9 +703,11 @@ export function updateGalleryStage(options = {}) {
   const n = items.length;
   if (!n) {
     track.replaceChildren();
-  cancelGallerySideLoads();
-    if (statusText) statusText.textContent = "暂无作品";
-    if (statusBtn) statusBtn.setAttribute("aria-label", "暂无作品");
+    cancelGallerySideLoads();
+    const status = state.contentStatus || "ready";
+    const emptyLabel = status === "loading" ? "正在读取作品…" : status === "error" ? "作品读取失败" : "暂无作品";
+    if (statusText && statusText.textContent !== emptyLabel) statusText.textContent = emptyLabel;
+    if (statusBtn) statusBtn.setAttribute("aria-label", emptyLabel);
     ["gallery-prev", "gallery-next"].forEach((id) => {
       const b = document.getElementById(id);
       if (b) b.disabled = true;

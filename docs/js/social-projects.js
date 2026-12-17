@@ -22,8 +22,8 @@ export const SOCIAL_WATERMARKS = {
 export const SOCIAL_AVATARS = {
   youtube: { src: "avatars/youtube.webp?v=20261217r", fallback: "assets/avatar.png" },
   bilibili: { src: "avatars/bilibili.webp?v=20261217r", fallback: "assets/avatar.png" },
-  xiaohongshu: { src: "avatars/xiaohongshu.webp?v=20261217r", fallback: "" },
-  douyin: { src: "avatars/douyin.webp?v=20261217r", fallback: "" }
+  xiaohongshu: { src: "assets/avatar.png", fallback: "assets/avatar.png" },
+  douyin: { src: "avatars/douyin.webp?v=20261217r", fallback: "assets/avatar.png" }
 };
 
 export const SOCIAL_NAMES = {
@@ -68,6 +68,11 @@ function buildSocialMetrics(brand, stats) {
   if (!fields) return "";
   const data = stats && typeof stats === "object" ? stats : {};
   const note = typeof data.note === "string" ? data.note.replace(/\s+/g, " ").trim() : "";
+  const wrapTitle = note ? ` title="${escapeHtml(note)}"` : "";
+  if (data.status === "stale" || data.status === "partial") {
+    const text = data.status === "stale" ? "暂不可获取" : "暂无公开数据";
+    return `<span class="social-metrics social-metrics-empty" aria-label="公开频道数据"${wrapTitle}><span class="social-metric-note">${text}</span></span>`;
+  }
   const items = fields.map(([key, label]) => {
     const raw = Number(data[key]);
     const hasValue = Number.isFinite(raw) && raw > 0;
@@ -75,7 +80,6 @@ function buildSocialMetrics(brand, stats) {
     const title = hasValue ? `${label} ${value}` : `${label} 暂无公开数据`;
     return `<span class="social-metric${hasValue ? "" : " is-empty"}" title="${escapeHtml(title)}"><span class="social-metric-label">${escapeHtml(label)}</span><span class="social-metric-value${hasValue ? " num" : ""}">${escapeHtml(value)}</span></span>`;
   });
-  const wrapTitle = note ? ` title="${escapeHtml(note)}"` : "";
   return `<span class="social-metrics" aria-label="公开频道数据"${wrapTitle}>${items.join("")}</span>`;
 }
 
@@ -404,7 +408,7 @@ export async function loadGitHub(force = false) {
 }
 
 export let projectFilterHighlighter = null;
-const PROJECT_CATEGORY_ORDER = ["AI 与效率", "小工具", "教程笔记"];
+const PROJECT_CATEGORY_ORDER = ["AI 与效率", "摄影与工具", "教程笔记"];
 
 export function selectProjectCategory(category) {
   const key = String(category || "all");

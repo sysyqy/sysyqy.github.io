@@ -29,11 +29,11 @@
   </script>
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217r" />
-  <link rel="stylesheet" href="./css/papers.css?v=20261217r" />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217t" />
+  <link rel="stylesheet" href="./css/papers.css?v=20261217t" />
 </head>
 <body class="library-page paper-page">
   <div class="ambient-glow library-ambient" aria-hidden="true"></div>
@@ -153,6 +153,17 @@
     <div class="library-footer"><span>阅读页需要 JavaScript 读取文章数据，请开启后刷新。</span></div>
   </noscript>
 
-  <script type="module" src="./js/paper.js?v=20261217r"></script>
+  <script type="module" src="./js/paper.js?v=20261217t"></script>
+  <script>
+    window.setTimeout(function () {
+      if (window.__paperState && window.__paperState !== "loading") return;
+      var article = document.getElementById("paper-article");
+      if (!article || article.querySelector(".paper-error")) return;
+      article.innerHTML = '<div class="paper-error"><h1 class="paper-error-title">这篇内容没有打开</h1><p class="paper-error-text">页面脚本没有正常启动，网络或缓存出了问题。请刷新页面重试。</p><div class="paper-error-actions"><button class="btn-paper btn-paper-primary" type="button" onclick="location.reload()">刷新重试</button><a class="btn-paper" href="./papers.html">← 返回文库</a></div></div>';
+      var toc = document.getElementById("paper-toc-wrap");
+      if (toc) toc.hidden = true;
+      window.__paperState = "error";
+    }, 12000);
+  </script>
 </body>
 </html>

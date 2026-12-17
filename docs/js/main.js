@@ -6,7 +6,8 @@ import {
 import {
   escapeHtml,
   bindSpotlight,
-  prefersReducedMotion
+  prefersReducedMotion,
+  fetchWithTimeout
 } from "./utils.js";
 import { initTheme, switchTheme, getCurrentTheme } from "./theme.js";
 import { initSky } from "./sky.js";
@@ -33,7 +34,8 @@ import {
 import {
   initGallery,
   renderGallery,
-  refreshGalleryHighlighter
+  refreshGalleryHighlighter,
+  updateGalleryStage
 } from "./gallery.js";
 import { initGalleryWall } from "./album.js";
 import { initLightbox } from "./lightbox.js";
@@ -249,15 +251,48 @@ async function loadLibraryCard() {
   card.setAttribute("href", `./paper.html?slug=${encodeURIComponent(paper.slug || LIBRARY_FALLBACK.slug)}`);
 }
 
+function applyContentStatus(status, message = "") {
+  state.contentStatus = status;
+  state.contentError = message;
+  const fallback = document.getElementById("gallery-fallback");
+  const fallbackText = document.getElementById("gallery-fallback-text");
+  const retryBtn = document.getElementById("gallery-retry");
+  if (!fallback) return;
+  if (status === "loading") {
+    fallback.hidden = false;
+    if (fallbackText) fallbackText.textContent = "正在读取作品…";
+    if (retryBtn) retryBtn.hidden = true;
+  } else if (status === "error") {
+    fallback.hidden = false;
+    if (fallbackText) fallbackText.textContent = message || "作品数据暂时没有读到，请检查网络后重新读取。";
+    if (retryBtn) retryBtn.hidden = false;
+  } else {
+    fallback.hidden = true;
+  }
+}
+
+let contentLoadSeq = 0;
+
 async function loadContent() {
+  const seq = ++contentLoadSeq;
+  applyContentStatus("loading");
+  updateGalleryStage({ animate: false });
   try {
-    const resp = await fetch("content.json", { cache: "no-store" });
-    if (!resp.ok) return;
+    const resp = await fetchWithTimeout("content.json", { cache: "no-store" }, 12000);
+    if (!resp.ok) throw new Error(`content.json ${resp.status}`);
     const json = await resp.json();
+    if (!json || !Array.isArray(json.gallery)) throw new Error("content.json 格式不正确");
+    if (seq !== contentLoadSeq) return;
     state.content = Object.assign({}, DEFAULT_CONTENT, json);
+    state.renderSigs.gallery = "";
+    applyContentStatus("ready");
     renderContent();
-  } catch {
-    // 离线沿用内置文案
+  } catch (err) {
+    if (seq !== contentLoadSeq) return;
+    const timedOut = err && (err.name === "AbortError" || err.name === "TimeoutError");
+    const reason = timedOut ? "读取超时" : (err && err.message ? err.message : "读取失败");
+    applyContentStatus("error", `摄影作品读取失败（${reason}）。可以点下面按钮重新读取。`);
+    updateGalleryStage({ animate: false });
   }
 }
 
@@ -327,6 +362,7 @@ if (refreshBtn) {
 initTheme();
 initSky();
 initEventsToggle();
+applyContentStatus("loading");
 initGallery();
 initGalleryWall();
 initLightbox();
@@ -350,6 +386,10 @@ loadActivity().then((data) => {
   loadRecentEvents(false);
 });
 loadGitHub(false);
+
+const galleryRetryBtn = document.getElementById("gallery-retry");
+if (galleryRetryBtn) galleryRetryBtn.addEventListener("click", () => loadContent());
+window.__siteBooted = true;
 
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;

@@ -85,11 +85,11 @@ const DAY_GRADIENT =
   "radial-gradient(80% 52% at 90% 100%, rgba(246,226,204,0.32) 0%, transparent 68%), " +
   "linear-gradient(180deg, #f4f2ed 0%, #f3f0ea 56%, #f1eee7 100%)";
 
-/* 浅色入夜：淡月雾浅银蓝灰，只是比暖纸底略冷略沉一分，保持明亮通透 */
+/* 浅色入夜：压暗一点的雾蓝灰夜色，卡片和顶栏跟着带一点淡暗，不再刺白 */
 const LIGHT_NIGHT_GRADIENT =
-  "radial-gradient(78% 52% at 84% 8%, rgba(250,253,255,0.62) 0%, rgba(219,230,244,0.26) 36%, transparent 68%), " +
-  "radial-gradient(86% 56% at 12% 98%, rgba(203,218,236,0.4) 0%, transparent 70%), " +
-  "linear-gradient(180deg, #dde5f0 0%, #e1e8f1 50%, #e8edf3 100%)";
+  "radial-gradient(78% 52% at 84% 8%, rgba(236,244,253,0.5) 0%, rgba(188,205,226,0.28) 36%, transparent 68%), " +
+  "radial-gradient(86% 56% at 12% 98%, rgba(176,196,220,0.42) 0%, transparent 70%), " +
+  "linear-gradient(180deg, #c6d2e2 0%, #ccd7e5 50%, #d6dfeb 100%)";
 
 /* 深色白昼：偏冷的午夜蓝灰，保留一点暖炭底 */
 const DARK_DAY_GRADIENT =
@@ -575,7 +575,7 @@ function paintGalaxyNebula(data, nw, nh, colEdge, colCy, colSigma, colCore, colR
       const env = Math.exp(-dy2 * 1.35);
       const core = colCore[x] * Math.exp(-dy2 * 0.9025);
       const density = env * (0.055 + 0.945 * cloud) * (0.42 + 0.58 * core) + core * (0.1 + 0.24 * cloud);
-      const alpha = clamp(density * 0.82, 0, 0.8);
+      const alpha = clamp(density * 0.62, 0, 0.62);
 
       /* 暗星云大裂谷：扭曲高频 FBM 脊线沿银道中轴吸收云气，刻出不规则暗带 */
       const riftWarp = fbm2D(u * 5.7 + warpB * 1.1, v * 5.1 + warpA * 0.85, 2, 419);
@@ -629,7 +629,7 @@ function bakeGalaxyCanvas(canvas, width, height) {
     const cy = galaxyAxisY(u);
     colCy[x] = cy;
     const coreFactor = Math.exp(-Math.pow((u - 0.47) / 0.26, 2));
-    colSigma[x] = 0.074 + 0.034 * coreFactor;
+    colSigma[x] = 0.054 + 0.026 * coreFactor;
     colCore[x] = Math.exp(-Math.pow((u - 0.46) / 0.085, 2));
     colRift1[x] = cy + 0.034 * Math.sin(u * 12.2) + 0.014 * Math.sin(u * 29 + 1.4);
     colRift2[x] = colRift1[x] - 0.028 + 0.02 * Math.sin(u * 19 + 1.8);
@@ -660,7 +660,7 @@ function bakeGalaxyCanvas(canvas, width, height) {
     const u = 0.02 + rand() * 0.96;
     const cy = galaxyAxisY(u);
     const coreFactor = Math.exp(-Math.pow((u - 0.47) / 0.24, 2));
-    const sigma = 0.068 + 0.034 * coreFactor;
+    const sigma = 0.052 + 0.026 * coreFactor;
     const u1 = Math.max(1e-6, rand());
     const u2 = rand();
     const gauss = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
@@ -690,6 +690,21 @@ function bakeGalaxyCanvas(canvas, width, height) {
       ctx.fill();
     }
   }
+
+  /* 银道外的稀疏背景星：更暗、更少，用来打散“只有一条亮带”的假感 */
+  const fieldRand = mulberry32(GALAXY_SEED ^ 0x9e3779b9);
+  ctx.fillStyle = "rgba(206,220,255,0.34)";
+  ctx.beginPath();
+  for (let i = 0; i < 240; i += 1) {
+    const a = fieldRand() * Math.PI * 2;
+    const r = Math.sqrt(fieldRand()) * Math.min(width, height) * 0.48;
+    const px = width * 0.5 + Math.cos(a) * r;
+    const py = height * 0.5 + Math.sin(a) * r;
+    const size = 0.35 + Math.pow(fieldRand(), 2) * 0.75;
+    ctx.moveTo(px + size, py);
+    ctx.arc(px, py, size, 0, Math.PI * 2);
+  }
+  ctx.fill();
 
   galaxyBakeCount += 1;
   const tEnd = performance.now();

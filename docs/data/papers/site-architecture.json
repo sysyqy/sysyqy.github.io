@@ -1,438 +1,145 @@
 {
   "slug": "site-architecture",
   "title": "这个网站的结构与实现",
-  "subtitle": "零后端、离线优先的个人网站：结构、缓存、隐私与天球计算",
-  "category": "网站原理",
+  "subtitle": "一个没有后端的个人网站，以及我在上面花的心思",
+  "category": "建站记录",
   "date": "2026-12-17",
   "updated": "2026-12-17",
-  "readMinutes": 18,
-  "summary": "目录结构、缓存策略、照片脱敏、摄影长廊、天空计算，以及已知边界。",
-  "tags": [
-    "静态站点",
-    "Service Worker",
-    "性能预算",
-    "隐私",
-    "天球计算"
-  ],
+  "readMinutes": 5,
+  "summary": "一个没有后端的个人网站，我怎样把照片、文字和一片夜空放进去。",
+  "tags": [],
   "sections": [
     {
-      "id": "abstract",
-      "number": "01",
-      "title": "摘要",
+      "id": "why",
+      "title": "为什么自己搭这个站",
       "blocks": [
         {
           "type": "p",
-          "html": "网站托管在 GitHub Pages 上，没有服务器、数据库和构建工具，仓库里的 <code>docs/</code> 就是最终产物。目标很直接：低成本、离线可读、隐私可控、视觉克制。"
+          "html": "我一直想要一个自己的地方，放照片、写点东西。以前习惯把图发在平台上，方便是方便，可哪年账号出点问题，东西就不一定是自己的了。GitHub Pages 刚好合适：仓库里的 <code>docs/</code> 推上去就是网站，不用买服务器，不用配数据库，也没有月费。"
         },
         {
           "type": "p",
-          "html": "站点包含简介、动态与贡献、关于我、来时路、摄影集、频道、开源项目七个板块，另有文库。全部用原生 HTML、CSS 与 ES Module，不引入前端框架，也不依赖第三方 CDN。"
+          "html": "代价是很多事要自己动手。版式怎么排、照片怎么压缩、手机打开会不会挤出横条、断网时页面还能不能看，这些以前交给平台就不管了，现在都得自己想。不会就查，查完把做法记在代码注释里，慢慢堆成了现在这个样子。"
         },
         {
           "type": "p",
-          "html": "取舍集中在三处。视觉效果服从可读性和性能预算，背景效果不能抢正文视线，也不能让滚动和切主题变卡。公开静态资源只保留脱敏后的数据，原始照片、精确 GPS 与本地防重台账留在本机。天文与动态数据按可复算的规则生成，接口拿不到数据时保留上一次有效快照，不用占位内容凑数。"
-        },
-        {
-          "type": "p",
-          "html": "文中数值来自仓库代码、数据文件与本地无头浏览器实测。"
+          "html": "这个站也顺带成了我的练习场。学过的 CSS、JavaScript，还有最近在弄的地图轮廓和天文小计算，都往这里放。做得不好看的地方，改到自己顺眼为止。"
         }
       ]
     },
     {
-      "id": "visual-system",
-      "number": "02",
-      "title": "视觉体系与版面克制",
+      "id": "look",
+      "title": "安静一点的样子",
       "blocks": [
         {
           "type": "p",
-          "html": "整站的颜色、圆角、阴影、动效曲线和毛玻璃参数都收在 <code>docs/css/tokens.css</code>。浅色模式以暖纸米白为底，深色模式以暖炭黑与深空蓝黑为底，主强调色是低饱和的蓝灰到深湖蓝，暗色里换成清亮的钴蓝。组件 CSS 不写主题色字面量，暗色模式只通过变量切换，避免在多个文件里各自维护一套颜色。"
-        },
-        {
-          "type": "h3",
-          "text": "液态玻璃只用在合适的地方"
+          "html": "我对页面的要求不多：干净、安静，读文字的时候背景别抢戏。浅色模式用偏暖的米白，深色模式用深空蓝黑。玻璃质感只留给导航和几颗小按钮，大卡片不叠实时模糊——试过，滚动时显卡风扇明显响起来，就去掉了。"
         },
         {
           "type": "p",
-          "html": "玻璃材质分成两层。顶栏、导航滑块、弹出层和灯箱控制条这些面积小、需要和背景发生折射关系的控件使用实时 <code>backdrop-filter</code>；正文流里的大卡片不叠实时模糊，只用半透明底、顶部内高光与轻阴影。这样既保留玻璃层次，也避免滚动时整页大块区域反复合成。"
+          "html": "字体也尽量少。正文用系统自带的黑体和宋体，签名和标题才用手写体。中文字体只截了常用字，文件小很多，偶尔遇到生僻字会回退到系统字体，同一行里粗细不一。这个我暂时没解决，先记在这里。"
         },
         {
           "type": "p",
-          "html": "“版面克制”在这里是几条能检查的规则：不使用渐变文字、发光描边、满屏悬浮光球和模板化卡片；标题依靠本地思源宋体子集与 Newsreader 的字形，签名使用 Caveat 子集，正文使用系统无衬线；阴影和圆角沿同一组变量收口；动效时长只保留 180ms 的反馈级和 280ms 的面板级，曲线统一使用克制的自然减速与微弹。"
-        },
-        {
-          "type": "p",
-          "html": "本地字体有一个明确代价：为了控制体积，思源宋体只做了常用标题字的子集，长文里出现的新字会回退到系统的 Songti SC、STSong 或 Georgia。这不影响可读性，但会牺牲一点字形一致性。文库页沿用同一套字体栈，不额外请求网络字体。"
-        },
-        {
-          "type": "p",
-          "html": "内容方面：摄影集来自实际导入的 189 张照片，项目预览来自仓库主页截图或 README 图片，频道数据失败时保留旧值；没有数据就留白。"
+          "html": "首页从上到下是：一句标语、关于我的小卡片、活跃动态、时间轴、摄影长廊、频道和项目、最后是文库。每块之间留了挺多空白，手机上看也不会挤成一团。"
         }
       ]
     },
     {
-      "id": "architecture",
-      "number": "03",
-      "title": "模块化架构、缓存与性能预算",
+      "id": "photos",
+      "title": "照片是怎么放进来的",
       "blocks": [
         {
           "type": "p",
-          "html": "站点早期是一个很长的 HTML 加一份脚本和样式。随着互动变多，单文件很难定位回退。现在 <code>docs/css</code> 拆成 9 个模块（主站加载 8 个，文库新增 <code>papers.css</code>），<code>docs/js</code> 拆成 18 个 ES Module（主站加载 15 个，文库新增 <code>library-shell.js</code>、<code>papers.js</code>、<code>paper.js</code>）。主站入口是 <code>main.js</code>，按固定顺序初始化主题、天空、动态折叠、摄影集、相册、时间轴、灯箱与顶栏；文库页面只加载自己的壳与阅读器模块，不引入主站脚本。"
+          "html": "摄影集里现在有 189 张照片，分风光人文和鸟类摄影两类：风光人文 156 张，鸟类 33 张。2024 年以后导入的那批来自相机或手机原图：拍摄时间从原图的 EXIF 里读，地点由原图 GPS 换成城市或区县的公开中心点。导出成 WebP 时会把 EXIF、GPS 和 XMP 全部清掉，只留下机身、镜头、焦距、光圈、快门和 ISO 这些拍摄参数，网页里不会出现精确的经纬度。"
         },
         {
           "type": "p",
-          "html": "模块之间不直接抓取对方 DOM，跨模块只通过两件事协作：<code>state.js</code> 里的事件总线广播 <code>layout:changed</code> 与 <code>reveals:refresh</code>；共享滚动锁 <code>lockPageScroll</code> / <code>unlockPageScroll</code> 用引用计数管理滚动条补偿。"
-        },
-        {
-          "type": "figure",
-          "id": "fig-1",
-          "title": "图 1　纯静态站点模块化与双层缓存流向",
-          "svg": "<svg class=\"paper-figure-svg\" viewBox=\"0 0 720 320\" role=\"img\" aria-label=\"纯静态站点模块化与双层缓存流向图\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"figArrow1\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M1 1.5 L8.5 5 L1 8.5 Z\" fill=\"var(--paper-fig-line)\"></path>\n    </marker>\n  </defs>\n\n  <rect class=\"fig-box\" x=\"18\" y=\"24\" width=\"196\" height=\"108\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"34\" y=\"48\">浏览器页面</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"68\">index.html · papers.html · paper.html</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"86\">ES Module 按页加载</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"104\">tokens.css 统一颜色与曲线</text>\n  <rect class=\"fig-box-soft\" x=\"34\" y=\"112\" width=\"82\" height=\"14\" rx=\"7\"></rect>\n  <text class=\"fig-mono\" x=\"43\" y=\"122.5\" font-size=\"8.5\">零框架 · 零后端</text>\n\n  <rect class=\"fig-box-accent\" x=\"262\" y=\"24\" width=\"190\" height=\"108\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"278\" y=\"48\">GitHub Actions</text>\n  <text class=\"fig-sub\" x=\"278\" y=\"68\">pages.yml · 每 3 小时 + push</text>\n  <text class=\"fig-sub\" x=\"278\" y=\"86\">update-activity / channels</text>\n  <text class=\"fig-sub\" x=\"278\" y=\"104\">update-previews · 每周截图</text>\n  <text class=\"fig-mono\" x=\"278\" y=\"122\" font-size=\"8.5\">产出 JSON / WebP 后提交</text>\n\n  <rect class=\"fig-box\" x=\"500\" y=\"24\" width=\"202\" height=\"108\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"516\" y=\"48\">静态仓库 docs/</text>\n  <text class=\"fig-sub\" x=\"516\" y=\"68\">HTML · CSS · JS</text>\n  <text class=\"fig-sub\" x=\"516\" y=\"86\">content.json · data/*.json</text>\n  <text class=\"fig-sub\" x=\"516\" y=\"104\">photos/*.webp · fonts/*.woff2</text>\n  <text class=\"fig-mono\" x=\"516\" y=\"122\" font-size=\"8.5\">GitHub Pages 直接发布</text>\n\n  <path class=\"fig-arrow\" d=\"M452 78 H494\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"456\" y=\"70\" font-size=\"8.5\">提交数据</text>\n\n  <path class=\"fig-arrow\" d=\"M214 78 H256\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"216\" y=\"70\" font-size=\"8.5\">触发</text>\n\n  <rect class=\"fig-box-accent\" x=\"18\" y=\"192\" width=\"322\" height=\"106\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"34\" y=\"216\">Service Worker 双层缓存</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"236\">网络优先：HTML / CSS / JS / JSON</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"254\">缓存优先：缩略图 · 字体 · 大图</text>\n  <text class=\"fig-mono\" x=\"34\" y=\"274\" font-size=\"8.5\">上限 120 / 320 / 24 / 64，版本号变更自动清旧</text>\n\n  <rect class=\"fig-box-soft\" x=\"408\" y=\"192\" width=\"294\" height=\"106\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"424\" y=\"216\">主线程预算</text>\n  <text class=\"fig-sub\" x=\"424\" y=\"236\">唯一滚动监听 + requestAnimationFrame 合并</text>\n  <text class=\"fig-sub\" x=\"424\" y=\"254\">布局变化才测量，滚动帧只写类名与 transform</text>\n  <text class=\"fig-sub\" x=\"424\" y=\"272\">无 Canvas 动画循环 · 无实时 feTurbulence</text>\n\n  <path class=\"fig-arrow\" d=\"M214 132 V160 H112 V186\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"122\" y=\"154\" font-size=\"8.5\">同源请求 / 页面脚本</text>\n\n  <path class=\"fig-arrow\" d=\"M500 132 V166 H340 V224 H346\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"382\" y=\"160\" font-size=\"8.5\">同源拉取与回退</text>\n\n  <path class=\"fig-dash\" d=\"M346 245 H402\"></path>\n  <text class=\"fig-mono\" x=\"348\" y=\"238\" font-size=\"8.5\">约束渲染成本</text>\n</svg>",
-          "caption": "构建与数据更新都在 GitHub Actions 完成；页面运行时由 Service Worker 分流网络优先与缓存优先，主线程预算约束滚动、滤镜与动画开销。"
-        },
-        {
-          "type": "h3",
-          "text": "Service Worker 的双层缓存"
+          "html": "有 94 张照片能找到地点，分布从广州的各个区，到香港、上海、深圳、桂林、湖州、赣州、河源和长沙。剩下的大部分原图本身就没带有效 GPS；还有 33 张鸟类照片和十几张更早的照片没有留下拍摄时间。我没有凭画面去猜地点，就让它空着；没时间的那几张，在全部相册里照样能看到。"
         },
         {
           "type": "p",
-          "html": "<code>sw.js</code> 只处理同源 GET 请求，并明确分成两类策略。HTML、CSS、JS、JSON 走网络优先，保证发版后尽快拿到新文件，断网时回退到缓存；缩略图、字体和大图走缓存优先并设置上限，二次打开直接命中本地缓存。缓存版本号变化时，激活阶段会清理白名单之外的旧缓存。"
-        },
-        {
-          "type": "table",
-          "head": [
-            "资源类型",
-            "缓存策略",
-            "容量上限与说明"
-          ],
-          "rows": [
-            [
-              "HTML / CSS / JS / JSON",
-              "网络优先",
-              "请求成功即回写；断网回退；导航请求兜底到首页或缓存文档；上限 120 条"
-            ],
-            [
-              "缩略图 <code>photos/thumbs/</code>",
-              "缓存优先",
-              "命中即返回；上限 320 条，只保留缩略图体积"
-            ],
-            [
-              "本地字体 <code>fonts/</code>",
-              "缓存优先",
-              "上限 24 条；woff2 / woff / ttf / otf"
-            ],
-            [
-              "大图 <code>photos/</code>",
-              "缓存优先",
-              "上限 64 条，按访问顺序淘汰旧条目"
-            ]
-          ]
-        },
-        {
-          "type": "p",
-          "html": "主站只有 <code>topbar.js</code> 一个 <code>window</code> 滚动监听，回调用 <code>requestAnimationFrame</code> 合并；章节坐标、摄影集区间和手机导航坐标在布局变化时缓存，滚动帧里只做数字比较、类名切换和 <code>transform</code> 写入。文库阅读器与文库列表页各自维护页面内滚动逻辑，不与主站脚本混载。"
-        },
-        {
-          "type": "h3",
-          "text": "性能预算如何落到代码"
-        },
-        {
-          "type": "p",
-          "html": "性能预算围绕三条规则：滚动期间不读 <code>getBoundingClientRect</code>、<code>offsetTop</code> 等布局属性；纸纹使用静态 <code>paper-grain.png</code> 平铺，不引入实时 SVG <code>feTurbulence</code>；动画只改 <code>transform</code> 与 <code>opacity</code>，不写 <code>transition: all</code>，也不给常驻元素留静态 <code>will-change</code>。"
-        },
-        {
-          "type": "p",
-          "html": "主题切换使用 <code>document.startViewTransition</code> 做圆形扩散。切换前会给根节点临时加 <code>theme-vt-running</code>，暂停全站次级过渡，只留下扩散层与日夜拨钮自己的动画；扩散结束立即移除。这样做能减少截屏合成期间成百个节点同时重算样式和阴影。"
-        },
-        {
-          "type": "p",
-          "html": "这些规则压低主线程与合成成本，但不承诺在所有硬件上都零掉帧。滚动时浏览器仍需完成合成与栅格化，低端集显或高缩放率屏幕仍会出现单帧抖动；预算能做到的是把可控的脚本开销与大面积滤镜压到较低水平。"
+          "html": "点开“全部相册”可以按时间、按分类、按地图看。照片多起来之后，一屏铺开容易看花眼，所以时间轴只挑每个月的几张当门面，想细看再点进相册。地图用的是本地矢量轮廓，不会去请求外部地图瓦片，断网也能打开。"
         }
       ]
     },
     {
-      "id": "data-and-privacy",
-      "number": "04",
-      "title": "自动化数据流与隐私边界",
+      "id": "data",
+      "title": "没人守着也能更新",
       "blocks": [
         {
           "type": "p",
-          "html": "站点的数据更新全部由 GitHub Actions 与本机导入脚本完成。工作流没有服务器常驻进程，只按计划或手动触发，生成 JSON 与 WebP 后提交回仓库，再由 Pages 工作流发布。"
-        },
-        {
-          "type": "table",
-          "head": [
-            "工作流",
-            "触发时间（UTC）",
-            "产出与职责"
-          ],
-          "rows": [
-            [
-              "<code>pages.yml</code>",
-              "push main、cron <code>0 */3 * * *</code>、手动、<code>repository_dispatch</code>",
-              "运行 <code>update-activity.py</code> 刷新动态快照，上传 <code>docs/</code> 并部署 Pages"
-            ],
-            [
-              "<code>update-channels.yml</code>",
-              "每日 <code>0 20 * * *</code>（东八区次日 04:00）",
-              "抓取四个频道公开数据，提交 <code>docs/data/channels.json</code>"
-            ],
-            [
-              "<code>update-previews.yml</code>",
-              "每周日 <code>30 19 * * 0</code>（东八区周一 03:30）",
-              "无头 Chromium 截取开源项目首页，压缩 WebP 并更新 <code>previews.json</code>"
-            ]
-          ]
-        },
-        {
-          "type": "h3",
-          "text": "动态与频道数据的保底"
+          "html": "GitHub 贡献和项目列表由 Action 定时拉取。拿不到接口数据时，页面继续用上一次存下来的快照，而不是写一堆假数字。频道数据也一样：YouTube 主页现在没有公开内容，就不显示计数；小红书跳登录页拿不到粉丝数，那个位置就空着。"
         },
         {
           "type": "p",
-          "html": "<code>update-activity.py</code> 在有 <code>GITHUB_TOKEN</code> 时调用 GraphQL 拉取公开贡献热力图、近 30 天趋势、语言分布和公开仓库快照；没有 Token 或 GraphQL 不可用时退回公开 REST 接口，REST 限流时再退到各仓库的 <code>commits.atom</code>。日期统一按 UTC+8 聚合，提交标题会清掉 <code>feat:</code>、<code>fix:</code> 这类前缀和内部标记，并排除个人主页仓库本身。公开接口不包含私有仓贡献，所以热力图只代表公开部分。"
+          "html": "照片是我在本地跑脚本导入的。同一张图换个文件名、改个格式，会被文件名、SHA-256 和 dHash 拦下来。原图和防重台账留在自己电脑上，不会进仓库。这样哪怕以后误删了仓库里的图，源文件还在。"
         },
         {
           "type": "p",
-          "html": "<code>update-previews.py</code> 对有主页的仓库用无头 Chromium 以 1280×800 截取首屏；没有主页的仓库读取 README 里的截图或预览图（SVG 用浏览器栅格化），确实没有图片才生成工具信息卡。所有图片都压成不超过 120KB 的 WebP，并写入 <code>data/previews.json</code>。<code>update-channels.py</code> 抓取 YouTube、哔哩哔哩、小红书和抖音的公开数据；任一平台失败、被限流或缺少字段时保留上一次有效数字，不用 0 或 null 覆盖，状态标记为 <code>stale</code> 或 <code>partial</code>。"
-        },
-        {
-          "type": "h3",
-          "text": "照片的三重防重与隐私脱敏"
-        },
-        {
-          "type": "p",
-          "html": "2024–2026 的照片由 <code>scripts/import_photos.py</code> 导入。防重有三道：原始文件名（不区分大小写、兼容扩展名变化）、文件 SHA-256、以及 64 位 dHash 画面指纹；命中任意一道就跳过，避免同一张照片换个名字再次入库。原始文件名与指纹台账保存在本机 <code>local_photo_dedup/</code>，该目录在 <code>.gitignore</code> 中；仓库只提交脱敏后的 <code>scripts/photo_hashes.json</code>。"
-        },
-        {
-          "type": "p",
-          "html": "位置处理按“保留到公开地点粒度”执行。脚本读取拍摄时间与原始 GPS 后，仅把位置映射为公开城市、区县或景点的名称与中心坐标，写入 <code>docs/content.json</code>；导出的大图与缩略图重新编码为纯 RGB WebP，彻底清除 EXIF、GPS 与 XMP，只保留机身、镜头、焦距、光圈、快门和 ISO 等白名单拍摄参数。大图最长边不超过 2400px、体积不超过 1MB；缩略图最长边不超过 960px、体积不超过 200KB。"
-        },
-        {
-          "type": "note",
-          "title": "边界说明",
-          "html": "防重台账只在本机与仓库脱敏指纹之间比对；离开这台机器后，脚本无法知道你手里是否还有未入库的重复原图。"
+          "html": "天气和定位都没有接后台。页面打开时，能拿到浏览器的时区就用时区推一个城市，拿不到就按广州算，不会弹窗问你要不要授权定位。"
         }
       ]
     },
     {
-      "id": "interaction-engineering",
-      "number": "05",
-      "title": "交互细节工程",
+      "id": "interaction",
+      "title": "几处我被自己烦到的地方",
       "blocks": [
         {
           "type": "p",
-          "html": "站点的交互大多围绕“跟手、可打断、不跳动”设计。这里挑四个最容易出问题的模块说明。"
-        },
-        {
-          "type": "h3",
-          "text": "摄影长廊：克隆槽与滑动窗口"
+          "html": "摄影长廊最早滑起来会卡。后来改成只挂当前照片左右几张图，远处先卸掉；拖动、连点、拖到一半松手都试过，不会卡住或者露出白边。键盘左右方向键和 Esc 也能用，手机上也试过滑动。"
         },
         {
           "type": "p",
-          "html": "摄影集是纯 2D 的水平长廊。每张照片按 <code>content.json</code> 里的原始宽高比渲染，轨道用 <code>translate3d</code> 位移，在真实列表首尾各克隆 3 个槽位，用来制造无限循环的边界。DOM 只保留真实照片与克隆节点，实际挂载图片采用滑动窗口预加载，离开当前索引两侧若干槽位后卸载远处图片，避免 189 张 WebP 同时解码。"
+          "html": "打开相册或者大图时会把页面滚动锁住，关掉后回到原来的位置；切换“关于我”的卡片时，下面的摄影集不会被顶下去重排。系统开了“减弱动态效果”的话，图片切换会改成直接出现，不做缩放。"
         },
         {
           "type": "p",
-          "html": "拖拽使用 pointer capture，松手后吸附最近的整数槽位。跨过克隆边界时，先让过渡跑完，再在 <code>transitionend</code> 或 420ms 超时保护触发后关闭过渡，把位置静默瞬移回对应的真实槽位；连点、快速反向拖动、滑一半松手都在同一状态机里处理，所以不会回弹卡住，也不会出现白边。"
-        },
-        {
-          "type": "figure",
-          "id": "fig-2",
-          "title": "图 2　摄影长廊无缝循环与零跳动状态机",
-          "svg": "<svg class=\"paper-figure-svg\" viewBox=\"0 0 720 372\" role=\"img\" aria-label=\"摄影长廊无缝循环与零跳动状态机示意\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"figArrow2\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M1 1.5 L8.5 5 L1 8.5 Z\" fill=\"var(--paper-fig-line)\"></path>\n    </marker>\n  </defs>\n\n  <text class=\"fig-title\" x=\"22\" y=\"26\">2D 原比例长廊：首尾各 3 个克隆槽 + 滑动窗口预挂载</text>\n\n  <rect class=\"fig-box-soft\" x=\"46\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\" stroke-dasharray=\"4 4\"></rect>\n  <rect class=\"fig-box\" x=\"138\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\"></rect>\n  <rect class=\"fig-box\" x=\"230\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\"></rect>\n  <rect class=\"fig-box-accent\" x=\"322\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\"></rect>\n  <rect class=\"fig-box\" x=\"414\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\"></rect>\n  <rect class=\"fig-box\" x=\"506\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\"></rect>\n  <rect class=\"fig-box-soft\" x=\"598\" y=\"42\" width=\"78\" height=\"62\" rx=\"8\" stroke-dasharray=\"4 4\"></rect>\n\n  <text class=\"fig-mono\" x=\"62\" y=\"70\" font-size=\"9\">克隆 -1</text>\n  <text class=\"fig-mono\" x=\"62\" y=\"86\" font-size=\"8.5\">瞬移落点</text>\n  <text class=\"fig-mono\" x=\"158\" y=\"70\" font-size=\"9\">原 0</text>\n  <text class=\"fig-mono\" x=\"250\" y=\"70\" font-size=\"9\">原 1</text>\n  <text class=\"fig-mono\" x=\"342\" y=\"70\" font-size=\"9\">当前 2</text>\n  <text class=\"fig-mono\" x=\"434\" y=\"70\" font-size=\"9\">原 3</text>\n  <text class=\"fig-mono\" x=\"526\" y=\"70\" font-size=\"9\">原 4</text>\n  <text class=\"fig-mono\" x=\"614\" y=\"70\" font-size=\"9\">克隆 0</text>\n  <text class=\"fig-mono\" x=\"614\" y=\"86\" font-size=\"8.5\">回绕入口</text>\n\n  <rect class=\"fig-dash\" x=\"226\" y=\"110\" width=\"278\" height=\"16\" rx=\"8\" fill=\"none\"></rect>\n  <text class=\"fig-mono\" x=\"236\" y=\"138\" font-size=\"8.5\">预挂载窗口：当前索引两侧若干槽位，远处卸载图片引用</text>\n\n  <path class=\"fig-arrow\" d=\"M365 160 V178\" marker-end=\"url(#figArrow2)\"></path>\n  <text class=\"fig-mono\" x=\"376\" y=\"173\" font-size=\"8.5\">拖到克隆边界后</text>\n\n  <rect class=\"fig-box-accent\" x=\"20\" y=\"190\" width=\"126\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"34\" y=\"214\" font-size=\"11.5\">拖动跟手</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"232\">pointer capture</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"244\">translate3d 实时写入</text>\n\n  <path class=\"fig-arrow\" d=\"M150 219 H166\" marker-end=\"url(#figArrow2)\"></path>\n\n  <rect class=\"fig-box\" x=\"172\" y=\"190\" width=\"126\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"186\" y=\"214\" font-size=\"11.5\">松手吸附</text>\n  <text class=\"fig-sub\" x=\"186\" y=\"232\">最近整数槽位</text>\n  <text class=\"fig-sub\" x=\"186\" y=\"244\">可半途反向打断</text>\n\n  <path class=\"fig-arrow\" d=\"M302 219 H318\" marker-end=\"url(#figArrow2)\"></path>\n\n  <rect class=\"fig-box\" x=\"324\" y=\"190\" width=\"126\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"338\" y=\"214\" font-size=\"11.5\">落位克隆槽</text>\n  <text class=\"fig-sub\" x=\"338\" y=\"232\">transitionend 监听</text>\n  <text class=\"fig-sub\" x=\"338\" y=\"244\">420ms 超时保护</text>\n\n  <path class=\"fig-arrow\" d=\"M454 219 H470\" marker-end=\"url(#figArrow2)\"></path>\n\n  <rect class=\"fig-box-accent\" x=\"476\" y=\"190\" width=\"126\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"490\" y=\"214\" font-size=\"11.5\">静默瞬移</text>\n  <text class=\"fig-sub\" x=\"490\" y=\"232\">关过渡 → 真实槽位</text>\n  <text class=\"fig-sub\" x=\"490\" y=\"244\">连续循环不露白边</text>\n\n  <path class=\"fig-arrow\" d=\"M606 219 H624\" marker-end=\"url(#figArrow2)\"></path>\n  <rect class=\"fig-box-soft\" x=\"630\" y=\"190\" width=\"72\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"642\" y=\"214\" font-size=\"9\">继续</text>\n  <text class=\"fig-mono\" x=\"642\" y=\"232\" font-size=\"9\">循环</text>\n\n  <path class=\"fig-dash\" d=\"M666 252 V270 H83 V254\" marker-end=\"url(#figArrow2)\"></path>\n  <text class=\"fig-mono\" x=\"322\" y=\"266\" font-size=\"8.5\">无缝回绕</text>\n\n  <rect class=\"fig-box\" x=\"20\" y=\"288\" width=\"326\" height=\"68\" rx=\"10\"></rect>\n  <text class=\"fig-title\" x=\"36\" y=\"310\">关于我零跳动</text>\n  <text class=\"fig-sub\" x=\"36\" y=\"328\">3 张主卡 / 6 项技能共用固定高度面板</text>\n  <text class=\"fig-mono\" x=\"36\" y=\"346\" font-size=\"8.5\">切换前后 #gallery top 位移 = 0px</text>\n\n  <rect class=\"fig-box\" x=\"374\" y=\"288\" width=\"326\" height=\"68\" rx=\"10\"></rect>\n  <text class=\"fig-title\" x=\"390\" y=\"310\">弹窗零左偏</text>\n  <text class=\"fig-sub\" x=\"390\" y=\"328\">滚动锁引用计数 + scrollbar-gutter: stable</text>\n  <text class=\"fig-mono\" x=\"390\" y=\"346\" font-size=\"8.5\">关闭后 main.left 差值 = 0px</text>\n</svg>",
-          "caption": "克隆槽负责视觉连续性，静默瞬移负责回到真实索引；下方两块分别对应关于我固定高度与弹窗滚动条补偿。"
-        },
-        {
-          "type": "h3",
-          "text": "瀑布流与液态透镜"
+          "html": "还有一次更新之后，文章页偶尔一直停在“正在读取文章…”。查下来是读取没有设超时，网络一挂就永远等下去。现在读取加了超时和重新读取的按钮，脚本没启动也会在十几秒后给出提示，不会一直转圈。"
         },
         {
           "type": "p",
-          "html": "“全部相册”弹窗提供时间、分类和地图三种视图。时间与分类视图采用 JS 最短列优先的拼图瀑布流，按拍摄时间倒序分为 2026、2025、2024 与更早四个年份段；每张卡片按原图比例占位，图片加载前不会把布局撑开。地图视图只读取本地 <code>docs/data/map-geo.json</code>，用 Web Mercator 在 SVG 里绘制世界陆地与中国省级轮廓，支持滚轮缩放、指针拖拽、聚合图钉和地点筛选，全程零外网瓦片请求。"
-        },
-        {
-          "type": "p",
-          "html": "导航、关于我、技能、摄影分类、项目筛选和文库分类共用 <code>liquid.js</code> 的 <code>createLiquidHighlighter()</code>。按下时给目标设置指针捕获，滑块放大到 1.08×1.15 倍跟随，松开或滑到相邻项后落位；测量结果只在 <code>layout:changed</code>、<code>ResizeObserver</code> 或 <code>refresh()</code> 时更新，不在滑动过程中反复测量布局。"
-        },
-        {
-          "type": "h3",
-          "text": "固定高度与滚动条补偿"
-        },
-        {
-          "type": "p",
-          "html": "“关于我”的 3 张主卡与 6 项技能使用同一块固定高度区域，来回切换时不会改变下方 <code>#gallery</code> 的位置，避免页面跳动。相册弹窗与灯箱打开时通过引用计数锁定页面滚动，配合 <code>html</code> 的 <code>scrollbar-gutter: stable</code> 保留滚动条占位，所以桌面端关闭弹窗后主内容不会向左偏移。"
-        },
-        {
-          "type": "p",
-          "html": "快捷交互还有一个容易忽略的细节：所有过渡都允许中途打断。顶栏导航、分类筛选和相册视图切换都只写最终状态，浏览器从当前渲染值继续插值；连点 5 次主题按钮或分类胶囊，状态以最后一次点击为准，不会叠加计时器或留下半透明残影。文库的文章卡与阅读器目录滑块沿用同一套时长阶梯：反馈级 180ms，面板与滑块 280ms，并支持随时反向或连续点击。"
+          "html": "这些小毛病有个共同点：平时网速好、设备新的时候都碰不到，一换环境才冒出来。所以我现在写完一个效果，习惯把网速调慢、把窗口拉窄再点一遍。"
         }
       ]
     },
     {
-      "id": "sky-engine",
-      "number": "06",
-      "title": "地球视角离线天球引擎",
+      "id": "sky",
+      "title": "页脚上面那片天",
       "blocks": [
         {
           "type": "p",
-          "html": "首页背景的天空层完全在前端运行，不请求定位权限。它由 <code>sky.js</code> 每 60 秒计算一次日月位置并写入 CSS 变量，页面切到后台时暂停定时器。银河在页面加载后用离屏 Canvas 一次性烘焙成静态底图，滚动时不重绘，只随 60 秒节拍用 CSS transform 缓慢调整倾角。"
-        },
-        {
-          "type": "h3",
-          "text": "从时区到地平坐标"
+          "html": "背景那片天是算出来的。不申请定位，只按浏览器时区找一个代表城市，算太阳高度决定白天还是黑夜，再算月相和月亮方位。月亮是 SVG，亮面比例跟着当天月相走，落到地平线以下就不画。月亮位置和真实天空差得不多，晚上抬头看一眼，大概能对上方向。"
         },
         {
           "type": "p",
-          "html": "在没有地理定位授权的情况下，引擎用浏览器 IANA 时区映射到一组代表经纬度，共 33 组。以广州所在的 <code>Asia/Shanghai</code> 为例，代表点取东经 113.3°、北纬 23.1°。随后用当前时间计算儒略日 JD、格林尼治平恒星时 GMST 与地方恒星时 LST；太阳高度按 NOAA 近似式计算，月球黄经与黄纬使用低精度 Meeus 周期项（60 项黄经项、45 项黄纬项），再换算为月相角、地平高度与方位角。"
-        },
-        {
-          "type": "h3",
-          "text": "月相、银河与浅色入夜"
+          "html": "2026 到 2060 年的日月食日期写死在页面里，不用每年手动改。银河是页面加载时用 Canvas 画一次，之后滚动不重绘。流星只有几道，落在两侧留白，不会从正文上划过去；系统开了减弱动效或者页面切到后台就停。"
         },
         {
           "type": "p",
-          "html": "月亮 SVG 用一条裁剪路径画出真实明暗弧线，内部保留月海、暗面、边缘阴影与地球反照，满月和蛾眉月的几何差异来自月相角本身。同一时刻切换浅色与深色模式，月亮的坐标、尺寸与月相几何保持完全一致，只调整通透度、月晕与对比度。夜间且月球高度大于 -0.5° 时才显示，落到地平线以下就隐藏，不画一个假月亮占位。2026–2060 年的日月食日期表共 159 条（79 次日食、80 次月食），在顶栏开关联动下分别呈现日冕黑日或赤铜红月。"
-        },
-        {
-          "type": "p",
-          "html": "银河的烘焙分三层：多倍频 FBM 噪声沿银道面绘制银白冷灰云气，银心带少量暖色；扭曲的高频噪声吸收中轴亮度，刻出暗星云裂谷；按 Box-Muller 正态分布撒下约 2300 颗蓝白、纯白与淡暖黄星点，中轴密、两侧疏。倾角由银道面采样驱动：北银极 RA 192.85948°、Dec 27.12825°，银经零点 122.93192°，按地方恒星时换算到地平坐标。"
-        },
-        {
-          "type": "p",
-          "html": "浅色模式进入夜晚时不把背景压成深灰黑：纸底只向淡月雾浅银蓝灰过渡，卡片、正文和“活跃动态”等板块标题保持原来的深色可读状态，也不铺银河。深色模式的夜空则由午夜蓝黑渐变到暖炭黑，卡片文字对比度保持在 4.5:1 以上。"
-        },
-        {
-          "type": "figure",
-          "id": "fig-3",
-          "title": "图 3　地平坐标系月相角与流星滑动窗配额",
-          "svg": "<svg class=\"paper-figure-svg\" viewBox=\"0 0 720 390\" role=\"img\" aria-label=\"地平坐标系月相角与流星滑动窗配额示意\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"figArrow3\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M1 1.5 L8.5 5 L1 8.5 Z\" fill=\"var(--paper-fig-line)\"></path>\n    </marker>\n    <clipPath id=\"figMoonLit\">\n      <path d=\"M604 92 A42 42 0 0 0 604 176 A20 42 0 0 1 604 92 Z\"></path>\n    </clipPath>\n  </defs>\n\n  <text class=\"fig-title\" x=\"22\" y=\"28\">地平坐标与月相角</text>\n  <path class=\"fig-line-soft\" d=\"M36 168 H340\"></path>\n  <path class=\"fig-line-soft\" d=\"M48 168 A128 128 0 0 1 328 168\" fill=\"none\"></path>\n  <text class=\"fig-mono\" x=\"40\" y=\"184\" font-size=\"8.5\">地平线 h = 0°</text>\n  <text class=\"fig-mono\" x=\"292\" y=\"184\" font-size=\"8.5\">方位角 A</text>\n\n  <circle class=\"fig-dot\" cx=\"188\" cy=\"168\" r=\"4.5\"></circle>\n  <text class=\"fig-mono\" x=\"168\" y=\"188\" font-size=\"8.5\">观察者（时区代表点）</text>\n\n  <path class=\"fig-line-soft\" d=\"M188 168 L114 82\" stroke-dasharray=\"3 3\"></path>\n  <text class=\"fig-mono\" x=\"88\" y=\"74\" font-size=\"8.5\">太阳方向</text>\n  <circle class=\"fig-box-soft\" cx=\"114\" cy=\"82\" r=\"9\"></circle>\n\n  <path class=\"fig-line\" d=\"M188 168 L280 86\"></path>\n  <circle cx=\"280\" cy=\"86\" r=\"24\" fill=\"var(--paper-fig-fill)\" stroke=\"var(--paper-fig-line-soft)\" stroke-width=\"1\"></circle>\n  <path d=\"M280 62 A24 24 0 0 0 280 110 A11 24 0 0 1 280 62 Z\" fill=\"var(--paper-fig-line)\"></path>\n  <text class=\"fig-mono\" x=\"302\" y=\"78\" font-size=\"8.5\">月球 (h, A)</text>\n  <text class=\"fig-mono\" x=\"302\" y=\"92\" font-size=\"8.5\">明暗弧线由月相角裁剪</text>\n\n  <path class=\"fig-dash\" d=\"M221 147 A38 38 0 0 0 213 128\"></path>\n  <text class=\"fig-mono\" x=\"226\" y=\"134\" font-size=\"8.5\">高度角 h</text>\n  <text class=\"fig-mono\" x=\"38\" y=\"214\" font-size=\"8.5\">夜间且 h &gt; -0.5° 才显示；落到地平线以下时隐藏，不造假月</text>\n  <text class=\"fig-mono\" x=\"38\" y=\"230\" font-size=\"8.5\">浅色 / 深色切换时月亮 (x, y) 与尺寸完全锁定</text>\n\n  <path class=\"fig-line-soft\" d=\"M356 30 V354\" stroke-dasharray=\"3 5\"></path>\n\n  <text class=\"fig-title\" x=\"380\" y=\"28\">60 秒滑动窗与流星节点配额</text>\n  <text class=\"fig-sub\" x=\"380\" y=\"52\">普通夜空：3–10s 随机，20% 概率 1–2 道微簇，随后 10–16s 安静窗</text>\n\n  <rect class=\"fig-box\" x=\"380\" y=\"66\" width=\"312\" height=\"46\" rx=\"9\"></rect>\n  <path class=\"fig-line-soft\" d=\"M392 89 H680\"></path>\n  <text class=\"fig-mono\" x=\"388\" y=\"106\" font-size=\"8\">0s</text>\n  <text class=\"fig-mono\" x=\"460\" y=\"106\" font-size=\"8\">15s</text>\n  <text class=\"fig-mono\" x=\"532\" y=\"106\" font-size=\"8\">30s</text>\n  <text class=\"fig-mono\" x=\"604\" y=\"106\" font-size=\"8\">45s</text>\n  <text class=\"fig-mono\" x=\"660\" y=\"106\" font-size=\"8\">60s</text>\n  <g fill=\"var(--paper-fig-line)\">\n    <circle cx=\"398\" cy=\"84\" r=\"2.4\"></circle>\n    <circle cx=\"446\" cy=\"84\" r=\"2.4\"></circle>\n    <circle cx=\"502\" cy=\"84\" r=\"2.4\"></circle>\n    <circle cx=\"556\" cy=\"84\" r=\"2.4\"></circle>\n    <circle cx=\"612\" cy=\"84\" r=\"2.4\"></circle>\n    <circle cx=\"668\" cy=\"84\" r=\"2.4\"></circle>\n  </g>\n  <text class=\"fig-mono\" x=\"380\" y=\"130\" font-size=\"8.5\">普通夜空上限 6 道 / 60s；首道在入夜 2.0–2.9s 内出现</text>\n\n  <rect class=\"fig-box-accent\" x=\"380\" y=\"146\" width=\"312\" height=\"46\" rx=\"9\"></rect>\n  <path class=\"fig-line-soft\" d=\"M392 169 H680\"></path>\n  <g fill=\"var(--paper-fig-line)\">\n    <circle cx=\"398\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"408\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"419\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"431\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"444\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"458\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"472\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"489\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"503\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"519\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"534\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"550\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"568\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"584\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"600\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"616\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"633\" cy=\"164\" r=\"2.1\"></circle><circle cx=\"650\" cy=\"164\" r=\"2.1\"></circle>\n  </g>\n  <text class=\"fig-mono\" x=\"380\" y=\"210\" font-size=\"8.5\">双子座极大期上限 22 道 / 60s，明显密于日常夜空</text>\n\n  <rect class=\"fig-box-soft\" x=\"380\" y=\"228\" width=\"100\" height=\"46\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"392\" y=\"248\" font-size=\"8.5\">4 个 CSS 节点</text>\n  <text class=\"fig-mono\" x=\"392\" y=\"264\" font-size=\"8.5\">循环复用</text>\n  <rect class=\"fig-box-soft\" x=\"492\" y=\"228\" width=\"100\" height=\"46\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"504\" y=\"248\" font-size=\"8.5\">8 个槽位</text>\n  <text class=\"fig-mono\" x=\"504\" y=\"264\" font-size=\"8.5\">82% 侧边留白</text>\n  <rect class=\"fig-box-soft\" x=\"592\" y=\"228\" width=\"100\" height=\"46\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"604\" y=\"248\" font-size=\"8.5\">后台 / 减弱动效</text>\n  <text class=\"fig-mono\" x=\"604\" y=\"264\" font-size=\"8.5\">自动停发</text>\n\n  <path class=\"fig-arrow\" d=\"M380 306 H692\" marker-end=\"url(#figArrow3)\"></path>\n  <text class=\"fig-mono\" x=\"380\" y=\"326\" font-size=\"8.5\">时区代表点 → JD / GMST / LST → 太阳高度 · 月球黄经黄纬（Meeus 低精度）</text>\n  <text class=\"fig-mono\" x=\"380\" y=\"342\" font-size=\"8.5\">→ 月相角 / 地平坐标 · 银道面采样 → CSS 变量；每 60 秒刷新，切后台暂停</text>\n  <text class=\"fig-mono\" x=\"380\" y=\"364\" font-size=\"8.5\">零 Canvas · 零逐帧循环 · 零定位权限</text>\n</svg>",
-          "caption": "左侧是观察者视角的太阳与月球方向、高度角与月相几何；右侧把流星调度拆成普通夜空与流星雨两套 60 秒滑动窗配额。"
-        },
-        {
-          "type": "h3",
-          "text": "有上限的流星调度"
-        },
-        {
-          "type": "p",
-          "html": "流星只用 4 个纯 CSS 节点，复用同一组关键帧。进入夜空态后 2.0–2.9 秒内先出现第一道清亮银白流星；普通夜晚后续间隔在 3–10 秒之间随机，约 20% 的概率在 1.5–3.0 秒内连续出现 1–2 道微簇，然后进入 10–16 秒的安静窗。8 个候选槽位里约 82% 落在主内容两侧留白区，相邻槽位不重复。桌面端空白区还有鼠标轻触发彩蛋，冷却 18–25 秒。"
-        },
-        {
-          "type": "p",
-          "html": "配额由 60 秒滑动时间窗控制，普通夜空与流星雨都最多 4 道/分钟；天文节点只有 4 个，复用同一组关键帧。页面隐藏、系统开启 <code>prefers-reduced-motion</code> 或处于日食、浅色入夜等非流星场景时自动停发。"
+          "html": "写银河花的时间比预想的多。最早那版整片均匀撒点，像一块灰蒙蒙的雾，自己看着都假；后来改成沿一条略弯的带子聚集，再挖出暗纹，把边缘压暗，才顺眼一些。现在还只能说“像那么回事”，星点终究是程序撒的，不是真实星图。以后有空想换成真实星表，那是后话。"
         }
       ]
     },
     {
-      "id": "limits-and-local",
-      "number": "07",
-      "title": "局限、边界与本地复现",
+      "id": "bounds",
+      "title": "它现在做不到的事",
       "blocks": [
         {
           "type": "p",
-          "html": "这个网站是静态站点，很多边界来自托管平台和浏览器本身，无法靠前端代码消除。"
-        },
-        {
-          "type": "ul",
-          "items": [
-            "GitHub Pages 的国内直连速度会波动，首次加载仍受跨境线路与本地网络影响；Service Worker 只能加速二次访问。",
-            "公开 GitHub 接口不包含私有仓贡献，贡献热力图与近 30 天趋势只统计公开活动；GitHub 限流时页面使用缓存或上一次快照。",
-            "GitHub Actions 的海外运行环境访问部分内容平台时会遇到反爬、验证码或地区限制；频道数据因此允许 stale 与 partial 状态，失败时保留旧值。",
-            "时区映射的经度只是代表点，和真实所在地最多会差出几十分钟的地方时；太阳高度、月相与银河位置属于展示级近似，不是专业历表或航天级星历。",
-            "月亮落山后不伪造占位；日月食表只覆盖 2026–2060 年的日期与类型联动，不提供具体食分、食带与精确时刻。",
-            "本地字体为体积做过子集裁剪，长文中的生僻字会回退到系统字体。",
-            "性能预算约束的是可控的脚本、滤镜与动画开销，无法保证所有设备、所有缩放比例下都零掉帧。"
-          ]
-        },
-        {
-          "type": "h3",
-          "text": "本地启动与检查"
+          "html": "没有服务器，所以没有评论、搜索和后台统计。访客只需要看照片和字，这些暂时用不上。也因为没有后台，内容更新全在本地改完再推，手机上想改点东西很麻烦。"
         },
         {
           "type": "p",
-          "html": "直接双击 HTML 会被 <code>file://</code> 跨源限制挡住 JSON 读取，需要起一个本地 HTTP 服务："
+          "html": "本地预览要在仓库根目录起一个静态服务器。直接双击 HTML 会因为 <code>file://</code> 读不到 JSON："
         },
         {
           "type": "code",
-          "lang": "bash",
           "code": "python -m http.server 8080 -d docs"
         },
         {
           "type": "p",
-          "html": "然后访问 <code>http://localhost:8080/</code>。文库入口是 <code>/papers.html</code>，首篇长文是 <code>/paper.html?slug=site-architecture</code>。常用检查命令："
-        },
-        {
-          "type": "code",
-          "lang": "bash",
-          "code": "node --check docs/js/*.js\npython -m py_compile scripts/*.py\npython scripts/import_photos.py --dry-run"
-        },
-        {
-          "type": "h3",
-          "text": "天空预览参数"
-        },
-        {
-          "type": "p",
-          "html": "首页支持用 <code>?sky=</code> 参数强制预览天空状态，方便在不等到特定日期的情况下检查视觉与月相。参数值如下："
-        },
-        {
-          "type": "table",
-          "head": [
-            "参数",
-            "预览内容"
-          ],
-          "rows": [
-            [
-              "<code>dawn</code>",
-              "黎明前后的过渡天色与低太阳高度"
-            ],
-            [
-              "<code>noon</code>",
-              "正午高太阳高度与明亮天幕"
-            ],
-            [
-              "<code>dusk</code>",
-              "黄昏暖色天幕与暮光"
-            ],
-            [
-              "<code>night</code>",
-              "普通晴朗夜空，展示真实月相与三档星点"
-            ],
-            [
-              "<code>geminids</code>",
-              "双子座流星雨极大期，60 秒窗口上限 22 道"
-            ],
-            [
-              "<code>solar-eclipse</code>",
-              "日食，顶栏开关联动日冕黑日"
-            ],
-            [
-              "<code>lunar-eclipse</code>",
-              "月食，顶栏开关联动赤铜红月"
-            ],
-            [
-              "<code>light-night</code>",
-              "浅色模式下的温和月夜，淡月雾浅银蓝灰且不铺银河"
-            ],
-            [
-              "<code>full-moon</code>",
-              "强制满月月相与较高亮度夜空"
-            ],
-            [
-              "<code>crescent</code>",
-              "强制蛾眉月月相"
-            ],
-            [
-              "<code>milkyway</code>",
-              "强化银河可见度，用于检查倾角与留白区效果"
-            ]
-          ]
-        },
-        {
-          "type": "p",
-          "html": "此外还有两个只读入口：<code>window.__sky.getState()</code> 可以在控制台查看当前计算状态；主题与 <code>?sky=</code> 参数同时存在时互不写回，刷新即恢复自然状态。"
-        },
-        {
-          "type": "p",
-          "html": "源码都在 GitHub 仓库 <code>sysyqy.github.io</code> 中，可以对照 <code>docs/ARCHITECTURE.md</code> 与仓库提交记录继续核对。"
+          "html": "然后打开 <code>http://localhost:8080/</code>。源码都在 GitHub 的 sysyqy.github.io 仓库里，想看哪处怎么写的，直接翻对应文件就行。"
         }
       ]
     }
