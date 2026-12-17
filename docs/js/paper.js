@@ -94,7 +94,7 @@ function renderArticle() {
       <div class="paper-hero-kicker">
         <span>NO.${pad2(index + 1)}</span>
         <span class="paper-hero-sep" aria-hidden="true"></span>
-        <span>${escapeHtml(docData.category || meta.category || "原理文库")}</span>
+        <span>${escapeHtml(docData.category || meta.category || "文库")}</span>
         <span class="paper-hero-sep" aria-hidden="true"></span>
         <span class="paper-hero-muted">PAPERS &amp; NOTES</span>
       </div>
@@ -156,8 +156,8 @@ function renderArticle() {
       <div class="paper-end-label">END OF PAPER</div>
       ${pager}
       <div class="paper-end-actions">
-        <a class="btn-paper btn-paper-primary" href="./papers.html">← 返回原理书架</a>
-        <span class="paper-end-note">${prevPaper || nextPaper ? "上一篇与下一篇会随书架文章自动接续。" : "当前只有这一册，后续文章会在这里自动接续。"}</span>
+        <a class="btn-paper btn-paper-primary" href="./papers.html">← 返回文库</a>
+        <span class="paper-end-note">${prevPaper || nextPaper ? "上一篇与下一篇会随文库文章自动接续。" : "当前只有这一册，后续文章会在这里自动接续。"}</span>
       </div>
     </footer>`;
 
@@ -377,14 +377,14 @@ function bindEvents() {
 
 function renderError(message) {
   if (shell) shell.classList.add("is-error");
-  if (currentTitleEl) currentTitleEl.textContent = "原理与文库";
+  if (currentTitleEl) currentTitleEl.textContent = "文库";
   if (articleEl) {
     articleEl.innerHTML = `
       <div class="paper-error">
         <h1 class="paper-error-title">这篇内容没有打开</h1>
-        <p class="paper-error-text">${escapeHtml(message || "文章数据读取失败，请返回书架重新选择。")}</p>
+        <p class="paper-error-text">${escapeHtml(message || "文章数据读取失败，请返回文库重新选择。")}</p>
         <div class="paper-error-actions">
-          <a class="btn-paper btn-paper-primary" href="./papers.html">← 返回原理书架</a>
+          <a class="btn-paper btn-paper-primary" href="./papers.html">← 返回文库</a>
           <a class="btn-paper" href="./index.html">回到主页</a>
         </div>
       </div>`;
@@ -395,12 +395,12 @@ function renderError(message) {
 async function loadPaper() {
   try {
     const indexRes = await fetch("./data/papers.json", { cache: "no-cache" });
-    if (!indexRes.ok) throw new Error("书架索引读取失败");
+    if (!indexRes.ok) throw new Error("文库索引读取失败");
     const indexData = await indexRes.json();
     const papers = Array.isArray(indexData.papers) ? indexData.papers : [];
     const foundIndex = papers.findIndex((item) => item.slug === slug);
     if (foundIndex < 0) {
-      renderError(`书架里没有找到 slug 为「${slug}」的文章。`);
+      renderError(`文库中没有找到 slug 为「${slug}」的文章。`);
       return;
     }
     meta = { ...papers[foundIndex], index: foundIndex };
@@ -415,7 +415,7 @@ async function loadPaper() {
     docData.date = docData.date || meta.date;
     docData.readMinutes = docData.readMinutes || meta.readMinutes;
 
-    const pageTitle = `${docData.title || meta.title} · 原理与文库`;
+    const pageTitle = `${docData.title || meta.title} · 文库`;
     document.title = pageTitle;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute("content", docData.summary || meta.summary || "");

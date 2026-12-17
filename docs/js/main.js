@@ -154,8 +154,10 @@ function observeReveals() {
   }
   document.querySelectorAll("main .section > .section-head").forEach((el) => prepareReveal(el, "head", 0));
   REVEAL_GRID_SELECTORS.forEach(observeGridReveals);
+  prepareReveal(document.getElementById("timeline-rail"), "stage", 0);
   prepareReveal(document.getElementById("gallery-stage"), "stage", 0);
   prepareReveal(document.querySelector("#gallery .gallery-controls"), "fade", 70);
+  prepareReveal(document.getElementById("library-card"), "card", 60);
 }
 
 onAppEvent("reveals:refresh", observeReveals);
@@ -186,7 +188,7 @@ function renderContent() {
   }
   document.getElementById("profile-name").textContent = p.signature;
   document.getElementById("profile-bio").textContent = p.bio;
-  document.getElementById("footer-copy").textContent = `${p.signature} · ${p.serveMotto}`;
+  document.getElementById("footer-copy").textContent = `© ${new Date().getFullYear()} ${p.signature}`;
 
   if (p.company) {
     const compSpan = document.querySelector("#profile-company span");
@@ -204,6 +206,47 @@ function renderContent() {
   measureSections();
   renderSkills(skills);
   renderSkillDetail(skills, false);
+}
+
+
+const LIBRARY_FALLBACK = {
+  slug: "site-architecture",
+  title: "sysyqy.github.io 的设计与实现原理",
+  summary: "从视觉变量、模块拆分与双层缓存，到照片脱敏、摄影长廊和地球视角离线天球，完整记录这个静态网站的结构、关键实现与当前边界。",
+  date: "2026-12-17",
+  readMinutes: 18
+};
+
+function formatLibraryDate(value) {
+  const m = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[1]}.${m[2]}.${m[3]}` : String(value || "");
+}
+
+async function loadLibraryCard() {
+  const card = document.getElementById("library-card");
+  if (!card) return;
+  let paper = LIBRARY_FALLBACK;
+  try {
+    const resp = await fetch("data/papers.json", { cache: "no-store" });
+    if (resp.ok) {
+      const json = await resp.json();
+      const first = Array.isArray(json.papers) && json.papers.length ? json.papers[0] : null;
+      if (first && first.slug) paper = first;
+    }
+  } catch {
+    // 离线沿用内置首篇信息
+  }
+  const titleEl = document.getElementById("library-card-title");
+  const summaryEl = document.getElementById("library-card-summary");
+  const metaEl = document.getElementById("library-card-meta");
+  if (titleEl) titleEl.textContent = paper.title || LIBRARY_FALLBACK.title;
+  if (summaryEl) summaryEl.textContent = paper.summary || LIBRARY_FALLBACK.summary;
+  if (metaEl) {
+    const date = formatLibraryDate(paper.date || LIBRARY_FALLBACK.date);
+    const minutes = Number(paper.readMinutes) || LIBRARY_FALLBACK.readMinutes;
+    metaEl.textContent = `${date} · 约 ${minutes} 分钟`;
+  }
+  card.setAttribute("href", `./paper.html?slug=${encodeURIComponent(paper.slug || LIBRARY_FALLBACK.slug)}`);
 }
 
 async function loadContent() {
@@ -299,6 +342,7 @@ if (document.fonts && document.fonts.ready) {
   });
 }
 loadContent();
+loadLibraryCard();
 loadChannels();
 loadPreviews();
 loadActivity().then((data) => {

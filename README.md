@@ -1,11 +1,11 @@
 # sysyqy.github.io
 
-`sysyqy` 的个人主页与原理文库，线上地址：https://sysyqy.github.io/
+`sysyqy` 的个人主页与文库，线上地址：https://sysyqy.github.io/
 
 站点使用原生 HTML、CSS 和 ES Module，没有前端构建步骤。推送到 `main` 后由 GitHub Actions 更新数据并部署到 GitHub Pages。
 
 - 主页：https://sysyqy.github.io/
-- 原理与文库书架：https://sysyqy.github.io/papers.html
+- 文库：https://sysyqy.github.io/papers.html
 - 首篇原理长文：https://sysyqy.github.io/paper.html?slug=site-architecture
 
 ## 页面与功能
@@ -14,11 +14,11 @@
 
 - **首屏名片**：签名、简介、头像、GitHub 统计，以及随本地时间变化的全屏天空背景。
 - **活跃动态与近期实况**：近一年贡献热力图、近 30 天公开动态趋势、常用语言、近期开发动态与右侧实况卡；动态标题会清洗规范前缀与内部词。
-- **关于我**：摄影、小工具、笔记三张固定高度卡片原地切换，下方是 6 项技能与详情，并留了「原理与文库」入口。
+- **关于我**：摄影、小工具、笔记三张固定高度卡片原地切换，下方是 6 项技能与详情。
 - **来时路、摄影集与全部相册**：`timeline` 时间轴；纯 2D 水平原比例摄影长廊，支持分类筛选、跟手拖拽、滚轮切换、自动轮转与首尾无缝循环；「全部相册」弹窗支持按时间年份分段、按分类筛选、最短列拼图瀑布流、离线矢量地图相册和地点筛选；灯箱支持缩放、平移、拖拽和拍摄参数展示。当前收录 189 张照片，风光人文 156 张、鸟类摄影 33 张。
 - **我的频道**：YouTube、哔哩哔哩、小红书、抖音四张平台头卡，使用本地头像与频道简介。
 - **开源项目**：按分类展示公开仓库的语言、协议、星标、分支、更新时间与体积；有主页的项目使用本地预览图，支持打开仓库或在线演示。
-- **原理与文库**：书架式专栏 `docs/papers.html`，按分类筛选、展示书册卡片与当前聚焦篇目的章节预览；通用长文阅读器 `docs/paper.html`（默认 `?slug=site-architecture`）提供固定数字目录、当前章节高亮滑块、已读百分比进度、印刷级正文排版和上一篇/下一篇接续。配色取自 `docs/css/tokens.css` 的蓝灰与深湖蓝变量，支持浅色与深色主题。
+- **文库**：主页底部保留一张文库文章横卡（页内锚点 `#library`），完整列表在 `docs/papers.html`，按分类筛选、展示文章卡与当前聚焦篇目的章节预览；通用长文阅读器 `docs/paper.html`（默认 `?slug=site-architecture`）提供固定数字目录、当前章节高亮滑块、已读百分比进度、印刷级正文排版和上一篇/下一篇接续。配色取自 `docs/css/tokens.css` 的蓝灰与深湖蓝变量，支持浅色与深色主题。
 
 天空背景不动用定位权限，也不请求外部接口：按系统时区映射代表经纬度，计算太阳高度与昼夜阶段、月龄与月相角、月球升落、地方恒星时与银道面倾角，按 60 秒低频刷新，切到后台自动暂停。2026–2060 年日月食本地表共 159 条（79 次日食、80 次月食），在对应日期与顶栏开关联动。预览参数：
 
@@ -33,7 +33,7 @@
 
 ## 架构与规范
 
-- `docs/ARCHITECTURE.md`：样式与脚本模块边界、设计变量、性能约定、改完必测清单，以及新增论文或原理文的 3 步流程。
+- `docs/ARCHITECTURE.md`：样式与脚本模块边界、设计变量、性能约定、改完必测清单，以及新增文章的 3 步流程。
 - `docs/SKY_PRINCIPLE.md`：天空系统的计算口径、日月食数据来源、误差边界与流星调度规则。
 - `AGENTS.md`：仓库维护与提交约定。
 
@@ -59,7 +59,7 @@
 
 1. 在 `docs/data/papers/<slug>.json` 写正文，按 `sections` 数组放章节，块类型支持 `p`、`h3`、`ul`、`note`、`code`、`table`、`figure`。
 2. 在 `docs/data/papers.json` 的 `papers` 数组追加一条索引，填写 `slug`、`title`、`subtitle`、`category`、`date`、`readMinutes`、`summary`、`tags`、`coverAccent` 与 `contentFile`。
-3. 本地打开 `papers.html` 与 `paper.html?slug=<slug>` 检查书架卡片、目录自动解析、阅读进度和上一篇/下一篇接续；书架分类胶囊会按现有文章分类自动生成。
+3. 本地打开 `papers.html` 与 `paper.html?slug=<slug>` 检查文章卡、目录自动解析、阅读进度和上一篇/下一篇接续；文库分类胶囊会按现有文章分类自动生成。
 
 字段格式与写作约定见 `docs/ARCHITECTURE.md` 的《如何发布一篇新论文或原理文》。
 
@@ -80,7 +80,7 @@
 │   ├── content.json               # 个人资料、关于我、频道、技能与摄影集索引
 │   ├── index.html                 # 主页结构、元信息与弹层
 │   ├── paper.html                 # 通用长文阅读页（?slug=site-architecture）
-│   ├── papers.html                # 原理与文库书架页
+│   ├── papers.html                # 文库列表页
 │   ├── robots.txt
 │   ├── sitemap.xml
 │   ├── sw.js                      # Service Worker 分层缓存
@@ -109,7 +109,7 @@
 │   │   ├── activity.json          # 贡献、趋势、语言、仓库与动态快照
 │   │   ├── channels.json          # 四平台频道同步快照
 │   │   ├── map-geo.json           # 离线地图世界陆地与中国省级轮廓
-│   │   ├── papers.json            # 原理与文库书架索引
+│   │   ├── papers.json            # 文库文章索引
 │   │   ├── previews.json          # 项目预览图索引
 │   │   └── papers/
 │   │       └── site-architecture.json

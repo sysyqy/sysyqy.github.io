@@ -1,33 +1,52 @@
 import { openGalleryFromTimeline } from "./album.js";
-import { state } from "./state.js";
-import { escapeHtml } from "./utils.js";
+import { onAppEvent, state } from "./state.js";
+import { escapeHtml, prefersReducedMotion } from "./utils.js";
 
-/* 来时路：按 content.json 的 timeline 节点渲染手动里程碑与年度照片节点 */
+/* 来时路：横向紧凑时间轴；手动里程碑 + 年度精选照片节点，按 content.json 顺序渲染 */
 const FALLBACK_NODES = [
-  { date: "2008.08.12", title: "起点", text: "" },
-  { date: "2023", title: "加入 GitHub", text: "开始写下第一批顺手小工具。" }
+  { date: "2023.01.29", title: "加入 GitHub", text: "开始写下第一批顺手小工具。" }
 ];
 
-function formatMonth(takenAt) {
+function formatDay(takenAt) {
   const value = String(takenAt || "");
   const m = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return value || "拍摄时间未记录";
   return `${m[1]}.${m[2]}.${m[3]}`;
 }
 
+function monthKey(takenAt) {
+  const m = String(takenAt || "").match(/^(\d{4})-(\d{2})/);
+  return m ? `${m[1]}.${m[2]}` : "";
+}
+
+function cityLabel(location) {
+  const value = String(location || "").trim();
+  if (!value) return "";
+  return value.split(/[·・•]/)[0].trim();
+}
+
+function formatSpan(photos) {
+  const months = photos.map((photo) => monthKey(photo && photo.takenAt)).filter(Boolean).sort();
+  if (!months.length) return "";
+  const first = months[0];
+  const last = months[months.length - 1];
+  if (first === last) return first;
+  if (first.slice(0, 4) === last.slice(0, 4)) return `${first}–${last.slice(5)}`;
+  return `${first}–${last}`;
+}
+
 function renderPhotoCard(photo) {
   const src = photo && photo.src ? String(photo.src) : "";
   const thumb = photo && (photo.thumb || photo.src) ? String(photo.thumb || photo.src) : "";
   if (!src || !thumb) return "";
-  const taken = formatMonth(photo.takenAt);
-  const location = photo.location ? String(photo.location) : "";
-  const meta = location ? `${taken} · ${location}` : taken;
+  const taken = formatDay(photo.takenAt);
+  const city = cityLabel(photo.location);
+  const meta = city ? `${taken} · ${city}` : taken;
   const title = (photo && photo.title) || meta;
   return `<button type="button" class="timeline-photo" data-timeline-src="${escapeHtml(src)}" aria-label="在相册中查看 ${escapeHtml(meta)} 的照片" title="${escapeHtml(title)}">
     <span class="timeline-photo-media">
       <img src="${escapeHtml(thumb)}" alt="" loading="lazy" decoding="async" draggable="false" />
     </span>
-    <span class="timeline-photo-meta">${escapeHtml(meta)}</span>
   </button>`;
 }
 
@@ -39,14 +58,24 @@ function renderNode(node, index) {
   const photos = Array.isArray(node && node.photos) ? node.photos.filter(Boolean) : [];
   const isYear = autoYear !== null || photos.length > 0;
   const count = Number.isInteger(node && node.count) ? node.count : photos.length;
-  const delay = Math.min(index, 9) * 55;
+  const side = index % 2 === 0 ? "is-above" : "is-below";
+
   if (isYear) {
-    const photosHtml = photos.length
-      ? `<div class="timeline-photos">${photos.map(renderPhotoCard).join("")}</div>`
+    const selected = photos.slice(0, 4);
+    const photosHtml = selected.length
+      ? `<div class="timeline-photos">${selected.map(renderPhotoCard).join("")}</div>`
       : `<p class="timeline-empty">这一年暂时没有可展示的精选照片。</p>`;
     const countChip = count > 0 ? `<span class="timeline-count num">${count} 张</span>` : "";
     const titleHtml = title && title !== date ? `<h3 class="timeline-card-title">${title}</h3>` : "";
-    return `<article class="timeline-item timeline-item-year${index % 2 === 1 ? " is-right" : ""}" role="listitem" data-timeline-kind="year" data-timeline-year="${escapeHtml(String(autoYear ?? ""))}" style="--timeline-delay:${delay}ms;">
+    const span = formatSpan(photos);
+    const cities = Array.from(new Set(photos.map((photo) => cityLabel(photo.location)).filter(Boolean)));
+    const metaBits = [];
+    if (span) metaBits.push(`<span class="timeline-span">${escapeHtml(span)}</span>`);
+    if (cities.length) {
+      metaBits.push(`<span class="timeline-cities">${cities.map((city) => `<span class="timeline-city">${escapeHtml(city)}</span>`).join("")}</span>`);
+    }
+    const metaHtml = metaBits.length ? `<div class="timeline-card-meta">${metaBits.join("")}</div>` : "";
+    return `<article class="timeline-item timeline-item-year ${side}" role="listitem" data-timeline-kind="year" data-timeline-year="${escapeHtml(String(autoYear ?? ""))}">
       <span class="timeline-dot" aria-hidden="true"></span>
       <div class="timeline-card timeline-card-year">
         <header class="timeline-card-head">
@@ -54,12 +83,13 @@ function renderNode(node, index) {
           ${titleHtml}
           ${countChip}
         </header>
-        ${text ? `<p class="timeline-text">${escapeHtml(text)}</p>` : ""}
         ${photosHtml}
+        ${metaHtml}
       </div>
     </article>`;
   }
-  return `<article class="timeline-item timeline-item-text${index % 2 === 1 ? " is-right" : ""}" role="listitem" data-timeline-kind="milestone" style="--timeline-delay:${delay}ms;">
+
+  return `<article class="timeline-item timeline-item-text ${side}" role="listitem" data-timeline-kind="milestone">
     <span class="timeline-dot" aria-hidden="true"></span>
     <div class="timeline-card timeline-card-text">
       <header class="timeline-card-head">
@@ -71,24 +101,169 @@ function renderNode(node, index) {
   </article>`;
 }
 
+let timelineDrag = null;
+let suppressTimelineClick = false;
+let suppressTimelineTimer = 0;
+let timelineNavRaf = 0;
+
+function getTimelineTrack() {
+  return document.getElementById("timeline-track");
+}
+
+function updateTimelineNav() {
+  timelineNavRaf = 0;
+  const track = getTimelineTrack();
+  if (!track) return;
+  const prev = document.getElementById("timeline-prev");
+  const next = document.getElementById("timeline-next");
+  if (!prev || !next) return;
+  const max = Math.max(0, track.scrollWidth - track.clientWidth);
+  prev.disabled = track.scrollLeft <= 2;
+  next.disabled = max <= 2 || track.scrollLeft >= max - 2;
+}
+
+function scheduleTimelineNav() {
+  if (timelineNavRaf) return;
+  timelineNavRaf = requestAnimationFrame(updateTimelineNav);
+}
+
+function scrollTimelineBy(dir) {
+  const track = getTimelineTrack();
+  if (!track) return;
+  const item = track.querySelector(".timeline-item-year") || track.querySelector(".timeline-item");
+  const gap = window.innerWidth <= 640 ? 12 : 16;
+  const step = item ? item.offsetWidth + gap : Math.round(track.clientWidth * 0.72);
+  const max = Math.max(0, track.scrollWidth - track.clientWidth);
+  const target = Math.max(0, Math.min(max, track.scrollLeft + dir * step));
+  if (prefersReducedMotion()) {
+    track.scrollLeft = target;
+  } else if (typeof track.scrollTo === "function") {
+    track.scrollTo({ left: target, behavior: "smooth" });
+  } else {
+    track.scrollLeft = target;
+  }
+}
+
+function suppressClickBriefly() {
+  suppressTimelineClick = true;
+  if (suppressTimelineTimer) clearTimeout(suppressTimelineTimer);
+  suppressTimelineTimer = window.setTimeout(() => {
+    suppressTimelineClick = false;
+    suppressTimelineTimer = 0;
+  }, 360);
+}
+
+function finishTimelineDrag(event, canceled = false) {
+  if (!timelineDrag) return;
+  if (event && event.pointerId !== undefined && event.pointerId !== timelineDrag.id) return;
+  const wasDragging = timelineDrag.moved;
+  timelineDrag = null;
+  const track = getTimelineTrack();
+  if (track) track.classList.remove("is-dragging");
+  if (wasDragging && !canceled) suppressClickBriefly();
+  else if (wasDragging) suppressClickBriefly();
+}
+
 export function renderTimeline() {
   const track = document.getElementById("timeline-track");
   if (!track) return;
   const timeline = state.content && state.content.timeline;
   const rawNodes = timeline && Array.isArray(timeline.nodes) ? timeline.nodes : null;
   const nodes = rawNodes && rawNodes.length ? rawNodes : FALLBACK_NODES;
-  track.innerHTML = nodes.map(renderNode).filter(Boolean).join("");
+  track.innerHTML = `<div class="timeline-canvas">${nodes.map(renderNode).filter(Boolean).join("")}</div>`;
+  scheduleTimelineNav();
 }
 
 export function initTimeline() {
   const track = document.getElementById("timeline-track");
   if (!track) return;
   renderTimeline();
-  track.addEventListener("click", (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest(".timeline-photo") : null;
+
+  const prev = document.getElementById("timeline-prev");
+  const next = document.getElementById("timeline-next");
+  if (prev) prev.addEventListener("click", () => scrollTimelineBy(-1));
+  if (next) next.addEventListener("click", () => scrollTimelineBy(1));
+
+  track.addEventListener("scroll", scheduleTimelineNav, { passive: true });
+
+  track.addEventListener("wheel", (event) => {
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    const max = Math.max(0, track.scrollWidth - track.clientWidth);
+    if (max <= 0) return;
+    const nextLeft = Math.max(0, Math.min(max, track.scrollLeft + event.deltaX));
+    if (Math.abs(nextLeft - track.scrollLeft) > 0.1) {
+      if (event.cancelable) event.preventDefault();
+      track.scrollLeft = nextLeft;
+      scheduleTimelineNav();
+    }
+  }, { passive: false });
+
+  track.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      scrollTimelineBy(event.key === "ArrowRight" ? 1 : -1);
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      const max = Math.max(0, track.scrollWidth - track.clientWidth);
+      const target = event.key === "Home" ? 0 : max;
+      track.scrollTo({ left: target, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }
+  });
+
+  track.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch") return;
+    if (event.button !== 0) return;
+    if (event.target && event.target.closest && event.target.closest(".timeline-nav")) return;
+    timelineDrag = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startScroll: track.scrollLeft,
+      moved: false
+    };
+  });
+
+  window.addEventListener("pointermove", (event) => {
+    if (!timelineDrag || event.pointerId !== timelineDrag.id) return;
+    const dx = event.clientX - timelineDrag.startX;
+    const dy = event.clientY - timelineDrag.startY;
+    if (!timelineDrag.moved) {
+      if (Math.abs(dx) > 4 && Math.abs(dx) >= Math.abs(dy)) {
+        timelineDrag.moved = true;
+        track.classList.add("is-dragging");
+      } else if (Math.abs(dy) > 10) {
+        timelineDrag = null;
+        return;
+      } else {
+        return;
+      }
+    }
+    if (event.cancelable) event.preventDefault();
+    track.scrollLeft = timelineDrag.startScroll - dx;
+  }, { passive: false });
+
+  window.addEventListener("pointerup", (event) => finishTimelineDrag(event, false));
+  window.addEventListener("pointercancel", (event) => finishTimelineDrag(event, true));
+
+  track.addEventListener("click", (event) => {
+    if (suppressTimelineClick) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressTimelineClick = false;
+      if (suppressTimelineTimer) {
+        clearTimeout(suppressTimelineTimer);
+        suppressTimelineTimer = 0;
+      }
+      return;
+    }
+    const btn = event.target && event.target.closest ? event.target.closest(".timeline-photo") : null;
     if (!btn) return;
     const src = btn.dataset.timelineSrc || "";
     if (!src) return;
     openGalleryFromTimeline(src);
-  });
+  }, true);
+
+  onAppEvent("layout:changed", scheduleTimelineNav);
+  window.addEventListener("resize", scheduleTimelineNav, { passive: true });
+  scheduleTimelineNav();
 }

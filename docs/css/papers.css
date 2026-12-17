@@ -1,4 +1,4 @@
-/* 原理与文库：偏蓝灰 / 深湖蓝视觉与阅读排版，所有颜色均从 tokens.css 读取 */
+/* 文库与阅读页：偏蓝灰 / 深湖蓝视觉与阅读排版，所有颜色均从 tokens.css 读取 */
 
 .library-page {
   --content-max-width: 1184px;
@@ -48,7 +48,7 @@
   margin-left: 2px;
 }
 
-/* 书架页 */
+/* 文库列表页 */
 .papers-main {
   max-width: calc(var(--content-max-width) + var(--page-gutter) + var(--page-gutter));
   margin: 0 auto;

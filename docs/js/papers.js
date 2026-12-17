@@ -69,7 +69,7 @@ function setFocusPanel(paper, index) {
   renderTags(paper.tags);
   if (focusRead) {
     focusRead.href = `./paper.html?slug=${encodeURIComponent(paper.slug)}`;
-    focusRead.textContent = "翻开这一册";
+    focusRead.textContent = "阅读全文";
   }
   if (focusSlug) focusSlug.textContent = `paper.html?slug=${paper.slug}`;
   grid.querySelectorAll(".book-card").forEach((card) => {
@@ -184,7 +184,7 @@ function createBookCard(paper, index) {
       <span>约 ${escapeHtml(String(paper.readMinutes || 0))} 分钟</span>
     </span>
     <span class="book-cta">
-      <span>翻开这一册</span>
+      <span>阅读全文</span>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M5 12h14M13 6l6 6-6 6"/>
       </svg>
@@ -213,9 +213,9 @@ function renderBooks() {
   const note = document.createElement("div");
   note.className = "shelf-note";
   note.innerHTML = `
-    <div class="shelf-note-kicker">ARCHIVE IN PROGRESS</div>
-    <div class="shelf-note-title">持续归档中</div>
-    <p class="shelf-note-text">每一册按同样规格编号：原理说明、实现细节与已知边界。下一册整理完会直接上架，这里不放假书目。</p>
+    <div class="shelf-note-kicker">NOTES</div>
+    <div class="shelf-note-title">按编号整理</div>
+    <p class="shelf-note-text">每篇文章写清设计取舍、实现细节与已知边界，后续内容按同一套编号整理。</p>
   `;
   grid.appendChild(note);
 
@@ -271,14 +271,14 @@ if (filterEl) {
 
 async function loadPapers() {
   if (!grid) return;
-  setStatus("正在读取书架…");
+  setStatus("正在读取文库…");
   try {
     const res = await fetch("./data/papers.json", { cache: "no-cache" });
-    if (!res.ok) throw new Error("书架索引未找到");
+    if (!res.ok) throw new Error("文库索引未找到");
     const data = await res.json();
     papers = Array.isArray(data.papers) ? data.papers.filter((item) => item && item.slug) : [];
     if (!papers.length) {
-      grid.innerHTML = '<div class="papers-empty">书架暂时为空。</div>';
+      grid.innerHTML = '<div class="papers-empty">文库暂时为空。</div>';
       if (countEl) countEl.textContent = "00 / 00 册";
       setStatus("");
       return;
@@ -287,9 +287,9 @@ async function loadPapers() {
     renderBooks();
     setStatus("");
   } catch {
-    grid.innerHTML = '<div class="papers-empty">书架索引读取失败，请刷新或稍后再试。</div>';
+    grid.innerHTML = '<div class="papers-empty">文库索引读取失败，请刷新或稍后再试。</div>';
     setStatus("");
-    if (focusTitle) focusTitle.textContent = "暂时读不到书架";
+    if (focusTitle) focusTitle.textContent = "暂时读不到文库";
     if (focusSummary) focusSummary.textContent = "papers.json 没有成功加载。";
   }
 }

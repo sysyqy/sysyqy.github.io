@@ -67,7 +67,7 @@
   margin: 0 auto;
   padding: 0 18px;
   border-radius: var(--radius-lg);
-  background: var(--topbar-bg);
+  background-color: var(--topbar-bg);
   backdrop-filter: blur(var(--glass-blur)) saturate(170%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
   border: 1px solid var(--topbar-border);
@@ -76,33 +76,57 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  transition:
-    background-color var(--motion-fast) ease,
-    border-color var(--motion-fast) ease,
-    box-shadow var(--motion-fast) ease;
+  isolation: isolate;
 }
 
-/* 滚动只换材质明暗与投影；桌面端在下方单独收窄宽度，垂直高度与顶部偏移保持锁死 */
-.topbar.is-scrolled {
-  background: var(--topbar-bg-scrolled);
-  border-color: var(--topbar-border-scrolled);
-  box-shadow: var(--topbar-shadow-scrolled);
-}
-
-/* 桌面端下滑后顶栏收窄到与主内容同一版心与页边留白；不改变 padding、height 与 sticky top */
+/* 桌面端滚动进度由 --topbar-p 连续驱动：宽度在宽态与统一版心之间插值，禁止给宽度挂 CSS transition */
 @media (min-width: 1024px) {
-  .topbar.is-scrolled {
-    width: 100%;
-    max-width: var(--content-max-width);
-  }
-}
-
-@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .topbar-wrap,
   .topbar {
-    transition:
-      background-color var(--motion-fast) ease,
-      border-color var(--motion-fast) ease,
-      box-shadow var(--motion-fast) ease;
+    contain: layout style;
+  }
+
+  .topbar {
+    --topbar-p: 0;
+    width: calc(
+      min(100%, var(--topbar-wide-max-width)) * (1 - var(--topbar-p)) +
+      min(100%, var(--content-max-width)) * var(--topbar-p)
+    );
+    max-width: none;
+    padding-left: calc(18px - 4px * var(--topbar-p));
+    padding-right: calc(18px - 4px * var(--topbar-p));
+    background-color: color-mix(
+      in srgb,
+      var(--topbar-bg-scrolled) calc(var(--topbar-p) * 100%),
+      var(--topbar-bg)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--topbar-border-scrolled) calc(var(--topbar-p) * 100%),
+      var(--topbar-border)
+    );
+    box-shadow: none;
+    transition: none;
+  }
+
+  .topbar::before,
+  .topbar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .topbar::before {
+    box-shadow: var(--topbar-shadow);
+    opacity: calc(1 - var(--topbar-p));
+  }
+
+  .topbar::after {
+    box-shadow: var(--topbar-shadow-scrolled);
+    opacity: var(--topbar-p);
   }
 }
 
@@ -277,8 +301,9 @@
   to { transform: rotate(360deg); }
 }
 
-/* 顶栏日夜拨钮：视觉 54×28，按钮本体撑满 54×44 命中区 */
+/* 顶栏日夜拨钮：视觉 54×28，按钮本体撑满 54×44 命中区；拖动进度写入 --toggle-drag */
 .theme-switch {
+  --toggle-drag: 0;
   width: 54px;
   height: 44px;
   padding: 0;
@@ -289,9 +314,19 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  cursor: pointer;
-  touch-action: manipulation;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+html[data-theme="dark"] .theme-switch {
+  --toggle-drag: 1;
+}
+
+.theme-switch.is-dragging {
+  cursor: grabbing;
 }
 
 .theme-switch:focus-visible {
@@ -320,13 +355,20 @@
   border-color: var(--hairline-strong);
 }
 
-.theme-switch:active .theme-switch-track {
-  transform: scale(0.96);
+.theme-switch.is-pressing .theme-switch-track {
+  transform: scale(1.02);
+  border-color: var(--lens-press-border);
+  box-shadow: var(--lens-press-shadow), 0 0 0 2px var(--accent-soft);
 }
 
 html[data-theme="dark"] .theme-switch-track {
   border-color: var(--theme-track-border);
   box-shadow: var(--theme-track-shadow-dark);
+}
+
+html[data-theme="dark"] .theme-switch.is-pressing .theme-switch-track {
+  border-color: var(--lens-press-border);
+  box-shadow: var(--lens-press-shadow), 0 0 0 2px var(--accent-soft);
 }
 
 .theme-switch-sky {
@@ -337,21 +379,13 @@ html[data-theme="dark"] .theme-switch-track {
 }
 
 .theme-switch-sky-day {
-  opacity: 1;
   background: var(--theme-sky-day);
+  opacity: calc(1 - var(--toggle-drag));
 }
 
 .theme-switch-sky-night {
-  opacity: 0;
   background: var(--theme-sky-night);
-}
-
-html[data-theme="dark"] .theme-switch-sky-day {
-  opacity: 0;
-}
-
-html[data-theme="dark"] .theme-switch-sky-night {
-  opacity: 1;
+  opacity: var(--toggle-drag);
 }
 
 .theme-switch-clouds {
@@ -360,14 +394,9 @@ html[data-theme="dark"] .theme-switch-sky-night {
   width: 100%;
   height: 100%;
   display: block;
-  transform: translateY(0);
-  opacity: 1;
+  transform: translateY(calc(var(--toggle-drag) * 7px));
+  opacity: calc(1 - var(--toggle-drag));
   transition: transform var(--motion-mid) var(--ease-bounce), opacity 200ms ease;
-}
-
-html[data-theme="dark"] .theme-switch-clouds {
-  transform: translateY(7px);
-  opacity: 0;
 }
 
 .theme-switch-stars {
@@ -376,15 +405,10 @@ html[data-theme="dark"] .theme-switch-clouds {
   width: 100%;
   height: 100%;
   display: block;
-  transform: scale(0.72);
+  transform: scale(calc(0.72 + var(--toggle-drag) * 0.28));
   transform-origin: 68% 42%;
-  opacity: 0;
+  opacity: var(--toggle-drag);
   transition: transform var(--motion-mid) var(--ease-bounce), opacity 200ms ease 30ms;
-}
-
-html[data-theme="dark"] .theme-switch-stars {
-  transform: scale(1);
-  opacity: 1;
 }
 
 .theme-switch-orb {
@@ -395,12 +419,35 @@ html[data-theme="dark"] .theme-switch-stars {
   height: 20px;
   z-index: 1;
   pointer-events: none;
-  transform: translateX(0);
-  transition: transform var(--motion-mid) var(--ease-spring);
+  transform: translateX(calc(var(--toggle-drag) * 26px)) scale(var(--orb-scale, 1));
+  transform-origin: center;
+  transition: transform var(--motion-mid) var(--ease-spring), box-shadow var(--motion-fast) ease;
+  box-shadow: 0 0 0 0 var(--lens-glint);
 }
 
-html[data-theme="dark"] .theme-switch-orb {
-  transform: translateX(26px);
+.theme-switch.is-pressing .theme-switch-orb {
+  --orb-scale: 1.14;
+  box-shadow: 0 0 0 3px var(--lens-glint), 0 0 12px var(--accent-soft);
+}
+
+.theme-switch.is-dragging .theme-switch-orb,
+.theme-switch.is-dragging .theme-switch-sky,
+.theme-switch.is-dragging .theme-switch-clouds,
+.theme-switch.is-dragging .theme-switch-stars,
+.theme-switch.is-dragging .theme-orb-sun,
+.theme-switch.is-dragging .theme-orb-moon {
+  transition: none;
+}
+
+.theme-switch.is-instant .theme-switch-orb,
+.theme-switch.is-instant .theme-switch-sky,
+.theme-switch.is-instant .theme-switch-clouds,
+.theme-switch.is-instant .theme-switch-stars,
+.theme-switch.is-instant .theme-orb-sun,
+.theme-switch.is-instant .theme-orb-moon,
+.theme-switch.is-instant .theme-switch-track {
+  transition-duration: 0s;
+  transition-delay: 0s;
 }
 
 .theme-orb-sun,
@@ -414,25 +461,23 @@ html[data-theme="dark"] .theme-switch-orb {
 }
 
 .theme-orb-sun {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
+  opacity: calc(1 - var(--toggle-drag));
+  transform: scale(calc(1 - var(--toggle-drag) * 0.42)) rotate(calc(var(--toggle-drag) * 28deg));
   filter: drop-shadow(0 0 3px var(--theme-sun-glow));
 }
 
 .theme-orb-moon {
-  opacity: 0;
-  transform: scale(0.58) rotate(-28deg);
+  opacity: var(--toggle-drag);
+  transform: scale(calc(0.58 + var(--toggle-drag) * 0.42)) rotate(calc((1 - var(--toggle-drag)) * -28deg));
   filter: drop-shadow(0 0 3px var(--theme-moon-glow));
 }
 
-html[data-theme="dark"] .theme-orb-sun {
-  opacity: 0;
-  transform: scale(0.58) rotate(28deg);
-}
-
-html[data-theme="dark"] .theme-orb-moon {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch-track,
+  .theme-switch-track * {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
 }
 
 /* 回到顶部悬浮毛玻璃按钮 */

@@ -145,6 +145,8 @@
   --timeline-photo-veil: linear-gradient(180deg, rgba(10, 14, 22, 0) 40%, rgba(10, 14, 22, 0.68) 100%);
   --timeline-photo-ring: rgba(255, 255, 255, 0.78);
   --timeline-photo-shadow: 0 8px 20px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
+  --timeline-axis: linear-gradient(90deg, rgba(46, 109, 164, 0.05) 0%, rgba(46, 109, 164, 0.34) 16%, rgba(46, 109, 164, 0.34) 84%, rgba(46, 109, 164, 0.05) 100%);
+  --timeline-stem: linear-gradient(180deg, rgba(46, 109, 164, 0.34), rgba(46, 109, 164, 0.12));
 
   /* 离线矢量地图相册（浅色） */
   --map-ocean-a: #eef3f8;
@@ -217,7 +219,7 @@
   --page-gutter: var(--space-3);
   --topbar-wide-max-width: 1320px;
 
-  /* 原理与文库：暖纸底上的偏蓝灰阅读色阶 */
+  /* 文库与阅读页：暖纸底上的偏蓝灰阅读色阶 */
   --paper-bg: var(--bg);
   --paper-bg-glow:
     radial-gradient(58% 46% at 12% 0%, rgba(46, 109, 164, 0.11), transparent 72%),
@@ -278,6 +280,8 @@ html:not([data-theme="dark"])[data-sky-night="1"] {
   --timeline-dot-bg: #f4f7fb;
   --timeline-dot-border: rgba(66, 100, 136, 0.58);
   --timeline-dot-glow: rgba(86, 122, 162, 0.2);
+  --timeline-axis: linear-gradient(90deg, rgba(70, 104, 142, 0.05) 0%, rgba(66, 100, 136, 0.44) 16%, rgba(66, 100, 136, 0.44) 84%, rgba(70, 104, 142, 0.05) 100%);
+  --timeline-stem: linear-gradient(180deg, rgba(66, 100, 136, 0.42), rgba(88, 118, 152, 0.16));
 }
 
 html[data-theme="dark"] {
@@ -411,6 +415,8 @@ html[data-theme="dark"] {
   --timeline-photo-veil: linear-gradient(180deg, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.72) 100%);
   --timeline-photo-ring: rgba(236, 234, 228, 0.16);
   --timeline-photo-shadow: 0 8px 20px rgba(0, 0, 0, 0.36), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --timeline-axis: linear-gradient(90deg, rgba(120, 167, 216, 0.05) 0%, rgba(120, 167, 216, 0.46) 16%, rgba(120, 167, 216, 0.46) 84%, rgba(120, 167, 216, 0.05) 100%);
+  --timeline-stem: linear-gradient(180deg, rgba(120, 167, 216, 0.46), rgba(120, 167, 216, 0.14));
 
   /* 离线矢量地图相册（暗色） */
   --map-ocean-a: #1d2228;
@@ -429,7 +435,7 @@ html[data-theme="dark"] {
   --map-pin-border: rgba(236, 234, 228, 0.26);
   --map-pin-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(0, 0, 0, 0.30);
 
-  /* 原理与文库：暖炭黑底与清亮钴蓝强调（暗色） */
+  /* 文库与阅读页：暖炭黑底与清亮钴蓝强调（暗色） */
   --paper-bg: var(--bg);
   --paper-bg-glow:
     radial-gradient(58% 46% at 12% 0%, rgba(78, 126, 178, 0.17), transparent 72%),

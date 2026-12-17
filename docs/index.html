@@ -25,15 +25,15 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217n" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217n" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217n" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217n" />
-  <link rel="stylesheet" href="./css/sections.css?v=20261217n" />
-  <link rel="stylesheet" href="./css/gallery.css?v=20261217n" />
-  <link rel="stylesheet" href="./css/timeline.css?v=20261217n" />
-  <link rel="stylesheet" href="./css/sky.css?v=20261217n" />
-  <script type="module" src="./js/main.js?v=20261217n"></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217o" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217o" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217o" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217o" />
+  <link rel="stylesheet" href="./css/sections.css?v=20261217o" />
+  <link rel="stylesheet" href="./css/gallery.css?v=20261217o" />
+  <link rel="stylesheet" href="./css/timeline.css?v=20261217o" />
+  <link rel="stylesheet" href="./css/sky.css?v=20261217o" />
+  <script type="module" src="./js/main.js?v=20261217o"></script>
 </head>
 <body>
   <div id="sky-layer" class="sky-layer" aria-hidden="true">
@@ -122,7 +122,7 @@
         <a class="nav-link" href="#gallery">摄影</a>
         <a class="nav-link" href="#social">频道</a>
         <a class="nav-link" href="#projects">项目</a>
-        <a class="nav-link" href="./papers.html">文库</a>
+        <a class="nav-link" href="#library">文库</a>
       </nav>
 
       <div class="nav-right">
@@ -194,7 +194,7 @@
       <a class="mobile-nav-link" href="#gallery">摄影</a>
       <a class="mobile-nav-link" href="#social">频道</a>
       <a class="mobile-nav-link" href="#projects">项目</a>
-      <a class="mobile-nav-link" href="./papers.html">文库</a>
+      <a class="mobile-nav-link" href="#library">文库</a>
     </nav>
   </div>
 
@@ -379,11 +379,6 @@
           </div>
         </div>
         <div id="about-cards" class="about-shell" aria-live="polite"></div>
-        <div class="about-library-row">
-          <span class="about-library-label">原理与文库</span>
-          <a class="about-link" href="./papers.html">翻翻原理书架 <span aria-hidden="true">↗</span></a>
-          <a class="about-link" href="./paper.html?slug=site-architecture">读《本站的设计与实现原理》 <span aria-hidden="true">↗</span></a>
-        </div>
       </section>
 
       <!-- 来时路：个人时间轴（手动里程碑 + 年度照片节点） -->
@@ -395,7 +390,15 @@
             <span class="section-rule" aria-hidden="true"></span>
           </div>
         </div>
-        <div id="timeline-track" class="timeline-track" role="list" aria-live="polite"></div>
+        <div class="timeline-rail" id="timeline-rail">
+          <button type="button" class="timeline-nav timeline-nav-prev" id="timeline-prev" aria-label="向左查看上一段时间轴" title="向左">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <div id="timeline-track" class="timeline-track" role="list" tabindex="0" aria-label="来时路横向时间轴" aria-live="polite"></div>
+          <button type="button" class="timeline-nav timeline-nav-next" id="timeline-next" aria-label="向右查看下一段时间轴" title="向右">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
       </section>
 
       <!-- 摄影集：纯 2D 原比例水平长廊 + 液态玻璃控制条 + 胶片缩略图 -->
@@ -476,13 +479,29 @@
         <div id="projects-grid" class="grid"></div>
       </section>
 
+      <!-- 文库：方案 B 精简横卡，读取 data/papers.json 首篇 -->
+      <section id="library" class="section library-section" aria-label="文库">
+        <div class="section-head">
+          <div class="section-heading">
+            <span class="section-eyebrow">NOTES</span>
+            <h2 class="section-title">文库</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
+        </div>
+        <a class="library-card" id="library-card" href="./paper.html?slug=site-architecture">
+          <div class="library-card-main">
+            <span class="library-card-meta" id="library-card-meta">2026.12.17 · 约 18 分钟</span>
+            <h3 class="library-card-title" id="library-card-title">sysyqy.github.io 的设计与实现原理</h3>
+            <p class="library-card-summary" id="library-card-summary">从视觉变量、模块拆分与双层缓存，到照片脱敏、摄影长廊和地球视角离线天球，完整记录这个静态网站的结构、关键实现与当前边界。</p>
+          </div>
+          <span class="library-card-cta">阅读 <span aria-hidden="true">→</span></span>
+        </a>
+      </section>
+
     </main>
 
     <footer class="footer">
-      <span id="footer-copy">sysyqy · Serve the people</span>
-      <a href="./papers.html">原理与文库</a>
-      <a href="./paper.html?slug=site-architecture">本站原理</a>
-      <a href="https://github.com/sysyqy" target="_blank" rel="noopener">github.com/sysyqy</a>
+      <span id="footer-copy">© 2026 sysyqy</span>
       <span id="sky-footer-note" class="sky-footer-note" hidden></span>
     </footer>
   </div>

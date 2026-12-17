@@ -10,7 +10,7 @@ const navCenter = document.getElementById("nav-center");
 const mobileNav = document.getElementById("mobile-nav");
 const mobileNavPill = document.getElementById("mobile-nav-pill");
 const mobileNavLinks = Array.from(document.querySelectorAll(".mobile-nav-link"));
-const sectionIds = ["home", "activity", "about", "gallery", "social", "projects"];
+const sectionIds = ["home", "activity", "about", "timeline", "gallery", "social", "projects", "library"];
 const topbarEl = document.querySelector(".topbar");
 const progressEl = document.getElementById("scroll-progress");
 const toTopBtn = document.getElementById("to-top");
@@ -19,7 +19,11 @@ const brandHome = document.getElementById("brand-home");
 let activeSection = "home";
 let scrollLock = null;
 let lastScrollY = 0;
-let topbarShrunk = false;
+let topbarCurrentP = 0;
+let topbarTargetP = 0;
+let topbarFollowRaf = 0;
+let topbarLastWritten = -1;
+const TOPBAR_SHRINK_DISTANCE = 140;
 let sectionTops = [];
 let galleryTop = Infinity;
 let galleryBottom = -Infinity;
@@ -100,6 +104,48 @@ export function measureSections() {
   emitAppEvent("layout:changed");
 }
 
+function writeTopbarProgress(p) {
+  if (!topbarEl || Math.abs(p - topbarLastWritten) < 0.00005) return;
+  topbarLastWritten = p;
+  topbarEl.style.setProperty("--topbar-p", p.toFixed(4));
+}
+
+function stepTopbarProgress() {
+  topbarFollowRaf = 0;
+  const diff = topbarTargetP - topbarCurrentP;
+  if (Math.abs(diff) < 0.002) {
+    topbarCurrentP = topbarTargetP;
+    writeTopbarProgress(topbarCurrentP);
+    return;
+  }
+  topbarCurrentP += diff * 0.24;
+  writeTopbarProgress(topbarCurrentP);
+  topbarFollowRaf = requestAnimationFrame(stepTopbarProgress);
+}
+
+function syncTopbarProgress(target, snap = false) {
+  topbarTargetP = target;
+  if (!topbarEl) return;
+  if (snap || prefersReducedMotion()) {
+    if (topbarFollowRaf) {
+      cancelAnimationFrame(topbarFollowRaf);
+      topbarFollowRaf = 0;
+    }
+    topbarCurrentP = target;
+    writeTopbarProgress(topbarCurrentP);
+    return;
+  }
+  if (topbarCurrentP === target) {
+    if (topbarFollowRaf) {
+      cancelAnimationFrame(topbarFollowRaf);
+      topbarFollowRaf = 0;
+    }
+    writeTopbarProgress(topbarCurrentP);
+    return;
+  }
+  if (!topbarFollowRaf) topbarFollowRaf = requestAnimationFrame(stepTopbarProgress);
+}
+
 export function applyScrollState() {
   scrollTicking = false;
   const y = window.scrollY;
@@ -107,14 +153,11 @@ export function applyScrollState() {
   const docHeight = measuredDocHeight || document.documentElement.scrollHeight;
   const maxScroll = Math.max(0, docHeight - viewportH);
 
-  // 顶栏收缩迟滞阈值：下滚超过 56px 收缩，回滚到 20px 以内才恢复，杜绝临界点抽搐
+  // 顶栏连续收缩进度：0px 到 140px 逐帧跟手插值，写入 --topbar-p，不再布尔硬切
   if (topbarEl) {
-    if (!topbarShrunk && y > 56) {
-      topbarShrunk = true;
-      topbarEl.classList.add("is-scrolled");
-    } else if (topbarShrunk && y <= 20) {
-      topbarShrunk = false;
-      topbarEl.classList.remove("is-scrolled");
+    const targetP = Math.min(1, Math.max(0, y / TOPBAR_SHRINK_DISTANCE));
+    if (targetP !== topbarTargetP || prefersReducedMotion()) {
+      syncTopbarProgress(targetP, prefersReducedMotion());
     }
   }
 
@@ -159,7 +202,7 @@ export function applyScrollState() {
   const baseOffset = viewportW <= 768 ? 190 : 150;
   let probe = y + baseOffset;
   const lastSection = sectionTops[sectionTops.length - 1];
-  // 末段（项目）内容不足以让顶部越过判定线时，在接近页底的过程中平滑抬高判定线
+  // 末段（文库）内容不足以让顶部越过判定线时，在接近页底的过程中平滑抬高判定线
   if (lastSection && Number.isFinite(lastSection.top)) {
     const boostStart = lastSection.top - viewportH;
     const targetProbe = lastSection.top + 28;
@@ -246,6 +289,7 @@ export function initTopbar() {
   }
 
   measureSections();
+  syncTopbarProgress(Math.min(1, Math.max(0, (window.scrollY || 0) / TOPBAR_SHRINK_DISTANCE)), true);
   applyScrollState();
   window.addEventListener("scroll", onScroll, { passive: true });
 
