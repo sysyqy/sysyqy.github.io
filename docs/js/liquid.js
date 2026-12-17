@@ -75,6 +75,7 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
       state.previewTarget.classList.remove("is-lens-target");
       state.previewTarget = null;
     }
+    state.container.querySelectorAll(".is-lens-target").forEach((el) => el.classList.remove("is-lens-target"));
   };
 
   const setLensTarget = (target) => {
@@ -123,7 +124,7 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
 
   const move = (target, instant = false) => {
     if (!target || !target.isConnected) return;
-    if (state.press) return;
+    if (state.press) cancelPress(false);
     clearLensTarget();
     const p = state.pill;
     if (!p) return;
@@ -228,7 +229,7 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     }
   };
 
-  const cancelPress = () => {
+  const cancelPress = (blockClick = true) => {
     const press = state.press;
     if (!press) return;
     state.press = null;
@@ -236,7 +237,7 @@ export function createLiquidHighlighter(container, pill, itemSelector) {
     releaseCapture(press);
     clearLensTarget();
     finishSettle();
-    blockClickOnce();
+    if (blockClick) blockClickOnce();
     const base = press.base && press.base.isConnected
       ? press.base
       : state.container.querySelector(`${state.itemSelector}.active`);

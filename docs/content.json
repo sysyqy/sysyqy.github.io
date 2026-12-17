@@ -62,8 +62,9 @@
         }
       ],
       "link": {
-        "label": "查看开源项目",
-        "href": "#projects"
+        "label": "查看教程笔记 ↓",
+        "href": "#projects",
+        "category": "教程笔记"
       }
     }
   ],
@@ -3550,11 +3551,7 @@
       "related": [
         {
           "repo": "watch-echo",
-          "label": "Watch it"
-        },
-        {
-          "repo": "afterglow",
-          "label": "Afterglow"
+          "label": "watch-echo"
         }
       ]
     },
@@ -3571,7 +3568,7 @@
       "related": [
         {
           "repo": "ai-workflow",
-          "label": "AI Workflow"
+          "label": "ai-workflow"
         }
       ]
     },
@@ -3588,7 +3585,7 @@
       "related": [
         {
           "repo": "ai-workflow",
-          "label": "AI Workflow"
+          "label": "ai-workflow"
         }
       ]
     },
@@ -3605,7 +3602,7 @@
       "related": [
         {
           "repo": "afterglow",
-          "label": "Afterglow"
+          "label": "afterglow"
         }
       ]
     },
@@ -3622,7 +3619,7 @@
       "related": [
         {
           "repo": "afterglow",
-          "label": "Afterglow"
+          "label": "afterglow"
         }
       ]
     },
@@ -3639,7 +3636,7 @@
       "related": [
         {
           "repo": "ai-workflow",
-          "label": "AI Workflow"
+          "label": "ai-workflow"
         }
       ]
     }

@@ -1,7 +1,7 @@
-import { escapeHtml, trimEndPeriod } from "./utils.js";
+import { escapeHtml, prefersReducedMotion, trimEndPeriod } from "./utils.js";
 import { DEFAULT_CONTENT, emitAppEvent, state } from "./state.js";
 import { createLiquidHighlighter } from "./liquid.js";
-import { focusProjectCard } from "./social-projects.js";
+import { focusProjectCard, selectProjectCategory } from "./social-projects.js";
 export const ABOUT_ICONS = {
   camera: '<path d="M4 8.5A2.5 2.5 0 016.5 6h1.6l1.2-2h5.4l1.2 2h1.6A2.5 2.5 0 0120 8.5v9A2.5 2.5 0 0117.5 20h-11A2.5 2.5 0 014 17.5v-9z"/><circle cx="12" cy="13" r="3.4"/>',
   terminal: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10l3 2.5L8 15M13 15h3"/>',
@@ -25,10 +25,6 @@ export const SKILL_ICONS = {
 export const ABOUT_ARROW = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 export let aboutTabHighlighter = null;
 export let skillHighlighter = null;
-export let aboutPanelToken = 0;
-export let skillDetailToken = 0;
-export let aboutSwitchTimer = null;
-export let skillDetailTimer = null;
 
 export function getAboutItems() {
   const c = state.content || DEFAULT_CONTENT;
@@ -54,7 +50,13 @@ export function ensureActiveSkill(skills) {
 }
 
 export function aboutLinkHtml(link) {
-  if (!link || !link.href || !link.label) return "";
+  if (!link || !link.label) return "";
+  if (link.category || link.action === "project-category") {
+    const category = link.category || "教程笔记";
+    const target = link.href || "#projects";
+    return `<div class="about-panel-foot"><button type="button" class="about-link about-link-btn" data-project-category="${escapeHtml(category)}" data-project-target="${escapeHtml(target)}"><span>${escapeHtml(link.label)}</span></button></div>`;
+  }
+  if (!link.href) return "";
   return `<div class="about-panel-foot"><a class="about-link" href="${escapeHtml(link.href)}"><span>${escapeHtml(link.label)}</span>${ABOUT_ARROW}</a></div>`;
 }
 
@@ -145,36 +147,23 @@ export function updateAboutPanel(animate = true) {
     : null;
   if (activeBtn) panel.setAttribute("aria-labelledby", activeBtn.id);
 
-  const apply = () => {
-    view.innerHTML = aboutPanelHtml(item, index);
-    if (item.id === "tools") {
-      const skills = getSkills();
-      ensureActiveSkill(skills);
-      renderSkills(skills);
-      renderSkillDetail(skills, false);
-    }
-  };
-
-  clearTimeout(aboutSwitchTimer);
-  const token = ++aboutPanelToken;
-  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!animate || reduceMotion) {
-    view.classList.remove("is-leaving", "is-entering");
-    apply();
-    return;
+  view.classList.remove("is-leaving", "is-entering");
+  view.dataset.aboutId = item.id || "";
+  view.innerHTML = aboutPanelHtml(item, index);
+  if (item.id === "tools") {
+    const skills = getSkills();
+    ensureActiveSkill(skills);
+    renderSkills(skills);
+    renderSkillDetail(skills, false);
   }
-
-  view.classList.remove("is-entering");
-  view.classList.add("is-leaving");
-  aboutSwitchTimer = setTimeout(() => {
-    if (token !== aboutPanelToken) return;
-    apply();
-    view.classList.remove("is-leaving");
+  if (animate && !prefersReducedMotion()) {
     view.classList.add("is-entering");
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (token === aboutPanelToken) view.classList.remove("is-entering");
-    }));
-  }, 90);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (view.isConnected) view.classList.remove("is-entering");
+      });
+    });
+  }
 }
 
 export function selectAboutTab(target, { focus = false, animate = true } = {}) {
@@ -196,8 +185,10 @@ export function selectAboutTab(target, { focus = false, animate = true } = {}) {
   });
   if (aboutTabHighlighter && next) aboutTabHighlighter.move(next, false);
   if (focus && next) next.focus();
-  if (changed || !document.getElementById("about-panel-view")) {
+  const view = document.getElementById("about-panel-view");
+  if (changed || !view || view.dataset.aboutId !== item.id) {
     updateAboutPanel(animate && changed);
+    if (view) view.dataset.aboutId = item.id || "";
   }
 }
 
@@ -262,11 +253,45 @@ export function renderAbout() {
     selectAboutTab(next, { focus: true, animate: true });
   });
 
+  if (wrap.dataset.projectJumpBound !== "1") {
+    wrap.dataset.projectJumpBound = "1";
+    wrap.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest("[data-project-category]") : null;
+      if (!btn) return;
+      e.preventDefault();
+      const category = btn.dataset.projectCategory || "教程笔记";
+      const targetSel = btn.dataset.projectTarget || "#projects";
+      selectProjectCategory(category);
+      const target = document.querySelector(targetSel);
+      if (target) {
+        target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      }
+    });
+  }
   updateAboutPanel(false);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (aboutTabHighlighter) aboutTabHighlighter.refresh(true);
   }));
   emitAppEvent("reveals:refresh");
+}
+
+export function selectSkill(skillId) {
+  const list = getSkills();
+  const target = list.find((skill) => skill.id === skillId);
+  if (!target) return;
+  state.activeSkillId = target.id;
+  const wrap = document.getElementById("skill-tiles");
+  let activeBtn = null;
+  if (wrap) {
+    wrap.querySelectorAll(".skill-tile").forEach((btn) => {
+      const on = btn.dataset.skillId === target.id;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on) activeBtn = btn;
+    });
+  }
+  if (skillHighlighter && activeBtn) skillHighlighter.move(activeBtn, false);
+  renderSkillDetail(list, false);
 }
 
 export function renderSkills(skills) {
@@ -275,13 +300,7 @@ export function renderSkills(skills) {
   if (!wrap) return;
   ensureActiveSkill(list);
   const sig = JSON.stringify(list.map((s) => [s.id, s.name]));
-  if (state.renderSigs.skills === sig && wrap.querySelector(".skill-tile")) {
-    const activeBtn = wrap.querySelector(".skill-tile.active");
-    if (activeBtn && activeBtn.dataset.skillId === state.activeSkillId && skillHighlighter) {
-      requestAnimationFrame(() => skillHighlighter && skillHighlighter.refresh(false));
-      return;
-    }
-  } else {
+  if (state.renderSigs.skills !== sig || !wrap.querySelector(".skill-tile")) {
     state.renderSigs.skills = sig;
     wrap.innerHTML = `<span class="liquid-thumb skill-glass-pill" id="skill-glass-pill" aria-hidden="true"></span>` + list.map((s) => {
       const active = s.id === state.activeSkillId;
@@ -296,47 +315,38 @@ export function renderSkills(skills) {
     const pill = wrap.querySelector("#skill-glass-pill");
     skillHighlighter = createLiquidHighlighter(wrap, pill, ".skill-tile");
   }
-
-  wrap.querySelectorAll(".skill-tile").forEach((btn) => {
+  const buttons = Array.from(wrap.querySelectorAll(".skill-tile"));
+  buttons.forEach((btn) => {
+    const on = btn.dataset.skillId === state.activeSkillId;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
     if (btn.dataset.skillBound === "1") return;
     btn.dataset.skillBound = "1";
-    btn.addEventListener("click", () => {
-      if (state.activeSkillId === btn.dataset.skillId) return;
-      state.activeSkillId = btn.dataset.skillId;
-      wrap.querySelectorAll(".skill-tile").forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      if (skillHighlighter) skillHighlighter.move(btn, false);
-      renderSkillDetail(list, true);
-    });
+    btn.addEventListener("click", () => selectSkill(btn.dataset.skillId));
   });
+  const activeBtn = buttons.find((btn) => btn.dataset.skillId === state.activeSkillId) || buttons[0];
+  if (skillHighlighter && activeBtn) skillHighlighter.move(activeBtn, true);
   if (wrap.dataset.skillKeysBound !== "1") {
     wrap.dataset.skillKeysBound = "1";
     wrap.addEventListener("keydown", (e) => {
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
       const btn = e.target && e.target.closest ? e.target.closest(".skill-tile") : null;
       if (!btn) return;
-      const buttons = Array.from(wrap.querySelectorAll(".skill-tile"));
-      const current = buttons.indexOf(btn);
+      const all = Array.from(wrap.querySelectorAll(".skill-tile"));
+      const current = all.indexOf(btn);
       if (current < 0) return;
       e.preventDefault();
       let next = current;
-      if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (current - 1 + buttons.length) % buttons.length;
-      else if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (current + 1) % buttons.length;
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (current - 1 + all.length) % all.length;
+      else if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (current + 1) % all.length;
       else if (e.key === "Home") next = 0;
-      else if (e.key === "End") next = buttons.length - 1;
-      const target = buttons[next];
+      else if (e.key === "End") next = all.length - 1;
+      const target = all[next];
       if (!target) return;
       target.focus();
       target.click();
     });
   }
-
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (skillHighlighter) skillHighlighter.refresh(true);
-  }));
 }
 
 export function renderSkillDetail(skills, animate = false) {
@@ -351,52 +361,38 @@ export function renderSkillDetail(skills, animate = false) {
   const relatedEl = document.getElementById("skill-related");
   if (!body || !catEl || !nameEl || !descEl || !chipsEl) return;
 
-  const apply = () => {
-    catEl.textContent = s.cat || "";
-    nameEl.textContent = s.name || "";
-    descEl.textContent = s.desc || "";
-    chipsEl.innerHTML = (s.chips || [])
-      .map((c) => `<span class="chip">${escapeHtml(c)}</span>`)
-      .join("");
-    if (relatedEl) {
-      const related = Array.isArray(s.related) ? s.related.filter((r) => r && r.repo) : [];
-      relatedEl.innerHTML = related.map((r) => `
-        <button type="button" class="skill-related-pill" data-repo="${escapeHtml(r.repo)}" title="在下方开源项目里定位 ${escapeHtml(r.repo)}">
-          <span>${escapeHtml(r.label || r.repo)}</span>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
-        </button>
-      `).join("");
+  body.classList.remove("is-leaving", "is-entering");
+  catEl.textContent = s.cat || "";
+  nameEl.textContent = s.name || "";
+  descEl.textContent = s.desc || "";
+  chipsEl.innerHTML = (s.chips || [])
+    .map((c) => `<span class="chip">${escapeHtml(c)}</span>`)
+    .join("");
+  if (relatedEl) {
+    const related = Array.isArray(s.related) ? s.related.filter((r) => r && r.repo) : [];
+    relatedEl.innerHTML = related.map((r) => `
+      <button type="button" class="skill-related-pill" data-repo="${escapeHtml(r.repo)}" title="在下方开源项目里定位 ${escapeHtml(r.repo)}">
+        <span>${escapeHtml(r.label || r.repo)}</span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+      </button>
+    `).join("");
+    if (relatedEl.dataset.bound !== "1") {
+      relatedEl.dataset.bound = "1";
+      relatedEl.addEventListener("click", (e) => {
+        const pill = e.target && e.target.closest ? e.target.closest(".skill-related-pill") : null;
+        if (!pill) return;
+        focusProjectCard(pill.dataset.repo || "");
+      });
     }
-  };
-  if (relatedEl && relatedEl.dataset.bound !== "1") {
-    relatedEl.dataset.bound = "1";
-    relatedEl.addEventListener("click", (e) => {
-      const pill = e.target && e.target.closest ? e.target.closest(".skill-related-pill") : null;
-      if (!pill) return;
-      focusProjectCard(pill.dataset.repo || "");
+  }
+  if (animate && !prefersReducedMotion()) {
+    body.classList.add("is-entering");
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (body.isConnected) body.classList.remove("is-entering");
+      });
     });
   }
-
-  clearTimeout(skillDetailTimer);
-  const token = ++skillDetailToken;
-  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!animate || reduceMotion) {
-    body.classList.remove("is-leaving", "is-entering");
-    apply();
-    return;
-  }
-
-  body.classList.remove("is-entering");
-  body.classList.add("is-leaving");
-  skillDetailTimer = setTimeout(() => {
-    if (token !== skillDetailToken) return;
-    apply();
-    body.classList.remove("is-leaving");
-    body.classList.add("is-entering");
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (token === skillDetailToken) body.classList.remove("is-entering");
-    }));
-  }, 80);
 }
 
 export function refreshAboutHighlighters(instant = false) {

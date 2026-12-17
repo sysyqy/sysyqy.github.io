@@ -20,10 +20,10 @@ export const SOCIAL_WATERMARKS = {
 };
 
 export const SOCIAL_AVATARS = {
-  youtube: { src: "avatars/youtube.webp", fallback: "assets/avatar.png" },
-  bilibili: { src: "avatars/bilibili.webp", fallback: "assets/avatar.png" },
-  xiaohongshu: { src: "avatars/xiaohongshu.webp", fallback: "assets/avatar.png" },
-  douyin: { src: "avatars/douyin.webp?v=20261217", fallback: "assets/avatar.png" }
+  youtube: { src: "avatars/youtube.webp?v=20261217r", fallback: "assets/avatar.png" },
+  bilibili: { src: "avatars/bilibili.webp?v=20261217r", fallback: "assets/avatar.png" },
+  xiaohongshu: { src: "avatars/xiaohongshu.webp?v=20261217r", fallback: "" },
+  douyin: { src: "avatars/douyin.webp?v=20261217r", fallback: "" }
 };
 
 export const SOCIAL_NAMES = {
@@ -34,7 +34,7 @@ export const SOCIAL_NAMES = {
 };
 
 const SOCIAL_METRIC_FIELDS = {
-  youtube: [["followers", "粉丝"], ["plays", "播放"], ["videos", "视频"]],
+  youtube: [["followers", "订阅数"], ["videos", "视频数"], ["plays", "总播放量"]],
   bilibili: [["followers", "粉丝"], ["likes", "获赞"], ["videos", "视频"]],
   xiaohongshu: [["followers", "粉丝"], ["likes", "获赞"], ["notes", "笔记"]],
   douyin: [["followers", "粉丝"], ["likes", "获赞"], ["works", "作品"]]
@@ -65,17 +65,18 @@ function mergeChannelStats(fallback, live) {
 
 function buildSocialMetrics(brand, stats) {
   const fields = SOCIAL_METRIC_FIELDS[brand];
-  if (!fields || !stats || typeof stats !== "object") return "";
-  const items = fields
-    .map(([key, label]) => {
-      const raw = Number(stats[key]);
-      if (!Number.isFinite(raw) || raw <= 0) return "";
-      const value = formatCompactNumber(raw);
-      if (!value) return "";
-      return `<span class="social-metric" title="${escapeHtml(label)} ${value}"><span class="social-metric-label">${escapeHtml(label)}</span><span class="social-metric-value num">${escapeHtml(value)}</span></span>`;
-    })
-    .filter(Boolean);
-  return items.length ? `<span class="social-metrics" aria-label="公开频道数据">${items.join("")}</span>` : "";
+  if (!fields) return "";
+  const data = stats && typeof stats === "object" ? stats : {};
+  const note = typeof data.note === "string" ? data.note.replace(/\s+/g, " ").trim() : "";
+  const items = fields.map(([key, label]) => {
+    const raw = Number(data[key]);
+    const hasValue = Number.isFinite(raw) && raw > 0;
+    const value = hasValue ? formatCompactNumber(raw) : "—";
+    const title = hasValue ? `${label} ${value}` : `${label} 暂无公开数据`;
+    return `<span class="social-metric${hasValue ? "" : " is-empty"}" title="${escapeHtml(title)}"><span class="social-metric-label">${escapeHtml(label)}</span><span class="social-metric-value${hasValue ? " num" : ""}">${escapeHtml(value)}</span></span>`;
+  });
+  const wrapTitle = note ? ` title="${escapeHtml(note)}"` : "";
+  return `<span class="social-metrics" aria-label="公开频道数据"${wrapTitle}>${items.join("")}</span>`;
 }
 
 /* 我的频道：模拟平台主页头卡 + 真 Logo 与头像 */
@@ -130,8 +131,8 @@ export function renderSocial() {
 
   grid.querySelectorAll(".social-avatar").forEach((img) => {
     img.addEventListener("error", () => {
-      const fallback = img.dataset.fallback || "assets/avatar.png";
-      if (img.dataset.fallbackApplied === "1" || img.getAttribute("src") === fallback) return;
+      const fallback = img.dataset.fallback || "";
+      if (!fallback || img.dataset.fallbackApplied === "1" || img.getAttribute("src") === fallback) return;
       img.dataset.fallbackApplied = "1";
       img.src = fallback;
     });
@@ -403,10 +404,24 @@ export async function loadGitHub(force = false) {
 }
 
 export let projectFilterHighlighter = null;
+const PROJECT_CATEGORY_ORDER = ["AI 与效率", "小工具", "教程笔记"];
+
+export function selectProjectCategory(category) {
+  const key = String(category || "all");
+  const exists = key === "all" || state.repos.some((repo) => repo.category === key);
+  const next = exists ? key : "all";
+  state.activeCategory = next;
+  state.expanded = false;
+  renderToolbar();
+  renderProjects(false);
+  return next;
+}
 
 export function renderToolbar() {
   const toolbar = document.getElementById("works-toolbar");
-  const cats = Array.from(new Set(state.repos.map((r) => r.category)));
+  const present = new Set(state.repos.map((r) => r.category));
+  const cats = PROJECT_CATEGORY_ORDER.filter((cat) => present.has(cat))
+    .concat(Array.from(present).filter((cat) => !PROJECT_CATEGORY_ORDER.includes(cat)));
   const show = cats.length >= 2 || state.repos.length >= 3;
   toolbar.classList.toggle("visible", show);
   if (!show) return;
@@ -430,29 +445,25 @@ export function renderToolbar() {
       btn.addEventListener("click", () => {
         const next = btn.dataset.cat || "all";
         if (state.activeCategory === next) return;
-        state.activeCategory = next;
-        state.expanded = false;
-        renderToolbar();
-        renderProjects();
+        selectProjectCategory(next);
       });
     });
+    const activeBtn = pillsEl.querySelector(".pill.active");
+    if (projectFilterHighlighter && activeBtn) projectFilterHighlighter.move(activeBtn, true);
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (projectFilterHighlighter) projectFilterHighlighter.refresh(true);
     }));
     return;
   }
 
+  let activeBtn = null;
   pillsEl.querySelectorAll("[data-cat]").forEach((btn) => {
     const on = btn.dataset.cat === state.activeCategory;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
+    if (on) activeBtn = btn;
   });
-  const activeBtn = Array.from(pillsEl.querySelectorAll("[data-cat]")).find((btn) => btn.dataset.cat === state.activeCategory);
-  if (projectFilterHighlighter && activeBtn) {
-    requestAnimationFrame(() => {
-      if (projectFilterHighlighter) projectFilterHighlighter.move(activeBtn, false);
-    });
-  }
+  if (projectFilterHighlighter && activeBtn) projectFilterHighlighter.move(activeBtn, false);
 }
 
 export function hexToRgbTriplet(hex) {
@@ -464,6 +475,19 @@ export function hexToRgbTriplet(hex) {
     if (!Number.isNaN(r + g + b)) return `${r}, ${g}, ${b}`;
   }
   return "46, 109, 164";
+}
+
+export function cleanProjectDescription(raw, homepage) {
+  let text = String(raw || "").replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  const home = normalizeHomepageUrl(homepage).replace(/\/+$/, "").toLowerCase();
+  text = text.replace(/(?:在线版|在线演示|在线地址|在线预览|演示地址|预览地址|官网|主页|Demo|Preview|Live|URL|网址)\s*[:：]?\s*https?:\/\/[^\s，。；、)）]+/gi, " ");
+  text = text.replace(/https?:\/\/[^\s，。；、)）]+/gi, (match) => {
+    const norm = match.replace(/[.,;:)\]}]+$/g, "").replace(/\/+$/, "").toLowerCase();
+    return home && (norm === home || norm.startsWith(`${home}/`)) ? " " : match;
+  });
+  text = text.replace(/\s*[·|｜:：\-–—]\s*$/g, "").replace(/[。.；;，,\s]+$/g, "").replace(/\s{2,}/g, " ").trim();
+  return text;
 }
 
 export function renderProjects(animate = true) {
@@ -487,13 +511,12 @@ export function renderProjects(animate = true) {
   const langDotColor = readableLangColor(p.language, fallbackLang);
     const langRgb = hexToRgbTriplet(langDotColor);
     const previewUrl = p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "";
-    const descText = p.desc || "暂无仓库简介";
+    const descText = cleanProjectDescription(p.desc, p.homepage) || "暂无仓库简介";
 
     return `
       <article class="card repo-card ${soloClass}" data-repo-name="${escapeHtml(p.name)}" data-href="${escapeHtml(primaryUrl)}" role="link" tabindex="0" aria-label="${escapeHtml(p.name)}，点击打开 GitHub 仓库">
         <div class="repo-preview" style="--lang-color:${escapeHtml(langDotColor)};--lang-rgb:${langRgb};">
           <div class="repo-preview-fallback" aria-hidden="true">
-            <span class="repo-fallback-code">&lt;/&gt;</span>
             <span class="repo-fallback-meta">
               <span class="repo-fallback-name">${escapeHtml(p.name)}</span>
               ${p.language ? `<span class="repo-fallback-lang"><span class="repo-fallback-dot"></span>${escapeHtml(p.language)}</span>` : ""}

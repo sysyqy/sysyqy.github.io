@@ -24,7 +24,7 @@ export let galleryWheelDir = 0;
 export let galleryWheelLockUntil = 0;
 export let galleryWheelResetTimer = null;
 export const GALLERY_AUTO_DELAY = 4500;
-export const GALLERY_PRELOAD_MAX = 10;
+export const GALLERY_PRELOAD_MAX = 24;
 export let galleryTrackX = 0;
 export let gallerySideLoadToken = 0;
 export let gallerySideLoadTimers = [];
@@ -92,11 +92,11 @@ export function isCompactGallery() {
 }
 
 export function getGalleryWindowRadius() {
-  return isCompactGallery() ? 2 : 3;
+  return isCompactGallery() ? 7 : 8;
 }
 
 export function getGalleryPreloadRadius() {
-  return isCompactGallery() ? 1 : 3;
+  return isCompactGallery() ? 8 : 8;
 }
 
 export function getGalleryCloneCount(n) {
@@ -332,7 +332,7 @@ export function createGalleryShotImage(item) {
 }
 
 export function setGalleryImagePriority(img, active) {
-  img.loading = active ? "eager" : "lazy";
+  img.loading = "eager";
   img.setAttribute("fetchpriority", active ? "high" : "low");
 }
 
@@ -365,12 +365,12 @@ export function attachGalleryImageReady(card, img, url, instant) {
   img.src = url;
 }
 
-export function loadGalleryActiveImage(card, item) {
+export function loadGalleryActiveImage(card, item, isActive = true) {
   const img = card.querySelector("img");
   if (!img) return;
   const url = getGalleryImageSrc(item);
   if (!url) return;
-  setGalleryImagePriority(img, true);
+  setGalleryImagePriority(img, isActive);
   if (img.dataset.srcUrl === url) {
     if (img.complete && img.naturalWidth > 0) {
       img.classList.add("is-ready");
@@ -395,9 +395,13 @@ export function loadGalleryActiveImage(card, item) {
       if (!img.isConnected || img.dataset.srcUrl !== url) return;
       img.classList.remove("is-instant");
       img.classList.add("is-ready");
-      setTimeout(() => {
-        if (img.isConnected && img.classList.contains("is-ready")) card.classList.add("is-loaded");
-      }, 260);
+      if (!isActive) {
+        card.classList.add("is-loaded");
+      } else {
+        setTimeout(() => {
+          if (img.isConnected && img.classList.contains("is-ready")) card.classList.add("is-loaded");
+        }, 260);
+      }
       if (card.classList.contains("is-active")) scheduleGalleryNeighbors();
     };
     if (typeof img.decode === "function") {
@@ -409,6 +413,7 @@ export function loadGalleryActiveImage(card, item) {
   const fail = () => {
     if (!img.isConnected || img.dataset.srcUrl !== url) return;
     img.remove();
+    card.classList.remove("is-loaded");
     if (card.classList.contains("is-active")) setTimeout(scheduleGalleryNeighbors, 80);
   };
   img.addEventListener("load", reveal, { once: true });
@@ -445,7 +450,9 @@ export function syncGalleryShotWindow(items, cur) {
       img = createGalleryShotImage(items[idx] || {});
       card.appendChild(img);
     }
-    setGalleryImagePriority(img, idx === cur);
+    const active = idx === cur;
+    setGalleryImagePriority(img, active);
+    loadGalleryActiveImage(card, items[idx] || {}, active);
   });
   track.querySelectorAll(".gallery-clone").forEach((card) => {
     const idx = Number(card.dataset.index) || 0;
@@ -466,10 +473,8 @@ export function syncGalleryShotWindow(items, cur) {
       card.appendChild(img);
     }
     setGalleryImagePriority(img, false);
-    loadGalleryActiveImage(card, item);
+    loadGalleryActiveImage(card, item, false);
   });
-  const activeCard = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${cur}"]`);
-  if (activeCard) loadGalleryActiveImage(activeCard, items[cur] || {});
 }
 
 export function syncGalleryShotClasses(items, cur) {
@@ -540,7 +545,7 @@ export function getGalleryLiveTranslateX(track) {
   }
 }
 
-/* 主图解码后错峰预加载紧邻左右图，手机只预加载 ±1 张 */
+/* 不等待主图，立即按窗口预热前后 8 张缩略图；已由卡片直接挂载的交给 img.decode() 处理 */
 export function scheduleGalleryNeighbors() {
   cancelGallerySideLoads();
   const token = gallerySideLoadToken;
@@ -549,36 +554,29 @@ export function scheduleGalleryNeighbors() {
   const n = items.length;
   if (!track || !n) return;
   const cur = state.galleryIndex;
-  const activeCard = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${cur}"]`);
-  const activeImg = activeCard ? activeCard.querySelector("img") : null;
-  if (!activeImg || !activeImg.classList.contains("is-ready")) return;
   const radius = getGalleryPreloadRadius();
   const preloadOrder = [];
   for (let d = 1; d <= radius; d += 1) preloadOrder.push(d, -d);
   preloadOrder.forEach((delta, step) => {
     const idx = ((cur + delta) % n + n) % n;
-    const card = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${idx}"]`);
-    if (!card) return;
-    const img = card.querySelector("img");
-    if (!img || img.classList.contains("is-ready")) return;
-    const url = getGalleryImageSrc(items[idx] || {});
+    const item = items[idx] || {};
+    const url = getGalleryImageSrc(item);
     if (!url) return;
+    const mounted = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${idx}"]`);
+    const mountedImg = mounted ? mounted.querySelector("img") : null;
+    if (mountedImg && mountedImg.dataset.srcUrl === url && mountedImg.getAttribute("src")) return;
     const timer = setTimeout(() => {
-      if (token !== gallerySideLoadToken || !card.isConnected) return;
-      const liveImg = card.querySelector("img");
-      if (!liveImg || liveImg.classList.contains("is-ready")) return;
-      if (isGalleryPreloadedReady(url)) {
-        attachGalleryImageReady(card, liveImg, url, true);
-        return;
-      }
+      if (token !== gallerySideLoadToken) return;
       preloadGalleryImage(url).then((ok) => {
-        if (token !== gallerySideLoadToken || !card.isConnected) return;
-        const stillImg = card.querySelector("img");
-        if (!stillImg || stillImg.classList.contains("is-ready")) return;
+        if (token !== gallerySideLoadToken) return;
         if (!ok || !isGalleryPreloadedReady(url)) return;
-        attachGalleryImageReady(card, stillImg, url, true);
+        const card = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${idx}"]`);
+        if (!card || !card.isConnected) return;
+        const liveImg = card.querySelector("img");
+        if (!liveImg || liveImg.classList.contains("is-ready")) return;
+        attachGalleryImageReady(card, liveImg, url, true);
       });
-    }, 45 + step * 55);
+    }, step * 8);
     gallerySideLoadTimers.push(timer);
   });
 }

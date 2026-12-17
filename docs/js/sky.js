@@ -496,22 +496,233 @@ function buildStarSvg({ seed, width = 1440, height = 900 }) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-/* 银河带内对齐的细密锐利星点，静态 SVG，跟随银道带一起旋转 */
-function buildGalaxyStarsSvg({ seed }) {
-  const rand = mulberry32(seed);
-  const circles = [];
-  for (let i = 0; i < 260; i += 1) {
-    const x = (rand() * 1400).toFixed(1);
-    const bell = (rand() + rand() + rand()) / 3 - 0.5;
-    const edgeFade = 0.35 + Math.sin((x / 1400) * Math.PI) * 0.65;
-    const y = clamp(210 + bell * edgeFade * 250, 10, 410).toFixed(1);
-    const r = (0.48 + Math.pow(rand(), 2.2) * 0.72).toFixed(2);
-    const opacity = (0.34 + rand() * 0.58).toFixed(2);
-    const color = rand() < 0.35 ? "#dbe8ff" : rand() < 0.25 ? "#f2e8d8" : "#ffffff";
-    circles.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="${opacity}"/>`);
+/* 离屏 Canvas 银河烘焙：银道面 FBM 云气 + 暗尘埃裂谷 + Box-Muller 高斯星海。
+   只在初始化与尺寸变化时算一次；之后只由 CSS transform 缓慢调整倾角，滚动零重绘 */
+const GALAXY_SEED = 20261219;
+const GALAXY_STAR_TARGET = 2300;
+
+function hashLattice(ix, iy, seed) {
+  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ seed;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+
+function valueNoise2D(x, y, seed) {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const a = hashLattice(ix, iy, seed);
+  const b = hashLattice(ix + 1, iy, seed);
+  const c = hashLattice(ix, iy + 1, seed);
+  const d = hashLattice(ix + 1, iy + 1, seed);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+
+function fbm2D(x, y, octaves, seed) {
+  let amp = 0.5;
+  let freq = 1;
+  let sum = 0;
+  let norm = 0;
+  for (let o = 0; o < octaves; o += 1) {
+    sum += amp * valueNoise2D(x * freq, y * freq, seed + o * 1013);
+    norm += amp;
+    amp *= 0.5;
+    freq *= 2.03;
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 420" preserveAspectRatio="none">${circles.join("")}</svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return sum / norm;
+}
+
+function smooth01(a, b, v) {
+  const t = clamp((v - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+function galaxyAxisY(u) {
+  return 0.5 + 0.045 * Math.sin(u * 3.15 + 0.35) + 0.02 * Math.sin(u * 8.4 - 0.8);
+}
+
+function pickStarSpectrumIndex(rand) {
+  const t = rand();
+  if (t < 0.22) return 0;
+  if (t < 0.38) return 1;
+  if (t < 0.80) return 2;
+  if (t < 0.94) return 3;
+  return 4;
+}
+
+function paintGalaxyNebula(data, nw, nh, colEdge, colCy, colSigma, colCore, colRift1, colRift2) {
+  for (let y = 0; y < nh; y += 1) {
+    const v = (y + 0.5) / nh;
+    for (let x = 0; x < nw; x += 1) {
+      const edge = colEdge[x];
+      const idx = (y * nw + x) * 4;
+      if (edge <= 0.001) continue;
+
+      const u = (x + 0.5) / nw;
+      const warpA = Math.sin(v * 9.2 + u * 3.1 + 0.4) * 0.34 + Math.sin(v * 17.5 - u * 4.7 + 1.1) * 0.16;
+      const warpB = Math.sin(v * 8.7 - u * 2.4 + 2.2) * 0.34 + Math.sin(v * 16.1 + u * 5.3 + 0.3) * 0.16;
+      /* 云气沿银道面横向拉长，再切开明暗块，避免整片均匀灰雾 */
+      const cloudRaw = fbm2D(u * 2.9 + warpA * 1.45, v * 5.2 + warpB * 1.7, 3, 307);
+      const cloud = smooth01(0.41, 0.69, cloudRaw);
+
+      const cy = colCy[x];
+      const sigma = colSigma[x];
+      const dy = (v - cy) / sigma;
+      const dy2 = dy * dy;
+      const env = Math.exp(-dy2 * 1.35);
+      const core = colCore[x] * Math.exp(-dy2 * 0.9025);
+      const density = env * (0.055 + 0.945 * cloud) * (0.42 + 0.58 * core) + core * (0.1 + 0.24 * cloud);
+      const alpha = clamp(density * 0.82, 0, 0.8);
+
+      /* 暗星云大裂谷：扭曲高频 FBM 脊线沿银道中轴吸收云气，刻出不规则暗带 */
+      const riftWarp = fbm2D(u * 5.7 + warpB * 1.1, v * 5.1 + warpA * 0.85, 2, 419);
+      const ridge = 1 - Math.abs(riftWarp * 2 - 1);
+      const ridgeShape = smooth01(0.48, 0.78, ridge);
+      const r1 = (v - (colRift1[x] + warpA * 0.012)) / (sigma * 0.27);
+      const r2 = (v - (colRift2[x] + warpB * 0.01)) / (sigma * 0.19);
+      const rift = clamp((Math.max(Math.exp(-r1 * r1), Math.exp(-r2 * r2) * 0.7) * ridgeShape - 0.035) * 1.55, 0, 1);
+      const finalAlpha = alpha * (1 - 0.96 * rift);
+
+      const coolMix = clamp(cloud * 0.8 + (1 - Math.min(1, Math.abs(dy))) * 0.1, 0, 1);
+      let r = 180 + coolMix * 42;
+      let g = 202 + coolMix * 32;
+      let b = 234 + coolMix * 16;
+      /* 银心只加一点克制的暖尘埃色，范围局限在中轴附近 */
+      const warm = clamp(core * 0.55 + (u > 0.34 && u < 0.6 ? core * cloudRaw * 0.3 : 0), 0, 0.38);
+      r += (244 - r) * warm;
+      g += (225 - g) * warm;
+      b += (196 - b) * warm;
+
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = finalAlpha * 255;
+    }
+  }
+}
+
+function bakeGalaxyCanvas(canvas, width, height) {
+  const t0 = performance.now();
+  const low = document.createElement("canvas");
+  const pixelBudget = 9000;
+  const nw = Math.max(64, Math.round(Math.sqrt((pixelBudget * width) / height)));
+  const nh = Math.max(64, Math.round((nw * height) / width));
+  low.width = nw;
+  low.height = nh;
+  const lowCtx = low.getContext("2d", { alpha: true });
+  const img = lowCtx.createImageData(nw, nh);
+  const data = img.data;
+
+  /* 逐列预计算轴上位置与核心项，像素循环里只保留噪声和包络 */
+  const colEdge = new Float32Array(nw);
+  const colCy = new Float32Array(nw);
+  const colSigma = new Float32Array(nw);
+  const colCore = new Float32Array(nw);
+  const colRift1 = new Float32Array(nw);
+  const colRift2 = new Float32Array(nw);
+  for (let x = 0; x < nw; x += 1) {
+    const u = (x + 0.5) / nw;
+    colEdge[x] = smooth01(0.015, 0.16, u) * smooth01(0.015, 0.16, 1 - u);
+    const cy = galaxyAxisY(u);
+    colCy[x] = cy;
+    const coreFactor = Math.exp(-Math.pow((u - 0.47) / 0.26, 2));
+    colSigma[x] = 0.074 + 0.034 * coreFactor;
+    colCore[x] = Math.exp(-Math.pow((u - 0.46) / 0.085, 2));
+    colRift1[x] = cy + 0.034 * Math.sin(u * 12.2) + 0.014 * Math.sin(u * 29 + 1.4);
+    colRift2[x] = colRift1[x] - 0.028 + 0.02 * Math.sin(u * 19 + 1.8);
+  }
+
+  paintGalaxyNebula(data, nw, nh, colEdge, colCy, colSigma, colCore, colRift1, colRift2);
+  lowCtx.putImageData(img, 0, 0);
+  const tLow = performance.now();
+
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d", { alpha: true });
+  ctx.globalCompositeOperation = "source-over";
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "low";
+  ctx.drawImage(low, 0, 0, width, height);
+  const tDraw = performance.now();
+
+  /* 沿银道面用 Box-Muller 正态分布撒锐利星点：中轴密、两侧渐疏 */
+  const rand = mulberry32(GALAXY_SEED);
+  const starColors = ["184,210,255", "222,234,255", "255,255,255", "255,242,216", "255,224,180"];
+  const opacityLevels = [0.52, 0.68, 0.82, 0.94];
+  const buckets = Array.from({ length: starColors.length * opacityLevels.length }, () => []);
+  let placed = 0;
+  let attempts = 0;
+  while (placed < GALAXY_STAR_TARGET && attempts < 5200) {
+    attempts += 1;
+    const u = 0.02 + rand() * 0.96;
+    const cy = galaxyAxisY(u);
+    const coreFactor = Math.exp(-Math.pow((u - 0.47) / 0.24, 2));
+    const sigma = 0.068 + 0.034 * coreFactor;
+    const u1 = Math.max(1e-6, rand());
+    const u2 = rand();
+    const gauss = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    if (Math.abs(gauss) > 2.5) continue;
+    const v = cy + gauss * sigma * 0.62;
+    if (v < 0.015 || v > 0.985) continue;
+    const riftCenter = cy + 0.034 * Math.sin(u * 12.2) + 0.014 * Math.sin(u * 29 + 1.4);
+    const riftBand = Math.exp(-Math.pow((v - riftCenter) / (sigma * 0.24), 2));
+    if (rand() < riftBand * 0.62) continue;
+    const radius = 0.35 + Math.pow(rand(), 2.15) * 1.15;
+    const opacity = 0.46 + rand() * 0.54;
+    const colorIndex = pickStarSpectrumIndex(rand);
+    const opacityIndex = opacity < 0.62 ? 0 : opacity < 0.76 ? 1 : opacity < 0.9 ? 2 : 3;
+    buckets[colorIndex * opacityLevels.length + opacityIndex].push(u * width, v * height, radius);
+    placed += 1;
+  }
+  for (let ci = 0; ci < starColors.length; ci += 1) {
+    for (let oi = 0; oi < opacityLevels.length; oi += 1) {
+      const points = buckets[ci * opacityLevels.length + oi];
+      if (!points.length) continue;
+      ctx.fillStyle = `rgba(${starColors[ci]},${opacityLevels[oi]})`;
+      ctx.beginPath();
+      for (let k = 0; k < points.length; k += 3) {
+        ctx.moveTo(points[k] + points[k + 2], points[k + 1]);
+        ctx.arc(points[k], points[k + 1], points[k + 2], 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+  }
+
+  galaxyBakeCount += 1;
+  const tEnd = performance.now();
+  const elapsed = tEnd - t0;
+  galaxyBake = {
+    ms: Math.round(elapsed * 100) / 100,
+    lowMs: Math.round((tLow - t0) * 100) / 100,
+    drawMs: Math.round((tDraw - tLow) * 100) / 100,
+    starsMs: Math.round((tEnd - tDraw) * 100) / 100,
+    lowWidth: nw,
+    lowHeight: nh,
+    width,
+    height,
+    stars: placed,
+    bakes: galaxyBakeCount,
+    bakedAt: new Date().toISOString()
+  };
+  canvas.dataset.bakeMs = String(galaxyBake.ms);
+  canvas.dataset.stars = String(placed);
+  return galaxyBake;
+}
+
+function ensureGalaxyCanvas() {
+  if (!skyLayer) return null;
+  const canvas = skyLayer.querySelector(".sky-galaxy-canvas");
+  if (!canvas) return null;
+  const width = Math.max(0, Math.round(canvas.clientWidth || 0));
+  const height = Math.max(0, Math.round(canvas.clientHeight || 0));
+  if (width < 8 || height < 8) return galaxyBake;
+  if (galaxyBake && galaxyBake.width === width && galaxyBake.height === height && canvas.width === width && canvas.height === height) {
+    return galaxyBake;
+  }
+  return bakeGalaxyCanvas(canvas, width, height);
 }
 
 /* 低精度 Meeus 月球黄经/黄纬 + 月相角 + 地平坐标，足够还原真实月相与升落 */
@@ -831,6 +1042,9 @@ function angleForSlot(slotIndex, showerMode, subtle) {
 }
 
 let skyLayer = null;
+let galaxyCanvas = null;
+let galaxyBake = null;
+let galaxyBakeCount = 0;
 let washLayers = [];
 let activeWash = 0;
 let currentWashKey = "";
@@ -858,8 +1072,8 @@ let meteorFirstDelayMs = null;
 let meteorLastDelayMs = null;
 let meteorScheduledMode = "";
 const METEOR_WINDOW_MS = 60000;
-const METEOR_CAP_NORMAL = 6;
-const METEOR_CAP_SHOWER = 22;
+const METEOR_CAP_NORMAL = 4;
+const METEOR_CAP_SHOWER = 4;
 const reducedMedia = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
 function isReducedMotion() {
@@ -1521,6 +1735,7 @@ function onReducedMotionChange() {
 }
 
 function onThemeChange() {
+  if (!galaxyBake) ensureGalaxyCanvas();
   refresh();
 }
 
@@ -1558,6 +1773,7 @@ function getState() {
     lunar: runtime.lunar,
     moon: runtime.moon,
     galaxy: runtime.galaxy,
+    galaxyBake: galaxyBake ? { ...galaxyBake } : null,
     timers: {
       refresh: refreshTimer !== null,
       meteor: meteorTimer !== null,
@@ -1586,6 +1802,68 @@ function getState() {
   };
 }
 
+function warmGalaxyNoise() {
+  /* 首次导入时把噪声函数预热到 JIT 稳态，避免首帧烘焙吃解释器冷启动 */
+  let acc = 0;
+  for (let i = 0; i < 2400; i += 1) {
+    const u = (i % 61) / 61;
+    const v = ((i * 7) % 53) / 53;
+    acc += fbm2D(u * 3.1, v * 3.3, 3, 17 + (i & 3)) + fbm2D(u * 6.7, v * 6.1, 2, 83 + (i & 1));
+  }
+  const wn = 28;
+  const wh = 28;
+  const wdata = new Uint8ClampedArray(wn * wh * 4);
+  const wEdge = new Float32Array(wn).fill(1);
+  const wCy = new Float32Array(wn).fill(0.5);
+  const wSigma = new Float32Array(wn).fill(0.1);
+  const wCore = new Float32Array(wn).fill(0.5);
+  const wRift1 = new Float32Array(wn).fill(0.5);
+  const wRift2 = new Float32Array(wn).fill(0.53);
+  for (let r = 0; r < 3; r += 1) {
+    paintGalaxyNebula(wdata, wn, wh, wEdge, wCy, wSigma, wCore, wRift1, wRift2);
+  }
+  return acc + wdata[0];
+}
+
+function scheduleGalaxyBake() {
+  const run = () => ensureGalaxyCanvas();
+  const arm = () => {
+    const idle = () => {
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(run, { timeout: 600 });
+      } else {
+        setTimeout(run, 60);
+      }
+    };
+    setTimeout(idle, 260);
+  };
+  if (document.readyState === "complete") arm();
+  else window.addEventListener("load", arm, { once: true });
+}
+
+function warmCanvas2D() {
+  /* 把浏览器首次创建 2D 画布上下文的 Skia 初始化移出计时区间 */
+  const probe = document.createElement("canvas");
+  probe.width = 16;
+  probe.height = 16;
+  const g = probe.getContext("2d", { alpha: true });
+  if (!g) return;
+  const im = g.createImageData(16, 16);
+  g.putImageData(im, 0, 0);
+  const src = document.createElement("canvas");
+  src.width = 8;
+  src.height = 8;
+  g.imageSmoothingEnabled = true;
+  g.drawImage(src, 0, 0, 16, 16);
+}
+
+let noiseWarmDone = false;
+if (!noiseWarmDone) {
+  noiseWarmDone = true;
+  warmGalaxyNoise();
+  warmCanvas2D();
+}
+
 export function initSky() {
   skyLayer = document.getElementById("sky-layer");
   if (!skyLayer) return;
@@ -1597,7 +1875,7 @@ export function initSky() {
   forcedSky = readSkyParam();
 
   skyLayer.style.setProperty("--sky-stars-dark-image", buildStarSvg({ seed: 20261217 }));
-  skyLayer.style.setProperty("--sky-galaxy-stars-image", buildGalaxyStarsSvg({ seed: 20261219 }));
+  ensureGalaxyCanvas();
 
   meteorEls.forEach((el) => {
     el.addEventListener("animationend", () => el.classList.remove("is-flying"));
@@ -1608,7 +1886,10 @@ export function initSky() {
     if (resizeTimer !== null) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       resizeTimer = null;
-      if (!document.hidden) refresh(true);
+      if (!document.hidden) {
+        refresh(true);
+        ensureGalaxyCanvas();
+      }
     }, 160);
   }, { passive: true });
 
@@ -1625,6 +1906,8 @@ export function initSky() {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => root.classList.remove("sky-initial"));
   });
+  /* 首帧与页面加载完成后再烘焙，避开脚本启动高峰，仍只算一次 */
+  scheduleGalaxyBake();
   armRefreshTimer();
 
   window.__sky = {
@@ -1635,6 +1918,7 @@ export function initSky() {
     getRecentMeteors: () => recentMeteors.slice(),
     getMeteorHistory: () => meteorHistory.slice(),
     getMetrics,
+    getGalaxyBakeInfo: () => (galaxyBake ? { ...galaxyBake } : null),
     getSlots: () => SLOT_IDS.slice(),
     computeLunar: (date) => computeLunar(date || new Date(), runtime ? runtime.lat : 31.23, runtime ? runtime.lon : 121.47),
     computeGalaxy: (date) => computeGalaxy(date || new Date(), runtime ? runtime.lat : 31.23, runtime ? runtime.lon : 121.47, getMetrics()),

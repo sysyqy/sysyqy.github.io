@@ -1,4 +1,4 @@
-/* 天色与星夜：固定底层，零 Canvas、零滚动重算，颜色统一走 tokens 与天象变量 */
+/* 天色与星夜：固定底层，银河只做一次离屏烘焙，滚动零重绘，颜色统一走 tokens 与天象变量 */
 .sky-layer {
   position: fixed;
   inset: 0;
@@ -102,7 +102,7 @@ html[data-theme="dark"][data-sky-night="1"] .sky-twinkle-4 {
   }
 }
 
-/* 银河：纯静态多层椭圆渐变天体带 + 对齐的锐利星点，角度与位置由恒星时变量驱动 */
+/* 银河：离屏 Canvas 一次性烘焙成静态底图，只保留恒星时驱动的缓慢倾角变换 */
 .sky-milkyway {
   position: absolute;
   inset: -18%;
@@ -113,72 +113,15 @@ html[data-theme="dark"][data-sky-night="1"] .sky-twinkle-4 {
   transition: opacity 1.4s ease, transform 2.4s ease;
 }
 
-.sky-milkyway > span {
-  position: absolute;
+.sky-galaxy-canvas {
   display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-.sky-milkyway-glow {
-  left: -8%;
-  right: -8%;
-  top: 27%;
-  height: 44%;
-  background:
-    radial-gradient(44% 64% at 44% 50%, rgba(86, 114, 174, 0.14) 0%, rgba(58, 80, 132, 0.07) 42%, transparent 74%),
-    radial-gradient(36% 56% at 68% 46%, rgba(140, 162, 206, 0.09) 0%, transparent 72%),
-    radial-gradient(32% 52% at 22% 54%, rgba(78, 100, 156, 0.075) 0%, transparent 72%);
-}
-
-.sky-milkyway-band {
-  left: -6%;
-  right: -6%;
-  top: 35%;
-  height: 27%;
-  background:
-    radial-gradient(44% 80% at 33% 52%, rgba(238, 243, 255, 0.3) 0%, rgba(198, 213, 240, 0.19) 28%, rgba(136, 160, 200, 0.09) 56%, transparent 80%),
-    radial-gradient(40% 76% at 62% 46%, rgba(222, 232, 252, 0.25) 0%, rgba(162, 182, 216, 0.12) 38%, transparent 78%),
-    radial-gradient(30% 68% at 80% 54%, rgba(198, 212, 238, 0.14) 0%, transparent 76%),
-    radial-gradient(28% 62% at 14% 44%, rgba(188, 204, 232, 0.13) 0%, transparent 76%),
-    radial-gradient(20% 52% at 47% 48%, rgba(246, 248, 255, 0.2) 0%, transparent 74%);
-}
-
-.sky-milkyway-dust {
-  left: -4%;
-  right: -4%;
-  top: 37%;
-  height: 23%;
-  background:
-    radial-gradient(22% 40% at 40% 45%, rgba(4, 8, 16, 0.4) 0%, rgba(6, 10, 20, 0.2) 40%, transparent 72%),
-    radial-gradient(18% 36% at 57% 58%, rgba(4, 8, 16, 0.34) 0%, rgba(6, 10, 20, 0.16) 42%, transparent 72%),
-    radial-gradient(15% 30% at 27% 56%, rgba(5, 9, 17, 0.26) 0%, transparent 72%),
-    radial-gradient(13% 28% at 72% 42%, rgba(4, 8, 16, 0.24) 0%, transparent 72%);
-}
-
-.sky-milkyway-core {
-  left: 0;
-  right: 0;
-  top: 38%;
-  height: 20%;
-  background:
-    radial-gradient(18% 40% at 36% 52%, rgba(252, 250, 244, 0.24) 0%, rgba(226, 230, 244, 0.1) 44%, transparent 78%),
-    radial-gradient(15% 30% at 56% 50%, rgba(220, 230, 255, 0.16) 0%, transparent 78%),
-    radial-gradient(12% 24% at 76% 54%, rgba(208, 220, 246, 0.11) 0%, transparent 78%);
-}
-
-.sky-milkyway-stars {
-  left: 0;
-  right: 0;
-  top: 34%;
-  height: 29%;
-  background-image: var(--sky-galaxy-stars-image, none);
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  opacity: 0.7;
-}
-
 html[data-theme="dark"] .sky-milkyway {
-  opacity: var(--sky-galaxy-op, 0.85);
+  opacity: var(--sky-galaxy-op, 0.82);
 }
 
 /* 月亮：真实月相 SVG，坐标与大小写成 px 变量，切主题只改文字与光晕色 */

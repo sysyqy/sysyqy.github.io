@@ -211,8 +211,8 @@ function renderContent() {
 
 const LIBRARY_FALLBACK = {
   slug: "site-architecture",
-  title: "sysyqy.github.io 的设计与实现原理",
-  summary: "从视觉变量、模块拆分与双层缓存，到照片脱敏、摄影长廊和地球视角离线天球，完整记录这个静态网站的结构、关键实现与当前边界。",
+  title: "这个网站的结构与实现",
+  summary: "目录结构、缓存策略、照片脱敏、摄影长廊、天空计算，以及已知边界。",
   date: "2026-12-17",
   readMinutes: 18
 };

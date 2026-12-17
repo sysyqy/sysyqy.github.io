@@ -25,15 +25,15 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217o" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217o" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217o" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217o" />
-  <link rel="stylesheet" href="./css/sections.css?v=20261217o" />
-  <link rel="stylesheet" href="./css/gallery.css?v=20261217o" />
-  <link rel="stylesheet" href="./css/timeline.css?v=20261217o" />
-  <link rel="stylesheet" href="./css/sky.css?v=20261217o" />
-  <script type="module" src="./js/main.js?v=20261217o"></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217r" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217r" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217r" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217r" />
+  <link rel="stylesheet" href="./css/sections.css?v=20261217r" />
+  <link rel="stylesheet" href="./css/gallery.css?v=20261217r" />
+  <link rel="stylesheet" href="./css/timeline.css?v=20261217r" />
+  <link rel="stylesheet" href="./css/sky.css?v=20261217r" />
+  <script type="module" src="./js/main.js?v=20261217r"></script>
 </head>
 <body>
   <div id="sky-layer" class="sky-layer" aria-hidden="true">
@@ -45,11 +45,7 @@
     <span class="sky-twinkle sky-twinkle-3"></span>
     <span class="sky-twinkle sky-twinkle-4"></span>
     <div class="sky-milkyway">
-      <span class="sky-milkyway-glow"></span>
-      <span class="sky-milkyway-band"></span>
-      <span class="sky-milkyway-dust"></span>
-      <span class="sky-milkyway-core"></span>
-      <span class="sky-milkyway-stars"></span>
+      <canvas class="sky-galaxy-canvas" id="sky-galaxy-canvas" aria-hidden="true"></canvas>
     </div>
     <div class="sky-moon" id="sky-moon" data-visible="0">
       <span class="sky-moon-halo"></span>
@@ -491,8 +487,8 @@
         <a class="library-card" id="library-card" href="./paper.html?slug=site-architecture">
           <div class="library-card-main">
             <span class="library-card-meta" id="library-card-meta">2026.12.17 · 约 18 分钟</span>
-            <h3 class="library-card-title" id="library-card-title">sysyqy.github.io 的设计与实现原理</h3>
-            <p class="library-card-summary" id="library-card-summary">从视觉变量、模块拆分与双层缓存，到照片脱敏、摄影长廊和地球视角离线天球，完整记录这个静态网站的结构、关键实现与当前边界。</p>
+            <h3 class="library-card-title" id="library-card-title">这个网站的结构与实现</h3>
+            <p class="library-card-summary" id="library-card-summary">目录结构、缓存策略、照片脱敏、摄影长廊、天空计算，以及已知边界。</p>
           </div>
           <span class="library-card-cta">阅读 <span aria-hidden="true">→</span></span>
         </a>

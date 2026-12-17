@@ -94,6 +94,8 @@
   /* 统一液态玻璃轨道、滑块、按下折射与标签 */
   --glass-track: linear-gradient(180deg, rgba(122, 112, 98, 0.10) 0%, rgba(122, 112, 98, 0.05) 100%);
   --glass-track-border: rgba(255, 255, 255, 0.76);
+  --about-tabs-bg: var(--glass-track);
+  --section-sub-bg: var(--glass-tag-bg);
   --glass-track-shadow: inset 0 1.5px 3px rgba(60, 48, 32, 0.09), 0 1px 0 rgba(255, 255, 255, 0.8);
   --glass-pill-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.78) 54%, rgba(233, 239, 246, 0.72) 100%);
   --glass-pill-border: rgba(255, 255, 255, 0.92);
@@ -291,11 +293,11 @@ html[data-theme="dark"] {
   --glass-surface-hover: rgba(44, 41, 38, 0.88);
   --glass-sheen: linear-gradient(180deg, rgba(236, 234, 228, 0.055) 0%, rgba(236, 234, 228, 0.008) 100%);
   --glass-border: rgba(236, 234, 228, 0.12);
-  --glass-highlight: rgba(236, 234, 228, 0.10);
+  --glass-highlight: rgba(198, 214, 232, 0.065);
   --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(0, 0, 0, 0.26), 0 8px 24px rgba(0, 0, 0, 0.32);
   --glass-shadow-hover: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(0, 0, 0, 0.30), 0 12px 30px rgba(0, 0, 0, 0.38);
 
-  --content-card-bg: linear-gradient(180deg, rgba(38, 37, 38, 0.82) 0%, rgba(31, 31, 34, 0.74) 100%);
+  --content-card-bg: linear-gradient(180deg, rgba(37, 36, 37, 0.90) 0%, rgba(30, 30, 33, 0.84) 100%);
   --content-card-border: rgba(236, 234, 228, 0.11);
   --content-card-highlight: rgba(236, 234, 228, 0.10);
   --content-card-shadow: inset 0 1px 0 var(--content-card-highlight), 0 1px 2px rgba(0, 0, 0, 0.30), 0 8px 18px rgba(0, 0, 0, 0.20);
@@ -327,8 +329,8 @@ html[data-theme="dark"] {
   --card-shadow-hover: var(--content-card-shadow-hover);
 
   --text: #eceae4;
-  --text-secondary: #9e9a92;
-  --text-muted: #938e86;
+  --text-secondary: #b6b2a8;
+  --text-muted: #b2ada4;
   --accent: #78a7d8;
   --accent-rgb: 120, 167, 216;
   --lang-default-rgb: 120, 167, 216;
@@ -366,23 +368,25 @@ html[data-theme="dark"] {
 
   --glass-track: linear-gradient(180deg, rgba(236, 234, 228, 0.115) 0%, rgba(236, 234, 228, 0.05) 100%);
   --glass-track-border: rgba(236, 234, 228, 0.16);
+  --about-tabs-bg: linear-gradient(180deg, rgba(40, 38, 36, 0.90) 0%, rgba(30, 30, 32, 0.86) 100%);
+  --section-sub-bg: rgba(32, 31, 33, 0.86);
   --glass-track-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(236, 234, 228, 0.06);
-  --glass-pill-bg: linear-gradient(155deg, rgba(236, 234, 228, 0.16) 0%, rgba(210, 216, 224, 0.10) 52%, rgba(122, 166, 214, 0.12) 100%);
-  --glass-pill-border: rgba(236, 234, 228, 0.28);
+  --glass-pill-bg: linear-gradient(155deg, rgba(202, 216, 232, 0.095) 0%, rgba(188, 204, 222, 0.058) 52%, rgba(120, 164, 210, 0.075) 100%);
+  --glass-pill-border: rgba(190, 208, 228, 0.16);
   --glass-pill-shadow:
-    inset 0 1.5px 1px rgba(236, 234, 228, 0.36),
-    inset 0 -1.5px 3px rgba(10, 12, 18, 0.38),
-    0 6px 18px rgba(0, 0, 0, 0.42),
-    0 0 0 0.5px rgba(236, 234, 228, 0.08);
-  --glass-pill-sheen: linear-gradient(180deg, rgba(236, 234, 228, 0.2) 0%, rgba(236, 234, 228, 0) 100%);
-  --lens-press-border: rgba(236, 234, 228, 0.44);
+    inset 0 1px 1px rgba(198, 214, 232, 0.13),
+    inset 0 -1.5px 3px rgba(10, 12, 18, 0.36),
+    0 6px 18px rgba(0, 0, 0, 0.36),
+    0 0 0 0.5px rgba(198, 214, 232, 0.05);
+  --glass-pill-sheen: linear-gradient(180deg, rgba(198, 214, 232, 0.06) 0%, rgba(198, 214, 232, 0) 100%);
+  --lens-press-border: rgba(190, 208, 228, 0.24);
   --lens-press-shadow:
-    inset 0 1px 1px rgba(236, 234, 228, 0.34),
-    inset 0 -2px 6px rgba(96, 158, 220, 0.20),
-    0 10px 26px rgba(0, 0, 0, 0.46),
-    0 2px 8px rgba(0, 0, 0, 0.28);
-  --lens-press-sheen: linear-gradient(180deg, rgba(236, 234, 228, 0.72) 0%, rgba(236, 234, 228, 0.14) 55%, rgba(236, 234, 228, 0) 100%);
-  --lens-glint: rgba(236, 234, 228, 0.46);
+    inset 0 1px 1px rgba(198, 214, 232, 0.14),
+    inset 0 -2px 6px rgba(96, 158, 220, 0.16),
+    0 10px 26px rgba(0, 0, 0, 0.42),
+    0 2px 8px rgba(0, 0, 0, 0.24);
+  --lens-press-sheen: linear-gradient(180deg, rgba(198, 214, 232, 0.16) 0%, rgba(198, 214, 232, 0.05) 55%, rgba(198, 214, 232, 0) 100%);
+  --lens-glint: rgba(198, 214, 232, 0.2);
   --glass-tag-bg: linear-gradient(180deg, rgba(236, 234, 228, 0.10) 0%, rgba(236, 234, 228, 0.04) 100%);
   --glass-tag-border: rgba(236, 234, 228, 0.13);
   --glass-tag-shadow: inset 0 1px 0 rgba(236, 234, 228, 0.09), 0 2px 8px rgba(0, 0, 0, 0.18);
@@ -520,7 +524,7 @@ html[data-theme="dark"] {
     --glass-surface: rgba(35, 33, 31, 0.88);
     --glass-surface-hover: rgba(44, 41, 38, 0.92);
     --glass-border: rgba(236, 234, 228, 0.14);
-    --glass-highlight: rgba(236, 234, 228, 0.10);
+    --glass-highlight: rgba(198, 214, 232, 0.065);
     --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 18px rgba(0, 0, 0, 0.35);
     --glass-shadow-hover: var(--glass-shadow);
     --surface-subtle: rgba(236, 234, 228, 0.06);

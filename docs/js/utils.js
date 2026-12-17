@@ -57,8 +57,8 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
 
 export const CATEGORY_RULES = [
   { name: "AI 与效率", topics: ["ai", "ai-workflow", "agent", "agents", "llm", "prompt", "prompt-engineering", "claude-code", "codex", "antigravity"] },
-  { name: "小工具", topics: ["tool", "tools", "cli", "script", "scripts", "utility", "desktop", "automation", "windows"] },
-  { name: "教程与笔记", topics: ["guide", "guides", "tutorial", "notes", "note", "docs", "learning", "awesome"] }
+  { name: "教程笔记", topics: ["knowledge-base", "wiki", "guide", "guides", "tutorial", "tutorials", "notes", "note", "docs", "learning", "awesome", "教程", "笔记"] },
+  { name: "小工具", topics: ["tool", "tools", "cli", "script", "scripts", "utility", "desktop", "automation", "windows"] }
 ];
 
 export const COMMIT_PREFIX_RE = /^(?:feat|fix|docs|chore|style|refactor|perf|test|build|ci|revert)(?:\([^)]*\))?!?:\s*/i;
