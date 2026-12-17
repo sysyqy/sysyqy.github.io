@@ -8,6 +8,12 @@ let activityReqSeq = 0;
 let eventsReqSeq = 0;
 let eventsAbort = null;
 
+/* 近期实况默认收起的条数：和左侧动态卡的折叠思路一致，超出的条目由展开按钮接管。
+   展开状态不写进 state.js（那个文件不归本模块改），模块内自持一份即可。 */
+const NOW_COLLAPSED = 3;
+let nowExpanded = false;
+let nowTotal = 0;
+
 function isAbortError(err) {
   return Boolean(err && (err.name === "AbortError" || err.code === 20));
 }
@@ -33,29 +39,127 @@ export function findLatestRepoEvent(repoName) {
   return "";
 }
 
+/* 把实况列表用到的真实仓库来源合并去重：公开仓库快照、归一化项目记录、以及事件池里出现过的公开仓库。
+   三个来源都来自已经落地的 activity.json 快照或 GitHub 公开接口，不在这里补造仓库名、链接或时间。 */
+function collectNowRepos() {
+  const merged = new Map();
+
+  const seedRepo = (raw) => {
+    if (!raw || typeof raw !== "object" || !raw.name) return;
+    const name = String(raw.name).trim();
+    if (!name) return;
+    // 快照或接口记录里显式标成 fork / archived / private 的仓库不进实况；事件池里的同名记录不带这些标记，按公开事件保留。
+    if (raw.fork || raw.archived || raw.private) return;
+    const key = name.toLowerCase();
+    const url = String(raw.html_url || raw.url || `https://github.com/${GITHUB_USER}/${name}`);
+    const desc = trimEndPeriod(raw.description != null ? raw.description : (raw.desc || ""));
+    const updatedAt = String(raw.pushed_at || raw.updated_at || raw.updatedAt || raw.updated || "");
+    const prev = merged.get(key);
+    if (!prev) {
+      merged.set(key, { name, url, desc, updatedAt, eventTitle: "" });
+      return;
+    }
+    if ((Date.parse(updatedAt) || 0) > (Date.parse(prev.updatedAt) || 0)) {
+      if (url) prev.url = url;
+      prev.updatedAt = updatedAt || prev.updatedAt;
+    }
+    if (desc && !prev.desc) prev.desc = desc;
+  };
+
+  (Array.isArray(state.publicRepos) ? state.publicRepos : []).forEach(seedRepo);
+  (Array.isArray(state.repos) ? state.repos : []).forEach(seedRepo);
+
+  // 事件池覆盖不到的仓库（例如只有项目快照、没有最近推送记录的），用最近一次公开事件的时间和标题补齐状态文案。
+  const eventPools = [state.events, (state.activity && Array.isArray(state.activity.recentEvents) ? state.activity.recentEvents : [])];
+  eventPools.forEach((pool) => {
+    if (!Array.isArray(pool)) return;
+    pool.forEach((ev) => {
+      if (!ev) return;
+      const repo = String(ev.repo || "").split("/").pop();
+      if (!repo) return;
+      const key = repo.toLowerCase();
+      const title = cleanEventTitle(ev.title || "");
+      const time = String(ev.time || ev.created_at || "");
+      const url = String(ev.url || `https://github.com/${GITHUB_USER}/${repo}`);
+      const prev = merged.get(key);
+      if (!prev) {
+        merged.set(key, { name: repo, url, desc: "", updatedAt: time, eventTitle: title });
+        return;
+      }
+      if (title && !prev.eventTitle) prev.eventTitle = title;
+      if ((Date.parse(time) || 0) > (Date.parse(prev.updatedAt) || 0)) {
+        prev.updatedAt = time;
+        if (url) prev.url = url;
+      }
+    });
+  });
+
+  return Array.from(merged.values())
+    .sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0))
+    .slice(0, 12);
+}
+
+/* 展开按钮只在右侧卡片里建一次，样式类复用左侧的 events-foot / events-more，结构和左侧保持一致。 */
+function ensureNowToggle(card) {
+  if (!card) return null;
+  let foot = card.querySelector(".events-foot.now-foot");
+  if (foot) return foot;
+  foot = document.createElement("div");
+  foot.className = "events-foot now-foot";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "events-more";
+  btn.id = "now-toggle";
+  btn.setAttribute("aria-controls", "now-timeline");
+  btn.addEventListener("click", () => {
+    nowExpanded = !nowExpanded;
+    syncNowState(nowTotal);
+    measureSections();
+  });
+  foot.appendChild(btn);
+  card.appendChild(foot);
+  return foot;
+}
+
+/* 同步右侧实况的折叠态、按钮文案与 aria 属性；条目不多时把按钮藏掉，和左侧动态卡同一规则。 */
+function syncNowState(total) {
+  nowTotal = total;
+  const timeline = document.getElementById("now-timeline");
+  const card = timeline ? timeline.closest(".activity-now-card") : null;
+  const toggle = card ? card.querySelector("#now-toggle") : null;
+  if (timeline) {
+    timeline.classList.toggle("is-collapsed", !nowExpanded);
+    timeline.classList.toggle("is-expanded", nowExpanded);
+  }
+  if (toggle) {
+    toggle.hidden = total <= NOW_COLLAPSED;
+    toggle.textContent = nowExpanded ? "收起" : "展开更多项目";
+    toggle.setAttribute("aria-expanded", nowExpanded ? "true" : "false");
+  }
+}
+
 export function renderNow() {
   const timeline = document.getElementById("now-timeline");
   if (!timeline) return;
-  const raw = (Array.isArray(state.publicRepos) && state.publicRepos.length ? state.publicRepos : state.repos) || [];
-  const repos = raw
-    .filter((r) => r && r.name && !r.fork && !r.archived)
-    .map((r) => ({
-      name: r.name,
-      url: String(r.html_url || r.url || `https://github.com/${GITHUB_USER}/${r.name}`),
-      desc: trimEndPeriod(r.description != null ? r.description : (r.desc || "")),
-      updatedAt: String(r.pushed_at || r.updated_at || r.updatedAt || r.updated || "")
-    }))
-    .sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
-  const items = repos.slice(0, 4).map((r) => Object.assign({}, r, {
-    status: r.desc || findLatestRepoEvent(r.name) || "公开仓库"
+  const card = timeline.closest(".activity-now-card");
+  const repos = collectNowRepos();
+  const items = repos.map((r) => Object.assign({}, r, {
+    status: r.desc || r.eventTitle || findLatestRepoEvent(r.name) || "公开仓库"
   }));
-  const sig = JSON.stringify(items);
-  if (state.renderSigs.now === sig) return;
-  state.renderSigs.now = sig;
-  if (!items.length) {
-    timeline.innerHTML = `<li class="now-empty">正在同步近期项目…</li>`;
+  const sig = JSON.stringify(items.map((r) => ({ name: r.name, url: r.url, updatedAt: r.updatedAt, status: r.status })));
+  if (state.renderSigs.now === sig) {
+    syncNowState(items.length);
     return;
   }
+  state.renderSigs.now = sig;
+
+  if (!items.length) {
+    timeline.innerHTML = `<li class="now-empty">正在同步近期项目…</li>`;
+    ensureNowToggle(card);
+    syncNowState(0);
+    return;
+  }
+
   timeline.innerHTML = items.map((r) => {
     const exact = formatLocalDateTime(r.updatedAt);
     const rel = relativeTime(r.updatedAt);
@@ -77,6 +181,8 @@ export function renderNow() {
       </li>
     `;
   }).join("");
+  ensureNowToggle(card);
+  syncNowState(items.length);
   emitAppEvent("reveals:refresh");
 }
 

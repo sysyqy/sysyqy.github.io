@@ -33,6 +33,16 @@ let galleryWrapTimer = 0;
 let galleryWrapTarget = -1;
 let galleryWrapEndHandler = null;
 let galleryWrapClone = null;
+/* 性能缓存：卡片/缩略图元素索引、已挂图的卡片集合、激活卡片与卡片几何缓存。
+   189 张空卡片如果每切换一张都 querySelectorAll 遍历一遍，主线程全花在无效 DOM 读写上 */
+let galleryShotEls = new Map();
+let galleryCloneEls = [];
+let galleryThumbEls = new Map();
+let galleryMounted = new Set();
+let galleryActiveIdx = -1;
+let galleryThumbActiveIdx = -1;
+let galleryShotLefts = [];
+let galleryShotWidths = [];
 
 function clearGalleryWrapHandlers() {
   clearTimeout(galleryWrapTimer);
@@ -251,15 +261,25 @@ export function renderGalleryThumbs(items) {
   const trackEl = document.getElementById("gallery-thumbs-track");
   if (!trackEl) return;
   trackEl.scrollLeft = 0;
+  galleryThumbEls.clear();
   trackEl.innerHTML = items.map((item, idx) => {
     const title = item.title || "未命名作品";
     const thumbSrc = getGalleryThumbSrc(item) || String(item.src || "").trim();
     return `
       <button type="button" class="gallery-thumb" data-index="${idx}" role="option" aria-selected="false" aria-label="查看第 ${idx + 1} 张：${escapeHtml(title)}">
-        <img src="${escapeHtml(thumbSrc)}" alt="" draggable="false" loading="lazy" decoding="async" />
+        <img data-src="${escapeHtml(thumbSrc)}" alt="" draggable="false" loading="lazy" decoding="async" />
       </button>
     `;
   }).join("");
+  Array.from(trackEl.children).forEach((btn, idx) => galleryThumbEls.set(idx, btn));
+}
+
+/* 缩略图平时不挂图，打开缩略图带时才补 src，避免后台 189 张缩略图和主图抢解码 */
+function fillGalleryThumbsSrc() {
+  galleryThumbEls.forEach((btn) => {
+    const img = btn.querySelector("img");
+    if (img && !img.getAttribute("src") && img.dataset.src) img.src = img.dataset.src;
+  });
 }
 
 export function createGalleryShot(item, idx) {
@@ -291,7 +311,8 @@ export function getGalleryMetrics() {
 
 export function computeGalleryShotSize(item, metrics) {
   const ar = getGalleryRawRatio(item);
-  let h = metrics.baseH;
+  // 竖图给更高的卡片高度，否则在横排里又窄又小
+  let h = ar < 1 ? Math.min(metrics.baseH * 1.25, 400) : metrics.baseH;
   let w = h * ar;
   if (w > metrics.maxW) {
     w = metrics.maxW;
@@ -311,13 +332,28 @@ export function applyGalleryShotSizes(items) {
   const track = document.getElementById("gallery-track");
   if (!track) return;
   const metrics = getGalleryMetrics();
-  track.querySelectorAll(".gallery-shot").forEach((el) => {
-    const idx = Number(el.dataset.index) || 0;
-    const item = items[idx];
-    if (!item) return;
+  const gapRaw = parseFloat(getComputedStyle(track).gap);
+  const gap = Number.isFinite(gapRaw) && gapRaw > 0 ? gapRaw : 0;
+  const cloneCount = getGalleryCloneCount(items.length);
+  galleryShotWidths = [];
+  galleryShotLefts = [];
+  items.forEach((item, idx) => {
+    const el = galleryShotEls.get(idx);
+    if (!item || !el) return;
     const size = computeGalleryShotSize(item, metrics);
     el.style.width = `${size.w.toFixed(2)}px`;
     el.style.height = `${size.h.toFixed(2)}px`;
+    galleryShotWidths[idx] = size.w;
+  });
+  /* 前挂克隆槽占掉的宽度要算进真实卡片偏移，否则居中会整体错位 */
+  let prefix = 0;
+  for (let j = 1; j <= cloneCount; j += 1) {
+    prefix += (galleryShotWidths[items.length - j] || 0) + gap;
+  }
+  let left = prefix;
+  items.forEach((item, idx) => {
+    galleryShotLefts[idx] = left;
+    left += (galleryShotWidths[idx] || 0) + gap;
   });
 }
 
@@ -347,6 +383,7 @@ export function releaseGalleryShotImage(card) {
   const img = card.querySelector("img");
   if (!img) {
     card.classList.remove("is-loaded");
+    card.classList.add("is-idle");
     return;
   }
   img.onload = null;
@@ -355,6 +392,7 @@ export function releaseGalleryShotImage(card) {
   img.src = "";
   img.remove();
   card.classList.remove("is-loaded");
+  card.classList.add("is-idle");
 }
 
 export function attachGalleryImageReady(card, img, url, instant) {
@@ -440,8 +478,6 @@ export function loadGalleryActiveImage(card, item, isActive = true) {
 
 /* 滑动窗口预挂载：真实卡片按当前索引前后窗口挂图，克隆槽按虚拟位置同步并保留正在回绕的克隆 */
 export function syncGalleryShotWindow(items, cur) {
-  const track = document.getElementById("gallery-track");
-  if (!track) return;
   const n = items.length;
   if (!n) return;
   const radius = getGalleryWindowRadius();
@@ -455,22 +491,30 @@ export function syncGalleryShotWindow(items, cur) {
     desired.add(((cur + delta) % n + n) % n);
   });
   cancelGallerySideLoads();
-  track.querySelectorAll(".gallery-shot:not(.gallery-clone)").forEach((card) => {
-    const idx = Number(card.dataset.index) || 0;
+
+  galleryShotEls.forEach((card, idx) => {
+    const item = items[idx];
+    if (!item) return;
     if (!desired.has(idx)) {
-      releaseGalleryShotImage(card);
+      if (galleryMounted.has(idx)) {
+        releaseGalleryShotImage(card);
+        galleryMounted.delete(idx);
+      }
       return;
     }
     let img = card.querySelector("img");
     if (!img) {
-      img = createGalleryShotImage(items[idx] || {});
+      img = createGalleryShotImage(item);
       card.appendChild(img);
     }
+    card.classList.remove("is-idle");
     const active = idx === cur;
     setGalleryImagePriority(img, active);
-    loadGalleryActiveImage(card, items[idx] || {}, active);
+    loadGalleryActiveImage(card, item, active);
+    galleryMounted.add(idx);
   });
-  track.querySelectorAll(".gallery-clone").forEach((card) => {
+
+  galleryCloneEls.forEach((card) => {
     const idx = Number(card.dataset.index) || 0;
     const item = items[idx];
     if (!item) return;
@@ -488,37 +532,55 @@ export function syncGalleryShotWindow(items, cur) {
       img = createGalleryShotImage(item);
       card.appendChild(img);
     }
+    card.classList.remove("is-idle");
     setGalleryImagePriority(img, false);
     loadGalleryActiveImage(card, item, false);
   });
 }
 
 export function syncGalleryShotClasses(items, cur) {
-  const track = document.getElementById("gallery-track");
-  if (!track) return;
   const n = items.length;
   const radius = getGalleryWindowRadius();
   const wrapActive = galleryWrapTarget >= 0 && Boolean(galleryWrapClone);
-  track.querySelectorAll(".gallery-shot").forEach((el) => {
-    if (el.classList.contains("gallery-clone")) {
-      const active = wrapActive && el === galleryWrapClone;
-      el.classList.toggle("is-active", active);
-      el.setAttribute("aria-hidden", active ? "false" : "true");
-      if (active) el.setAttribute("aria-current", "true");
-      else el.removeAttribute("aria-current");
-      el.tabIndex = -1;
-      return;
+
+  /* 只在激活卡片变化时切 is-active / aria-current，其余空槽保持建卡时的隐藏状态 */
+  if (galleryActiveIdx !== cur) {
+    const prevCard = galleryShotEls.get(galleryActiveIdx);
+    if (prevCard) {
+      prevCard.classList.remove("is-active");
+      prevCard.removeAttribute("aria-current");
+      prevCard.tabIndex = -1;
+      prevCard.setAttribute("aria-hidden", "true");
     }
-    const i = Number(el.dataset.index) || 0;
-    let d = i - cur;
-    if (d > n / 2) d -= n;
-    else if (d < -n / 2) d += n;
-    const active = d === 0 && !wrapActive;
+    galleryActiveIdx = cur;
+  }
+  const curCard = galleryShotEls.get(cur);
+  if (curCard) {
+    curCard.classList.add("is-active");
+    curCard.setAttribute("aria-current", "true");
+    curCard.tabIndex = 0;
+    curCard.setAttribute("aria-hidden", "false");
+  }
+
+  /* 只有挂进窗口的卡片需要更新 aria-hidden；没挂图的空槽不碰 */
+  const visible = new Set([cur]);
+  for (let d = 1; d <= radius; d += 1) {
+    visible.add(((cur + d) % n + n) % n);
+    visible.add(((cur - d) % n + n) % n);
+  }
+  galleryMounted.forEach((idx) => {
+    if (idx === cur) return;
+    const el = galleryShotEls.get(idx);
+    if (el) el.setAttribute("aria-hidden", visible.has(idx) ? "false" : "true");
+  });
+
+  galleryCloneEls.forEach((el) => {
+    const active = wrapActive && el === galleryWrapClone;
     el.classList.toggle("is-active", active);
-    el.setAttribute("aria-hidden", Math.abs(d) <= radius ? "false" : "true");
+    el.setAttribute("aria-hidden", active ? "false" : "true");
     if (active) el.setAttribute("aria-current", "true");
     else el.removeAttribute("aria-current");
-    el.tabIndex = active ? 0 : -1;
+    el.tabIndex = -1;
   });
 }
 
@@ -527,9 +589,17 @@ export function centerGalleryStage(cur, animate = true) {
   const stage = document.getElementById("gallery-stage");
   const track = document.getElementById("gallery-track");
   if (!stage || !track) return;
-  const shot = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${cur}"]`);
-  if (!shot) return;
-  const targetX = stage.clientWidth / 2 - (shot.offsetLeft + shot.offsetWidth / 2);
+  const cachedLeft = galleryShotLefts[cur];
+  const cachedWidth = galleryShotWidths[cur];
+  let targetX;
+  if (Number.isFinite(cachedLeft) && Number.isFinite(cachedWidth) && cachedWidth > 0) {
+    /* 几何在 build/resize 时缓存好，切换时不再读 offsetLeft / offsetWidth 触发强制布局 */
+    targetX = stage.clientWidth / 2 - (cachedLeft + cachedWidth / 2);
+  } else {
+    const shot = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${cur}"]`);
+    if (!shot) return;
+    targetX = stage.clientWidth / 2 - (shot.offsetLeft + shot.offsetWidth / 2);
+  }
   galleryTrackX = targetX;
   const value = `translate3d(${targetX.toFixed(2)}px, 0, 0)`;
   if (animate && !prefersReducedMotion()) {
@@ -565,10 +635,9 @@ export function getGalleryLiveTranslateX(track) {
 export function scheduleGalleryNeighbors() {
   cancelGallerySideLoads();
   const token = gallerySideLoadToken;
-  const track = document.getElementById("gallery-track");
   const items = state.galleryList || [];
   const n = items.length;
-  if (!track || !n) return;
+  if (!n) return;
   const cur = state.galleryIndex;
   const radius = getGalleryPreloadRadius();
   const preloadOrder = [];
@@ -578,7 +647,7 @@ export function scheduleGalleryNeighbors() {
     const item = items[idx] || {};
     const url = getGalleryImageSrc(item);
     if (!url) return;
-    const mounted = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${idx}"]`);
+    const mounted = galleryMounted.has(idx) ? galleryShotEls.get(idx) : null;
     const mountedImg = mounted ? mounted.querySelector("img") : null;
     if (mountedImg && mountedImg.dataset.srcUrl === url && mountedImg.getAttribute("src")) return;
     const timer = setTimeout(() => {
@@ -586,7 +655,7 @@ export function scheduleGalleryNeighbors() {
       preloadGalleryImage(url).then((ok) => {
         if (token !== gallerySideLoadToken) return;
         if (!ok || !isGalleryPreloadedReady(url)) return;
-        const card = track.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${idx}"]`);
+        const card = galleryMounted.has(idx) ? galleryShotEls.get(idx) : null;
         if (!card || !card.isConnected) return;
         const liveImg = card.querySelector("img");
         if (!liveImg || liveImg.classList.contains("is-ready")) return;
@@ -618,6 +687,14 @@ export function buildGalleryStage() {
   track.replaceChildren();
   track.style.transform = "translate3d(0px, 0, 0)";
   galleryTrackX = 0;
+  galleryShotEls.clear();
+  galleryCloneEls = [];
+  galleryThumbEls.clear();
+  galleryMounted.clear();
+  galleryActiveIdx = -1;
+  galleryThumbActiveIdx = -1;
+  galleryShotLefts = [];
+  galleryShotWidths = [];
   const fragment = document.createDocumentFragment();
   const makeClone = (item, idx, side, pos) => {
     const clone = createGalleryShot(item, idx);
@@ -627,6 +704,7 @@ export function buildGalleryStage() {
     clone.setAttribute("aria-hidden", "true");
     clone.setAttribute("aria-label", `${side === "prev" ? "左侧相邻作品" : "右侧相邻作品"}：${item.title || "未命名作品"}`);
     clone.tabIndex = -1;
+    galleryCloneEls.push(clone);
     return clone;
   };
   const cloneCount = getGalleryCloneCount(items.length);
@@ -634,7 +712,11 @@ export function buildGalleryStage() {
     const idx = items.length - j;
     fragment.appendChild(makeClone(items[idx], idx, "prev", -j));
   }
-  items.forEach((item, idx) => fragment.appendChild(createGalleryShot(item, idx)));
+  items.forEach((item, idx) => {
+    const shot = createGalleryShot(item, idx);
+    galleryShotEls.set(idx, shot);
+    fragment.appendChild(shot);
+  });
   for (let j = 0; j < cloneCount; j += 1) {
     fragment.appendChild(makeClone(items[j], j, "next", items.length + j));
   }
@@ -657,13 +739,19 @@ export function scrollActiveThumbIntoView() {
 }
 
 export function updateGalleryThumbsActive(cur) {
-  const trackEl = document.getElementById("gallery-thumbs-track");
-  if (!trackEl) return;
-  trackEl.querySelectorAll(".gallery-thumb").forEach((el, idx) => {
-    const active = idx === cur;
-    el.classList.toggle("active", active);
-    el.setAttribute("aria-selected", active ? "true" : "false");
-  });
+  if (galleryThumbActiveIdx !== cur) {
+    const prevBtn = galleryThumbEls.get(galleryThumbActiveIdx);
+    if (prevBtn) {
+      prevBtn.classList.remove("active");
+      prevBtn.setAttribute("aria-selected", "false");
+    }
+    galleryThumbActiveIdx = cur;
+  }
+  const btn = galleryThumbEls.get(cur);
+  if (btn) {
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
+  }
   if (galleryThumbsOpen) {
     requestAnimationFrame(scrollActiveThumbIntoView);
   }
@@ -677,6 +765,7 @@ export function setGalleryThumbsOpen(open) {
   const next = Boolean(open);
   if (galleryThumbsOpen === next) return;
   galleryThumbsOpen = next;
+  if (next) fillGalleryThumbsSrc();
   thumbs.classList.toggle("open", next);
   thumbs.setAttribute("aria-hidden", next ? "false" : "true");
   statusBtn.setAttribute("aria-expanded", next ? "true" : "false");
@@ -1047,9 +1136,9 @@ export function initGallery() {
   stage.addEventListener("wheel", (e) => {
     if (e.ctrlKey) return;
     if (state.lightboxOpen || state.galleryWallOpen) return;
-    if (!isGalleryVisibleNow()) return;
-    const rect = stage.getBoundingClientRect();
-    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+    /* 监听器挂在 stage 上，冒泡到这里的事件本来就落在 stage 子元素内；
+       可见性用 IntersectionObserver 维护的 galleryInView，不在滚轮事件里强制读布局 */
+    if (!galleryInView) return;
     let deltaX = e.deltaX;
     let deltaY = e.deltaY;
     if (e.deltaMode === 1) {

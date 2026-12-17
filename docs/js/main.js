@@ -10,7 +10,7 @@ import {
   fetchWithTimeout
 } from "./utils.js";
 import { initTheme, switchTheme, getCurrentTheme } from "./theme.js";
-import { initSky } from "./sky.js";
+import { initSky } from "./sky.js?v=20261217aa";
 import {
   initTopbar,
   measureSections,
@@ -24,13 +24,6 @@ import {
   loadActivity,
   loadRecentEvents
 } from "./activity.js";
-import {
-  ensureActiveSkill,
-  renderAbout,
-  renderSkills,
-  renderSkillDetail,
-  refreshAboutHighlighters
-} from "./about.js";
 import {
   initGallery,
   renderGallery,
@@ -53,8 +46,6 @@ import {
 const REVEAL_CLASSES = ["reveal-head", "reveal-card", "reveal-stage", "reveal-fade"];
 const REVEAL_GRID_SELECTORS = [
   "#activity .grid > .card",
-  "#about-cards .about-tab",
-  "#about-cards > .about-panel",
   "#social-grid > .social-card",
   "#projects-grid > .repo-card"
 ];
@@ -197,17 +188,12 @@ function renderContent() {
     if (compSpan) compSpan.textContent = p.company;
   }
 
-  const skills = Array.isArray(c.skills) && c.skills.length > 0 ? c.skills : DEFAULT_CONTENT.skills;
-  ensureActiveSkill(skills);
-  renderAbout();
   renderTimeline();
   renderNow();
   renderGallery();
   renderSocial();
   observeReveals();
   measureSections();
-  renderSkills(skills);
-  renderSkillDetail(skills, false);
 }
 
 
@@ -303,7 +289,6 @@ function syncReducedMotionClass() {
 
 function refreshLayoutHighlighters() {
   refreshTopbarLayout(true);
-  refreshAboutHighlighters(true);
   refreshGalleryHighlighter(true);
   refreshProjectHighlighter(true);
   measureSections();

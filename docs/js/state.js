@@ -32,12 +32,12 @@ export const DEFAULT_CONTENT = {
       id: "photography",
       icon: "camera",
       title: "摄影与影像",
-      desc: "拍鸟，也拍城市和山野里的光影",
-      intro: "常带一支长焦在林子和水边等鸟，也会在清晨和傍晚拍城市与山野的光线",
+      desc: "拍鸟为主，街景和山也拍几张",
+      intro: "周末不是在林子里等鸟，就是在去林子的路上。碰上好天气，顺手拍几张街景。",
       directionsTitle: "拍摄方向与记录",
       directions: [
-        { name: "鸟类摄影", desc: "记录湿地、林地与城市公园里的鸟类行为和季节变化" },
-        { name: "风光与人文", desc: "拍清晨傍晚的天气、山野层次和街区的日常片段" },
+        { name: "鸟类摄影", desc: "在湿地、林子和公园里蹲鸟，记下它们什么时候来、什么时候走" },
+        { name: "风光与人文", desc: "早晚的云、山里的雾、街上随手拍到的东西" },
         { name: "天文观测", desc: "记月相、认星座，偶尔守着日子等一场流星或月食" }
       ],
       awards: [],
@@ -47,20 +47,20 @@ export const DEFAULT_CONTENT = {
       id: "tools",
       icon: "terminal",
       title: "写点实用的东西",
-      desc: "嫌重复操作麻烦，随手写点 Python 和脚本解决",
-      intro: "主要用脚本处理文件整理、批量任务和网页小功能",
+      desc: "重复的活儿，写个脚本替我干",
+      intro: "整理文件、批量处理、网页上的小功能，能自动的就别手动。",
       link: { label: "查看开源项目", href: "#projects" }
     },
     {
       id: "notes",
       icon: "book",
       title: "记笔记和踩坑教程",
-      desc: "把配环境和踩过的坑记成笔记，留着自查",
-      intro: "遇到配置问题和排障过程会顺手记下来，整理成可以回看的步骤",
+      desc: "配环境踩的坑，记下来下次不踩",
+      intro: "问题怎么查的、哪一步管用，都记在这儿。",
       topics: [
-        { title: "排障与踩坑记录", desc: "记录问题现象、排查过程和最后生效的处理方式" },
-        { title: "Markdown 整理", desc: "用 Markdown 归档命令、配置片段和操作步骤" },
-        { title: "文档与示意图", desc: "给笔记和项目页面配简洁的示意图与结构说明" }
+        { title: "排障与踩坑记录", desc: "问题长什么样、怎么查的、最后哪一步管用" },
+        { title: "Markdown 整理", desc: "命令和配置用 Markdown 存起来" },
+        { title: "文档与示意图", desc: "配上截图和示意图，回头看得快" }
       ],
       link: { label: "查看开源项目", href: "#projects" }
     }

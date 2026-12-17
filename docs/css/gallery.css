@@ -211,6 +211,11 @@
   background: transparent;
 }
 
+/* 离开滑动窗口的空卡片不挂图也不参与绘制，只保留 flex 占位；横向位置由 JS 几何缓存给出 */
+.gallery-shot.is-idle {
+  visibility: hidden;
+}
+
 .gallery-shot.is-active {
   transform: scale(1.12);
   opacity: 1;
@@ -1944,4 +1949,13 @@ html.reduce-motion .map-control {
   color: var(--badge-on-image-text);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
   pointer-events: none;
+}
+
+/* 横向拖动时不要选中文字或把图片拖走 */
+.gallery-stage,
+.gallery-stage * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }

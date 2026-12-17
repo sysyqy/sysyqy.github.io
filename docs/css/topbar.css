@@ -277,6 +277,19 @@
   transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.22s var(--ease-bounce);
 }
 
+.topbar .icon-btn {
+  background: transparent;
+  border-color: var(--hairline);
+  box-shadow: none;
+  border-radius: var(--radius-pill);
+  color: var(--text);
+}
+
+.topbar .icon-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--hairline-strong);
+}
+
 .icon-btn:hover {
   background: var(--surface-hover);
   color: var(--text);

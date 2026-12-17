@@ -148,8 +148,6 @@ button,
 .icon-btn,
 .social-card,
 .repo-card,
-.about-tab,
-.skill-tile,
 .gallery-filter,
 .gallery-thumb,
 .gallery-ctrl,
@@ -209,14 +207,14 @@ button,
 /* 差异化进场：只在进入视口前挂初始态，播放完移除类名与内联提示 */
 .reveal-head {
   opacity: 0;
-  transform: translateY(4px);
+  transform: translate(var(--reveal-x, -14px), var(--reveal-y, 0px));
   transition: opacity var(--motion-mid) var(--ease-apple), transform var(--motion-mid) var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-card {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translate(var(--reveal-x, 0px), var(--reveal-y, 8px));
   transition: opacity var(--motion-mid) var(--ease-apple), transform var(--motion-mid) var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
 }
@@ -280,4 +278,19 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion .reveal-stage,
 html.reduce-motion.reduce-motion.reduce-motion.reduce-motion .reveal-fade {
   opacity: 1;
   transform: none;
+}
+
+/* 进场方向轮换：左 / 下 / 右，不再全是从下往上 */
+#activity .grid > .card:nth-child(3n+1),
+#social-grid > .social-card:nth-child(3n+1),
+#projects-grid > .repo-card:nth-child(3n+1){
+  --reveal-x: -18px;
+  --reveal-y: 0px;
+}
+
+#activity .grid > .card:nth-child(3n),
+#social-grid > .social-card:nth-child(3n),
+#projects-grid > .repo-card:nth-child(3n){
+  --reveal-x: 18px;
+  --reveal-y: 0px;
 }

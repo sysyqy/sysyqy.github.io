@@ -95,7 +95,18 @@ export function switchTheme(nextTheme, options = {}) {
   if (nextTheme === currentTheme) return;
   currentTheme = nextTheme;
   safeStorageSet("sysyqy-theme", nextTheme);
-  applyTheme(nextTheme, Boolean(options.instant));
+  const instant = Boolean(options.instant);
+  const canFade =
+    !instant &&
+    typeof document.startViewTransition === "function" &&
+    !root.classList.contains("reduce-motion");
+  if (canFade) {
+    document.startViewTransition(() => {
+      applyTheme(nextTheme, false);
+    });
+    return;
+  }
+  applyTheme(nextTheme, instant);
 }
 
 function armClickSuppression() {

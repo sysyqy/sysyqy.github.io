@@ -69,7 +69,8 @@ function buildSocialMetrics(brand, stats) {
   const data = stats && typeof stats === "object" ? stats : {};
   const note = typeof data.note === "string" ? data.note.replace(/\s+/g, " ").trim() : "";
   const wrapTitle = note ? ` title="${escapeHtml(note)}"` : "";
-  if (data.status === "stale" || data.status === "partial") {
+  const hasAnyValue = fields.some(([key]) => Number(data[key]) > 0);
+  if (data.status === "partial" || (data.status === "stale" && !hasAnyValue)) {
     const text = data.status === "stale" ? "暂不可获取" : "暂无公开数据";
     return `<span class="social-metrics social-metrics-empty" aria-label="公开频道数据"${wrapTitle}><span class="social-metric-note">${text}</span></span>`;
   }
@@ -153,6 +154,61 @@ export function normalizeHomepageUrl(raw) {
   if (text.startsWith("//")) return `https:${text}`;
   return `https://${text}`;
 }
+
+/* 项目卡演示区：命令、接口与代码节选逐条取自各仓库 README、源码常量与真实路由；
+   仓库里不存在的命令、接口或代码不写入。 */
+const PROJECT_DEMOS = {
+  afterglow: {
+    source: "README.md · web/js/services/weather.js",
+    rows: [
+      { prompt: "$", text: "python -m http.server 8799 --bind 127.0.0.1 --directory web" },
+      { label: "预报接口", text: "GET https://api.open-meteo.com/v1/forecast" }
+    ]
+  },
+  "ai-workflow": {
+    source: "README.md · templates/root/CLAUDE.md",
+    rows: [
+      { prompt: "PS>", text: '.\\scripts\\init-workspace.ps1 -TargetDir "D:\\ai-workspace"' },
+      { label: "规则引用", text: "@AGENTS.md" }
+    ]
+  },
+  livephoto: {
+    source: "README.md · web/js/pipeline.js",
+    rows: [
+      { prompt: "$", text: "cd livephoto/web" },
+      { prompt: "$", text: "python -m http.server 8000" },
+      { label: "参数节选", text: "['-c', 'copy', '-movflags', '+faststart', '-f', 'mp4']" }
+    ]
+  },
+  "watch-echo": {
+    source: "README.md · src/bili_echo/api/app.py",
+    rows: [
+      { prompt: "$", text: "uv sync --extra desktop" },
+      { prompt: "$", text: "uv run watch-echo --open-browser --tray" },
+      { label: "本地接口", text: "GET http://127.0.0.1:18765/api/health" }
+    ]
+  }
+};
+
+function renderProjectDemo(repoName) {
+  const demo = PROJECT_DEMOS[String(repoName || "")];
+  if (!demo || !Array.isArray(demo.rows) || !demo.rows.length) return "";
+  const rowsHtml = demo.rows.map((row) => {
+    const lead = row.prompt
+      ? `<span class="project-demo-prompt" aria-hidden="true">${escapeHtml(row.prompt)}</span>`
+      : `<span class="project-demo-tag">${escapeHtml(row.label || "")}</span>`;
+    return `<div class="project-demo-line">${lead}<code>${escapeHtml(row.text)}</code></div>`;
+  }).join("");
+  return `
+    <div class="project-demo" aria-label="项目运行示例、真实接口与代码节选">
+      <div class="project-demo-head">
+        <span class="project-demo-title">运行示例</span>
+        <span class="project-demo-source">来源：${escapeHtml(demo.source)}</span>
+      </div>
+      <div class="project-demo-rows">${rowsHtml}</div>
+    </div>`;
+}
+
 
 export function normalizeProjectRecord(r) {
   if (!r || typeof r !== "object" || !r.name || typeof r.name !== "string") return null;
@@ -539,6 +595,7 @@ export function renderProjects(animate = true) {
           </div>
           <h3 class="project-name">${escapeHtml(p.name)}</h3>
           <p class="project-desc">${escapeHtml(descText)}</p>
+          ${renderProjectDemo(p.name)}
         </div>
         <div class="repo-bottom">
           <div class="repo-meta-line num">

@@ -147,53 +147,9 @@ const SOLAR_ROWS = [
   "2060-10-24T09:24:10Z:A",
 ];
 
-const LUNAR_ROWS = [
-  "2026-03-03T11:34:52Z:T", "2026-08-28T04:14:04Z:P",
-  "2027-02-20T23:14:06Z:N", "2027-07-18T16:04:09Z:N",
-  "2027-08-17T07:14:59Z:N", "2028-01-12T04:14:13Z:P",
-  "2028-07-06T18:20:57Z:P", "2028-12-31T16:53:15Z:T",
-  "2029-06-26T03:23:22Z:T", "2029-12-20T22:43:12Z:T",
-  "2030-06-15T18:34:34Z:P", "2030-12-09T22:28:51Z:N",
-  "2031-05-07T03:52:02Z:N", "2031-06-05T11:45:17Z:N",
-  "2031-10-30T07:46:45Z:N", "2032-04-25T15:14:51Z:T",
-  "2032-10-18T19:03:40Z:T", "2033-04-14T19:13:51Z:T",
-  "2033-10-08T10:56:23Z:T", "2034-04-03T19:06:59Z:N",
-  "2034-09-28T02:47:37Z:P", "2035-02-22T09:06:12Z:N",
-  "2035-08-19T01:12:15Z:P", "2036-02-11T22:13:06Z:T",
-  "2036-08-07T02:52:32Z:T", "2037-01-31T14:01:38Z:T",
-  "2037-07-27T04:09:53Z:P", "2038-01-21T03:49:52Z:N",
-  "2038-06-17T02:45:02Z:N", "2038-07-16T11:35:56Z:N",
-  "2038-12-11T17:45:00Z:N", "2039-06-06T18:54:25Z:P",
-  "2039-11-30T16:56:28Z:P", "2040-05-26T11:46:22Z:T",
-  "2040-11-18T19:04:41Z:T", "2041-05-16T00:43:03Z:P",
-  "2041-11-08T04:35:05Z:P", "2042-04-05T14:30:11Z:N",
-  "2042-09-29T10:45:47Z:N", "2043-03-25T14:32:04Z:T",
-  "2043-09-19T01:51:50Z:T", "2044-03-13T19:38:33Z:T",
-  "2044-09-07T11:20:44Z:T", "2045-03-03T07:43:26Z:N",
-  "2045-08-27T13:54:50Z:N", "2046-01-22T13:02:37Z:P",
-  "2046-07-18T01:06:05Z:P", "2047-01-12T01:26:14Z:T",
-  "2047-07-07T10:35:45Z:T", "2048-01-01T06:53:55Z:T",
-  "2048-06-26T02:02:28Z:P", "2048-12-20T06:27:48Z:N",
-  "2049-05-17T11:26:39Z:N", "2049-06-15T19:14:12Z:N",
-  "2049-11-09T15:52:11Z:N", "2050-05-06T22:32:02Z:T",
-  "2050-10-30T03:21:47Z:T", "2051-04-26T02:16:28Z:T",
-  "2051-10-19T19:11:50Z:T", "2052-04-14T02:18:06Z:N",
-  "2052-10-08T10:45:58Z:P", "2053-03-04T17:22:10Z:N",
-  "2053-08-29T08:05:50Z:N", "2054-02-22T06:51:27Z:T",
-  "2054-08-18T09:26:30Z:T", "2055-02-11T22:46:17Z:T",
-  "2055-08-07T10:53:18Z:P", "2056-02-01T12:26:06Z:N",
-  "2056-06-27T10:03:09Z:N", "2056-07-26T18:43:24Z:N",
-  "2056-12-22T01:48:56Z:N", "2057-06-17T02:26:20Z:P",
-  "2057-12-11T00:53:38Z:P", "2058-06-06T19:15:48Z:T",
-  "2058-11-30T03:16:18Z:T", "2059-05-27T07:55:35Z:P",
-  "2059-11-19T13:01:36Z:P", "2060-04-15T21:37:04Z:N",
-  "2060-10-09T18:53:32Z:N", "2060-11-08T04:04:15Z:N",
-];
 
 const SOLAR_TYPE_LABEL = { T: "日全食", A: "日环食", P: "日偏食", H: "混合食" };
-const LUNAR_TYPE_LABEL = { T: "月全食", P: "月偏食", N: "半影月食" };
 const SOLAR_PRIORITY = { P: 1, H: 2, A: 3, T: 4 };
-const LUNAR_PRIORITY = { N: 1, P: 2, T: 3 };
 
 const SHOWERS = {
   quadrantids: { label: "象限仪座流星雨" },
@@ -202,9 +158,12 @@ const SHOWERS = {
 };
 
 const SKY_PREVIEWS = new Set([
-  "dawn", "noon", "dusk", "night", "geminids", "solar-eclipse", "lunar-eclipse",
-  "light-night", "full-moon", "crescent", "milkyway"
+  "dawn", "noon", "dusk", "night", "geminids", "solar-eclipse",
+  "light-night", "milkyway"
 ]);
+
+/* 银河图片素材：随 sky.js / sky.css 一起在 index.html 里升版本戳 */
+const GALAXY_IMG_SRC = "./assets/sky/milkyway.webp?v=20261217a";
 
 const SLOT_IDS = [
   "left-top", "left-mid", "left-bottom",
@@ -325,7 +284,6 @@ function parseEclipseRows(rows, labels, kind) {
 }
 
 const SOLAR_TABLE = parseEclipseRows(SOLAR_ROWS, SOLAR_TYPE_LABEL, "solar");
-const LUNAR_TABLE = parseEclipseRows(LUNAR_ROWS, LUNAR_TYPE_LABEL, "lunar");
 
 function buildLocalEclipseMap(table, priority) {
   const map = new Map();
@@ -339,7 +297,6 @@ function buildLocalEclipseMap(table, priority) {
 }
 
 const SOLAR_LOCAL_MAP = buildLocalEclipseMap(SOLAR_TABLE, SOLAR_PRIORITY);
-const LUNAR_LOCAL_MAP = buildLocalEclipseMap(LUNAR_TABLE, LUNAR_PRIORITY);
 
 function getShowerForDate(key) {
   const month = Number(key.slice(4, 6));
@@ -496,311 +453,8 @@ function buildStarSvg({ seed, width = 1440, height = 900 }) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-/* 离屏 Canvas 银河烘焙：银道面 FBM 云气 + 暗尘埃裂谷 + Box-Muller 高斯星海。
-   只在初始化与尺寸变化时算一次；之后只由 CSS transform 缓慢调整倾角，滚动零重绘 */
-const GALAXY_SEED = 20261219;
-const GALAXY_STAR_TARGET = 2300;
 
-function hashLattice(ix, iy, seed) {
-  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ seed;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
-}
 
-function valueNoise2D(x, y, seed) {
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = x - ix;
-  const fy = y - iy;
-  const ux = fx * fx * (3 - 2 * fx);
-  const uy = fy * fy * (3 - 2 * fy);
-  const a = hashLattice(ix, iy, seed);
-  const b = hashLattice(ix + 1, iy, seed);
-  const c = hashLattice(ix, iy + 1, seed);
-  const d = hashLattice(ix + 1, iy + 1, seed);
-  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-}
-
-function fbm2D(x, y, octaves, seed) {
-  let amp = 0.5;
-  let freq = 1;
-  let sum = 0;
-  let norm = 0;
-  for (let o = 0; o < octaves; o += 1) {
-    sum += amp * valueNoise2D(x * freq, y * freq, seed + o * 1013);
-    norm += amp;
-    amp *= 0.5;
-    freq *= 2.03;
-  }
-  return sum / norm;
-}
-
-function smooth01(a, b, v) {
-  const t = clamp((v - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
-}
-
-function galaxyAxisY(u) {
-  return 0.5 + 0.045 * Math.sin(u * 3.15 + 0.35) + 0.02 * Math.sin(u * 8.4 - 0.8);
-}
-
-function pickStarSpectrumIndex(rand) {
-  const t = rand();
-  if (t < 0.22) return 0;
-  if (t < 0.38) return 1;
-  if (t < 0.80) return 2;
-  if (t < 0.94) return 3;
-  return 4;
-}
-
-function paintGalaxyNebula(data, nw, nh, colEdge, colCy, colSigma, colCore, colRift1, colRift2) {
-  for (let y = 0; y < nh; y += 1) {
-    const v = (y + 0.5) / nh;
-    for (let x = 0; x < nw; x += 1) {
-      const edge = colEdge[x];
-      const idx = (y * nw + x) * 4;
-      if (edge <= 0.001) continue;
-
-      const u = (x + 0.5) / nw;
-      const warpA = Math.sin(v * 9.2 + u * 3.1 + 0.4) * 0.34 + Math.sin(v * 17.5 - u * 4.7 + 1.1) * 0.16;
-      const warpB = Math.sin(v * 8.7 - u * 2.4 + 2.2) * 0.34 + Math.sin(v * 16.1 + u * 5.3 + 0.3) * 0.16;
-      /* 云气沿银道面横向拉长，再切开明暗块，避免整片均匀灰雾 */
-      const cloudRaw = fbm2D(u * 2.9 + warpA * 1.45, v * 5.2 + warpB * 1.7, 3, 307);
-      const cloud = smooth01(0.41, 0.69, cloudRaw);
-
-      const cy = colCy[x];
-      const sigma = colSigma[x];
-      const dy = (v - cy) / sigma;
-      const dy2 = dy * dy;
-      const env = Math.exp(-dy2 * 1.35);
-      const core = colCore[x] * Math.exp(-dy2 * 0.9025);
-      const density = env * (0.055 + 0.945 * cloud) * (0.42 + 0.58 * core) + core * (0.1 + 0.24 * cloud);
-      const alpha = clamp(density * 0.62, 0, 0.62);
-
-      /* 暗星云大裂谷：扭曲高频 FBM 脊线沿银道中轴吸收云气，刻出不规则暗带 */
-      const riftWarp = fbm2D(u * 5.7 + warpB * 1.1, v * 5.1 + warpA * 0.85, 2, 419);
-      const ridge = 1 - Math.abs(riftWarp * 2 - 1);
-      const ridgeShape = smooth01(0.48, 0.78, ridge);
-      const r1 = (v - (colRift1[x] + warpA * 0.012)) / (sigma * 0.27);
-      const r2 = (v - (colRift2[x] + warpB * 0.01)) / (sigma * 0.19);
-      const rift = clamp((Math.max(Math.exp(-r1 * r1), Math.exp(-r2 * r2) * 0.7) * ridgeShape - 0.035) * 1.55, 0, 1);
-      const finalAlpha = alpha * (1 - 0.96 * rift);
-
-      const coolMix = clamp(cloud * 0.8 + (1 - Math.min(1, Math.abs(dy))) * 0.1, 0, 1);
-      let r = 180 + coolMix * 42;
-      let g = 202 + coolMix * 32;
-      let b = 234 + coolMix * 16;
-      /* 银心只加一点克制的暖尘埃色，范围局限在中轴附近 */
-      const warm = clamp(core * 0.55 + (u > 0.34 && u < 0.6 ? core * cloudRaw * 0.3 : 0), 0, 0.38);
-      r += (244 - r) * warm;
-      g += (225 - g) * warm;
-      b += (196 - b) * warm;
-
-      data[idx] = r;
-      data[idx + 1] = g;
-      data[idx + 2] = b;
-      data[idx + 3] = finalAlpha * 255;
-    }
-  }
-}
-
-function bakeGalaxyCanvas(canvas, width, height) {
-  const t0 = performance.now();
-  const low = document.createElement("canvas");
-  const pixelBudget = 9000;
-  const nw = Math.max(64, Math.round(Math.sqrt((pixelBudget * width) / height)));
-  const nh = Math.max(64, Math.round((nw * height) / width));
-  low.width = nw;
-  low.height = nh;
-  const lowCtx = low.getContext("2d", { alpha: true });
-  const img = lowCtx.createImageData(nw, nh);
-  const data = img.data;
-
-  /* 逐列预计算轴上位置与核心项，像素循环里只保留噪声和包络 */
-  const colEdge = new Float32Array(nw);
-  const colCy = new Float32Array(nw);
-  const colSigma = new Float32Array(nw);
-  const colCore = new Float32Array(nw);
-  const colRift1 = new Float32Array(nw);
-  const colRift2 = new Float32Array(nw);
-  for (let x = 0; x < nw; x += 1) {
-    const u = (x + 0.5) / nw;
-    colEdge[x] = smooth01(0.015, 0.16, u) * smooth01(0.015, 0.16, 1 - u);
-    const cy = galaxyAxisY(u);
-    colCy[x] = cy;
-    const coreFactor = Math.exp(-Math.pow((u - 0.47) / 0.26, 2));
-    colSigma[x] = 0.054 + 0.026 * coreFactor;
-    colCore[x] = Math.exp(-Math.pow((u - 0.46) / 0.085, 2));
-    colRift1[x] = cy + 0.034 * Math.sin(u * 12.2) + 0.014 * Math.sin(u * 29 + 1.4);
-    colRift2[x] = colRift1[x] - 0.028 + 0.02 * Math.sin(u * 19 + 1.8);
-  }
-
-  paintGalaxyNebula(data, nw, nh, colEdge, colCy, colSigma, colCore, colRift1, colRift2);
-  lowCtx.putImageData(img, 0, 0);
-  const tLow = performance.now();
-
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d", { alpha: true });
-  ctx.globalCompositeOperation = "source-over";
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "low";
-  ctx.drawImage(low, 0, 0, width, height);
-  const tDraw = performance.now();
-
-  /* 沿银道面用 Box-Muller 正态分布撒锐利星点：中轴密、两侧渐疏 */
-  const rand = mulberry32(GALAXY_SEED);
-  const starColors = ["184,210,255", "222,234,255", "255,255,255", "255,242,216", "255,224,180"];
-  const opacityLevels = [0.52, 0.68, 0.82, 0.94];
-  const buckets = Array.from({ length: starColors.length * opacityLevels.length }, () => []);
-  let placed = 0;
-  let attempts = 0;
-  while (placed < GALAXY_STAR_TARGET && attempts < 5200) {
-    attempts += 1;
-    const u = 0.02 + rand() * 0.96;
-    const cy = galaxyAxisY(u);
-    const coreFactor = Math.exp(-Math.pow((u - 0.47) / 0.24, 2));
-    const sigma = 0.052 + 0.026 * coreFactor;
-    const u1 = Math.max(1e-6, rand());
-    const u2 = rand();
-    const gauss = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-    if (Math.abs(gauss) > 2.5) continue;
-    const v = cy + gauss * sigma * 0.62;
-    if (v < 0.015 || v > 0.985) continue;
-    const riftCenter = cy + 0.034 * Math.sin(u * 12.2) + 0.014 * Math.sin(u * 29 + 1.4);
-    const riftBand = Math.exp(-Math.pow((v - riftCenter) / (sigma * 0.24), 2));
-    if (rand() < riftBand * 0.62) continue;
-    const radius = 0.35 + Math.pow(rand(), 2.15) * 1.15;
-    const opacity = 0.46 + rand() * 0.54;
-    const colorIndex = pickStarSpectrumIndex(rand);
-    const opacityIndex = opacity < 0.62 ? 0 : opacity < 0.76 ? 1 : opacity < 0.9 ? 2 : 3;
-    buckets[colorIndex * opacityLevels.length + opacityIndex].push(u * width, v * height, radius);
-    placed += 1;
-  }
-  for (let ci = 0; ci < starColors.length; ci += 1) {
-    for (let oi = 0; oi < opacityLevels.length; oi += 1) {
-      const points = buckets[ci * opacityLevels.length + oi];
-      if (!points.length) continue;
-      ctx.fillStyle = `rgba(${starColors[ci]},${opacityLevels[oi]})`;
-      ctx.beginPath();
-      for (let k = 0; k < points.length; k += 3) {
-        ctx.moveTo(points[k] + points[k + 2], points[k + 1]);
-        ctx.arc(points[k], points[k + 1], points[k + 2], 0, Math.PI * 2);
-      }
-      ctx.fill();
-    }
-  }
-
-  /* 银道外的稀疏背景星：更暗、更少，用来打散“只有一条亮带”的假感 */
-  const fieldRand = mulberry32(GALAXY_SEED ^ 0x9e3779b9);
-  ctx.fillStyle = "rgba(206,220,255,0.34)";
-  ctx.beginPath();
-  for (let i = 0; i < 240; i += 1) {
-    const a = fieldRand() * Math.PI * 2;
-    const r = Math.sqrt(fieldRand()) * Math.min(width, height) * 0.48;
-    const px = width * 0.5 + Math.cos(a) * r;
-    const py = height * 0.5 + Math.sin(a) * r;
-    const size = 0.35 + Math.pow(fieldRand(), 2) * 0.75;
-    ctx.moveTo(px + size, py);
-    ctx.arc(px, py, size, 0, Math.PI * 2);
-  }
-  ctx.fill();
-
-  galaxyBakeCount += 1;
-  const tEnd = performance.now();
-  const elapsed = tEnd - t0;
-  galaxyBake = {
-    ms: Math.round(elapsed * 100) / 100,
-    lowMs: Math.round((tLow - t0) * 100) / 100,
-    drawMs: Math.round((tDraw - tLow) * 100) / 100,
-    starsMs: Math.round((tEnd - tDraw) * 100) / 100,
-    lowWidth: nw,
-    lowHeight: nh,
-    width,
-    height,
-    stars: placed,
-    bakes: galaxyBakeCount,
-    bakedAt: new Date().toISOString()
-  };
-  canvas.dataset.bakeMs = String(galaxyBake.ms);
-  canvas.dataset.stars = String(placed);
-  return galaxyBake;
-}
-
-function ensureGalaxyCanvas() {
-  if (!skyLayer) return null;
-  const canvas = skyLayer.querySelector(".sky-galaxy-canvas");
-  if (!canvas) return null;
-  const width = Math.max(0, Math.round(canvas.clientWidth || 0));
-  const height = Math.max(0, Math.round(canvas.clientHeight || 0));
-  if (width < 8 || height < 8) return galaxyBake;
-  if (galaxyBake && galaxyBake.width === width && galaxyBake.height === height && canvas.width === width && canvas.height === height) {
-    return galaxyBake;
-  }
-  return bakeGalaxyCanvas(canvas, width, height);
-}
-
-/* 低精度 Meeus 月球黄经/黄纬 + 月相角 + 地平坐标，足够还原真实月相与升落 */
-const MOON_LON_TERMS = [
-  [6288774, 0, 0, 1, 0], [1274027, 2, 0, -1, 0], [658314, 2, 0, 0, 0], [213618, 0, 0, 2, 0],
-  [-185116, 0, 1, 0, 0], [-114332, 0, 0, 0, 2], [58793, 2, 0, -2, 0], [57066, 2, -1, -1, 0],
-  [53322, 2, 0, 1, 0], [45758, 2, -1, 0, 0], [-40923, 0, 1, -1, 0], [-34720, 1, 0, 0, 0],
-  [-30383, 0, 1, 1, 0], [15327, 2, 0, 0, -2], [-12528, 0, 0, 1, 2], [10980, 0, 0, 1, -2],
-  [10675, 4, 0, -1, 0], [10034, 0, 0, 3, 0], [8548, 4, 0, -2, 0], [-7888, 2, 1, -1, 0],
-  [-6766, 2, 1, 0, 0], [-5163, 1, 0, -1, 0], [4987, 1, 1, 0, 0], [4036, 2, -1, 1, 0],
-  [3994, 2, 0, 2, 0], [3861, 4, 0, 0, 0], [3665, 2, 0, -3, 0], [-2689, 0, 1, -2, 0],
-  [-2602, 2, 0, -1, 2], [2390, 2, -1, -2, 0], [-2348, 1, 0, 1, 0], [2236, 2, -2, 0, 0],
-  [-2120, 0, 1, 2, 0], [-2069, 0, 2, 0, 0], [2048, 2, -2, -1, 0], [-1773, 2, 0, 1, -2],
-  [-1595, 2, 0, 0, 2], [1215, 4, -1, -1, 0], [-1110, 0, 0, 2, 2], [-892, 3, 0, -1, 0],
-  [-810, 2, 1, 1, 0], [759, 4, -1, -2, 0], [-713, 0, 2, -1, 0], [-700, 2, 2, -1, 0],
-  [691, 2, 1, -2, 0], [596, 2, 0, -1, -2], [549, 4, 0, 1, 0], [537, 0, 0, 4, 0],
-  [520, 4, -1, 0, 0], [-487, 1, 0, -2, 0], [-399, 2, 1, 0, -2], [-381, 0, 0, 2, -2],
-  [351, 1, 1, 1, 0], [-340, 3, 0, -2, 0], [330, 4, 0, -3, 0], [327, 2, -1, 2, 0],
-  [-323, 0, 2, 1, 0], [299, 2, -1, 1, 0], [294, 2, 0, 2, 0]
-];
-
-const MOON_LAT_TERMS = [
-  [5128122, 0, 0, 0, 1], [280602, 0, 0, 1, 1], [277693, 0, 0, 1, -1], [173237, 2, 0, 0, -1],
-  [55413, 2, 0, -1, 1], [46271, 2, 0, -1, -1], [32573, 2, 0, 0, 1], [17198, 0, 0, 2, 1],
-  [9266, 2, 0, 1, -1], [8822, 0, 0, 2, -1], [8216, 2, -1, 0, -1], [4324, 2, 0, -2, -1],
-  [4200, 2, 0, 1, 1], [-3359, 2, 1, 0, -1], [2463, 2, -1, -1, 1], [2211, 2, -1, 0, 1],
-  [2065, 2, -1, -1, -1], [-1870, 0, 1, -1, -1], [1828, 4, 0, -1, -1], [-1794, 0, 1, 0, 1],
-  [-1749, 0, 0, 0, 3], [-1565, 0, 1, -1, 1], [-1491, 1, 0, 0, 1], [-1475, 0, 1, 1, 1],
-  [-1410, 0, 1, 1, -1], [-1344, 0, 1, 0, -1], [-1335, 1, 0, 0, -1], [1107, 0, 0, 3, 1],
-  [1021, 4, 0, 0, -1], [833, 4, 0, -1, 1], [777, 0, 0, 1, -3], [671, 4, 0, -2, 1],
-  [607, 2, 0, 0, -3], [596, 2, 0, 2, -1], [491, 2, -1, 1, -1], [-451, 2, 0, -2, 1],
-  [439, 0, 0, 3, -1], [422, 2, 0, 2, 1], [421, 2, 0, -3, -1], [-366, 2, 1, -1, 1],
-  [-351, 2, 1, 0, 1], [331, 4, 0, 0, 1], [315, 2, -1, 1, 1], [302, 0, 0, -1, -1]
-];
-
-function classifyMoonPhase(elongDeg) {
-  if (elongDeg < 8 || elongDeg > 352) return "新月";
-  if (elongDeg < 82) return "蛾眉月";
-  if (elongDeg < 98) return "上弦月";
-  if (elongDeg < 172) return "盈凸月";
-  if (elongDeg < 188) return "满月";
-  if (elongDeg < 262) return "亏凸月";
-  if (elongDeg < 278) return "下弦月";
-  return "残月";
-}
-
-function eclipticToEquatorial(lambdaDeg, betaDeg, epsRad) {
-  const lam = lambdaDeg * RAD;
-  const beta = betaDeg * RAD;
-  const sinDec = clamp(
-    Math.sin(beta) * Math.cos(epsRad) + Math.cos(beta) * Math.sin(epsRad) * Math.sin(lam),
-    -1,
-    1
-  );
-  const dec = Math.asin(sinDec);
-  const ra = mod360(
-    Math.atan2(
-      Math.sin(lam) * Math.cos(epsRad) - Math.tan(beta) * Math.sin(epsRad),
-      Math.cos(lam)
-    ) / RAD
-  );
-  return { ra, dec };
-}
 
 function equatorialToAltAz(raDeg, decRad, latDeg, lstDeg) {
   const latRad = latDeg * RAD;
@@ -823,73 +477,6 @@ function equatorialToAltAz(raDeg, decRad, latDeg, lstDeg) {
   return { altitude: altRad / RAD, azimuth: az };
 }
 
-function computeLunar(date, lat, lon) {
-  const jd = date.getTime() / 86400000 + 2440587.5;
-  const d = jd - 2451545.0;
-  const T = d / 36525.0;
-  const T2 = T * T;
-  const T3 = T2 * T;
-  const T4 = T3 * T;
-  const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841 - T4 / 65194000;
-  const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000;
-  const M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000;
-  const Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000;
-  const F = 93.2720950 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000 + T4 / 863310000;
-  const E = 1 - 0.002516 * T - 0.0000074 * T2;
-
-  let sumL = 0;
-  for (let i = 0; i < MOON_LON_TERMS.length; i += 1) {
-    const term = MOON_LON_TERMS[i];
-    const arg = (term[1] * D + term[2] * M + term[3] * Mp + term[4] * F) * RAD;
-    sumL += term[0] * Math.pow(E, Math.abs(term[2])) * Math.sin(arg);
-  }
-  let sumB = 0;
-  for (let i = 0; i < MOON_LAT_TERMS.length; i += 1) {
-    const term = MOON_LAT_TERMS[i];
-    const arg = (term[1] * D + term[2] * M + term[3] * Mp + term[4] * F) * RAD;
-    sumB += term[0] * Math.pow(E, Math.abs(term[2])) * Math.sin(arg);
-  }
-
-  const lambdaMoon = mod360(Lp + sumL / 1e6);
-  const betaMoon = sumB / 1e6;
-
-  const sunL0 = mod360(280.46646 + 36000.76983 * T + 0.0003032 * T2);
-  const sunM = (357.52911 + 35999.05029 * T - 0.0001537 * T2) * RAD;
-  const sunC =
-    (1.914602 - 0.004817 * T - 0.000014 * T2) * Math.sin(sunM) +
-    (0.019993 - 0.000101 * T) * Math.sin(2 * sunM) +
-    0.000289 * Math.sin(3 * sunM);
-  const lambdaSun = mod360(sunL0 + sunC);
-  const elongation = mod360(lambdaMoon - lambdaSun);
-  const cosElong = Math.cos(elongation * RAD);
-  const illumination = clamp((1 - cosElong) / 2, 0, 1);
-  const phaseFraction = elongation / 360;
-  const ageDays = phaseFraction * 29.530588853;
-
-  const eps = (23.4392911 - 0.0130042 * T) * RAD;
-  const eq = eclipticToEquatorial(lambdaMoon, betaMoon, eps);
-  const gmst = mod360(280.46061837 + 360.98564736629 * d + 0.000387933 * T2 - T3 / 38710000);
-  const lst = mod360(gmst + lon);
-  const horiz = equatorialToAltAz(eq.ra, eq.dec, lat, lst);
-
-  return {
-    julianDay: jd,
-    lst,
-    lambdaMoon,
-    betaMoon,
-    lambdaSun,
-    elongation,
-    phaseFraction,
-    ageDays,
-    illumination,
-    waxing: elongation < 180,
-    phaseName: classifyMoonPhase(elongation),
-    ra: eq.ra,
-    dec: eq.dec / RAD,
-    altitude: horiz.altitude,
-    azimuth: horiz.azimuth
-  };
-}
 
 /* 银道面：按北银极方位角求相对地平倾角，并把可见银道弧段的重心映射成页面偏移 */
 const GAL_RA = 192.85948;
@@ -962,19 +549,6 @@ function computeGalaxy(date, lat, lon, metrics) {
   };
 }
 
-function moonLitPath(elongationDeg, forceFull) {
-  if (forceFull || Math.cos(elongationDeg * RAD) <= -0.9995) {
-    return "M 16 60 A 44 44 0 1 0 104 60 A 44 44 0 1 0 16 60 Z";
-  }
-  const cosElong = Math.cos(elongationDeg * RAD);
-  const illumination = (1 - cosElong) / 2;
-  if (illumination < 0.003) return "";
-  const rx = Math.max(0.25, Math.abs(cosElong) * 44);
-  if (elongationDeg < 180) {
-    return `M 60 16 A 44 44 0 0 1 60 104 A ${rx.toFixed(2)} 44 0 0 ${cosElong >= 0 ? 0 : 1} 60 16 Z`;
-  }
-  return `M 60 16 A 44 44 0 0 0 60 104 A ${rx.toFixed(2)} 44 0 0 ${cosElong >= 0 ? 1 : 0} 60 16 Z`;
-}
 
 function getMetrics() {
   const width = window.innerWidth || root.clientWidth || 1440;
@@ -1057,15 +631,10 @@ function angleForSlot(slotIndex, showerMode, subtle) {
 }
 
 let skyLayer = null;
-let galaxyCanvas = null;
-let galaxyBake = null;
-let galaxyBakeCount = 0;
 let washLayers = [];
 let activeWash = 0;
 let currentWashKey = "";
 let footerNote = null;
-let moonEl = null;
-let moonLitPathEl = null;
 let meteorEls = [];
 let meteorPoolIndex = 0;
 let meteorTimer = null;
@@ -1148,7 +717,6 @@ function applyPaletteVars(dateKey) {
 
 function resolveEvent(dateKey, forced) {
   const solarEvent = SOLAR_LOCAL_MAP.get(dateKey) || null;
-  const lunarEvent = LUNAR_LOCAL_MAP.get(dateKey) || null;
   const showerDate = getShowerForDate(dateKey);
   let eclipse = "";
   let shower = "";
@@ -1156,9 +724,6 @@ function resolveEvent(dateKey, forced) {
   if (forced === "solar-eclipse") {
     eclipse = "solar";
     label = "今日 · 日全食";
-  } else if (forced === "lunar-eclipse") {
-    eclipse = "lunar";
-    label = "今夜 · 月全食";
   } else if (forced === "geminids") {
     shower = "geminids";
     label = "今夜 · 双子座流星雨";
@@ -1166,46 +731,12 @@ function resolveEvent(dateKey, forced) {
     if (solarEvent) {
       eclipse = "solar";
       label = `今日 · ${solarEvent.label}`;
-    } else if (lunarEvent) {
-      eclipse = "lunar";
-      label = `今夜 · ${lunarEvent.label}`;
     } else if (showerDate) {
       shower = showerDate;
       label = `今夜 · ${SHOWERS[showerDate].label}`;
     }
   }
-  return { eclipse, shower, label, solarEvent, lunarEvent, showerDate };
-}
-
-function computeMoonLayout(altitude, azimuth, metrics) {
-  const compact = metrics.width < 900;
-  const size = compact ? (metrics.width < 420 ? 68 : 78) : metrics.width < 1280 ? 96 : 112;
-  if (compact) {
-    // 手机端导航与首屏卡片间距很窄，月亮放在首屏卡片右上方的留白里，避免压在导航下缘
-    return {
-      x: Math.round(metrics.width * 0.82),
-      y: Math.round(clamp(metrics.height * (0.245 - (altitude / 90) * 0.06), 186, 252)),
-      size
-    };
-  }
-  const westSide = azimuth >= 180;
-  const margin = clamp(metrics.width * 0.062, 66, 118);
-  const x = westSide ? margin : metrics.width - margin;
-  const k = clamp((altitude + 4) / 84, 0, 1);
-  const y = clamp(metrics.height * (0.78 - k * 0.58), 108, metrics.height * 0.82);
-  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, size };
-}
-
-function applyMoon(moonState) {
-  if (!moonEl) return;
-  moonEl.style.setProperty("--moon-x", `${moonState.x}px`);
-  moonEl.style.setProperty("--moon-y", `${moonState.y}px`);
-  moonEl.style.setProperty("--moon-size", `${moonState.size}px`);
-  moonEl.style.setProperty("--moon-op", moonState.visible ? moonState.opacity.toFixed(2) : "0");
-  moonEl.dataset.visible = moonState.visible ? "1" : "0";
-  moonEl.dataset.phase = moonState.phaseName;
-  moonEl.classList.toggle("is-eclipse", Boolean(moonState.eclipse));
-  if (moonLitPathEl) moonLitPathEl.setAttribute("d", moonState.visible ? moonLitPath(moonState.elongation, moonState.full) : "");
+  return { eclipse, shower, label, solarEvent, showerDate };
 }
 
 function computeState(now, instant = false) {
@@ -1243,9 +774,6 @@ function computeState(now, instant = false) {
   } else if (
     forced === "night" ||
     forced === "geminids" ||
-    forced === "lunar-eclipse" ||
-    forced === "full-moon" ||
-    forced === "crescent" ||
     forced === "milkyway"
   ) {
     phase = "night";
@@ -1292,89 +820,11 @@ function computeState(now, instant = false) {
     washKey = `light-day-${dateKey}-${palette.index}`;
   }
 
-  const lunar = computeLunar(now, tz.lat, tz.lon);
-  let moonElongation = lunar.elongation;
-  let moonAltitude = lunar.altitude;
-  let moonAzimuth = lunar.azimuth;
-  let forceMoonVisible = false;
-  let forceFull = false;
-  let moonPreview = "";
-
-  if (forced === "full-moon") {
-    moonElongation = 180;
-    forceFull = true;
-    forceMoonVisible = true;
-    moonAltitude = 34;
-    moonAzimuth = 128;
-    moonPreview = "full-moon";
-  } else if (forced === "crescent") {
-    moonElongation = 52;
-    forceMoonVisible = true;
-    moonAltitude = 30;
-    moonAzimuth = 126;
-    moonPreview = "crescent";
-  } else if (forced === "lunar-eclipse") {
-    moonElongation = 180;
-    forceFull = true;
-    forceMoonVisible = true;
-    moonAltitude = 32;
-    moonAzimuth = 124;
-    moonPreview = "lunar-eclipse";
-  } else if (forced === "light-night") {
-    forceMoonVisible = true;
-    moonAltitude = 26;
-    moonAzimuth = 136;
-    moonPreview = "light-night";
-  }
-
-  const cosElong = Math.cos(moonElongation * RAD);
-  const moonIllumination = forceFull ? 1 : clamp((1 - cosElong) / 2, 0, 1);
-  const moonPhaseName = forceFull
-    ? "满月"
-    : forced === "crescent"
-      ? "蛾眉月"
-      : classifyMoonPhase(moonElongation);
-  const moonIsEclipse = event.eclipse === "lunar" || forced === "lunar-eclipse";
-  let moonVisible = false;
-  if (event.eclipse !== "solar") {
-    if (forceMoonVisible) {
-      moonVisible = true;
-    } else if (isNight && moonAltitude > -0.5) {
-      moonVisible = true;
-    }
-  }
-  const moonLayout = computeMoonLayout(moonAltitude, moonAzimuth, metrics);
-  const moonOpacity = theme === "light" ? 0.92 : 1;
-  const moonState = {
-    visible: moonVisible,
-    preview: moonPreview,
-    altitude: Number(moonAltitude.toFixed(2)),
-    azimuth: Number(moonAzimuth.toFixed(2)),
-    altitudeReal: Number(lunar.altitude.toFixed(2)),
-    azimuthReal: Number(lunar.azimuth.toFixed(2)),
-    elongation: Number(moonElongation.toFixed(2)),
-    illumination: Number(moonIllumination.toFixed(3)),
-    phaseName: moonPhaseName,
-    ageDays: Number((moonElongation / 360 * 29.530588853).toFixed(2)),
-    waxing: moonElongation < 180,
-    lunarDay: Number(lunar.ageDays.toFixed(2)),
-    eclipse: moonIsEclipse,
-    full: forceFull,
-    opacity: moonVisible ? moonOpacity : 0,
-    x: moonLayout.x,
-    y: moonLayout.y,
-    size: moonLayout.size,
-    lst: Number(lunar.lst.toFixed(2))
-  };
-
   const galaxy = computeGalaxy(now, tz.lat, tz.lon, metrics);
   let galaxyOp = 0;
   if (theme === "dark") {
     if (isNight) {
       if (forced === "milkyway") galaxyOp = 0.84;
-      else if (forced === "full-moon") galaxyOp = 0.58;
-      else if (forced === "lunar-eclipse") galaxyOp = 0.46;
-      else if (forced === "crescent") galaxyOp = 0.76;
       else galaxyOp = clamp(0.52 + clamp((galaxy.maxAltitude + 10) / 80, 0, 1) * 0.28, 0.46, 0.8);
     } else if (forced !== "solar-eclipse") {
       galaxyOp = 0.2;
@@ -1390,7 +840,6 @@ function computeState(now, instant = false) {
   root.style.setProperty("--sky-galaxy-y", `${galaxy.y.toFixed(1)}px`);
   root.style.setProperty("--sky-galaxy-op", galaxyOp.toFixed(2));
   root.style.setProperty("--sky-stars-dark-op", starsOp.toFixed(2));
-  applyMoon(moonState);
 
   const snapshot = {
     timezone: tz.timezone,
@@ -1420,17 +869,6 @@ function computeState(now, instant = false) {
     paletteName: palette.name,
     washKey,
     gradient,
-    lunar: {
-      ageDays: Number(lunar.ageDays.toFixed(2)),
-      illumination: Number(lunar.illumination.toFixed(3)),
-      phaseName: lunar.phaseName,
-      elongation: Number(lunar.elongation.toFixed(2)),
-      altitude: Number(lunar.altitude.toFixed(2)),
-      azimuth: Number(lunar.azimuth.toFixed(2)),
-      lst: Number(lunar.lst.toFixed(2)),
-      waxing: lunar.waxing
-    },
-    moon: moonState,
     galaxy: { ...galaxy, opacity: Number(galaxyOp.toFixed(2)) }
   };
 
@@ -1458,7 +896,7 @@ function getMeteorContext() {
   let allowed = false;
   if (forced === "geminids") {
     allowed = dark;
-  } else if (forced === "night" || forced === "lunar-eclipse" || forced === "full-moon" || forced === "crescent" || forced === "milkyway") {
+  } else if (forced === "night" || forced === "milkyway") {
     allowed = dark;
   } else if (forced === "light-night" || forced === "dawn" || forced === "noon" || forced === "dusk" || forced === "solar-eclipse") {
     allowed = false;
@@ -1750,7 +1188,6 @@ function onReducedMotionChange() {
 }
 
 function onThemeChange() {
-  if (!galaxyBake) ensureGalaxyCanvas();
   refresh();
 }
 
@@ -1785,10 +1222,7 @@ function getState() {
     paletteIndex: runtime.paletteIndex,
     paletteName: runtime.paletteName,
     washKey: runtime.washKey,
-    lunar: runtime.lunar,
-    moon: runtime.moon,
     galaxy: runtime.galaxy,
-    galaxyBake: galaxyBake ? { ...galaxyBake } : null,
     timers: {
       refresh: refreshTimer !== null,
       meteor: meteorTimer !== null,
@@ -1817,66 +1251,27 @@ function getState() {
   };
 }
 
-function warmGalaxyNoise() {
-  /* 首次导入时把噪声函数预热到 JIT 稳态，避免首帧烘焙吃解释器冷启动 */
-  let acc = 0;
-  for (let i = 0; i < 2400; i += 1) {
-    const u = (i % 61) / 61;
-    const v = ((i * 7) % 53) / 53;
-    acc += fbm2D(u * 3.1, v * 3.3, 3, 17 + (i & 3)) + fbm2D(u * 6.7, v * 6.1, 2, 83 + (i & 1));
+
+
+
+
+function ensureGalaxyImg() {
+  if (!skyLayer) return;
+  const milkyway = skyLayer.querySelector(".sky-milkyway");
+  if (!milkyway) return;
+  milkyway.querySelectorAll(".sky-galaxy-canvas").forEach((el) => el.remove());
+  let img = milkyway.querySelector("img.sky-galaxy-img");
+  if (!img) {
+    img = document.createElement("img");
+    img.className = "sky-galaxy-img";
+    img.alt = "";
+    img.setAttribute("aria-hidden", "true");
+    img.draggable = false;
+    img.decoding = "async";
+    img.addEventListener("error", () => { milkyway.style.opacity = "0"; });
+    milkyway.appendChild(img);
   }
-  const wn = 28;
-  const wh = 28;
-  const wdata = new Uint8ClampedArray(wn * wh * 4);
-  const wEdge = new Float32Array(wn).fill(1);
-  const wCy = new Float32Array(wn).fill(0.5);
-  const wSigma = new Float32Array(wn).fill(0.1);
-  const wCore = new Float32Array(wn).fill(0.5);
-  const wRift1 = new Float32Array(wn).fill(0.5);
-  const wRift2 = new Float32Array(wn).fill(0.53);
-  for (let r = 0; r < 3; r += 1) {
-    paintGalaxyNebula(wdata, wn, wh, wEdge, wCy, wSigma, wCore, wRift1, wRift2);
-  }
-  return acc + wdata[0];
-}
-
-function scheduleGalaxyBake() {
-  const run = () => ensureGalaxyCanvas();
-  const arm = () => {
-    const idle = () => {
-      if ("requestIdleCallback" in window) {
-        window.requestIdleCallback(run, { timeout: 600 });
-      } else {
-        setTimeout(run, 60);
-      }
-    };
-    setTimeout(idle, 260);
-  };
-  if (document.readyState === "complete") arm();
-  else window.addEventListener("load", arm, { once: true });
-}
-
-function warmCanvas2D() {
-  /* 把浏览器首次创建 2D 画布上下文的 Skia 初始化移出计时区间 */
-  const probe = document.createElement("canvas");
-  probe.width = 16;
-  probe.height = 16;
-  const g = probe.getContext("2d", { alpha: true });
-  if (!g) return;
-  const im = g.createImageData(16, 16);
-  g.putImageData(im, 0, 0);
-  const src = document.createElement("canvas");
-  src.width = 8;
-  src.height = 8;
-  g.imageSmoothingEnabled = true;
-  g.drawImage(src, 0, 0, 16, 16);
-}
-
-let noiseWarmDone = false;
-if (!noiseWarmDone) {
-  noiseWarmDone = true;
-  warmGalaxyNoise();
-  warmCanvas2D();
+  if (!img.getAttribute("src")) img.src = GALAXY_IMG_SRC;
 }
 
 export function initSky() {
@@ -1884,13 +1279,11 @@ export function initSky() {
   if (!skyLayer) return;
   washLayers = Array.from(skyLayer.querySelectorAll(".sky-wash"));
   footerNote = document.getElementById("sky-footer-note");
-  moonEl = document.getElementById("sky-moon");
-  moonLitPathEl = document.getElementById("sky-moon-lit-path");
   meteorEls = Array.from(skyLayer.querySelectorAll(".sky-meteor"));
   forcedSky = readSkyParam();
 
   skyLayer.style.setProperty("--sky-stars-dark-image", buildStarSvg({ seed: 20261217 }));
-  ensureGalaxyCanvas();
+  ensureGalaxyImg();
 
   meteorEls.forEach((el) => {
     el.addEventListener("animationend", () => el.classList.remove("is-flying"));
@@ -1903,7 +1296,7 @@ export function initSky() {
       resizeTimer = null;
       if (!document.hidden) {
         refresh(true);
-        ensureGalaxyCanvas();
+        ensureGalaxyImg();
       }
     }, 160);
   }, { passive: true });
@@ -1921,8 +1314,6 @@ export function initSky() {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => root.classList.remove("sky-initial"));
   });
-  /* 首帧与页面加载完成后再烘焙，避开脚本启动高峰，仍只算一次 */
-  scheduleGalaxyBake();
   armRefreshTimer();
 
   window.__sky = {
@@ -1933,18 +1324,13 @@ export function initSky() {
     getRecentMeteors: () => recentMeteors.slice(),
     getMeteorHistory: () => meteorHistory.slice(),
     getMetrics,
-    getGalaxyBakeInfo: () => (galaxyBake ? { ...galaxyBake } : null),
     getSlots: () => SLOT_IDS.slice(),
-    computeLunar: (date) => computeLunar(date || new Date(), runtime ? runtime.lat : 31.23, runtime ? runtime.lon : 121.47),
     computeGalaxy: (date) => computeGalaxy(date || new Date(), runtime ? runtime.lat : 31.23, runtime ? runtime.lon : 121.47, getMetrics()),
     getEclipseTables: () => ({
       solar: SOLAR_TABLE.map((item) => ({ ...item })),
-      lunar: LUNAR_TABLE.map((item) => ({ ...item })),
       counts: {
         solar: SOLAR_TABLE.length,
-        lunar: LUNAR_TABLE.length,
-        solarLocalDates: SOLAR_LOCAL_MAP.size,
-        lunarLocalDates: LUNAR_LOCAL_MAP.size
+        solarLocalDates: SOLAR_LOCAL_MAP.size
       }
     })
   };

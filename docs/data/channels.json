@@ -23,7 +23,7 @@
       "status": "stale",
       "source": "xiaohongshu-profile",
       "updatedAt": "2026-12-17T03:44:52+08:00",
-      "note": "小红书公开页跳转到登录页"
+      "note": "2026-12-17T18:43:42+08:00 用 Playwright Chromium 无头浏览器（Chrome UA、zh-CN、等待页面加载）访问公开主页：主页 302 跳转登录页；未登录态 userPageData 为空、DOM 未渲染粉丝/获赞/笔记计数；未登录 otherinfo 公开接口返回 HTTP 500（jarvis-gateway-default），未取到精确值；条目内数字为上次快照，非本次抓取"
     },
     "douyin": {
       "followers": 954,

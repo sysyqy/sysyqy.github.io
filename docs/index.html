@@ -25,15 +25,16 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217v" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217v" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217v" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217x" />
-  <link rel="stylesheet" href="./css/sections.css?v=20261217v" />
-  <link rel="stylesheet" href="./css/gallery.css?v=20261217x" />
-  <link rel="stylesheet" href="./css/timeline.css?v=20261217v" />
-  <link rel="stylesheet" href="./css/sky.css?v=20261217v" />
-  <script type="module" src="./js/main.js?v=20261217v"></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217aa" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217aa" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217aa" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217aa" />
+  <link rel="stylesheet" href="./css/sections.css?v=20261217aa" />
+  <link rel="stylesheet" href="./css/project-demo.css?v=20261217aa" />
+  <link rel="stylesheet" href="./css/gallery.css?v=20261217aa" />
+  <link rel="stylesheet" href="./css/timeline.css?v=20261217aa" />
+  <link rel="stylesheet" href="./css/sky.css?v=20261217aa" />
+  <script type="module" src="./js/main.js?v=20261217aa"></script>
 </head>
 <body>
   <div id="sky-layer" class="sky-layer" aria-hidden="true">
@@ -45,47 +46,7 @@
     <span class="sky-twinkle sky-twinkle-3"></span>
     <span class="sky-twinkle sky-twinkle-4"></span>
     <div class="sky-milkyway">
-      <canvas class="sky-galaxy-canvas" id="sky-galaxy-canvas" aria-hidden="true"></canvas>
-    </div>
-    <div class="sky-moon" id="sky-moon" data-visible="0">
-      <span class="sky-moon-halo"></span>
-      <svg class="sky-moon-svg" viewBox="0 0 120 120" focusable="false">
-        <defs>
-          <radialGradient id="skyMoonDark" cx="38%" cy="34%" r="78%">
-            <stop offset="0%" class="moon-stop-dark-1"></stop>
-            <stop offset="56%" class="moon-stop-dark-2"></stop>
-            <stop offset="100%" class="moon-stop-dark-3"></stop>
-          </radialGradient>
-          <radialGradient id="skyMoonLit" cx="36%" cy="32%" r="82%">
-            <stop offset="0%" class="moon-stop-lit-1"></stop>
-            <stop offset="48%" class="moon-stop-lit-2"></stop>
-            <stop offset="82%" class="moon-stop-lit-3"></stop>
-            <stop offset="100%" class="moon-stop-lit-4"></stop>
-          </radialGradient>
-          <radialGradient id="skyMoonLimbShade" cx="42%" cy="40%" r="72%">
-            <stop offset="56%" class="moon-stop-shade-0"></stop>
-            <stop offset="100%" class="moon-stop-shade-1"></stop>
-          </radialGradient>
-          <clipPath id="skyMoonLitClip">
-            <path id="sky-moon-lit-path" d=""></path>
-          </clipPath>
-        </defs>
-        <circle class="sky-moon-earthshine" cx="60" cy="60" r="44" fill="url(#skyMoonDark)"></circle>
-        <g clip-path="url(#skyMoonLitClip)">
-          <circle cx="60" cy="60" r="44" fill="url(#skyMoonLit)"></circle>
-          <g class="sky-moon-maria">
-            <ellipse cx="43" cy="43" rx="15" ry="11" transform="rotate(-22 43 43)"></ellipse>
-            <ellipse cx="62" cy="37" rx="10" ry="7.5" transform="rotate(8 62 37)"></ellipse>
-            <ellipse cx="73" cy="52" rx="11" ry="8.5" transform="rotate(18 73 52)"></ellipse>
-            <ellipse cx="88" cy="45" rx="4.2" ry="6" transform="rotate(10 88 45)"></ellipse>
-            <ellipse cx="50" cy="74" rx="12" ry="9.5" transform="rotate(12 50 74)"></ellipse>
-            <ellipse cx="31" cy="58" rx="8.5" ry="17" transform="rotate(-8 31 58)"></ellipse>
-            <ellipse cx="69" cy="82" rx="9" ry="6" transform="rotate(20 69 82)"></ellipse>
-          </g>
-          <circle cx="60" cy="60" r="44" fill="url(#skyMoonLimbShade)"></circle>
-        </g>
-        <circle class="sky-moon-rim" cx="60" cy="60" r="44" fill="none"></circle>
-      </svg>
+      <img class="sky-galaxy-img" src="./assets/sky/milkyway.webp?v=20261217a" alt="" aria-hidden="true" />
     </div>
     <div class="sky-eclipse-glow"></div>
     <div class="sky-meteor-field" aria-hidden="true">
@@ -113,7 +74,6 @@
         <span class="liquid-thumb nav-glass-pill" id="nav-glass-pill" aria-hidden="true"></span>
         <a class="nav-link active" href="#home">首页</a>
         <a class="nav-link" href="#activity">动态</a>
-        <a class="nav-link" href="#about">关于</a>
         <a class="nav-link" href="#timeline">这些年</a>
         <a class="nav-link" href="#gallery">摄影</a>
         <a class="nav-link" href="#social">频道</a>
@@ -185,7 +145,6 @@
       <span class="liquid-thumb mobile-nav-pill" id="mobile-nav-pill" aria-hidden="true"></span>
       <a class="mobile-nav-link active" href="#home">首页</a>
       <a class="mobile-nav-link" href="#activity">动态</a>
-      <a class="mobile-nav-link" href="#about">关于</a>
       <a class="mobile-nav-link" href="#timeline">这些年</a>
       <a class="mobile-nav-link" href="#gallery">摄影</a>
       <a class="mobile-nav-link" href="#social">频道</a>
@@ -209,6 +168,10 @@
               <span class="hero-motto-line">绝非一步到位的构想</span>
             </p>
           </div>
+          <p class="hero-intro" id="hero-intro">
+            <span class="hero-intro-line">2023 年加入 GitHub，公开开源项目</span>
+            <span class="hero-intro-line">鸟类、风光人文摄影，脚本与排障笔记。</span>
+          </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#projects">看看项目</a>
             <a class="btn btn-ghost" href="https://github.com/sysyqy" target="_blank" rel="noopener">
@@ -363,18 +326,6 @@
             <ol class="now-timeline" id="now-timeline"><li class="now-empty">正在同步近期项目…</li></ol>
           </article>
         </div>
-      </section>
-
-      <!-- 关于我：3 张切换卡 + 固定高度详情面板 -->
-      <section id="about" class="section" aria-label="关于我">
-        <div class="section-head">
-          <div class="section-heading">
-            <span class="section-eyebrow">ABOUT</span>
-            <h2 class="section-title">关于我</h2>
-            <span class="section-rule" aria-hidden="true"></span>
-          </div>
-        </div>
-        <div id="about-cards" class="about-shell" aria-live="polite"></div>
       </section>
 
       <!-- 这些年：个人时间轴（手动里程碑 + 年度照片节点） -->

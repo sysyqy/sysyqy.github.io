@@ -1,0 +1,104 @@
+/* 项目卡演示区：本地启动命令、真实接口与代码节选。
+   颜色、圆角、字号、阴影一律复用 tokens.css 变量；不写死色值，不使用强制覆盖声明、
+   不写全属性过渡、不常驻图层提升；本区块不加入常驻动效。 */
+
+.project-demo {
+  margin: 0 0 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--glass-tag-bg);
+  box-shadow: var(--glass-tag-shadow);
+  overflow: hidden;
+}
+
+.project-demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  padding: 10px 12px 0;
+}
+
+.project-demo-title {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.project-demo-source {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.project-demo-rows {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 8px;
+}
+
+.project-demo-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 12px;
+}
+
+.project-demo-line + .project-demo-line {
+  border-top: 1px solid var(--hairline);
+}
+
+.project-demo-prompt,
+.project-demo-tag {
+  flex: 0 0 auto;
+  min-width: 46px;
+  padding-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--accent);
+}
+
+.project-demo-tag {
+  min-width: 58px;
+}
+
+.project-demo-line code {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .project-demo-head {
+    row-gap: 2px;
+  }
+
+  .project-demo-source {
+    width: 100%;
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .project-demo-line {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .project-demo-line code {
+    font-size: 11px;
+  }
+}

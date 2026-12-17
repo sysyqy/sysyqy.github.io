@@ -12,24 +12,22 @@
 
 主页从上到下包含这些内容：
 
-- **首屏名片**：签名、简介、头像、GitHub 统计，以及随本地时间变化的全屏天空背景。
-- **活跃动态与近期实况**：近一年贡献热力图、近 30 天公开动态趋势、常用语言、近期开发动态与右侧实况卡；动态标题会清洗规范前缀与内部词。
-- **关于我**：摄影、工具、笔记三张固定高度卡片原地切换，下方是 6 项技能与详情。
-- **这些年、摄影集与全部相册**：`timeline` 时间轴；纯 2D 水平原比例摄影长廊，支持分类筛选、跟手拖拽、滚轮切换、自动轮转与首尾无缝循环；「全部相册」弹窗支持按时间月份分段、按分类筛选、最短列拼图瀑布流、离线矢量地图相册和地点筛选；灯箱支持缩放、平移、拖拽和拍摄参数展示。当前收录 189 张照片，风光人文 156 张、鸟类摄影 33 张。
+- **首屏名片**：签名、签名下方的两行简介、头像、GitHub 统计，以及随本地时间变化的全屏天空背景。
+- **活跃动态与近期实况**：近一年贡献热力图、近 30 天公开动态趋势、常用语言、近期开发动态与右侧实况卡；实况卡默认只露 3 条，点「展开」看全部公开仓库。动态标题会清洗规范前缀与内部词。
+- **这些年、摄影集与全部相册**：`timeline` 时间轴；纯 2D 水平原比例摄影长廊，支持分类筛选、跟手拖拽、滚轮切换、自动轮转与首尾无缝循环；「全部相册」弹窗支持按时间月份分段、按分类筛选、最短列拼图瀑布流、离线矢量地图相册和地点筛选；灯箱支持缩放、平移、拖拽和拍摄参数展示。竖图卡片高度按基准高度的 1.25 倍取上限 400px，横向滑动时只重算进入视口的卡片。当前收录 189 张照片，风光人文 156 张、鸟类摄影 33 张。
 - **我的频道**：YouTube、哔哩哔哩、小红书、抖音四张平台头卡，使用本地头像与频道简介。
-- **开源项目**：按分类展示公开仓库的语言、协议、星标、分支、更新时间与体积；有主页的项目使用本地预览图，支持打开仓库或在线演示。
+- **开源项目**：按分类展示公开仓库的语言、协议、星标、分支、更新时间与体积；有主页的项目使用本地预览图，支持打开仓库或在线演示。每张卡带一段「运行示例」，列出该项目真实的本地启动命令与接口示例。
 - **文库**：主页底部保留一张文库文章横卡（页内锚点 `#library`），完整列表在 `docs/papers.html`，按分类筛选、展示文章卡与当前聚焦篇目的章节预览；通用长文阅读器 `docs/paper.html`（默认 `?slug=site-architecture`）提供固定数字目录、当前章节高亮滑块、已读百分比进度、印刷级正文排版和上一篇/下一篇接续。配色取自 `docs/css/tokens.css` 的蓝灰与深湖蓝变量，支持浅色与深色主题。
 
-天空背景不动用定位权限，也不请求外部接口：按系统时区映射代表经纬度，计算太阳高度与昼夜阶段、月龄与月相角、月球升落、地方恒星时与银道面倾角，按 60 秒低频刷新，切到后台自动暂停。2026–2060 年日月食本地表共 159 条（79 次日食、80 次月食），在对应日期与顶栏开关联动。预览参数：
+天空背景不动用定位权限，也不请求外部接口：按系统时区映射代表经纬度，计算太阳高度与昼夜阶段、地方恒星时与银道面倾角，按 60 秒低频刷新，切到后台自动暂停。银河是 `docs/assets/sky/milkyway.webp` 图片图层，天空层不画月亮。2026–2060 年日食本地表共 79 条，在对应日期与顶栏开关联动。预览参数：
 
 | 参数 | 用途 |
 | --- | --- |
 | `?sky=dawn` / `noon` / `dusk` / `night` | 朝霞、白昼、晚霞、夜晚 |
 | `?sky=light-night` | 浅色模式下的温和月雾入夜 |
-| `?sky=full-moon` / `crescent` | 满月与蛾眉月月相 |
 | `?sky=milkyway` | 深色夜空银河与三档星点 |
 | `?sky=geminids` | 双子座流星雨极大档位 |
-| `?sky=solar-eclipse` / `lunar-eclipse` | 日食与月食顶栏开关场景 |
+| `?sky=solar-eclipse` | 日食顶栏开关场景 |
 
 ## 架构与规范
 
@@ -39,10 +37,10 @@
 
 ### 前端结构
 
-- **样式 9 个模块**：`tokens`、`base`、`topbar`、`liquid`、`sections`、`gallery`、`timeline`、`sky`、`papers`。主页加载前 8 个，文库页与阅读页使用 `tokens`、`base`、`topbar`、`liquid`、`papers`。
-- **脚本 18 个模块**：主页入口 `main.js` 按顺序使用 `state`、`utils`、`theme`、`sky`、`topbar`、`liquid`、`activity`、`about`、`gallery`、`album`、`timeline`、`map-album`、`lightbox`、`social-projects`；文库页面的壳与页面逻辑拆在 `library-shell`、`papers`、`paper`。文库页面不加载主页脚本。
+- **样式 10 个模块**：`tokens`、`base`、`topbar`、`liquid`、`sections`、`gallery`、`timeline`、`sky`、`project-demo`、`papers`。主页加载除 `papers` 外的 9 个，文库页与阅读页使用 `tokens`、`base`、`topbar`、`liquid`、`papers`。
+- **脚本 17 个模块**：主页入口 `main.js` 按顺序使用 `state`、`utils`、`theme`、`sky`、`topbar`、`liquid`、`activity`、`gallery`、`album`、`timeline`、`map-album`、`lightbox`、`social-projects`；文库页面的壳与页面逻辑拆在 `library-shell`、`papers`、`paper`。文库页面不加载主页脚本。
 - **设计变量**：颜色、圆角、玻璃、阴影和动效曲线统一放在 `docs/css/tokens.css`。`html[data-theme="dark"]` 只覆盖变量，其他 CSS 不写主题色字面量，不使用 `!important`、`transition: all` 或静态 `will-change`。
-- **内容与数据**：`docs/content.json` 保存个人信息、关于我、频道、技能、摄影集索引和 `timeline` 节点；`docs/data/` 保存活动快照、频道快照、项目预览索引、离线地图轮廓、文库索引 `papers.json` 与文章正文 `papers/<slug>.json`。
+- **内容与数据**：`docs/content.json` 保存个人信息、频道、摄影集索引和 `timeline` 节点（关于我与技能两组数据仍留在文件里，页面已不再渲染）；`docs/data/` 保存活动快照、频道快照、项目预览索引、离线地图轮廓、文库索引 `papers.json` 与文章正文 `papers/<slug>.json`。
 - **本地资源**：`docs/fonts/` 存放裁剪后的 Caveat、思源宋体中文子集和 Newsreader 拉丁子集（woff2）；`docs/assets/paper-grain.png` 提供静态纸感纹理；不请求 Google Fonts 或外部 CDN。
 - **Service Worker**：`docs/sw.js` 对 HTML、CSS、JS、JSON 走网络优先、断网回退缓存；缩略图、字体和照片走有容量上限的缓存优先；升级版本号会清理旧壳缓存。
 
@@ -90,16 +88,20 @@
 │   │   ├── favicon.png
 │   │   ├── og-cover.png
 │   │   ├── paper-grain.png
-│   │   └── previews/
-│   │       ├── afterglow.webp
-│   │       ├── ai-workflow.webp
-│   │       └── livephoto.webp
+│   │   ├── previews/
+│   │   │   ├── afterglow.webp
+│   │   │   ├── ai-workflow.webp
+│   │   │   ├── livephoto.webp
+│   │   │   └── watch-echo.webp
+│   │   └── sky/
+│   │       └── milkyway.webp           # 银河图片图层
 │   ├── avatars/                   # bilibili / douyin / xiaohongshu / youtube
 │   ├── css/
 │   │   ├── base.css
 │   │   ├── gallery.css
 │   │   ├── liquid.css
 │   │   ├── papers.css
+│   │   ├── project-demo.css
 │   │   ├── sections.css
 │   │   ├── sky.css
 │   │   ├── timeline.css
@@ -112,13 +114,13 @@
 │   │   ├── papers.json            # 文库文章索引
 │   │   ├── previews.json          # 项目预览图索引
 │   │   └── papers/
+│   │       ├── recframe-design.json
 │   │       └── site-architecture.json
 │   ├── fonts/
 │   │   ├── caveat-sig.woff2
 │   │   ├── newsreader-latin-subset.woff2
 │   │   └── serif-cn-subset.woff2
 │   ├── js/
-│   │   ├── about.js
 │   │   ├── activity.js
 │   │   ├── album.js
 │   │   ├── gallery.js
@@ -180,10 +182,12 @@ python scripts/import_photos.py --category 风光人文
 python scripts/import_photos.py <待导入目录> --category 鸟类摄影
 ```
 
+拍摄日期现状：`docs/content.json` 里还有 45 张照片缺 `takenAt`，其中只有 photo-02 是从本机原图 EXIF 恢复的（2025-10-03），其余 44 张在安全目录里找不到对应原图，要补齐得拿到原图重新读 EXIF。
+
 脚本按原始文件名（不区分大小写、兼容扩展名变化）、SHA-256 与 64 位 dHash 三重查重，重复项跳过；读取拍摄时间与原始 GPS 后，只把位置脱敏为城市/区县或公开景点名称及中心坐标写入 `docs/content.json`；导出纯 RGB WebP，大图长边不超过 2400px、单张不超过 1MB，缩略图长边不超过 960px、单张不超过 200KB，并彻底清除 EXIF、GPS 与 XMP。本地防重台账 `local_photo_dedup/PHOTO_DEDUP_LOG.md` 与 `dedup_index.json` 只留本机；仓库内 `scripts/photo_hashes.json` 只保存脱敏指纹。
 
 ## 兼容性与许可
 
-- 桌面与手机响应式；支持浅色与暖暗夜主题、跟随系统主题、`prefers-reduced-motion`，以及键盘操作：`Esc` 关闭弹层、`T` 切换主题、方向键切换照片与技能项、阅读器目录跳转。
+- 桌面与手机响应式；支持浅色与暖暗夜主题、跟随系统主题、`prefers-reduced-motion`，以及键盘操作：`Esc` 关闭弹层、`T` 切换主题、方向键切换照片、阅读器目录跳转。
 - 改动样式或脚本前读 `docs/ARCHITECTURE.md`，并按其中的防回退清单检查；每次改完运行 `node --check docs/js/*.js` 与 `python -m py_compile scripts/*.py`。
 - 仓库没有单独的 LICENSE 文件；摄影作品、个人文案、头像与频道素材版权归作者所有，未经许可请勿转载或用于商业用途。

@@ -54,8 +54,6 @@
 }
 
 .liquid-seg.nav-center,
-.liquid-seg.about-tabs,
-.liquid-seg.skill-tiles,
 .liquid-seg.gallery-filters {
   overflow: visible;
 }
@@ -69,16 +67,6 @@
 
 .nav-glass-pill {
   border-radius: var(--radius-pill);
-}
-
-.liquid-thumb.about-tab-pill {
-  z-index: 0;
-  border-radius: calc(var(--radius-lg) - 4px);
-}
-
-.liquid-thumb.skill-glass-pill {
-  z-index: 0;
-  border-radius: calc(var(--radius-md) - 4px);
 }
 
 .project-filter-pill {
@@ -101,11 +89,4 @@
 }
 
 @media (max-width: 640px) {
-.liquid-thumb.about-tab-pill {
-    border-radius: calc(var(--radius-lg) - 3px);
-  }
-
-.liquid-thumb.skill-glass-pill {
-    border-radius: calc(var(--radius-md) - 3px);
-  }
 }
