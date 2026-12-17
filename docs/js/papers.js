@@ -4,7 +4,8 @@ import { escapeHtml, fetchWithTimeout } from "./utils.js";
 
 initLibraryShell();
 
-const listEl = document.getElementById("paper-list");
+const gridEl = document.getElementById("book-grid");
+const toolbarEl = document.getElementById("papers-toolbar");
 const filterEl = document.getElementById("paper-filter");
 const filterPill = document.getElementById("paper-filter-pill");
 const errorEl = document.getElementById("papers-error");
@@ -14,16 +15,20 @@ let activeCategory = "全部";
 let filterHighlighter = null;
 
 const SKELETON_HTML = `
-  <li class="paper-item paper-item-skeleton" aria-hidden="true">
-    <div class="paper-row paper-row-skeleton">
-      <span class="sk sk-no"></span>
-      <span class="paper-row-body">
+  <li class="book-item book-item-skeleton" aria-hidden="true">
+    <span class="book-card book-card-skeleton">
+      <span class="book-top">
+        <span class="sk sk-no"></span>
         <span class="sk sk-tag"></span>
+      </span>
+      <span class="book-cover">
         <span class="sk sk-title"></span>
         <span class="sk sk-line"></span>
-        <span class="sk sk-meta"></span>
+        <span class="sk sk-line"></span>
+        <span class="sk sk-line short"></span>
       </span>
-    </div>
+      <span class="book-meta"><span class="sk sk-meta"></span></span>
+    </span>
   </li>`;
 
 function pad2(n) {
@@ -44,7 +49,7 @@ function renderMeta(paper) {
   const parts = [formatDate(paper.date), readingLabel(paper)].filter(Boolean);
   return parts
     .map((part) => `<span>${escapeHtml(part)}</span>`)
-    .join('<span class="meta-dot" aria-hidden="true">·</span>');
+    .join('<span class="book-meta-dot" aria-hidden="true"></span>');
 }
 
 function setState(value) {
@@ -52,69 +57,77 @@ function setState(value) {
   document.documentElement.dataset.papersState = value;
 }
 
-function createPaperItem(paper, originalIndex, order) {
+function createBookItem(paper, originalIndex, order) {
   const item = document.createElement("li");
-  item.className = "paper-item";
-  item.style.setProperty("--enter-delay", `${Math.min(order, 6) * 55}ms`);
+  item.className = "book-item";
+  item.style.setProperty("--enter-delay", `${Math.min(order, 6) * 70}ms`);
   const href = `./paper.html?slug=${encodeURIComponent(paper.slug)}`;
   const category = paper.category || "笔记";
   const summary = paper.summary || paper.subtitle || "";
   item.innerHTML = `
-    <a class="paper-row" href="${href}" aria-label="阅读《${escapeHtml(paper.title || "")}》">
-      <span class="paper-row-index" aria-hidden="true">${pad2(originalIndex + 1)}</span>
-      <span class="paper-row-body">
-        <span class="paper-row-kicker">${escapeHtml(category)}</span>
-        <span class="paper-row-title">${escapeHtml(paper.title || "")}</span>
-        ${summary ? `<span class="paper-row-summary">${escapeHtml(summary)}</span>` : ""}
-        <span class="paper-row-meta">${renderMeta(paper)}</span>
+    <a class="book-card" href="${href}" aria-label="阅读《${escapeHtml(paper.title || "")}》">
+      <span class="book-fiber" aria-hidden="true"></span>
+      <span class="book-veil" aria-hidden="true"></span>
+      <span class="book-top">
+        <span class="book-no">${pad2(originalIndex + 1)}</span>
+        <span class="book-category">${escapeHtml(category)}</span>
       </span>
-      <span class="paper-row-cta">
+      <span class="book-cover">
+        <span class="book-title">${escapeHtml(paper.title || "")}</span>
+      </span>
+      ${summary ? `<span class="book-summary">${escapeHtml(summary)}</span>` : ""}
+      <span class="book-meta">${renderMeta(paper)}</span>
+      <span class="book-cta">
         <span>阅读</span>
-        <span class="paper-row-arrow" aria-hidden="true">→</span>
+        <span class="book-cta-arrow" aria-hidden="true">→</span>
       </span>
     </a>`;
   return item;
 }
 
-function renderList() {
+function renderShelf() {
   const indexed = papers.map((paper, index) => ({ paper, index }));
   const visible = indexed.filter(({ paper }) => activeCategory === "全部" || paper.category === activeCategory);
 
-  listEl.hidden = false;
-  listEl.removeAttribute("aria-busy");
+  gridEl.hidden = false;
+  gridEl.removeAttribute("aria-busy");
   errorEl.hidden = true;
   errorEl.innerHTML = "";
-  listEl.innerHTML = "";
+  gridEl.innerHTML = "";
 
   if (!visible.length) {
     const empty = document.createElement("li");
-    empty.className = "paper-item paper-item-static";
+    empty.className = "book-item book-item-static";
     empty.innerHTML = '<div class="papers-empty">这个分类下暂时没有文章。</div>';
-    listEl.appendChild(empty);
+    gridEl.appendChild(empty);
     return;
   }
 
   const fragment = document.createDocumentFragment();
   visible.forEach(({ paper, index }, order) => {
-    fragment.appendChild(createPaperItem(paper, index, order));
+    fragment.appendChild(createBookItem(paper, index, order));
   });
-  listEl.appendChild(fragment);
+  gridEl.appendChild(fragment);
 
   requestAnimationFrame(() => {
-    listEl.querySelectorAll(".paper-item:not(.paper-item-static)").forEach((item) => {
+    gridEl.querySelectorAll(".book-item:not(.book-item-static)").forEach((item) => {
       item.classList.add("is-ready");
     });
   });
 }
 
 function renderCategories() {
-  if (!filterEl || !filterPill) return;
+  if (!filterEl || !filterPill || !toolbarEl) return;
   const categories = [];
   papers.forEach((paper) => {
     if (paper.category && !categories.includes(paper.category)) categories.push(paper.category);
   });
-  const all = ["全部", ...categories];
 
+  // 只有一篇文章时不显示筛选条，避免为一个分类摆出空胶囊
+  toolbarEl.hidden = categories.length < 2;
+  if (categories.length < 2) return;
+
+  const all = ["全部", ...categories];
   filterEl.querySelectorAll(".filter-item").forEach((el) => el.remove());
   all.forEach((category) => {
     const btn = document.createElement("button");
@@ -134,9 +147,9 @@ function renderCategories() {
   });
 }
 
-function renderListError() {
-  listEl.innerHTML = "";
-  listEl.hidden = true;
+function renderShelfError() {
+  gridEl.innerHTML = "";
+  gridEl.hidden = true;
   errorEl.hidden = false;
   errorEl.innerHTML = `
     <span>文库索引读取失败，请检查网络后再试。</span>
@@ -156,11 +169,11 @@ function prefetchFirstArticle(paper) {
 }
 
 async function loadPapers() {
-  if (!listEl) return;
+  if (!gridEl) return;
   setState("loading");
-  listEl.hidden = false;
-  listEl.setAttribute("aria-busy", "true");
-  listEl.innerHTML = SKELETON_HTML;
+  gridEl.hidden = false;
+  gridEl.setAttribute("aria-busy", "true");
+  gridEl.innerHTML = SKELETON_HTML;
   errorEl.hidden = true;
   errorEl.innerHTML = "";
 
@@ -170,18 +183,18 @@ async function loadPapers() {
     const data = await res.json();
     papers = Array.isArray(data.papers) ? data.papers.filter((item) => item && item.slug) : [];
     if (!papers.length) {
-      listEl.hidden = true;
+      gridEl.hidden = true;
       errorEl.hidden = false;
       errorEl.textContent = "文库暂时为空。";
       setState("ready");
       return;
     }
     renderCategories();
-    renderList();
+    renderShelf();
     prefetchFirstArticle(papers[0]);
     setState("ready");
   } catch {
-    renderListError();
+    renderShelfError();
     setState("error");
   }
 }
@@ -199,7 +212,7 @@ if (filterEl) {
       el.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
     if (filterHighlighter) filterHighlighter.move(btn, false);
-    renderList();
+    renderShelf();
   });
 }
 

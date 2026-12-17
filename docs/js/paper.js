@@ -119,10 +119,6 @@ function renderArticle() {
 
   const hero = `
     <header class="paper-hero" id="paper-hero">
-      <a class="paper-back" href="./papers.html">
-        <span aria-hidden="true">←</span>
-        <span>返回文库</span>
-      </a>
       <div class="paper-hero-kicker"><span>${escapeHtml(category)}</span></div>
       <h1 class="paper-title">${escapeHtml(docData.title || meta.title)}</h1>
       ${docData.subtitle ? `<p class="paper-subtitle">${escapeHtml(docData.subtitle)}</p>` : ""}
@@ -171,7 +167,7 @@ function renderArticle() {
     <footer class="paper-end">
       ${pager}
       <div class="paper-end-actions">
-        <a class="btn-paper btn-paper-primary" href="./papers.html">← 返回文库</a>
+        <a class="btn-paper btn-paper-primary" href="./papers.html">← 返回书架</a>
         <span class="paper-end-note">${prevPaper || nextPaper ? "上一篇和下一篇都在上面了。" : "目前只写了这一篇，之后有新文章会放在这里。"}</span>
       </div>
     </footer>`;
@@ -397,7 +393,7 @@ function renderError(message) {
         <p class="paper-error-text">${escapeHtml(message || "文章数据读取失败，请返回文库重新选择。")}</p>
         <div class="paper-error-actions">
           <button type="button" class="btn-paper btn-paper-primary" id="paper-retry">重新读取</button>
-          <a class="btn-paper" href="./papers.html">← 返回文库</a>
+          <a class="btn-paper" href="./papers.html">← 返回书架</a>
           <a class="btn-paper" href="./index.html">回到主页</a>
         </div>
       </div>`;

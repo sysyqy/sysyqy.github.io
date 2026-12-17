@@ -1,14 +1,15 @@
-/* 通用液态玻璃滑动指示块：顶栏导航、关于我切换、技能工具栏、摄影分类、项目筛选共用 */
+/* 通用滑动指示块：顶栏导航、关于我切换、技能工具栏、摄影分类、项目筛选共用。
+   材质用纸面实底 + 发丝边框，不做背景模糊、高光弧面和扫光，保持和暖纸页面同一套质感。 */
 .liquid-thumb {
   position: absolute;
   top: 0;
   left: 0;
   border-radius: var(--radius-pill);
-  background: var(--glass-pill-bg);
-  border: 1px solid var(--glass-pill-border);
-  box-shadow: var(--glass-pill-shadow);
-  backdrop-filter: blur(12px) saturate(150%) contrast(1.02);
-  -webkit-backdrop-filter: blur(12px) saturate(150%) contrast(1.02);
+  background: var(--paper-card-solid);
+  border: 1px solid var(--paper-border);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 6px 16px -8px rgba(30, 60, 100, 0.22);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -16,63 +17,21 @@
   transform-origin: center center;
   transition:
     transform var(--motion-mid) var(--ease-apple),
-    opacity var(--motion-fast) ease;
-}
-
-/* 液态玻璃上方高光弧面 */
-.liquid-thumb::before {
-  content: "";
-  position: absolute;
-  inset: 1px 4px auto 4px;
-  height: 46%;
-  border-radius: var(--radius-pill);
-  background: var(--glass-pill-sheen);
-  pointer-events: none;
-}
-
-/* 滑动时扫过液滴的折射流光 */
-.liquid-thumb::after {
-  content: "";
-  position: absolute;
-  inset: -40% auto -40% -65%;
-  width: 55%;
-  background: linear-gradient(105deg, transparent 0%, var(--lens-glint) 50%, transparent 100%);
-  transform: translateX(0) skewX(-18deg);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 320ms var(--ease-apple), opacity 200ms ease;
+    opacity var(--motion-fast) ease,
+    border-color var(--motion-fast) ease;
 }
 
 .liquid-thumb.ready {
   opacity: 1;
 }
 
-.liquid-thumb.gliding::after {
-  opacity: 0.55;
-  transform: translateX(310%) skewX(-18deg);
-}
-
-/* 按下放大折射态与松手回弹落位 */
+/* 按下时只加深边框，不做折射放大 */
 .liquid-thumb.is-pressing {
-  border-color: var(--lens-press-border);
-  background: var(--glass-pill-bg);
-  box-shadow: var(--lens-press-shadow);
-  backdrop-filter: blur(16px) saturate(180%) brightness(1.03);
-  -webkit-backdrop-filter: blur(16px) saturate(180%) brightness(1.03);
+  border-color: var(--paper-border-strong);
+  background: var(--paper-card-solid);
   transition:
     transform var(--motion-fast) var(--ease-apple),
-    border-color var(--motion-fast) ease,
-    box-shadow var(--motion-fast) ease;
-}
-
-.liquid-thumb.is-pressing::before {
-  height: 58%;
-  background: var(--lens-press-sheen);
-}
-
-.liquid-thumb.is-pressing::after {
-  opacity: 0.68;
-  transform: translateX(180%) skewX(-18deg);
+    border-color var(--motion-fast) ease;
 }
 
 .liquid-thumb.is-settling {
@@ -117,17 +76,9 @@
   border-radius: calc(var(--radius-lg) - 4px);
 }
 
-.liquid-thumb.about-tab-pill::before {
-  border-radius: inherit;
-}
-
 .liquid-thumb.skill-glass-pill {
   z-index: 0;
   border-radius: calc(var(--radius-md) - 4px);
-}
-
-.liquid-thumb.skill-glass-pill::before {
-  border-radius: inherit;
 }
 
 .project-filter-pill {
@@ -141,11 +92,11 @@
 @media (hover: none), (pointer: coarse) {
   .liquid-thumb,
   .liquid-thumb.is-pressing {
-    background: var(--glass-pill-bg);
-    border-color: var(--glass-pill-border);
-    box-shadow: var(--glass-pill-shadow);
-    backdrop-filter: blur(6px) saturate(140%);
-    -webkit-backdrop-filter: blur(6px) saturate(140%);
+    background: var(--paper-card-solid);
+    border-color: var(--paper-border);
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.06),
+      0 6px 16px -8px rgba(30, 60, 100, 0.22);
   }
 }
 

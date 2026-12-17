@@ -124,9 +124,40 @@ let timelineDrag = null;
 let suppressTimelineClick = false;
 let suppressTimelineTimer = 0;
 let timelineNavRaf = 0;
+let timelineCardObserver = null;
+const TIMELINE_AXIS_OFFSET = 20;
+const TIMELINE_CARD_BREATHING = 10;
 
 function getTimelineTrack() {
   return document.getElementById("timeline-track");
+}
+
+function syncTimelineHeight() {
+  const track = getTimelineTrack();
+  const canvas = track ? track.querySelector(".timeline-canvas") : null;
+  if (!canvas) return;
+  let tallest = 0;
+  canvas.querySelectorAll(".timeline-card").forEach((card) => {
+    if (card.offsetHeight > tallest) tallest = card.offsetHeight;
+  });
+  if (tallest <= 0) return;
+  const isCompact = window.matchMedia("(max-width: 640px)").matches;
+  const baseHeight = isCompact ? 346 : 330;
+  const needed = tallest * 2 + (TIMELINE_AXIS_OFFSET + TIMELINE_CARD_BREATHING) * 2;
+  const next = `${Math.max(baseHeight, needed)}px`;
+  if (canvas.style.getPropertyValue("--timeline-canvas-height") !== next) {
+    canvas.style.setProperty("--timeline-canvas-height", next);
+  }
+}
+
+function observeTimelineCards(canvas) {
+  if (timelineCardObserver) {
+    timelineCardObserver.disconnect();
+    timelineCardObserver = null;
+  }
+  if (!canvas || typeof ResizeObserver === "undefined") return;
+  timelineCardObserver = new ResizeObserver(() => syncTimelineHeight());
+  canvas.querySelectorAll(".timeline-card").forEach((card) => timelineCardObserver.observe(card));
 }
 
 function updateTimelineNav() {
@@ -200,6 +231,9 @@ export function renderTimeline() {
     }
   });
   track.innerHTML = `<div class="timeline-canvas">${flatNodes.map(renderNode).filter(Boolean).join("")}</div>`;
+  const canvas = track.querySelector(".timeline-canvas");
+  syncTimelineHeight();
+  observeTimelineCards(canvas);
   scheduleTimelineNav();
 }
 
@@ -292,7 +326,16 @@ export function initTimeline() {
     openGalleryFromTimeline(src);
   }, true);
 
-  onAppEvent("layout:changed", scheduleTimelineNav);
-  window.addEventListener("resize", scheduleTimelineNav, { passive: true });
+  onAppEvent("layout:changed", () => {
+    syncTimelineHeight();
+    scheduleTimelineNav();
+  });
+  window.addEventListener("resize", () => {
+    syncTimelineHeight();
+    scheduleTimelineNav();
+  }, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => syncTimelineHeight()).catch(() => {});
+  }
   scheduleTimelineNav();
 }

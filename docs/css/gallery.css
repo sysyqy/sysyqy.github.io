@@ -156,12 +156,12 @@
   color: var(--badge-on-image-text);
   -webkit-appearance: none;
   appearance: none;
-  opacity: 1;
+  opacity: 0.58;
   z-index: 1;
   pointer-events: auto;
-  transform: scale(0.955);
+  transform: scale(0.8);
   box-shadow: var(--gallery-shot-shadow);
-  transition: transform var(--motion-mid) var(--ease-apple);
+  transition: transform var(--motion-mid) var(--ease-apple), opacity var(--motion-fast) ease;
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
@@ -212,8 +212,9 @@
 }
 
 .gallery-shot.is-active {
-  transform: scale(1);
-  z-index: 2;
+  transform: scale(1.12);
+  opacity: 1;
+  z-index: 3;
   cursor: zoom-in;
   box-shadow: var(--gallery-shot-shadow-active);
 }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>文库 · sysyqy</title>
-  <meta name="description" content="sysyqy 的文库：网站实现记录、工程笔记与研究文章。" />
+  <meta name="description" content="sysyqy 的文库：网站实现记录、工程笔记与研究文章，按书架方式陈列。" />
   <meta name="theme-color" content="#f3f0ea" id="meta-theme-color" />
   <meta property="og:title" content="文库 · sysyqy" />
   <meta property="og:description" content="记录网站实现、工程笔记与研究文章的个人文库。" />
@@ -29,11 +29,11 @@
   </script>
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217u" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217u" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217u" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217u" />
-  <link rel="stylesheet" href="./css/papers.css?v=20261217u" />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261217w" />
+  <link rel="stylesheet" href="./css/base.css?v=20261217w" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261217w" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261217x" />
+  <link rel="stylesheet" href="./css/papers.css?v=20261217w" />
 </head>
 <body class="library-page papers-index">
   <div class="ambient-glow" aria-hidden="true"></div>
@@ -124,31 +124,36 @@
 
   <main class="papers-main" id="main">
     <header class="papers-hero">
-      <div class="papers-eyebrow">NOTES</div>
       <h1 class="papers-title">文库</h1>
+      <p class="papers-sub">记录网站实现、工程笔记与研究文章。</p>
     </header>
 
-    <div class="papers-toolbar">
+    <div class="papers-toolbar" id="papers-toolbar" hidden>
       <div class="paper-filter" id="paper-filter" role="group" aria-label="按分类筛选">
         <span class="liquid-thumb paper-filter-pill" id="paper-filter-pill" aria-hidden="true"></span>
-        <button type="button" class="filter-item active" data-category="全部" aria-pressed="true">全部</button>
       </div>
     </div>
 
-    <section class="papers-list-wrap" aria-label="文章列表">
-      <ol class="paper-index-list" id="paper-list" aria-live="polite" aria-busy="true">
-        <li class="paper-item paper-item-skeleton" aria-hidden="true">
-          <div class="paper-row paper-row-skeleton">
-            <span class="sk sk-no"></span>
-            <span class="paper-row-body">
-              <span class="sk sk-tag"></span>
-              <span class="sk sk-title"></span>
-              <span class="sk sk-line"></span>
-              <span class="sk sk-meta"></span>
+    <section class="papers-shelf" aria-label="文章书架">
+      <div class="shelf-panel">
+        <ul class="book-grid" id="book-grid" aria-live="polite" aria-busy="true">
+          <li class="book-item book-item-skeleton" aria-hidden="true">
+            <span class="book-card book-card-skeleton">
+              <span class="book-top">
+                <span class="sk sk-no"></span>
+                <span class="sk sk-tag"></span>
+              </span>
+              <span class="book-cover">
+                <span class="sk sk-title"></span>
+                <span class="sk sk-line"></span>
+                <span class="sk sk-line"></span>
+                <span class="sk sk-line short"></span>
+              </span>
+              <span class="book-meta"><span class="sk sk-meta"></span></span>
             </span>
-          </div>
-        </li>
-      </ol>
+          </li>
+        </ul>
+      </div>
       <div class="papers-empty" id="papers-error" role="alert" hidden></div>
     </section>
   </main>
@@ -161,15 +166,15 @@
     <div class="papers-main"><div class="papers-empty">文库需要 JavaScript 读取文章数据，请开启后刷新。</div></div>
   </noscript>
 
-  <script type="module" src="./js/papers.js?v=20261217u"></script>
+  <script type="module" src="./js/papers.js?v=20261217w"></script>
   <script>
     window.setTimeout(function () {
       if (window.__papersState && window.__papersState !== "loading") return;
-      var list = document.getElementById("paper-list");
+      var grid = document.getElementById("book-grid");
       var box = document.getElementById("papers-error");
-      if (!list || !box || !box.hidden) return;
-      list.innerHTML = "";
-      list.hidden = true;
+      if (!grid || !box || !box.hidden) return;
+      grid.innerHTML = "";
+      grid.hidden = true;
       box.hidden = false;
       box.innerHTML = '文库读取超时了。请检查网络后再试一次。<button class="btn-paper" type="button" id="papers-watchdog-retry">刷新重试</button>';
       var btn = document.getElementById("papers-watchdog-retry");

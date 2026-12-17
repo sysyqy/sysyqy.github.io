@@ -15,8 +15,8 @@ export function initLibraryShell() {
 
   const root = document.documentElement;
   const body = document.body;
-  const topbar = document.querySelector(".topbar");
-  const topbarWrap = document.querySelector(".topbar-wrap");
+  const topbar = document.querySelector(".topbar, .reader-bar");
+  const topbarWrap = document.querySelector(".topbar-wrap, .reader-bar-wrap");
   const navCenter = document.getElementById("nav-center");
   const navPill = document.getElementById("nav-glass-pill");
   const mobileNav = document.getElementById("mobile-nav");
