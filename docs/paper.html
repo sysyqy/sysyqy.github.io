@@ -7,7 +7,7 @@
   <meta name="description" content="sysyqy 的文库长文阅读页：纸感正文、左侧目录与阅读进度。" />
   <meta name="theme-color" content="#f3f0ea" id="meta-theme-color" />
   <meta property="og:title" content="文库 · sysyqy" />
-  <meta property="og:description" content="把设计取舍、实现细节与已知边界写清楚。" />
+  <meta property="og:description" content="sysyqy 的文库长文阅读页：建站笔记、工具设计与实现边界。" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://sysyqy.github.io/paper.html" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
@@ -19,7 +19,7 @@
         var t = p === "light" || p === "dark" ? p : localStorage.getItem("sysyqy-theme");
         if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", t);
-        var color = t === "dark" ? "#0c111b" : "#f3f0ea";
+        var color = t === "dark" ? "#151413" : "#f4f1ea";
         document.documentElement.style.backgroundColor = color;
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", color);
@@ -29,11 +29,11 @@
   </script>
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217w" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217z" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217y" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217x" />
-  <link rel="stylesheet" href="./css/papers.css?v=20261217w" />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/base.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/papers.css?v=20261218b" />
 </head>
 <body class="library-page paper-page">
   <div class="ambient-glow" aria-hidden="true"></div>
@@ -171,7 +171,7 @@
     <div class="library-footer"><span>阅读页需要 JavaScript 读取文章数据，请开启后刷新。</span></div>
   </noscript>
 
-  <script type="module" src="./js/paper.js?v=20261217w"></script>
+  <script type="module" src="./js/paper.js?v=20261218b"></script>
   <script>
     window.setTimeout(function () {
       if (window.__paperState && window.__paperState !== "loading") return;
@@ -182,7 +182,7 @@
       if (toc) toc.hidden = true;
       if (toggle) toggle.hidden = true;
       article.className = "paper-article";
-      article.innerHTML = '<div class="paper-error"><h1 class="paper-error-title">这篇内容没有打开</h1><p class="paper-error-text">页面脚本没有正常启动，网络或缓存出了问题。请刷新页面重试。</p><div class="paper-error-actions"><button class="btn-paper btn-paper-primary" type="button" onclick="location.reload()">刷新重试</button><a class="btn-paper" href="./papers.html">← 返回文库</a></div></div>';
+      article.innerHTML = '<div class="paper-error"><h1 class="paper-error-title">这篇内容没有打开</h1><p class="paper-error-text">页面脚本没有正常启动，网络或缓存出了问题。请刷新页面重试。</p><div class="paper-error-actions"><button class="btn-paper btn-paper-primary" type="button" onclick="location.reload()">刷新重试</button><a class="btn-paper" href="./papers.html">← 返回书架</a></div></div>';
       window.__paperState = "error";
     }, 12000);
   </script>

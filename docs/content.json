@@ -11,8 +11,8 @@
       "id": "photography",
       "icon": "camera",
       "title": "摄影与影像",
-      "desc": "拍鸟为主，街景和山也拍几张",
-      "intro": "周末不是在林子里等鸟，就是在去林子的路上。碰上好天气，顺手拍几张街景。",
+      "desc": "拍鸟为主，也拍街景和山野",
+      "intro": "",
       "directionsTitle": "拍摄方向与记录",
       "directions": [
         {
@@ -39,7 +39,7 @@
       "icon": "terminal",
       "title": "写点实用的东西",
       "desc": "重复的活儿，写个脚本替我干",
-      "intro": "整理文件、批量处理、网页上的小功能，能自动的就别手动。",
+      "intro": "重复的活儿写成脚本和小工具，顺手也省事。",
       "link": {
         "label": "查看开源项目",
         "href": "#projects"
@@ -50,7 +50,7 @@
       "icon": "book",
       "title": "记笔记和踩坑教程",
       "desc": "配环境踩的坑，记下来下次不踩",
-      "intro": "问题怎么查的、哪一步管用，都记在这儿。",
+      "intro": "",
       "topics": [
         {
           "title": "排障与踩坑记录",
@@ -66,7 +66,7 @@
         }
       ],
       "link": {
-        "label": "查看教程笔记 ↓",
+        "label": "查看教程笔记",
         "href": "#projects",
         "category": "教程笔记"
       }
@@ -3974,7 +3974,7 @@
         "date": "2025",
         "title": "2025",
         "autoYear": 2025,
-        "count": 74,
+        "count": 75,
         "photos": [
           {
             "src": "photos/Photography/photo-55.webp",
@@ -3986,13 +3986,13 @@
             "h": 1800
           },
           {
-            "src": "photos/Photography/photo-96.webp",
-            "thumb": "photos/thumbs/Photography/photo-96.webp",
-            "title": "2025-02-04 · 香港",
-            "takenAt": "2025-02-04",
-            "location": "香港",
-            "w": 2400,
-            "h": 1600
+            "src": "photos/Photography/photo-47.webp",
+            "thumb": "photos/thumbs/Photography/photo-47.webp",
+            "title": "2025-03-08 · 广州",
+            "takenAt": "2025-03-08",
+            "location": "广州",
+            "w": 1600,
+            "h": 2400
           },
           {
             "src": "photos/Photography/photo-28.webp",
@@ -4004,8 +4004,8 @@
             "h": 1798
           },
           {
-            "src": "photos/Photography/photo-76.webp",
-            "thumb": "photos/thumbs/Photography/photo-76.webp",
+            "src": "photos/Photography/photo-80.webp",
+            "thumb": "photos/thumbs/Photography/photo-80.webp",
             "title": "2025-05-03 · 广州",
             "takenAt": "2025-05-03",
             "location": "广州",
@@ -4022,17 +4022,17 @@
             "h": 1799
           },
           {
-            "src": "photos/Photography/photo-106.webp",
-            "thumb": "photos/thumbs/Photography/photo-106.webp",
-            "title": "2025-08-18",
-            "takenAt": "2025-08-18",
+            "src": "photos/Photography/photo-107.webp",
+            "thumb": "photos/thumbs/Photography/photo-107.webp",
+            "title": "2025-08-22",
+            "takenAt": "2025-08-22",
             "location": "",
             "w": 2364,
             "h": 1330
           },
           {
-            "src": "photos/Photography/photo-53.webp",
-            "thumb": "photos/thumbs/Photography/photo-53.webp",
+            "src": "photos/Photography/photo-30.webp",
+            "thumb": "photos/thumbs/Photography/photo-30.webp",
             "title": "2025-10-03",
             "takenAt": "2025-10-03",
             "location": "",
@@ -4387,16 +4387,16 @@
             "date": "2025.10",
             "title": "2025 年 10 月",
             "autoMonth": "2025-10",
-            "count": 8,
+            "count": 9,
             "photos": [
               {
-                "src": "photos/Photography/photo-09.webp",
-                "thumb": "photos/thumbs/Photography/photo-09.webp",
-                "title": "2025-10-03",
+                "src": "photos/Photography/photo-02.webp",
+                "thumb": "photos/thumbs/Photography/photo-02.webp",
+                "title": "风光人文 · 02",
                 "takenAt": "2025-10-03",
                 "location": "",
                 "w": 960,
-                "h": 592
+                "h": 640
               },
               {
                 "src": "photos/Photography/photo-53.webp",
@@ -4408,13 +4408,13 @@
                 "h": 2400
               },
               {
-                "src": "photos/Photography/photo-127.webp",
-                "thumb": "photos/thumbs/Photography/photo-127.webp",
-                "title": "2025-10-06",
-                "takenAt": "2025-10-06",
+                "src": "photos/Photography/photo-36.webp",
+                "thumb": "photos/thumbs/Photography/photo-36.webp",
+                "title": "2025-10-04",
+                "takenAt": "2025-10-04",
                 "location": "",
                 "w": 2400,
-                "h": 1600
+                "h": 1704
               },
               {
                 "src": "photos/Photography/photo-84.webp",
@@ -4494,7 +4494,7 @@
         "date": "2026",
         "title": "2026",
         "autoYear": 2026,
-        "count": 44,
+        "count": 37,
         "photos": [
           {
             "src": "photos/Photography/photo-87.webp",
@@ -4506,40 +4506,49 @@
             "h": 1600
           },
           {
-            "src": "photos/Photography/photo-136.webp",
-            "thumb": "photos/thumbs/Photography/photo-136.webp",
-            "title": "2026-05-02",
-            "takenAt": "2026-05-02",
-            "location": "",
-            "w": 1600,
-            "h": 2400
+            "src": "photos/Photography/photo-135.webp",
+            "thumb": "photos/thumbs/Photography/photo-135.webp",
+            "title": "2026-04-24 · 广州 · 增城",
+            "takenAt": "2026-04-24",
+            "location": "广州 · 增城",
+            "w": 1536,
+            "h": 2048
           },
           {
-            "src": "photos/Photography/photo-49.webp",
-            "thumb": "photos/thumbs/Photography/photo-49.webp",
-            "title": "2026-06-17",
-            "takenAt": "2026-06-17",
-            "location": "",
-            "w": 2400,
-            "h": 1600
-          },
-          {
-            "src": "photos/Photography/photo-68.webp",
-            "thumb": "photos/thumbs/Photography/photo-68.webp",
-            "title": "2026-06-21",
-            "takenAt": "2026-06-21",
+            "src": "photos/Photography/photo-143.webp",
+            "thumb": "photos/thumbs/Photography/photo-143.webp",
+            "title": "2026-05-03",
+            "takenAt": "2026-05-03",
             "location": "",
             "w": 2400,
             "h": 1600
           },
           {
-            "src": "photos/Photography/photo-125.webp",
-            "thumb": "photos/thumbs/Photography/photo-125.webp",
-            "title": "2026-08-12",
+            "src": "photos/Photography/photo-132.webp",
+            "thumb": "photos/thumbs/Photography/photo-132.webp",
+            "title": "2026-06-20 · 桂林",
+            "takenAt": "2026-06-20",
+            "location": "桂林",
+            "w": 1536,
+            "h": 2048
+          },
+          {
+            "src": "photos/Photography/photo-138.webp",
+            "thumb": "photos/thumbs/Photography/photo-138.webp",
+            "title": "2026-07-18",
+            "takenAt": "2026-07-18",
+            "location": "",
+            "w": 2400,
+            "h": 1600
+          },
+          {
+            "src": "photos/Photography/photo-32.webp",
+            "thumb": "photos/thumbs/Photography/photo-32.webp",
+            "title": "2026-08-12 · 广州 · 增城",
             "takenAt": "2026-08-12",
-            "location": "",
-            "w": 2311,
-            "h": 2400
+            "location": "广州 · 增城",
+            "w": 2400,
+            "h": 1724
           },
           {
             "src": "photos/Photography/photo-114.webp",
@@ -4551,22 +4560,13 @@
             "h": 1330
           },
           {
-            "src": "photos/Photography/photo-154.webp",
-            "thumb": "photos/thumbs/Photography/photo-154.webp",
-            "title": "2026-12-16",
-            "takenAt": "2026-12-16",
-            "location": "",
+            "src": "photos/Photography/photo-149.webp",
+            "thumb": "photos/thumbs/Photography/photo-149.webp",
+            "title": "2026-10-17 · 广州",
+            "takenAt": "2026-10-17",
+            "location": "广州",
             "w": 2048,
             "h": 1536
-          },
-          {
-            "src": "photos/Photography/photo-86.webp",
-            "thumb": "photos/thumbs/Photography/photo-86.webp",
-            "title": "2026-12-16 · 湖州",
-            "takenAt": "2026-12-16",
-            "location": "湖州",
-            "w": 2400,
-            "h": 1600
           }
         ],
         "months": [
@@ -4873,50 +4873,6 @@
                 "location": "广州",
                 "w": 2048,
                 "h": 1536
-              }
-            ]
-          },
-          {
-            "date": "2026.12",
-            "title": "2026 年 12 月",
-            "autoMonth": "2026-12",
-            "count": 7,
-            "photos": [
-              {
-                "src": "photos/Photography/photo-154.webp",
-                "thumb": "photos/thumbs/Photography/photo-154.webp",
-                "title": "2026-12-16",
-                "takenAt": "2026-12-16",
-                "location": "",
-                "w": 2048,
-                "h": 1536
-              },
-              {
-                "src": "photos/Photography/photo-24.webp",
-                "thumb": "photos/thumbs/Photography/photo-24.webp",
-                "title": "2026-12-16",
-                "takenAt": "2026-12-16",
-                "location": "",
-                "w": 2400,
-                "h": 2400
-              },
-              {
-                "src": "photos/Photography/photo-70.webp",
-                "thumb": "photos/thumbs/Photography/photo-70.webp",
-                "title": "2026-12-16",
-                "takenAt": "2026-12-16",
-                "location": "",
-                "w": 2400,
-                "h": 1600
-              },
-              {
-                "src": "photos/Photography/photo-86.webp",
-                "thumb": "photos/thumbs/Photography/photo-86.webp",
-                "title": "2026-12-16 · 湖州",
-                "takenAt": "2026-12-16",
-                "location": "湖州",
-                "w": 2400,
-                "h": 1600
               }
             ]
           }

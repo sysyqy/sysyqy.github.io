@@ -1,22 +1,26 @@
-/* 项目卡演示区：本地启动命令、真实接口与代码节选。
-   颜色、圆角、字号、阴影一律复用 tokens.css 变量；不写死色值，不使用强制覆盖声明、
-   不写全属性过渡、不常驻图层提升；本区块不加入常驻动效。 */
+/* 项目卡轻交互小演示：统一高度、玻璃感小组件与 tokens.css 变量复用。
+   不使用强制覆盖、全属性过渡或静态图层提升。 */
 
 .project-demo {
   margin: 0 0 14px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-sm);
-  background: var(--glass-tag-bg);
+  padding: 10px 12px 11px;
+  border: 1px solid var(--demo-border);
+  border-radius: var(--radius-md);
+  background: var(--demo-bg);
   box-shadow: var(--glass-tag-shadow);
-  overflow: hidden;
+  min-height: 138px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  cursor: default;
 }
 
 .project-demo-head {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 3px 8px;
-  padding: 10px 12px 0;
 }
 
 .project-demo-title {
@@ -24,81 +28,304 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.project-demo-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.demo-tab {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: var(--demo-pill-bg);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-bounce);
+}
+
+.demo-tab:hover {
+  color: var(--text);
+}
+
+.demo-tab:active {
+  transform: scale(0.95);
+}
+
+.demo-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.demo-tab.is-active {
+  background: var(--demo-pill-active-bg);
+  border-color: var(--demo-pill-active-border);
+  color: var(--demo-pill-active-text);
+  font-weight: 600;
+}
+
+.project-demo-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--demo-border);
+  background: var(--demo-panel-bg);
+}
+
+/* 1) Afterglow 天象预报 */
+.demo-sky-band {
+  position: relative;
+  height: 30px;
+  border-radius: 7px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--demo-sky-sunset);
+  transition: background-image 0.25s ease;
+  overflow: hidden;
+}
+
+.demo-sky-band[data-tone="sunrise"] {
+  background: var(--demo-sky-sunrise);
+}
+
+.demo-sky-band[data-tone="sunset"] {
+  background: var(--demo-sky-sunset);
+}
+
+.demo-sky-band[data-tone="stars"] {
+  background: var(--demo-sky-stars);
+}
+
+.demo-sky-window,
+.demo-sky-score {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--demo-sky-badge);
+  color: var(--demo-sky-badge-text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-caption-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
   color: var(--text-secondary);
 }
 
-.project-demo-source {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1.5;
-  color: var(--text-muted);
-  overflow-wrap: anywhere;
-  text-align: right;
-}
-
-.project-demo-rows {
-  display: flex;
-  flex-direction: column;
-  padding: 4px 0 8px;
-}
-
-.project-demo-line {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-  padding: 6px 12px;
-}
-
-.project-demo-line + .project-demo-line {
-  border-top: 1px solid var(--hairline);
-}
-
-.project-demo-prompt,
-.project-demo-tag {
+.demo-caption-tag {
   flex: 0 0 auto;
-  min-width: 46px;
-  padding-top: 1px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 10.5px;
-  line-height: 1.6;
+  font-weight: 600;
   color: var(--accent);
 }
 
-.project-demo-tag {
-  min-width: 58px;
+/* 2) LivePhoto 配对模拟 */
+.demo-lp-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
-.project-demo-line code {
-  flex: 1;
-  min-width: 0;
+.demo-file-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--demo-border);
+  background: var(--demo-pill-bg);
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.6;
+  font-size: 10.5px;
   color: var(--text-secondary);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+}
+
+.demo-lp-arrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.demo-lp-out {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.demo-lp-bar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--demo-bar-track);
+  overflow: hidden;
+}
+
+.demo-lp-fill {
+  height: 100%;
+  width: var(--demo-progress, 38%);
+  border-radius: var(--radius-pill);
+  background: var(--demo-bar-fill);
+  transition: width 0.28s var(--ease-apple);
+}
+
+.demo-action-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--demo-pill-active-border);
+  background: var(--demo-pill-active-bg);
+  color: var(--demo-pill-active-text);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease-bounce), border-color 0.18s ease;
+}
+
+.demo-action-btn:hover {
+  border-color: var(--accent);
+}
+
+.demo-action-btn:active {
+  transform: scale(0.95);
+}
+
+.demo-action-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* 3) AI Workflow 任务分流 */
+.demo-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.demo-step {
+  padding: 6px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--demo-border);
+  background: var(--demo-pill-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.demo-step.is-lit {
+  background: var(--demo-pill-active-bg);
+  border-color: var(--demo-pill-active-border);
+}
+
+.demo-step-k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.demo-step.is-lit .demo-step-k {
+  color: var(--accent);
+}
+
+.demo-step-v {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+/* 4) WatchEcho 时段直方 */
+.demo-bars {
+  height: 44px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.demo-bar-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.demo-bar-track {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 4px;
+  background: var(--demo-bar-track);
+  overflow: hidden;
+}
+
+.demo-bar-fill {
+  width: 100%;
+  height: var(--bar-h, 40%);
+  border-radius: 4px 4px 0 0;
+  background: var(--demo-bar-fill);
+  transition: height 0.28s var(--ease-apple);
+}
+
+.demo-bar-lbl {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1;
+  color: var(--text-muted);
 }
 
 @media (max-width: 640px) {
-  .project-demo-head {
-    row-gap: 2px;
+  .project-demo {
+    min-height: 0;
+    padding: 9px 10px 10px;
   }
 
-  .project-demo-source {
-    width: 100%;
-    margin-left: 0;
-    text-align: left;
+  .demo-steps {
+    gap: 4px;
   }
 
-  .project-demo-line {
-    padding-right: 10px;
-    padding-left: 10px;
+  .demo-step {
+    padding: 5px 5px;
   }
 
-  .project-demo-line code {
-    font-size: 11px;
+  .demo-step-v {
+    font-size: 10.5px;
   }
 }

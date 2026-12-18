@@ -33,6 +33,7 @@ ACTIVITY_FILE = DOCS_DIR / "data" / "activity.json"
 CST = timezone(timedelta(hours=8))
 GITHUB_USER = os.environ.get("GH_USERNAME", "sysyqy")
 EXCLUDE_REPOS = {GITHUB_USER, f"{GITHUB_USER}.github.io"}
+MANUAL_PREVIEWS = {"watch-echo"}
 MAX_PREVIEW_BYTES = 120 * 1024
 VIEWPORT = {"width": 1280, "height": 800}
 README_FILES = ("README.md", "readme.md", "Readme.md", "README.MDX")
@@ -691,6 +692,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             for repo in selected:
                 name = repo["name"]
+                if name in MANUAL_PREVIEWS:
+                    print(f"[preview] {name} 跳过（保留隔离演示手动截图）")
+                    continue
                 homepage = repo["homepage"]
                 target = args.preview_dir / f"{name}.webp"
                 rel_path = f"assets/previews/{name}.webp"

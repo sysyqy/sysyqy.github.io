@@ -336,7 +336,8 @@ export function createImagePreloadCache(maxEntries = 10) {
     if (!img) return;
     img.onload = null;
     img.onerror = null;
-    img.src = "";
+    img.removeAttribute("src");
+    img.removeAttribute("srcset");
   };
 
   const clear = () => {

@@ -67,12 +67,10 @@ function buildSocialMetrics(brand, stats) {
   const fields = SOCIAL_METRIC_FIELDS[brand];
   if (!fields) return "";
   const data = stats && typeof stats === "object" ? stats : {};
-  const note = typeof data.note === "string" ? data.note.replace(/\s+/g, " ").trim() : "";
-  const wrapTitle = note ? ` title="${escapeHtml(note)}"` : "";
   const hasAnyValue = fields.some(([key]) => Number(data[key]) > 0);
   if (data.status === "partial" || (data.status === "stale" && !hasAnyValue)) {
     const text = data.status === "stale" ? "暂不可获取" : "暂无公开数据";
-    return `<span class="social-metrics social-metrics-empty" aria-label="公开频道数据"${wrapTitle}><span class="social-metric-note">${text}</span></span>`;
+    return `<span class="social-metrics social-metrics-empty" aria-label="公开频道数据"><span class="social-metric-note">${text}</span></span>`;
   }
   const items = fields.map(([key, label]) => {
     const raw = Number(data[key]);
@@ -81,7 +79,7 @@ function buildSocialMetrics(brand, stats) {
     const title = hasValue ? `${label} ${value}` : `${label} 暂无公开数据`;
     return `<span class="social-metric${hasValue ? "" : " is-empty"}" title="${escapeHtml(title)}"><span class="social-metric-label">${escapeHtml(label)}</span><span class="social-metric-value${hasValue ? " num" : ""}">${escapeHtml(value)}</span></span>`;
   });
-  return `<span class="social-metrics" aria-label="公开频道数据"${wrapTitle}>${items.join("")}</span>`;
+  return `<span class="social-metrics" aria-label="公开频道数据">${items.join("")}</span>`;
 }
 
 /* 我的频道：模拟平台主页头卡 + 真 Logo 与头像 */
@@ -155,58 +153,263 @@ export function normalizeHomepageUrl(raw) {
   return `https://${text}`;
 }
 
-/* 项目卡演示区：命令、接口与代码节选逐条取自各仓库 README、源码常量与真实路由；
-   仓库里不存在的命令、接口或代码不写入。 */
-const PROJECT_DEMOS = {
-  afterglow: {
-    source: "README.md · web/js/services/weather.js",
-    rows: [
-      { prompt: "$", text: "python -m http.server 8799 --bind 127.0.0.1 --directory web" },
-      { label: "预报接口", text: "GET https://api.open-meteo.com/v1/forecast" }
-    ]
+const PREVIEW_VERSION = "20261218b";
+
+function withPreviewVersion(url) {
+  const raw = String(url || "").trim();
+  if (!raw || raw.includes("?")) return raw;
+  return `${raw}?v=${PREVIEW_VERSION}`;
+}
+
+const AFTERGLOW_MODES = {
+  sunrise: { label: "今晨日出", tone: "sunrise", window: "05:38 – 06:14", score: "烧云 78%", tip: "东向开阔水面机位最佳" },
+  sunset: { label: "傍晚火烧云", tone: "sunset", window: "17:46 – 18:22", score: "烧云 91%", tip: "高云透光窗口明显，值得守候" },
+  stars: { label: "夜间观星", tone: "stars", window: "21:30 – 03:20", score: "晴朗 94%", tip: "视宁度良好，适合深空露营" }
+};
+
+const LIVEPHOTO_MODES = {
+  single: { label: "单张合成", left: "IMG_4821.JPG", right: "IMG_4821.MOV", done: "1 张 · 3.0s 实况", idle: "待配对", note: "识别同名前缀并写入微动帧" },
+  batch: { label: "批量整理", left: "48 张静态图", right: "48 段短片", done: "48/48 已配对", idle: "就绪 48 组", note: "按拍摄时间戳自动归档" }
+};
+
+const WORKFLOW_MODES = {
+  quick: {
+    label: "轻问答",
+    steps: [
+      { k: "01 判定", v: "直答免读档", lit: true },
+      { k: "02 执行", v: "零改动输出", lit: true },
+      { k: "03 收尾", v: "简洁回答", lit: false }
+    ],
+    tip: "不改动工程文件，零打扰响应"
   },
-  "ai-workflow": {
-    source: "README.md · templates/root/CLAUDE.md",
-    rows: [
-      { prompt: "PS>", text: '.\\scripts\\init-workspace.ps1 -TargetDir "D:\\ai-workspace"' },
-      { label: "规则引用", text: "@AGENTS.md" }
-    ]
+  small: {
+    label: "单文件小改",
+    steps: [
+      { k: "01 说明", v: "先一句交代", lit: true },
+      { k: "02 修改", v: "定点小改", lit: true },
+      { k: "03 检查", v: "语法通过", lit: true }
+    ],
+    tip: "改动明确可回退，做完即校验"
   },
-  livephoto: {
-    source: "README.md · web/js/pipeline.js",
-    rows: [
-      { prompt: "$", text: "cd livephoto/web" },
-      { prompt: "$", text: "python -m http.server 8000" },
-      { label: "参数节选", text: "['-c', 'copy', '-movflags', '+faststart', '-f', 'mp4']" }
-    ]
-  },
-  "watch-echo": {
-    source: "README.md · src/bili_echo/api/app.py",
-    rows: [
-      { prompt: "$", text: "uv sync --extra desktop" },
-      { prompt: "$", text: "uv run watch-echo --open-browser --tray" },
-      { label: "本地接口", text: "GET http://127.0.0.1:18765/api/health" }
-    ]
+  multi: {
+    label: "多模块改造",
+    steps: [
+      { k: "01 读档", v: "读规范拆步骤", lit: true },
+      { k: "02 方案", v: "确认后动手", lit: true },
+      { k: "03 验收", v: "实测无误", lit: true }
+    ],
+    tip: "多文件修改先定路线再全链路实测"
   }
 };
 
+const WATCHECHO_MODES = {
+  week: { label: "近 7 天", bars: [18, 28, 36, 48, 86, 62], labels: ["09", "12", "15", "18", "21", "23"], peak: "偏好：科普 · 21:00–22:30" },
+  month: { label: "近 30 天", bars: [22, 34, 42, 64, 92, 54], labels: ["09", "12", "15", "18", "21", "23"], peak: "偏好：数码与记录 · 20:30–22:30" },
+  quarter: { label: "季度偏好", bars: [26, 40, 50, 72, 88, 70], labels: ["09", "12", "15", "18", "21", "23"], peak: "示例数据 · 夜间完播率最高" }
+};
+
 function renderProjectDemo(repoName) {
-  const demo = PROJECT_DEMOS[String(repoName || "")];
-  if (!demo || !Array.isArray(demo.rows) || !demo.rows.length) return "";
-  const rowsHtml = demo.rows.map((row) => {
-    const lead = row.prompt
-      ? `<span class="project-demo-prompt" aria-hidden="true">${escapeHtml(row.prompt)}</span>`
-      : `<span class="project-demo-tag">${escapeHtml(row.label || "")}</span>`;
-    return `<div class="project-demo-line">${lead}<code>${escapeHtml(row.text)}</code></div>`;
-  }).join("");
-  return `
-    <div class="project-demo" aria-label="项目运行示例、真实接口与代码节选">
-      <div class="project-demo-head">
-        <span class="project-demo-title">运行示例</span>
-        <span class="project-demo-source">来源：${escapeHtml(demo.source)}</span>
-      </div>
-      <div class="project-demo-rows">${rowsHtml}</div>
-    </div>`;
+  const name = String(repoName || "");
+  if (name === "afterglow") {
+    const m = AFTERGLOW_MODES.sunset;
+    const tabs = Object.entries(AFTERGLOW_MODES).map(([k, item]) =>
+      `<button type="button" class="demo-tab${k === "sunset" ? " is-active" : ""}" data-demo-action="afterglow" data-demo-key="${k}" aria-pressed="${k === "sunset" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
+    ).join("");
+    return `
+      <div class="project-demo" data-demo-repo="afterglow" aria-label="天象时段切换演示">
+        <div class="project-demo-head">
+          <span class="project-demo-title">时段预览</span>
+          <div class="project-demo-tabs" role="group" aria-label="预报时段">${tabs}</div>
+        </div>
+        <div class="project-demo-stage">
+          <div class="demo-sky-band" data-role="sky-band" data-tone="${m.tone}">
+            <span class="demo-sky-window" data-role="sky-window">${escapeHtml(m.window)}</span>
+            <span class="demo-sky-score" data-role="sky-score">${escapeHtml(m.score)}</span>
+          </div>
+          <div class="demo-caption-row">
+            <span class="demo-caption-tag">机位参考</span>
+            <span data-role="sky-tip">${escapeHtml(m.tip)}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+  if (name === "livephoto") {
+    const m = LIVEPHOTO_MODES.single;
+    const tabs = Object.entries(LIVEPHOTO_MODES).map(([k, item]) =>
+      `<button type="button" class="demo-tab${k === "single" ? " is-active" : ""}" data-demo-action="livephoto-mode" data-demo-key="${k}" aria-pressed="${k === "single" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
+    ).join("");
+    return `
+      <div class="project-demo" data-demo-repo="livephoto" data-lp-mode="single" data-lp-done="0" aria-label="实况照片配对演示">
+        <div class="project-demo-head">
+          <span class="project-demo-title">配对模式</span>
+          <div class="project-demo-tabs" role="group" aria-label="配对模式">${tabs}</div>
+        </div>
+        <div class="project-demo-stage">
+          <div class="demo-lp-pair">
+            <span class="demo-file-chip" data-role="lp-left">${escapeHtml(m.left)}</span>
+            <span class="demo-lp-arrow">+</span>
+            <span class="demo-file-chip" data-role="lp-right">${escapeHtml(m.right)}</span>
+            <span class="demo-lp-out" data-role="lp-out">${escapeHtml(m.idle)}</span>
+          </div>
+          <div class="demo-lp-bar" aria-hidden="true"><div class="demo-lp-fill" data-role="lp-fill" style="--demo-progress:28%;"></div></div>
+          <div class="demo-caption-row">
+            <span data-role="lp-note">${escapeHtml(m.note)}</span>
+            <button type="button" class="demo-action-btn" data-demo-action="livephoto-run">试跑配对</button>
+          </div>
+        </div>
+      </div>`;
+  }
+  if (name === "ai-workflow") {
+    const m = WORKFLOW_MODES.small;
+    const tabs = Object.entries(WORKFLOW_MODES).map(([k, item]) =>
+      `<button type="button" class="demo-tab${k === "small" ? " is-active" : ""}" data-demo-action="workflow" data-demo-key="${k}" aria-pressed="${k === "small" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
+    ).join("");
+    const stepsHtml = m.steps.map((s) =>
+      `<div class="demo-step${s.lit ? " is-lit" : ""}"><span class="demo-step-k">${escapeHtml(s.k)}</span><span class="demo-step-v">${escapeHtml(s.v)}</span></div>`
+    ).join("");
+    return `
+      <div class="project-demo" data-demo-repo="ai-workflow" aria-label="工作流分流演示">
+        <div class="project-demo-head">
+          <span class="project-demo-title">任务级别</span>
+          <div class="project-demo-tabs" role="group" aria-label="任务级别">${tabs}</div>
+        </div>
+        <div class="project-demo-stage">
+          <div class="demo-steps" data-role="wf-steps">${stepsHtml}</div>
+          <div class="demo-caption-row">
+            <span class="demo-caption-tag">流转策略</span>
+            <span data-role="wf-tip">${escapeHtml(m.tip)}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+  if (name === "watch-echo") {
+    const m = WATCHECHO_MODES.week;
+    const tabs = Object.entries(WATCHECHO_MODES).map(([k, item]) =>
+      `<button type="button" class="demo-tab${k === "week" ? " is-active" : ""}" data-demo-action="watchecho" data-demo-key="${k}" aria-pressed="${k === "week" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
+    ).join("");
+    const barsHtml = m.bars.map((val, idx) =>
+      `<div class="demo-bar-col"><div class="demo-bar-track"><div class="demo-bar-fill" style="--bar-h:${val}%;"></div></div><span class="demo-bar-lbl">${escapeHtml(m.labels[idx] || "")}</span></div>`
+    ).join("");
+    return `
+      <div class="project-demo" data-demo-repo="watch-echo" aria-label="观看时段示例演示">
+        <div class="project-demo-head">
+          <span class="project-demo-title">习惯示例</span>
+          <div class="project-demo-tabs" role="group" aria-label="统计范围">${tabs}</div>
+        </div>
+        <div class="project-demo-stage">
+          <div class="demo-bars" data-role="we-bars">${barsHtml}</div>
+          <div class="demo-caption-row">
+            <span class="demo-caption-tag">示例看板</span>
+            <span data-role="we-peak">${escapeHtml(m.peak)}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+  return "";
+}
+
+function bindProjectDemos(grid) {
+  if (!grid || grid.dataset.demoBound === "1") return;
+  grid.dataset.demoBound = "1";
+  grid.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-demo-action]") : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const box = btn.closest(".project-demo");
+    if (!box) return;
+    const action = btn.dataset.demoAction;
+    const key = btn.dataset.demoKey || "";
+
+    if (action === "afterglow" && AFTERGLOW_MODES[key]) {
+      const m = AFTERGLOW_MODES[key];
+      box.querySelectorAll(".demo-tab").forEach((t) => {
+        const on = t === btn;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const band = box.querySelector('[data-role="sky-band"]');
+      const winEl = box.querySelector('[data-role="sky-window"]');
+      const scoreEl = box.querySelector('[data-role="sky-score"]');
+      const tipEl = box.querySelector('[data-role="sky-tip"]');
+      if (band) band.dataset.tone = m.tone;
+      if (winEl) winEl.textContent = m.window;
+      if (scoreEl) scoreEl.textContent = m.score;
+      if (tipEl) tipEl.textContent = m.tip;
+      return;
+    }
+
+    if (action === "livephoto-mode" && LIVEPHOTO_MODES[key]) {
+      const m = LIVEPHOTO_MODES[key];
+      box.dataset.lpMode = key;
+      box.dataset.lpDone = "0";
+      box.querySelectorAll(".demo-tab").forEach((t) => {
+        const on = t === btn;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const leftEl = box.querySelector('[data-role="lp-left"]');
+      const rightEl = box.querySelector('[data-role="lp-right"]');
+      const outEl = box.querySelector('[data-role="lp-out"]');
+      const fillEl = box.querySelector('[data-role="lp-fill"]');
+      const noteEl = box.querySelector('[data-role="lp-note"]');
+      const runBtn = box.querySelector('[data-demo-action="livephoto-run"]');
+      if (leftEl) leftEl.textContent = m.left;
+      if (rightEl) rightEl.textContent = m.right;
+      if (outEl) outEl.textContent = m.idle;
+      if (fillEl) fillEl.style.setProperty("--demo-progress", "28%");
+      if (noteEl) noteEl.textContent = m.note;
+      if (runBtn) runBtn.textContent = "试跑配对";
+      return;
+    }
+
+    if (action === "livephoto-run") {
+      const modeKey = box.dataset.lpMode || "single";
+      const m = LIVEPHOTO_MODES[modeKey] || LIVEPHOTO_MODES.single;
+      const done = box.dataset.lpDone !== "1";
+      box.dataset.lpDone = done ? "1" : "0";
+      const outEl = box.querySelector('[data-role="lp-out"]');
+      const fillEl = box.querySelector('[data-role="lp-fill"]');
+      if (outEl) outEl.textContent = done ? m.done : m.idle;
+      if (fillEl) fillEl.style.setProperty("--demo-progress", done ? "100%" : "28%");
+      btn.textContent = done ? "重置示例" : "试跑配对";
+      return;
+    }
+
+    if (action === "workflow" && WORKFLOW_MODES[key]) {
+      const m = WORKFLOW_MODES[key];
+      box.querySelectorAll(".demo-tab").forEach((t) => {
+        const on = t === btn;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const stepsEl = box.querySelector('[data-role="wf-steps"]');
+      const tipEl = box.querySelector('[data-role="wf-tip"]');
+      if (stepsEl) {
+        stepsEl.innerHTML = m.steps.map((s) =>
+          `<div class="demo-step${s.lit ? " is-lit" : ""}"><span class="demo-step-k">${escapeHtml(s.k)}</span><span class="demo-step-v">${escapeHtml(s.v)}</span></div>`
+        ).join("");
+      }
+      if (tipEl) tipEl.textContent = m.tip;
+      return;
+    }
+
+    if (action === "watchecho" && WATCHECHO_MODES[key]) {
+      const m = WATCHECHO_MODES[key];
+      box.querySelectorAll(".demo-tab").forEach((t) => {
+        const on = t === btn;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const fills = box.querySelectorAll('[data-role="we-bars"] .demo-bar-fill');
+      fills.forEach((el, idx) => {
+        const h = m.bars[idx] != null ? m.bars[idx] : 40;
+        el.style.setProperty("--bar-h", `${h}%`);
+      });
+      const peakEl = box.querySelector('[data-role="we-peak"]');
+      if (peakEl) peakEl.textContent = m.peak;
+    }
+  });
 }
 
 
@@ -570,8 +773,15 @@ export function renderProjects(animate = true) {
     const fallbackLang = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
   const langDotColor = readableLangColor(p.language, fallbackLang);
     const langRgb = hexToRgbTriplet(langDotColor);
-    const previewUrl = p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "";
+    const rawPreviewUrl = p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "";
+    const previewUrl = withPreviewVersion(rawPreviewUrl);
     const descText = cleanProjectDescription(p.desc, p.homepage) || "暂无仓库简介";
+    const sizeBadgeHtml = p.sizeKb > 0
+      ? `<span class="stat-item muted" title="仓库体积">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.2L12 13l8.7-4.8M12 13v9"/></svg>
+              <span>${formatRepoSize(p.sizeKb)}</span>
+            </span>`
+      : "";
 
     return `
       <article class="card repo-card ${soloClass}" data-repo-name="${escapeHtml(p.name)}" data-href="${escapeHtml(primaryUrl)}" role="link" tabindex="0" aria-label="${escapeHtml(p.name)}，点击打开 GitHub 仓库">
@@ -603,10 +813,7 @@ export function renderProjects(animate = true) {
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               <span>更新于 ${escapeHtml(updatedExact)}</span>
             </span>
-            <span class="stat-item muted" title="仓库体积">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.2L12 13l8.7-4.8M12 13v9"/></svg>
-              <span>${formatRepoSize(p.sizeKb)}</span>
-            </span>
+            ${sizeBadgeHtml}
           </div>
           <div class="repo-footer">
             <div class="repo-stats num">
@@ -641,16 +848,18 @@ export function renderProjects(animate = true) {
     : "";
 
   grid.innerHTML = cardsHtml + toggleHtml;
+  bindProjectDemos(grid);
   bindSpotlight(grid);
   emitAppEvent("reveals:refresh");
   measureSections();
 
   grid.querySelectorAll(".repo-card[data-href]").forEach((card) => {
     card.addEventListener("click", (e) => {
-      if (e.target.closest("a")) return;
+      if (e.target.closest("a, button, input, .project-demo")) return;
       window.open(card.dataset.href, "_blank", "noopener");
     });
     card.addEventListener("keydown", (e) => {
+      if (e.target.closest("a, button, input, .project-demo")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         window.open(card.dataset.href, "_blank", "noopener");

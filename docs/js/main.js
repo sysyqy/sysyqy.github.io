@@ -10,7 +10,7 @@ import {
   fetchWithTimeout
 } from "./utils.js";
 import { initTheme, switchTheme, getCurrentTheme } from "./theme.js";
-import { initSky } from "./sky.js?v=20261217aa";
+import { initSky } from "./sky.js?v=20261218b";
 import {
   initTopbar,
   measureSections,
@@ -18,12 +18,19 @@ import {
   refreshTopbarLayout
 } from "./topbar.js";
 import {
-  renderNow,
+  loadActivity,
+  loadRecentEvents,
   initEventsToggle,
   refreshEventTimes,
-  loadActivity,
-  loadRecentEvents
+  renderNow
 } from "./activity.js";
+import {
+  ensureActiveSkill,
+  refreshAboutHighlighters,
+  renderAbout,
+  renderSkillDetail,
+  renderSkills
+} from "./about.js";
 import {
   initGallery,
   renderGallery,
@@ -147,6 +154,7 @@ function observeReveals() {
   }
   document.querySelectorAll("main .section > .section-head").forEach((el) => prepareReveal(el, "head", 0));
   REVEAL_GRID_SELECTORS.forEach(observeGridReveals);
+  prepareReveal(document.getElementById("about-cards"), "fade", 0);
   prepareReveal(document.getElementById("timeline-rail"), "stage", 0);
   prepareReveal(document.getElementById("gallery-stage"), "stage", 0);
   prepareReveal(document.querySelector("#gallery .gallery-controls"), "fade", 70);
@@ -188,21 +196,26 @@ function renderContent() {
     if (compSpan) compSpan.textContent = p.company;
   }
 
+  const skills = Array.isArray(c.skills) && c.skills.length > 0 ? c.skills : DEFAULT_CONTENT.skills;
+  ensureActiveSkill(skills);
+  renderAbout();
   renderTimeline();
   renderNow();
   renderGallery();
   renderSocial();
   observeReveals();
   measureSections();
+  renderSkills(skills);
+  renderSkillDetail(skills, false);
 }
 
 
 const LIBRARY_FALLBACK = {
   slug: "site-architecture",
-  title: "这个网站的结构与实现",
-  summary: "目录结构、缓存策略、照片脱敏、摄影长廊、天空计算，以及已知边界。",
+  title: "个人网站架构与实现原理",
+  summary: "记录这个无后端个人站点的整体架构、设计令牌体系、缓存策略、离线天球计算、隐私脱敏流水线与已知能力边界。",
   date: "2026-12-17",
-  readMinutes: 18
+  readMinutes: 10
 };
 
 function formatLibraryDate(value) {
@@ -214,12 +227,18 @@ async function loadLibraryCard() {
   const card = document.getElementById("library-card");
   if (!card) return;
   let paper = LIBRARY_FALLBACK;
+  let count = 2;
+  let latestUpdated = LIBRARY_FALLBACK.date;
   try {
     const resp = await fetch("data/papers.json", { cache: "no-store" });
     if (resp.ok) {
       const json = await resp.json();
-      const first = Array.isArray(json.papers) && json.papers.length ? json.papers[0] : null;
-      if (first && first.slug) paper = first;
+      const papers = Array.isArray(json.papers) ? json.papers.filter((item) => item && item.slug) : [];
+      if (papers.length) {
+        count = papers.length;
+        paper = papers[0];
+        latestUpdated = json.updated || papers[0].updated || papers[0].date || LIBRARY_FALLBACK.date;
+      }
     }
   } catch {
     // 离线沿用内置首篇信息
@@ -227,12 +246,16 @@ async function loadLibraryCard() {
   const titleEl = document.getElementById("library-card-title");
   const summaryEl = document.getElementById("library-card-summary");
   const metaEl = document.getElementById("library-card-meta");
+  const hintEl = document.getElementById("library-hint");
   if (titleEl) titleEl.textContent = paper.title || LIBRARY_FALLBACK.title;
   if (summaryEl) summaryEl.textContent = paper.summary || LIBRARY_FALLBACK.summary;
   if (metaEl) {
     const date = formatLibraryDate(paper.date || LIBRARY_FALLBACK.date);
     const minutes = Number(paper.readMinutes) || LIBRARY_FALLBACK.readMinutes;
     metaEl.textContent = `${date} · 约 ${minutes} 分钟`;
+  }
+  if (hintEl) {
+    hintEl.textContent = `目前 ${count} 篇 · 最近更新 ${formatLibraryDate(latestUpdated)}`;
   }
   card.setAttribute("href", `./paper.html?slug=${encodeURIComponent(paper.slug || LIBRARY_FALLBACK.slug)}`);
 }
@@ -289,6 +312,7 @@ function syncReducedMotionClass() {
 
 function refreshLayoutHighlighters() {
   refreshTopbarLayout(true);
+  refreshAboutHighlighters(true);
   refreshGalleryHighlighter(true);
   refreshProjectHighlighter(true);
   measureSections();

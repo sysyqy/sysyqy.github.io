@@ -70,7 +70,6 @@ function createBookItem(paper, originalIndex, order) {
       <span class="book-veil" aria-hidden="true"></span>
       <span class="book-top">
         <span class="book-no">${pad2(originalIndex + 1)}</span>
-        <span class="book-category">${escapeHtml(category)}</span>
       </span>
       <span class="book-cover">
         <span class="book-title">${escapeHtml(paper.title || "")}</span>
@@ -123,9 +122,10 @@ function renderCategories() {
     if (paper.category && !categories.includes(paper.category)) categories.push(paper.category);
   });
 
-  // 只有一篇文章时不显示筛选条，避免为一个分类摆出空胶囊
-  toolbarEl.hidden = categories.length < 2;
-  if (categories.length < 2) return;
+  // 文章较少时不显示冗余筛选条，书架保持干净平衡
+  const hideToolbar = categories.length < 2 || papers.length <= 2;
+  toolbarEl.hidden = hideToolbar;
+  if (hideToolbar) return;
 
   const all = ["全部", ...categories];
   filterEl.querySelectorAll(".filter-item").forEach((el) => el.remove());

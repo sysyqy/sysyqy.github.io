@@ -14,10 +14,10 @@
 - `base.css`：基础重置、`@font-face`（`../fonts/`）、纸感背景 `.ambient-glow`（平铺 `../assets/paper-grain.png`）、`scrollbar-gutter: stable`、`overflow-x: clip`、`.reveal` 和减弱动效类规则。改动边界：全局排版、字体路径、页面底色、滚动条行为。
 - `topbar.css`：顶栏、桌面与手机导航、滚动进度条、日夜拨钮、手机回顶按钮。顶栏宽度由 `--topbar-p` 连续驱动，`0–140px` 滚动区间内从舒展宽态平滑收窄到与主内容外框对齐；日夜拨钮由 `--toggle-drag` 驱动按下放大与横向拖滑。切主题时由 `html.theme-switching` 短暂停掉整页颜色过渡，只保留拨钮自身的短补间。改动边界：导航条位置与材质、主题开关样式；连续收缩进度在 `js/topbar.js`。
 - `liquid.css`：液态玻璃分段轨道 `.liquid-seg`、透镜 `.liquid-thumb`、按压态 `.is-pressing`、`.is-lens-target` 与落位态 `.is-settling`。改动边界：吸附放大比例、玻璃高光、触控行为（保留 `touch-action: pan-y`）。
-- `sections.css`：板块标题、Hero 名片、活跃动态热力图/趋势/语言/近期动态、近期实况、频道头卡、开源项目卡片、页脚。页面主内容卡片不使用实时 `backdrop-filter`，统一走 `--content-card-*`；需要真实毛玻璃的只有顶栏、液态透镜、弹出面板、灯箱和少量悬浮控件。
+- `sections.css`：板块标题、Hero 名片、「关于我」切换面板、活跃动态定高内滚列表、近期实况、频道头卡、2×2 开源项目卡片、页脚。页面主内容卡片不使用实时 `backdrop-filter`，统一走 `--content-card-*`。
 - `gallery.css`：摄影集 2D 水平长廊、缩略图、全部相册拼图瀑布流（按时间月份分段 / 按分类 / 地图相册切换）、苹果照片风格离线矢量地图与图钉/地点胶囊、全屏灯箱缩放和遮罩进出场。改动边界：照片比例、拼图列数/缝隙、地图面板与地点胶囊、灯箱缩放控件、遮罩透明度与动画。
 - `timeline.css`：「这些年」横向紧凑时间轴、水平细轴线与节点微光、上下错落卡片、年度照片小卡网格与左右液态玻璃翻页箭头；进场动画与 `prefers-reduced-motion` 兜底。改动边界：时间轴版式、照片小卡与进场节奏。
-- `sky.css`：首页固定天空背景 `#sky-layer`，包含两层 `.sky-wash` 天色交叉层、静态星点与 4 个慢呼吸亮点、银河图片图层 `.sky-galaxy-img`（素材 `docs/assets/sky/milkyway.webp`，加载失败时透明度压到 0）、日食微晕、4 个流星节点和页脚提示；浅色入夜走雾蓝灰，深色夜空走午夜蓝黑到暖炭黑渐变。天空层不画月亮，整页没有 `<canvas>`。改动边界：天空配色、银河层透明度与倾角、流星关键帧；计算口径见 `docs/SKY_PRINCIPLE.md`。
+- `sky.css`：首页固定天空背景 `#sky-layer`，包含两层 `.sky-wash` 天色交叉层、静态 SVG 星点与 4 颗慢呼吸亮星、纯矢量低饱和 `.sky-milkyway` 星云光带、日食微晕、8 个全屏随机流星节点与页脚提示；浅色白昼有温和天色渐变，深色采用暖炭黑与静谧午夜蓝黑过渡。天空层不使用大位图旋转或 `<canvas>`。改动边界：天空配色、星云与流星关键帧；计算口径见 `docs/SKY_PRINCIPLE.md`。
 - `papers.css`：文库列表页、通用长文阅读页与共享壳样式。全部颜色引用 `tokens.css` 的 `--paper-*` 与通用变量，不写色值字面量，不使用橘红或砖红；包含文库文章卡（左侧蓝灰书脊、纸纤维层、悬停微倾高光）、分类胶囊、聚焦篇目预览、阅读器固定目录、高亮滑块、极细 `scaleX` 进度轨、首字下沉、行内代码、引用块、表格、蓝灰内联 SVG 图解与手机目录抽屉。实时 `backdrop-filter` 只保留在阅读器顶栏和手机端目录抽屉。改动边界：文库与阅读器版式、蓝灰层次、图表样式；颜色令牌统一在 `tokens.css` 的 `--paper-*` 段维护。
 
 ### 脚本模块 `docs/js/`
@@ -26,10 +26,11 @@
 
 - `state.js`：共享常量（GitHub 用户名、缓存键、每页数量、默认内容）、`state` 对象、`lockPageScroll()` / `unlockPageScroll()`（引用计数 + `scrollbar-gutter` 兼容）以及轻量事件总线 `onAppEvent()` / `emitAppEvent()`。改动边界：跨模块共享状态、滚动锁、缓存键；不要把具体 DOM 渲染写进来。
 - `utils.js`：安全存储、分类规则、提交标题清洗（去 `feat:` 等前缀与内部词）、HTML 转义、时间/体积/语言格式化、`prefersReducedMotion()`、`pad2()`、`relativeTime()`、`bindSpotlight()`、`animateNumber()`、`createImagePreloadCache()`（LRU 预加载）、`fetchWithTimeout()`（统一超时并支持合并外部 `AbortSignal`）。改动边界：纯函数和通用工具。
-- `theme.js`：读取 URL `?theme=` / 本地保存 / 系统偏好，写 `data-theme`，同步 `meta theme-color`（浅色 `#f3f0ea`、深色 `#0c111b`）、根底色与顶栏安全区底色，协调日夜拨钮（按下放大、横向拖滑切换、未过半回弹）；切换期间给根节点短暂挂 `.theme-switching` 让整页颜色直接落定，并同步更新开关 `aria-label`。改动边界：主题状态与切换动画；颜色值仍来自 `tokens.css`。
-- `sky.js`：天色与银河模块。按 IANA 时区映射代表经纬度，计算太阳高度与昼夜阶段、2026–2060 日食本地表、三大流星雨日期；用银道面采样算银河倾角与偏移，银河本体是 `docs/assets/sky/milkyway.webp` 图片图层（不再离屏烘焙 canvas，也没有月亮与月食绘制）；每 60 秒刷新一次，切后台或减弱动效时暂停。管理 4 个流星节点的调度、60 秒滑动窗口上限、桌面留白区鼠标彩蛋流星、`?sky=` 预览参数（dawn / noon / dusk / light-night / night / milkyway / geminids / solar-eclipse）与 `window.__sky` 只读调试接口。改动边界：天文近似公式、天空状态与流星调度；样式在 `sky.css`。
+- `theme.js`：读取 URL `?theme=` / 本地保存 / 系统偏好，写 `data-theme`，同步 `meta theme-color`（浅色 `#f4f1ea`、深色 `#151413`）与根底色；协调日夜拨钮（横向拖滑与按压反馈），支持以日夜开关为圆心的 View Transition 圆形扩散切换，支持连点无缝打断并静默清理中止 Promise。改动边界：主题状态与扩散切换逻辑；颜色值统一来自 `tokens.css`。
+- `sky.js`：天色与矢量星空模块。按 IANA 时区映射代表经纬度，计算太阳高度与昼夜阶段、2026–2060 日食本地表、三大流星雨日期；每 60 秒刷新一次，切后台或减弱动效时暂停。管理 8 个流星节点全屏多分区避重随机调度与 60 秒滑动窗口上限、`?sky=` 预览参数与 `window.__sky` 只读调试接口。改动边界：天文近似公式、天空状态与流星调度；样式在 `sky.css`。
 - `topbar.js`：全站唯一的 `window` 滚动监听（`passive: true` + `requestAnimationFrame` 合并）。缓存章节位置、摄影集区间与手机导航坐标，按 `scrollY / 140` 计算目标进度并每帧缓动写入 `--topbar-p`，负责顶栏连续收缩、导航高亮、滚动进度和回顶按钮；点击导航后的平滑滚动期间锁定高亮，到达目标或滚轮/触摸/方向键接管才释放；底部判定线随页底平滑抬升。`ResizeObserver` 只在布局变化时重新测量。改动边界：收缩区间、导航高亮、滚动计算；不要在别处再挂 `scroll` 监听。
-- `liquid.js`：通用液态玻璃分段控制器 `createLiquidHighlighter(container, pill, itemSelector)`，负责轻点直达、按下放大、拖滑预览、移出回弹与单击抑制；按下时对目标设置指针捕获，`lostpointercapture` 时取消按压。测量结果缓存，只在 `layout:changed`、`ResizeObserver` 回调或 `refresh()` 时重算。改它时所有分段条（顶栏、摄影集、全部相册、开源项目）会一起生效。
+- `about.js`：渲染首屏下方的「关于我」3 张切换卡、固定高度详情面板与嵌入「写点实用的东西」的 6 项常用工具液态胶囊轨道，切换不改变下游板块布局位置。
+- `liquid.js`：通用液态玻璃分段控制器 `createLiquidHighlighter(container, pill, itemSelector)`，负责轻点直达、按下放大、拖滑预览、移出回弹与单击抑制；按下时对目标设置指针捕获，`lostpointercapture` 时取消按压。测量结果缓存，只在 `layout:changed`、`ResizeObserver` 回调或 `refresh()` 时重算。改它时所有分段条（顶栏、关于我、常用工具、摄影集、全部相册、开源项目）会一起生效。
 - `activity.js`：读取并合并 `data/activity.json` 快照、公开 GitHub 用户/仓库/事件接口与本地缓存；贡献日期统一按 UTC+8 聚合；渲染贡献热力图、近 30 天趋势、语言条、近期开发动态（清洗标题、折叠滑区），维护右侧「近期实况」并响应刷新。所有 GitHub 请求带 `AbortController` 与递增序号防旧响应回写，DOM 访问做空值保护。改动边界：活动数据、图表、动态列表和折叠状态；不要在这里操作摄影集或主题。
 - `gallery.js`：摄影集过滤、2D 水平长廊（`translate3d`、首尾各 3 个无缝克隆槽、滑动窗口预挂载与瞬移归位）、指针捕获跟手拖拽、横向滚轮判定（仅在指针位于舞台内且横向分量明显时接管）、空闲轮转、缩略图条、弱网主图优先与预加载包装；`prefers-reduced-motion` 变化时暂停或恢复自动轮转。改动边界：长廊结构、手势、过滤、预加载策略。
 - `album.js`：「全部相册」弹窗的打开/关闭过渡、背景 `inert`、按时间倒序月份分段（YYYY 年 M 月，无日期归入未标日期）、按分类筛选、地图相册视图切换、JS 最短列优先拼图瀑布流、缩略图加载占位与滚动锁；同时提供 `openGalleryFromTimeline(src)` 供「这些年」点击照片直达相册并打开灯箱。改动边界：相册弹窗排版与视图切换；照片数据只读，不改 `docs/photos/`。
@@ -63,7 +64,7 @@
 1. 语法检查：`node --check docs/js/*.js`，以及 `python -m py_compile scripts/*.py`。
 2. 顶栏滚动：1440×900 下顶部舒展宽约 `1320px`；在 `0–140px` 内宽度按 `--topbar-p` 连续收窄（`y=45/90` 为中间态），滚到 `y=140/220` 落到与主内容外框一致的 `1152px`（1440 与 1280 下左右误差 `<= 1px`），`height` 与 `top` 差值全程保持 `0px`；`html` 与 `body` 的 `overflow-x: clip` 生效，页面无横向滚动条。
 3. 弹窗零左偏：桌面 15px 滚动条下打开/关闭「全部相册」与灯箱，`main.getBoundingClientRect().left` 在打开期间与关闭后都不位移（关闭后差值为 `0px`）；导航与主题切换不被滚动锁带偏。
-4. 首页签名区：导航 7 项且不含 `#about` 锚点；`#hero-intro` 简介块在 `#hero-motto` 之后、`.hero-actions` 之前，两行内不折行（`scrollWidth <= clientWidth`），`#profile-bio` 运行时文本与 `content.json` 的 `profile.bio` 一致。
+4. 首页与关于我：导航 8 项（`首页 / 关于 / 动态 / 这些年 / 摄影 / 频道 / 项目 / 文库`）；`#about` 位于 `#home` 与 `#activity` 之间且不渲染 `#hero-intro`，3 个切换卡切换期间下游 `#activity` 顶部偏移为 `0px`，`#profile-bio` 运行时文本与 `content.json` 的 `profile.bio` 一致。
 5. 摄影集与相册：2D 长廊无重叠、无白边、无原生滚动条；全部相册总数与 `content.json` 实时一致（当前 189 张：鸟类摄影 33、风光人文 156），默认按拍摄时间倒序分 `YYYY 年 M 月` 月份段（无日期归入未标日期），桌面 4 列 12px 缝、手机 2 列 8px 缝；每张缩略图底部标出可用的地点与日期；每张卡片宽高比与 `content.json` 的 `w/h` 一致；网格只请求 `photos/thumbs/`；时间/分类/地图视图与地点筛选切换有平滑过渡；地图视图零外网请求，图钉与地点胶囊可筛选并进灯箱；关闭后 `aria-hidden="true"` 且 `inert`。
 5.1 这些年与隐私：`#timeline` 渲染 `2023.01.29` 加入 GitHub 起点与 2024–2026 年度照片节点，横向轨道支持箭头、横向滚轮、拖拽与触控滑动；点击年度照片打开全部相册并定位当前项、打开灯箱，关闭灯箱与相册后页面水平偏移 `0px`、滚动位置还原。`docs/photos/Photography/iCloud 照片/`、`docs/photos/Photography/raw/`、`local_photo_dedup/` 已在 `.gitignore` 锁定，提交前确认 `git status` 不含原图与本地台账。
 6. 灯箱：打开先铺缩略图再换 `2400px` 大图，快速连切 5 次不出现空白帧；双击、滚轮、`+ / - / 1:1` 按钮与手机捏合都能缩放，放大后拖拽不越界、手机横向滑动被锁在平移；关闭后媒体节点为空、`img` 引用清空、滚动锁释放。
@@ -85,11 +86,11 @@
 
 ## 资源与脚本边界
 
-- `docs/content.json`：个人资料、4 个频道、摄影集索引与 `timeline` 时间轴节点（`about` 与 `skills` 两组数据仍保留在文件里，页面已不再渲染）（字段说明见文件内的 `_如何修改`）；页面读取失败时由 `state.js` 的 `DEFAULT_CONTENT` 兜底。`timeline.nodes` 手动文字节点直接追加 `{"date":"2022","title":"标题","text":"一句事实描述"}`；带 `autoYear` 的年度照片节点由导入脚本按实际导入年份自动重建，不要手改 `photos` 数组。
+- `docs/content.json`：个人资料、「关于我」3 组配置与技能列表、4 个频道、摄影集索引与 `timeline` 时间轴节点（字段说明见文件内的 `_如何修改`）；页面读取失败时由 `state.js` 的 `DEFAULT_CONTENT` 兜底。`timeline.nodes` 手动文字节点直接追加 `{"date":"2022","title":"标题","text":"一句事实描述"}`；带 `autoYear` 的年度照片节点由导入脚本按实际导入年份自动重建，不要手改 `photos` 数组。目前 189 张照片中 138 张有拍摄日期，其余 51 张（33 张鸟类摄影 + 18 张风光人文）无拍摄日期，仅在摄影集与全部相册呈现。
 - `docs/data/map-geo.json`：离线地图相册使用的极简世界陆地与中国省级轮廓矢量（约 47KB，零外网瓦片依赖）。
 - `docs/data/activity.json`：由 `scripts/update-activity.py` 生成，含贡献热力图、30 天趋势、语言、仓库快照和近期动态；贡献按东八区（Asia/Shanghai）日期聚合，公开贡献图不包含私有仓提交。
 - `docs/data/channels.json`：由 `scripts/update-channels.py` 同步的 YouTube、哔哩哔哩、小红书、抖音频道快照；平台失败或字段缺失时保留上一条有效记录，不写 0 或空值。
-- `docs/data/previews.json` 与 `docs/assets/previews/`：由 `scripts/update-previews.py` 用无头浏览器截图并压缩生成的 WebP 预览（单张不超过 120KB），记录仓库名、文件路径与更新时间；没有预览图的项目回退到统一代码头图。
+- `docs/data/previews.json` 与 `docs/assets/previews/`：由 `scripts/update-previews.py` 用无头浏览器截图并压缩生成的 WebP 预览（单张不超过 120KB，其中 `watch-echo` 由 `MANUAL_PREVIEWS` 保护，保留隔离示例数据手动截图），记录仓库名、文件路径与更新时间；没有预览图的项目回退到统一代码头图。
 - `docs/data/papers.json` 与 `docs/data/papers/<slug>.json`：文库索引与正文彻底解耦。索引一条记录对应文库一篇文章，字段为 `slug`、`title`、`subtitle`、`category`、`date`、`readMinutes`、`summary`、`tags`、`coverAccent`、`contentFile`；正文文件包含 `slug`、`title`、`subtitle`、`summary`、`tags`、`sections`。`category` 可自由新增分类，文库胶囊只按现有文章分类生成，不渲染空分类。
 - `docs/photos/`：大图与 `photos/thumbs/` 缩略图；页面从 `content.json` 读取 `src`、`w`、`h` 和可选 `takenAt`、`year`、`location`、`coords`、`exif`，不要在前端脚本里写死照片列表。
 - `docs/avatars/`：频道头像（YouTube、哔哩哔哩、小红书、抖音 `avatars/douyin.webp`，页面带版本参数，替换同名文件后同步更新 `?v=` 即可生效）。

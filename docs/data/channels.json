@@ -18,12 +18,13 @@
       "note": "已从哔哩哔哩公开接口读取"
     },
     "xiaohongshu": {
+      "followers": 138,
       "likes": 12638,
       "notes": 66,
       "status": "stale",
       "source": "xiaohongshu-profile",
       "updatedAt": "2026-12-17T03:44:52+08:00",
-      "note": "小红书公开页跳转到登录页"
+      "note": "网页端需要登录验证，当前展示历史快照数据"
     },
     "douyin": {
       "followers": 954,

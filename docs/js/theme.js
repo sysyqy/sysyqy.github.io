@@ -1,11 +1,12 @@
-import { safeStorageGet, safeStorageSet } from "./utils.js";
+import { prefersReducedMotion, safeStorageGet, safeStorageSet } from "./utils.js";
 
-/* 深浅主题：日夜拨钮（按下放大、横向拖滑），主题颜色即时落定，拨钮保留短补间 */
+/* 深浅主题：日夜拨钮（圆滑拖滑）、theme-color 同步与按钮圆心扩散切换，支持随时打断与 0 报错 */
 const root = document.documentElement;
 const themeBtn = document.getElementById("theme-toggle");
 const metaThemeColor = document.getElementById("meta-theme-color");
 const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
-const THEME_COLOR = { light: "#f3f0ea", dark: "#0c111b" };
+const THEME_COLOR = { light: "#f4f1ea", dark: "#151413" };
+const THEME_VT_FALLBACK_MS = 620;
 const TOGGLE_TRAVEL = 26;
 const TOGGLE_DRAG_ENTER = 4;
 const TOGGLE_TAP_SLOP = 4;
@@ -30,6 +31,10 @@ let toggleGesture = null;
 let suppressClick = false;
 let suppressClickTimer = 0;
 let themeSwitchTimer = 0;
+let activeThemeTransition = null;
+let activeThemeAnim = null;
+let themeTransitionSeq = 0;
+let themeVtCleanupTimer = null;
 
 function clampToggle(value) {
   return Math.min(1, Math.max(0, Number(value) || 0));
@@ -58,10 +63,11 @@ function readVisualToggleRaw() {
 }
 
 function applyTheme(theme, instant = false) {
-  if (!instant) {
-    root.classList.add("theme-switching");
-    if (themeSwitchTimer) clearTimeout(themeSwitchTimer);
+  if (themeSwitchTimer) {
+    clearTimeout(themeSwitchTimer);
+    themeSwitchTimer = 0;
   }
+  root.classList.toggle("theme-switching", !instant);
   root.setAttribute("data-theme", theme);
   syncThemeChrome(theme);
   if (themeBtn) {
@@ -90,23 +96,115 @@ export function getCurrentTheme() {
   return currentTheme;
 }
 
+function getCircleGeometry() {
+  const rect = themeBtn ? themeBtn.getBoundingClientRect() : null;
+  const x = rect && rect.width ? rect.left + rect.width / 2 : (window.innerWidth || 1200) - 48;
+  const y = rect && rect.height ? rect.top + rect.height / 2 : 36;
+  const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+  const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+  const r = Math.ceil(Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y))) + 4;
+  return { x, y, r };
+}
+
+function cancelActiveThemeTransition() {
+  if (themeVtCleanupTimer !== null) {
+    clearTimeout(themeVtCleanupTimer);
+    themeVtCleanupTimer = null;
+  }
+  if (activeThemeAnim) {
+    try { activeThemeAnim.cancel(); } catch {}
+    activeThemeAnim = null;
+  }
+  if (activeThemeTransition) {
+    const prev = activeThemeTransition;
+    activeThemeTransition = null;
+    if (typeof prev.skipTransition === "function") {
+      try { prev.skipTransition(); } catch {}
+    }
+  }
+}
+
+function finishThemeTransition(token) {
+  if (token !== themeTransitionSeq) return;
+  if (themeVtCleanupTimer !== null) {
+    clearTimeout(themeVtCleanupTimer);
+    themeVtCleanupTimer = null;
+  }
+  activeThemeAnim = null;
+  activeThemeTransition = null;
+  root.classList.remove("theme-vt-running");
+}
+
 export function switchTheme(nextTheme, options = {}) {
   if (nextTheme !== "light" && nextTheme !== "dark") return;
   if (nextTheme === currentTheme) return;
+
+  cancelActiveThemeTransition();
+  const token = ++themeTransitionSeq;
   currentTheme = nextTheme;
   safeStorageSet("sysyqy-theme", nextTheme);
+
   const instant = Boolean(options.instant);
-  const canFade =
+  const skipVt = Boolean(options.skipVt);
+  const canCircleFade =
     !instant &&
+    !skipVt &&
     typeof document.startViewTransition === "function" &&
+    !document.hidden &&
+    !prefersReducedMotion() &&
     !root.classList.contains("reduce-motion");
-  if (canFade) {
-    document.startViewTransition(() => {
-      applyTheme(nextTheme, false);
-    });
+
+  if (!canCircleFade) {
+    root.classList.remove("theme-vt-running");
+    applyTheme(nextTheme, instant);
     return;
   }
-  applyTheme(nextTheme, instant);
+
+  const { x, y, r } = getCircleGeometry();
+  root.classList.add("theme-vt-running");
+  let vt;
+  try {
+    vt = document.startViewTransition(() => {
+      if (token !== themeTransitionSeq) return;
+      applyTheme(nextTheme, false);
+    });
+  } catch {
+    root.classList.remove("theme-vt-running");
+    applyTheme(nextTheme, false);
+    return;
+  }
+
+  activeThemeTransition = vt;
+  if (vt.updateCallbackDone && typeof vt.updateCallbackDone.catch === "function") {
+    vt.updateCallbackDone.catch(() => {});
+  }
+  if (vt.ready && typeof vt.ready.then === "function") {
+    vt.ready.then(() => {
+      if (token !== themeTransitionSeq) return;
+      try {
+        activeThemeAnim = document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`,
+              `circle(${r}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`
+            ]
+          },
+          {
+            duration: 460,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)"
+          }
+        );
+        if (activeThemeAnim && activeThemeAnim.finished) {
+          activeThemeAnim.finished.then(done, done);
+        }
+      } catch {}
+    }).catch(() => {});
+  }
+
+  const done = () => finishThemeTransition(token);
+  Promise.resolve(vt.finished).then(done, done);
+  themeVtCleanupTimer = setTimeout(done, THEME_VT_FALLBACK_MS);
 }
 
 function armClickSuppression() {
@@ -134,7 +232,7 @@ function finishToggleGesture(event, canceled = false) {
     if (!canceled && event && event.type === "pointerup") {
       const nextTheme = raw > 0.5 ? "dark" : "light";
       if (nextTheme !== currentTheme) {
-        switchTheme(nextTheme);
+        switchTheme(nextTheme, { skipVt: true });
       } else {
         setToggleRaw(currentTheme === "dark" ? 1 : 0);
       }
@@ -202,8 +300,7 @@ export function initTheme() {
   applyTheme(currentTheme, true);
   darkMedia.addEventListener("change", (e) => {
     if (!safeStorageGet("sysyqy-theme")) {
-      currentTheme = e.matches ? "dark" : "light";
-      applyTheme(currentTheme);
+      switchTheme(e.matches ? "dark" : "light", { instant: true });
     }
   });
   if (themeBtn) {
@@ -234,4 +331,15 @@ export function initTheme() {
       switchTheme(next);
     });
   }
+  // 原生 View Transition 快照层在圆扩散期间会把点击落在根节点，按拨钮热区接管连续点击
+  root.addEventListener("click", (event) => {
+    if (!root.classList.contains("theme-vt-running") || !themeBtn) return;
+    if (event.target === themeBtn || themeBtn.contains(event.target)) return;
+    const rect = themeBtn.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
+    event.preventDefault();
+    event.stopPropagation();
+    switchTheme(currentTheme === "dark" ? "light" : "dark");
+  }, true);
 }

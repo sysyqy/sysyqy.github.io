@@ -1,5 +1,5 @@
-/* 站点本地缓存：页面与数据网络优先（更新不卡），缩略图与字体缓存优先（二次打开毫秒直出） */
-const SW_VERSION = "20261217-14";
+/* 站点本地缓存：页面与代码网络优先（更新不卡），数据文件先给缓存再后台更新（书架不等网络），缩略图与字体缓存优先（二次打开毫秒直出） */
+const SW_VERSION = "20261218-02";
 const SHELL_CACHE = `sysyqy-shell-${SW_VERSION}`;
 const THUMB_CACHE = "sysyqy-thumbs-v1";
 const FONT_CACHE = "sysyqy-fonts-v1";
@@ -52,6 +52,30 @@ async function networkFirst(request) {
   }
 }
 
+/* 数据文件：有缓存先交缓存，页面立刻能画出来，网络回来的新版本顺手写回缓存 */
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  const cached = await cache.match(request);
+  const refresh = fetch(request).then((response) => {
+    if (!response || !response.ok) return response;
+    return cache
+      .put(request, response.clone())
+      .then(() => trimCache(SHELL_CACHE, MAX_SHELL))
+      .then(() => response);
+  });
+  if (cached) {
+    refresh.catch(() => {});
+    return cached;
+  }
+  try {
+    return await refresh;
+  } catch (err) {
+    const fallback = await cache.match(request);
+    if (fallback) return fallback;
+    throw err;
+  }
+}
+
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
@@ -81,6 +105,11 @@ self.addEventListener("fetch", (event) => {
   }
   if (path.includes("/photos/") && /\.(?:webp|jpe?g|png|avif)$/i.test(path)) {
     event.respondWith(cacheFirst(request, PHOTO_CACHE, MAX_PHOTOS));
+    return;
+  }
+  const isData = path.includes("/data/") && /\.json$/i.test(path);
+  if (isData) {
+    event.respondWith(staleWhileRevalidate(request));
     return;
   }
   const isDocument = request.mode === "navigate" || path.endsWith("/") || /\.html?$/i.test(path);

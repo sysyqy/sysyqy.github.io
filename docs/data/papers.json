@@ -4,16 +4,16 @@
   "papers": [
     {
       "slug": "site-architecture",
-      "title": "这个网站的结构与实现",
-      "subtitle": "一个没有后端的个人网站，以及我在上面花的心思",
-      "category": "建站记录",
+      "title": "个人网站架构与实现原理",
+      "subtitle": "无后端静态站在模块边界、缓存分层、数据脱敏与交互性能上的工程取舍",
+      "category": "工程架构",
       "date": "2026-12-17",
-      "readMinutes": 5,
-      "summary": "一个没有后端的个人网站，我怎样把照片、文字和一片夜空放进去。",
+      "readMinutes": 10,
+      "summary": "记录这个无后端个人站点的整体架构、设计令牌体系、缓存策略、离线天球计算、隐私脱敏流水线与已知能力边界。",
       "tags": [],
       "coverAccent": "#426b93",
       "contentFile": "data/papers/site-architecture.json",
-      "updated": "2026-12-17"
+      "updated": "2026-12-18"
     }
   ]
 }

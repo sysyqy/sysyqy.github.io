@@ -43,6 +43,7 @@ let galleryActiveIdx = -1;
 let galleryThumbActiveIdx = -1;
 let galleryShotLefts = [];
 let galleryShotWidths = [];
+const galleryDecodedUrls = new Set();
 
 function clearGalleryWrapHandlers() {
   clearTimeout(galleryWrapTimer);
@@ -102,11 +103,11 @@ export function isCompactGallery() {
 }
 
 export function getGalleryWindowRadius() {
-  return isCompactGallery() ? 7 : 8;
+  return isCompactGallery() ? 4 : 5;
 }
 
 export function getGalleryPreloadRadius() {
-  return isCompactGallery() ? 8 : 8;
+  return isCompactGallery() ? 6 : 7;
 }
 
 export function getGalleryCloneCount(n) {
@@ -345,6 +346,15 @@ export function applyGalleryShotSizes(items) {
     el.style.height = `${size.h.toFixed(2)}px`;
     galleryShotWidths[idx] = size.w;
   });
+  /* 克隆节点必须和对应真实卡片同宽同高，否则首尾与回绕过渡都会偏位 */
+  galleryCloneEls.forEach((clone) => {
+    const idx = Number(clone.dataset.index);
+    const item = items[idx];
+    if (!item) return;
+    const size = computeGalleryShotSize(item, metrics);
+    clone.style.width = `${size.w.toFixed(2)}px`;
+    clone.style.height = `${size.h.toFixed(2)}px`;
+  });
   /* 前挂克隆槽占掉的宽度要算进真实卡片偏移，否则居中会整体错位 */
   let prefix = 0;
   for (let j = 1; j <= cloneCount; j += 1) {
@@ -389,13 +399,14 @@ export function releaseGalleryShotImage(card) {
   img.onload = null;
   img.onerror = null;
   img.removeAttribute("src");
-  img.src = "";
+  img.removeAttribute("srcset");
   img.remove();
   card.classList.remove("is-loaded");
   card.classList.add("is-idle");
 }
 
 export function attachGalleryImageReady(card, img, url, instant) {
+  galleryDecodedUrls.add(url);
   img.dataset.srcUrl = url;
   img.classList.toggle("is-instant", Boolean(instant));
   img.classList.add("is-ready");
@@ -411,13 +422,14 @@ export function loadGalleryActiveImage(card, item, isActive = true) {
   setGalleryImagePriority(img, isActive);
   if (img.dataset.srcUrl === url) {
     if (img.complete && img.naturalWidth > 0) {
+      galleryDecodedUrls.add(url);
       img.classList.add("is-ready");
       card.classList.add("is-loaded");
       return;
     }
     if (img.getAttribute("src")) return;
   }
-  if (isGalleryPreloadedReady(url)) {
+  if (isGalleryPreloadedReady(url) || galleryDecodedUrls.has(url)) {
     attachGalleryImageReady(card, img, url, true);
     return;
   }
@@ -432,6 +444,7 @@ export function loadGalleryActiveImage(card, item, isActive = true) {
     card.classList.remove("is-image-failed");
     const finish = () => {
       if (!img.isConnected || img.dataset.srcUrl !== url) return;
+      galleryDecodedUrls.add(url);
       img.classList.remove("is-instant");
       img.classList.add("is-ready");
       card.classList.remove("is-image-failed");
@@ -682,7 +695,7 @@ export function buildGalleryStage() {
     img.onload = null;
     img.onerror = null;
     img.removeAttribute("src");
-    img.src = "";
+    img.removeAttribute("srcset");
   });
   track.replaceChildren();
   track.style.transform = "translate3d(0px, 0, 0)";
@@ -1067,9 +1080,15 @@ export function initGallery() {
       return;
     }
     const threshold = Math.min(64, Math.max(38, (stageEl ? stageEl.clientWidth : 320) * 0.045));
-    let nextIndex = state.galleryIndex;
-    if (dx <= -threshold) nextIndex += 1;
-    else if (dx >= threshold) nextIndex -= 1;
+    const curW = galleryShotWidths[state.galleryIndex] || 320;
+    const stepPx = Math.max(120, curW + 28);
+    let stepCount = 0;
+    if (Math.abs(dx) >= threshold) {
+      stepCount = Math.round(-dx / stepPx);
+      if (stepCount === 0) stepCount = dx < 0 ? 1 : -1;
+      stepCount = Math.max(-4, Math.min(4, stepCount));
+    }
+    const nextIndex = state.galleryIndex + stepCount;
     if (nextIndex === state.galleryIndex) {
       updateGalleryStage({ animate: true });
       return;
@@ -1166,7 +1185,7 @@ export function initGallery() {
     if (Math.abs(galleryWheelAcc) >= 30) {
       galleryWheelAcc = 0;
       galleryWheelDir = 0;
-      galleryWheelLockUntil = now + 820;
+      galleryWheelLockUntil = now + 240;
       stepGallery(dir);
     }
   }, { passive: false });

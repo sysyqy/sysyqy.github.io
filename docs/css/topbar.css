@@ -370,8 +370,8 @@ html[data-theme="dark"] .theme-switch {
 
 .theme-switch.is-pressing .theme-switch-track {
   transform: scale(1.02);
-  border-color: var(--lens-press-border);
-  box-shadow: var(--lens-press-shadow), 0 0 0 2px var(--accent-soft);
+  border-color: var(--accent-border);
+  box-shadow: var(--theme-track-shadow);
 }
 
 html[data-theme="dark"] .theme-switch-track {
@@ -380,8 +380,8 @@ html[data-theme="dark"] .theme-switch-track {
 }
 
 html[data-theme="dark"] .theme-switch.is-pressing .theme-switch-track {
-  border-color: var(--lens-press-border);
-  box-shadow: var(--lens-press-shadow), 0 0 0 2px var(--accent-soft);
+  border-color: var(--accent-border);
+  box-shadow: var(--theme-track-shadow-dark);
 }
 
 .theme-switch-sky {
@@ -430,6 +430,7 @@ html[data-theme="dark"] .theme-switch.is-pressing .theme-switch-track {
   left: 3px;
   width: 20px;
   height: 20px;
+  border-radius: 50%;
   z-index: 1;
   pointer-events: none;
   transform: translateX(calc(var(--toggle-drag) * 26px)) scale(var(--orb-scale, 1));
@@ -439,8 +440,8 @@ html[data-theme="dark"] .theme-switch.is-pressing .theme-switch-track {
 }
 
 .theme-switch.is-pressing .theme-switch-orb {
-  --orb-scale: 1.14;
-  box-shadow: 0 0 0 3px var(--lens-glint), 0 0 12px var(--accent-soft);
+  --orb-scale: 1.08;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
 }
 
 .theme-switch.is-dragging .theme-switch-orb,

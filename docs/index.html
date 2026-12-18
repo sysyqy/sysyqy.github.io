@@ -22,19 +22,34 @@
   <meta name="twitter:image" content="https://sysyqy.github.io/assets/og-cover.png" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(location.search).get("theme");
+        var t = p === "light" || p === "dark" ? p : localStorage.getItem("sysyqy-theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        var color = t === "dark" ? "#151413" : "#f4f1ea";
+        document.documentElement.style.backgroundColor = color;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", color);
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("reduce-motion");
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261217aa" />
-  <link rel="stylesheet" href="./css/base.css?v=20261217aa" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261217aa" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261217aa" />
-  <link rel="stylesheet" href="./css/sections.css?v=20261217aa" />
-  <link rel="stylesheet" href="./css/project-demo.css?v=20261217aa" />
-  <link rel="stylesheet" href="./css/gallery.css?v=20261217aa" />
-  <link rel="stylesheet" href="./css/timeline.css?v=20261217aa" />
-  <link rel="stylesheet" href="./css/sky.css?v=20261217aa" />
-  <script type="module" src="./js/main.js?v=20261217aa"></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/base.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/sections.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/project-demo.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/gallery.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/timeline.css?v=20261218b" />
+  <link rel="stylesheet" href="./css/sky.css?v=20261218b" />
+  <script type="module" src="./js/main.js?v=20261218b"></script>
 </head>
 <body>
   <div id="sky-layer" class="sky-layer" aria-hidden="true">
@@ -45,11 +60,13 @@
     <span class="sky-twinkle sky-twinkle-2"></span>
     <span class="sky-twinkle sky-twinkle-3"></span>
     <span class="sky-twinkle sky-twinkle-4"></span>
-    <div class="sky-milkyway">
-      <img class="sky-galaxy-img" src="./assets/sky/milkyway.webp?v=20261217a" alt="" aria-hidden="true" />
-    </div>
+    <div class="sky-milkyway"></div>
     <div class="sky-eclipse-glow"></div>
     <div class="sky-meteor-field" aria-hidden="true">
+      <span class="sky-meteor"></span>
+      <span class="sky-meteor"></span>
+      <span class="sky-meteor"></span>
+      <span class="sky-meteor"></span>
       <span class="sky-meteor"></span>
       <span class="sky-meteor"></span>
       <span class="sky-meteor"></span>
@@ -73,6 +90,7 @@
       <nav class="nav-center" id="nav-center" aria-label="主导航">
         <span class="liquid-thumb nav-glass-pill" id="nav-glass-pill" aria-hidden="true"></span>
         <a class="nav-link active" href="#home">首页</a>
+        <a class="nav-link" href="#about">关于</a>
         <a class="nav-link" href="#activity">动态</a>
         <a class="nav-link" href="#timeline">这些年</a>
         <a class="nav-link" href="#gallery">摄影</a>
@@ -144,6 +162,7 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="板块快捷导航">
       <span class="liquid-thumb mobile-nav-pill" id="mobile-nav-pill" aria-hidden="true"></span>
       <a class="mobile-nav-link active" href="#home">首页</a>
+      <a class="mobile-nav-link" href="#about">关于</a>
       <a class="mobile-nav-link" href="#activity">动态</a>
       <a class="mobile-nav-link" href="#timeline">这些年</a>
       <a class="mobile-nav-link" href="#gallery">摄影</a>
@@ -168,10 +187,6 @@
               <span class="hero-motto-line">绝非一步到位的构想</span>
             </p>
           </div>
-          <p class="hero-intro" id="hero-intro">
-            <span class="hero-intro-line">2023 年加入 GitHub，公开开源项目</span>
-            <span class="hero-intro-line">鸟类、风光人文摄影，脚本与排障笔记。</span>
-          </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#projects">看看项目</a>
             <a class="btn btn-ghost" href="https://github.com/sysyqy" target="_blank" rel="noopener">
@@ -232,6 +247,18 @@
             </div>
           </div>
         </aside>
+      </section>
+
+      <!-- 关于我：3 张切换卡 + 固定高度详情面板 -->
+      <section id="about" class="section" aria-label="关于我">
+        <div class="section-head">
+          <div class="section-heading">
+            <span class="section-eyebrow">ABOUT</span>
+            <h2 class="section-title">关于我</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div id="about-cards" class="about-shell" aria-live="polite"></div>
       </section>
 
       <!-- 活跃动态：热力图 + 近 30 天趋势曲线 + 常用代码语言 + 最新动态 -->
@@ -441,15 +468,15 @@
         </div>
         <a class="library-card" id="library-card" href="./paper.html?slug=site-architecture">
           <div class="library-card-main">
-            <span class="library-card-meta" id="library-card-meta">2026.12.17</span>
-            <h3 class="library-card-title" id="library-card-title">这个网站的结构与实现</h3>
-            <p class="library-card-summary" id="library-card-summary">一个没有后端的个人网站，我怎样把照片、文字和一片夜空放进去。</p>
+            <span class="library-card-meta" id="library-card-meta">2026.12.17 · 约 10 分钟</span>
+            <h3 class="library-card-title" id="library-card-title">个人网站架构与实现原理</h3>
+            <p class="library-card-summary" id="library-card-summary">记录这个无后端个人站点的整体架构、设计令牌体系、缓存策略、离线天球计算、隐私脱敏流水线与已知能力边界。</p>
           </div>
           <span class="library-card-cta">阅读 <span aria-hidden="true">→</span></span>
         </a>
         <div class="library-actions">
           <a class="library-all-link" href="./papers.html">查看全部文章 <span aria-hidden="true">→</span></a>
-          <span class="library-hint">目前 1 篇 · 最近更新 2026.12.17</span>
+          <span class="library-hint" id="library-hint">目前 2 篇 · 最近更新 2026.12.18</span>
         </div>
       </section>
 

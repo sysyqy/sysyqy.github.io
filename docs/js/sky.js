@@ -81,9 +81,9 @@ const PALETTES = [
 ];
 
 const DAY_GRADIENT =
-  "radial-gradient(92% 56% at 12% 0%, rgba(214,222,235,0.34) 0%, transparent 66%), " +
-  "radial-gradient(80% 52% at 90% 100%, rgba(246,226,204,0.32) 0%, transparent 68%), " +
-  "linear-gradient(180deg, #f4f2ed 0%, #f3f0ea 56%, #f1eee7 100%)";
+  "radial-gradient(96% 58% at 14% 0%, rgba(188,216,242,0.44) 0%, transparent 66%), " +
+  "radial-gradient(84% 56% at 88% 100%, rgba(248,224,196,0.44) 0%, transparent 68%), " +
+  "linear-gradient(180deg, #eaeff5 0%, #f3f0e8 48%, #f4f1ea 100%)";
 
 /* 浅色入夜：压暗一点的雾蓝灰夜色，卡片和顶栏跟着带一点淡暗，不再刺白 */
 const LIGHT_NIGHT_GRADIENT =
@@ -91,17 +91,17 @@ const LIGHT_NIGHT_GRADIENT =
   "radial-gradient(86% 56% at 12% 98%, rgba(176,196,220,0.42) 0%, transparent 70%), " +
   "linear-gradient(180deg, #c6d2e2 0%, #ccd7e5 50%, #d6dfeb 100%)";
 
-/* 深色白昼：偏冷的午夜蓝灰，保留一点暖炭底 */
+/* 深色白昼：Claude 暖炭纸底微带冷蓝夜空层次 */
 const DARK_DAY_GRADIENT =
-  "radial-gradient(96% 58% at 50% 108%, rgba(118,104,86,0.16) 0%, transparent 66%), " +
-  "radial-gradient(74% 50% at 8% 0%, rgba(54,76,112,0.16) 0%, transparent 72%), " +
-  "linear-gradient(180deg, #10151f 0%, #0e131c 54%, #171614 100%)";
+  "radial-gradient(88% 54% at 50% 108%, rgba(92,84,74,0.16) 0%, transparent 64%), " +
+  "radial-gradient(70% 48% at 10% 0%, rgba(58,76,104,0.18) 0%, transparent 70%), " +
+  "linear-gradient(180deg, #12151b 0%, #151413 54%, #181715 100%)";
 
-/* 深色星夜：清透午夜蓝黑过渡到暖炭黑，给银河和清晰星点留出纵深 */
+/* 深色星夜：静谧午夜蓝黑过渡到暖炭黑，留出对比度让内容卡片清晰浮起 */
 const DARK_DEEP_GRADIENT =
-  "radial-gradient(96% 56% at 50% 112%, rgba(88,78,68,0.32) 0%, transparent 64%), " +
-  "radial-gradient(72% 50% at 8% 0%, rgba(36,56,92,0.28) 0%, transparent 72%), " +
-  "linear-gradient(180deg, #070b14 0%, #0b111d 50%, #181615 100%)";
+  "radial-gradient(92% 54% at 50% 110%, rgba(84,76,68,0.22) 0%, transparent 64%), " +
+  "radial-gradient(72% 48% at 10% 0%, rgba(44,62,92,0.26) 0%, transparent 70%), " +
+  "linear-gradient(180deg, #0d1016 0%, #121316 52%, #161514 100%)";
 
 /* 2026–2060 年 NASA 日月食目录，格式 UTC ISO + 类型 */
 const SOLAR_ROWS = [
@@ -162,13 +162,10 @@ const SKY_PREVIEWS = new Set([
   "light-night", "milkyway"
 ]);
 
-/* 银河图片素材：随 sky.js / sky.css 一起在 index.html 里升版本戳 */
-const GALAXY_IMG_SRC = "./assets/sky/milkyway.webp?v=20261217a";
-
 const SLOT_IDS = [
-  "left-top", "left-mid", "left-bottom",
-  "right-top", "right-mid", "right-bottom",
-  "top-left", "top-right"
+  "top-left", "top-mid", "top-right",
+  "upper-left", "upper-mid", "upper-right",
+  "mid-left", "mid-right"
 ];
 
 const RAD = Math.PI / 180;
@@ -569,65 +566,50 @@ function getMetrics() {
 }
 
 function pickSlotIndex(metrics, random) {
-  const sideCapable = metrics.left >= 96 && metrics.width - metrics.right >= 96;
-  const valid = [];
+  const candidates = [];
   for (let i = 0; i < SLOT_IDS.length; i += 1) {
-    if (i < 6 && !sideCapable) continue;
-    valid.push(i);
+    if (!recentSlots.includes(i)) candidates.push(i);
   }
-  let pool = valid;
-  if (sideCapable && random() < 0.82) {
-    pool = [0, 1, 2, 3, 4, 5];
-  }
-  let candidates = pool.filter((id) => !recentSlots.includes(id));
-  if (!candidates.length && pool.length > 1) {
-    const last = recentSlots[recentSlots.length - 1];
-    candidates = pool.filter((id) => id !== last);
-  }
-  if (!candidates.length) candidates = pool.length ? pool : valid;
-  return candidates[Math.floor(random() * candidates.length)];
+  const pool = candidates.length ? candidates : SLOT_IDS.map((_, i) => i);
+  return pool[Math.floor(random() * pool.length)];
 }
 
 function pointForSlot(slotIndex, metrics, random) {
-  const w = metrics.width;
-  const h = metrics.height;
-  const leftHi = Math.max(18, metrics.left - 18);
-  const leftLo = Math.max(6, leftHi - 86);
-  const rightLo = Math.min(w - 18, metrics.right + 18);
-  const rightHi = Math.min(w - 6, rightLo + 86);
-  const topY = () => 3 + random() * 5;
-  switch (slotIndex) {
-    case 0:
-      return { x: leftLo + random() * Math.max(0, leftHi - leftLo), y: h * (0.16 + random() * 0.14) };
-    case 1:
-      return { x: leftLo + random() * Math.max(0, leftHi - leftLo), y: h * (0.38 + random() * 0.18) };
-    case 2:
-      return { x: leftLo + random() * Math.max(0, leftHi - leftLo), y: h * (0.64 + random() * 0.16) };
-    case 3:
-      return { x: rightLo + random() * Math.max(0, rightHi - rightLo), y: h * (0.18 + random() * 0.14) };
-    case 4:
-      return { x: rightLo + random() * Math.max(0, rightHi - rightLo), y: h * (0.4 + random() * 0.18) };
-    case 5:
-      return { x: rightLo + random() * Math.max(0, rightHi - rightLo), y: h * (0.66 + random() * 0.16) };
-    case 6:
-      return { x: w * (0.26 + random() * 0.18), y: topY() };
-    default:
-      return { x: w * (0.56 + random() * 0.18), y: topY() };
-  }
+  const w = Math.max(320, metrics.width || 1440);
+  const h = Math.max(480, metrics.height || 900);
+  const bandX = [
+    [0.06, 0.34],
+    [0.35, 0.65],
+    [0.66, 0.94],
+    [0.08, 0.36],
+    [0.36, 0.66],
+    [0.64, 0.93],
+    [0.07, 0.38],
+    [0.62, 0.93]
+  ];
+  const bandY = [
+    [0.02, 0.18],
+    [0.02, 0.16],
+    [0.02, 0.18],
+    [0.18, 0.42],
+    [0.16, 0.38],
+    [0.18, 0.42],
+    [0.38, 0.58],
+    [0.38, 0.58]
+  ];
+  const rx = bandX[slotIndex] || [0.1, 0.9];
+  const ry = bandY[slotIndex] || [0.04, 0.46];
+  return {
+    x: w * (rx[0] + random() * (rx[1] - rx[0])),
+    y: h * (ry[0] + random() * (ry[1] - ry[0]))
+  };
 }
 
-function angleForSlot(slotIndex, showerMode, subtle) {
-  if (showerMode) return 152;
-  if (subtle) {
-    if (slotIndex < 3) return 150;
-    if (slotIndex < 6) return 30;
-    return slotIndex === 6 ? 6 : 174;
-  }
-  let base;
-  if (slotIndex < 3) base = 152;
-  else if (slotIndex < 6) base = 28;
-  else base = slotIndex === 6 ? 6 : 174;
-  return base + (Math.random() * 2 - 1) * 4;
+function angleForSlot(slotIndex, showerMode, subtle, random = Math.random) {
+  if (showerMode) return 144 + (random() * 2 - 1) * 10;
+  const goLeftDown = random() < 0.5;
+  const base = goLeftDown ? 142 : 34;
+  return base + (random() * 2 - 1) * (subtle ? 8 : 14);
 }
 
 let skyLayer = null;
@@ -656,8 +638,9 @@ let meteorFirstDelayMs = null;
 let meteorLastDelayMs = null;
 let meteorScheduledMode = "";
 const METEOR_WINDOW_MS = 60000;
-const METEOR_CAP_NORMAL = 4;
-const METEOR_CAP_SHOWER = 4;
+const METEOR_CAP_NORMAL = 16;
+const METEOR_CAP_SHOWER = 28;
+const METEOR_CAP_DAY_DARK = 8;
 const reducedMedia = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
 function isReducedMotion() {
@@ -824,10 +807,10 @@ function computeState(now, instant = false) {
   let galaxyOp = 0;
   if (theme === "dark") {
     if (isNight) {
-      if (forced === "milkyway") galaxyOp = 0.84;
-      else galaxyOp = clamp(0.52 + clamp((galaxy.maxAltitude + 10) / 80, 0, 1) * 0.28, 0.46, 0.8);
+      if (forced === "milkyway") galaxyOp = 0.58;
+      else galaxyOp = clamp(0.36 + clamp((galaxy.maxAltitude + 10) / 80, 0, 1) * 0.16, 0.34, 0.52);
     } else if (forced !== "solar-eclipse") {
-      galaxyOp = 0.2;
+      galaxyOp = 0.18;
     }
   }
   const mode = theme === "dark"
@@ -894,17 +877,20 @@ function getMeteorContext() {
   const forced = runtime.forced;
   const dark = runtime.theme === "dark";
   let allowed = false;
+  let mode = runtime.shower ? "shower" : "normal";
   if (forced === "geminids") {
     allowed = dark;
+    mode = "shower";
   } else if (forced === "night" || forced === "milkyway") {
     allowed = dark;
   } else if (forced === "light-night" || forced === "dawn" || forced === "noon" || forced === "dusk" || forced === "solar-eclipse") {
     allowed = false;
   } else {
-    allowed = dark && runtime.isNight;
+    allowed = dark;
+    if (!runtime.isNight) mode = "day-dark";
   }
   allowed = allowed && !isReducedMotion() && !document.hidden;
-  return { allowed, mode: runtime.shower ? "shower" : "normal" };
+  return { allowed, mode };
 }
 
 function clearMeteorTimers() {
@@ -924,7 +910,9 @@ function pruneMeteorHistory(now = Date.now()) {
 }
 
 function meteorWindowLimit(mode) {
-  return mode === "shower" ? METEOR_CAP_SHOWER : METEOR_CAP_NORMAL;
+  if (mode === "shower") return METEOR_CAP_SHOWER;
+  if (mode === "day-dark") return METEOR_CAP_DAY_DARK;
+  return METEOR_CAP_NORMAL;
 }
 
 function armNextMeteor(mode) {
@@ -937,19 +925,22 @@ function armNextMeteor(mode) {
 
   if (meteorFirstShot) {
     kind = "first";
-    delay = 2000 + Math.random() * 900;
+    delay = 800 + Math.random() * 700;
     meteorFirstDelayMs = Math.round(delay);
   } else if (mode === "shower") {
     kind = "shower";
-    delay = 2700 + Math.random() * 700;
+    delay = 900 + Math.random() * 1000;
+  } else if (mode === "day-dark") {
+    kind = "day-dark";
+    delay = 3600 + Math.random() * 3200;
   } else if (meteorPendingBurst > 0) {
     kind = "burst";
-    delay = 1500 + Math.random() * 1500;
+    delay = 950 + Math.random() * 1150;
   } else if (meteorQuietNext) {
     kind = "quiet";
-    delay = 10000 + Math.random() * 6000;
+    delay = 4200 + Math.random() * 2800;
   } else {
-    delay = 3000 + Math.random() * 7000;
+    delay = 1800 + Math.random() * 2400;
   }
 
   if (count >= cap) {
@@ -1046,13 +1037,14 @@ function fireMeteor(options = {}) {
     point = pointForSlot(slotIndex, metrics, random);
   }
 
-  const angle = shower ? 152 : angleForSlot(slotIndex, false, subtle);
-  const len = subtle ? 70 + random() * 22 : shower ? 130 + random() * 44 : 88 + random() * 40;
-  const dist = subtle ? 82 + random() * 24 : shower ? 168 + random() * 72 : 108 + random() * 56;
-  const duration = subtle ? 0.8 : shower ? 1.05 + random() * 0.35 : 0.82 + random() * 0.42;
+  const angle = angleForSlot(slotIndex, shower, subtle, random);
+  const len = subtle ? 85 + random() * 35 : shower ? 140 + random() * 70 : 95 + random() * 105;
+  const dist = subtle ? 115 + random() * 55 : shower ? 210 + random() * 130 : 160 + random() * 170;
+  const duration = subtle ? 0.72 + random() * 0.24 : shower ? 0.85 + random() * 0.35 : 0.68 + random() * 0.56;
   const opacity = subtle
-    ? (runtime.theme === "dark" ? 0.5 : 0.38)
-    : (runtime.theme === "dark" ? 0.76 : 0.56);
+    ? (runtime.theme === "dark" ? 0.52 : 0.38)
+    : (runtime.theme === "dark" ? (0.48 + random() * 0.38) : 0.56);
+  const thickness = subtle ? 1.1 : (1.1 + random() * 0.9);
   const dir = angle * RAD;
   const dx = Math.cos(dir) * dist;
   const dy = Math.sin(dir) * dist;
@@ -1064,6 +1056,7 @@ function fireMeteor(options = {}) {
     el.style.setProperty("--m-x", `${point.x.toFixed(1)}px`);
     el.style.setProperty("--m-y", `${point.y.toFixed(1)}px`);
     el.style.setProperty("--m-len", `${len.toFixed(1)}px`);
+    el.style.setProperty("--m-thickness", `${thickness.toFixed(2)}px`);
     el.style.setProperty("--m-angle", `${angle.toFixed(1)}deg`);
     el.style.setProperty("--m-dx", `${dx.toFixed(1)}px`);
     el.style.setProperty("--m-dy", `${dy.toFixed(1)}px`);
@@ -1075,7 +1068,7 @@ function fireMeteor(options = {}) {
   }
 
   recentSlots.push(slotIndex);
-  if (recentSlots.length > 3) recentSlots.shift();
+  if (recentSlots.length > 4) recentSlots.shift();
 
   const outsideContent =
     point.x < metrics.left - 2 || point.x > metrics.right + 2 || point.y < 14;
@@ -1259,19 +1252,7 @@ function ensureGalaxyImg() {
   if (!skyLayer) return;
   const milkyway = skyLayer.querySelector(".sky-milkyway");
   if (!milkyway) return;
-  milkyway.querySelectorAll(".sky-galaxy-canvas").forEach((el) => el.remove());
-  let img = milkyway.querySelector("img.sky-galaxy-img");
-  if (!img) {
-    img = document.createElement("img");
-    img.className = "sky-galaxy-img";
-    img.alt = "";
-    img.setAttribute("aria-hidden", "true");
-    img.draggable = false;
-    img.decoding = "async";
-    img.addEventListener("error", () => { milkyway.style.opacity = "0"; });
-    milkyway.appendChild(img);
-  }
-  if (!img.getAttribute("src")) img.src = GALAXY_IMG_SRC;
+  milkyway.querySelectorAll(".sky-galaxy-canvas, img.sky-galaxy-img").forEach((el) => el.remove());
 }
 
 export function initSky() {

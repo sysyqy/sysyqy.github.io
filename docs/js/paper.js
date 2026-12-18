@@ -119,7 +119,6 @@ function renderArticle() {
 
   const hero = `
     <header class="paper-hero" id="paper-hero">
-      <div class="paper-hero-kicker"><span>${escapeHtml(category)}</span></div>
       <h1 class="paper-title">${escapeHtml(docData.title || meta.title)}</h1>
       ${docData.subtitle ? `<p class="paper-subtitle">${escapeHtml(docData.subtitle)}</p>` : ""}
       <div class="paper-meta">${metaParts}</div>

@@ -9,15 +9,15 @@
   --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 22px rgba(15, 23, 42, 0.05);
   --glass-shadow-hover: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(15, 23, 42, 0.06), 0 3px 10px rgba(15, 23, 42, 0.055), 0 12px 28px rgba(15, 23, 42, 0.075);
 
-  /* 页面主内容卡片：不叠实时毛玻璃，只用半透明玻璃底 + 顶部内高光 + 轻阴影 */
-  --content-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.60) 100%);
-  --content-card-border: rgba(255, 255, 255, 0.84);
+  /* 页面主内容卡片：温润纸感半透明底与清晰边界 */
+  --content-card-bg: linear-gradient(180deg, rgba(255, 254, 251, 0.94) 0%, rgba(252, 250, 246, 0.88) 100%);
+  --content-card-border: rgba(36, 32, 26, 0.085);
   --content-card-highlight: rgba(255, 255, 255, 0.96);
-  --content-card-shadow: inset 0 1px 0 var(--content-card-highlight), 0 1px 2px rgba(15, 23, 42, 0.035), 0 8px 20px rgba(15, 23, 42, 0.05);
-  --content-card-shadow-hover: inset 0 1px 0 var(--content-card-highlight), 0 1px 2px rgba(15, 23, 42, 0.045), 0 12px 26px rgba(15, 23, 42, 0.075);
+  --content-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 2px rgba(28, 24, 18, 0.045), 0 8px 22px rgba(28, 24, 18, 0.055);
+  --content-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2px 5px rgba(28, 24, 18, 0.06), 0 12px 28px rgba(28, 24, 18, 0.085);
 
   /* 基础表面与文字 */
-  --bg: #f3f0ea;
+  --bg: #f4f1ea;
   --surface: var(--glass-surface);
   --surface-solid: #ffffff;
   --hero-card-bg: var(--content-card-bg);
@@ -69,9 +69,9 @@
   --hm-3: #1c88f5;
   --hm-4: #0058c7;
   --chart-grid: rgba(0, 0, 0, 0.06);
-  --ambient-blue: rgba(198, 224, 246, 0.58);
-  --ambient-lavender: rgba(226, 218, 242, 0.42);
-  --ambient-peach: rgba(255, 238, 218, 0.62);
+  --ambient-blue: rgba(188, 218, 244, 0.64);
+  --ambient-lavender: rgba(222, 214, 240, 0.48);
+  --ambient-peach: rgba(252, 232, 206, 0.66);
   --grain-opacity: 0.045;
   --preview-veil: rgba(255, 255, 255, 0.42);
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
@@ -94,6 +94,7 @@
   /* 统一液态玻璃轨道、滑块、按下折射与标签 */
   --glass-track: linear-gradient(180deg, rgba(122, 112, 98, 0.10) 0%, rgba(122, 112, 98, 0.05) 100%);
   --glass-track-border: rgba(255, 255, 255, 0.76);
+  --about-tabs-bg: var(--glass-track);
   --section-sub-bg: var(--glass-tag-bg);
   --glass-track-shadow: inset 0 1.5px 3px rgba(60, 48, 32, 0.09), 0 1px 0 rgba(255, 255, 255, 0.8);
   --glass-pill-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.78) 54%, rgba(233, 239, 246, 0.72) 100%);
@@ -166,10 +167,26 @@
   --map-pin-border: rgba(255, 255, 255, 0.94);
   --map-pin-shadow: 0 8px 22px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.06);
 
+  /* 项目卡轻交互演示（浅色） */
+  --demo-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(244, 241, 236, 0.72) 100%);
+  --demo-border: var(--hairline);
+  --demo-panel-bg: rgba(255, 255, 255, 0.78);
+  --demo-pill-bg: rgba(122, 112, 98, 0.08);
+  --demo-pill-active-bg: var(--accent-soft);
+  --demo-pill-active-border: var(--accent-border);
+  --demo-pill-active-text: var(--accent);
+  --demo-bar-track: rgba(46, 109, 164, 0.12);
+  --demo-bar-fill: linear-gradient(180deg, #4b89c2 0%, #2e6da4 100%);
+  --demo-sky-sunrise: linear-gradient(95deg, #324a78 0%, #d47a5e 52%, #f4be72 100%);
+  --demo-sky-sunset: linear-gradient(95deg, #2b294d 0%, #c94e5a 48%, #f59c4d 100%);
+  --demo-sky-stars: linear-gradient(95deg, #131c31 0%, #263b5e 55%, #4b6d96 100%);
+  --demo-sky-badge: rgba(255, 255, 255, 0.94);
+  --demo-sky-badge-text: #1c2433;
+
   /* 日夜拨钮插画与组件专用色 */
-  --theme-track-border: rgba(15, 23, 42, 0.14);
-  --theme-track-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12), 0 1px 0 rgba(255, 255, 255, 0.62);
-  --theme-track-shadow-dark: inset 0 1px 2px rgba(0, 0, 0, 0.48), inset 0 0 0 0.5px rgba(236, 234, 228, 0.08), 0 1px 0 rgba(236, 234, 228, 0.08);
+  --theme-track-border: rgba(36, 32, 26, 0.14);
+  --theme-track-shadow: inset 0 1px 2px rgba(24, 22, 18, 0.12);
+  --theme-track-shadow-dark: inset 0 1px 2px rgba(0, 0, 0, 0.42);
   --theme-sky-day: linear-gradient(180deg, #9bd3f8 0%, #c4e8fc 58%, #e8f6ff 100%);
   --theme-sky-night: linear-gradient(180deg, #121c3a 0%, #090f22 100%);
   --theme-sun-glow: rgba(255, 208, 102, 0.62);
@@ -192,8 +209,8 @@
   --badge-on-image-bg-hover: rgba(15, 23, 42, 0.72);
   --badge-on-image-text: #ffffff;
 
-  /* 字体：正文系统无衬线；衬线标题与箴言走本地子集；数字与代码走等宽栈 */
-  --font-serif: "Newsreader", "Noto Serif SC Subset", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+  /* 字体：全站中文与正文统一无衬线；英文数字与装饰词走 Newsreader；首屏箴言走本地子集 */
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
   --font-script: "Caveat", "Segoe Script", "Bradley Hand", cursive;
   --font-motto: "Noto Serif SC Subset", "Songti SC", "STSong", "SimSun", serif;
@@ -273,6 +290,10 @@
   --paper-scrim: rgba(18, 28, 42, 0.34);
   --paper-mark-bg: #315f8c;
   --paper-mark-fg: #f8fbfe;
+  --paper-btn-primary-bg: #2f2e2c;
+  --paper-btn-primary-border: rgba(36, 32, 26, 0.16);
+  --paper-btn-primary-fg: #faf8f4;
+  --paper-btn-primary-shadow: 0 2px 8px rgba(24, 22, 18, 0.12);
 }
 
 /* 浅色入夜（淡月雾浅银蓝灰底）时，时间轴中线与节点用低饱和月灰蓝，保持浅色可读 */
@@ -296,20 +317,20 @@ html[data-theme="dark"] {
   --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(0, 0, 0, 0.26), 0 8px 24px rgba(0, 0, 0, 0.32);
   --glass-shadow-hover: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(0, 0, 0, 0.30), 0 12px 30px rgba(0, 0, 0, 0.38);
 
-  --content-card-bg: linear-gradient(180deg, rgba(37, 36, 37, 0.90) 0%, rgba(30, 30, 33, 0.84) 100%);
-  --content-card-border: rgba(236, 234, 228, 0.11);
-  --content-card-highlight: rgba(236, 234, 228, 0.10);
-  --content-card-shadow: inset 0 1px 0 var(--content-card-highlight), 0 1px 2px rgba(0, 0, 0, 0.30), 0 8px 18px rgba(0, 0, 0, 0.20);
-  --content-card-shadow-hover: inset 0 1px 0 var(--content-card-highlight), 0 2px 4px rgba(0, 0, 0, 0.32), 0 12px 24px rgba(0, 0, 0, 0.26);
+  --content-card-bg: linear-gradient(180deg, rgba(35, 34, 32, 0.94) 0%, rgba(29, 28, 27, 0.93) 100%);
+  --content-card-border: rgba(244, 240, 232, 0.11);
+  --content-card-highlight: rgba(244, 240, 232, 0.075);
+  --content-card-shadow: inset 0 1px 0 var(--content-card-highlight), 0 1px 3px rgba(0, 0, 0, 0.34), 0 10px 24px rgba(0, 0, 0, 0.28);
+  --content-card-shadow-hover: inset 0 1px 0 var(--content-card-highlight), 0 2px 5px rgba(0, 0, 0, 0.38), 0 14px 28px rgba(0, 0, 0, 0.34);
 
-  --bg: #0c111b;
+  --bg: #151413;
   --surface: var(--glass-surface);
-  --surface-solid: #1f1e1c;
+  --surface-solid: #201f1d;
   --hero-card-bg: var(--content-card-bg);
   --surface-hover: var(--glass-surface-hover);
   --surface-subtle: rgba(236, 234, 228, 0.055);
-  --topbar-bg: var(--glass-surface);
-  --topbar-bg-scrolled: rgba(41, 38, 35, 0.90);
+  --topbar-bg: rgba(31, 30, 28, 0.82);
+  --topbar-bg-scrolled: rgba(35, 34, 32, 0.93);
   --topbar-border: var(--glass-border);
   --topbar-border-scrolled: rgba(236, 234, 228, 0.16);
   --topbar-shadow: var(--glass-shadow);
@@ -367,6 +388,7 @@ html[data-theme="dark"] {
 
   --glass-track: linear-gradient(180deg, rgba(236, 234, 228, 0.115) 0%, rgba(236, 234, 228, 0.05) 100%);
   --glass-track-border: rgba(236, 234, 228, 0.16);
+  --about-tabs-bg: linear-gradient(180deg, rgba(40, 38, 36, 0.90) 0%, rgba(30, 30, 32, 0.86) 100%);
   --section-sub-bg: rgba(32, 31, 33, 0.86);
   --glass-track-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(236, 234, 228, 0.06);
   --glass-pill-bg: linear-gradient(155deg, rgba(202, 216, 232, 0.095) 0%, rgba(188, 204, 222, 0.058) 52%, rgba(120, 164, 210, 0.075) 100%);
@@ -437,6 +459,22 @@ html[data-theme="dark"] {
   --map-pin-border: rgba(236, 234, 228, 0.26);
   --map-pin-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(0, 0, 0, 0.30);
 
+  /* 项目卡轻交互演示（暗色） */
+  --demo-bg: linear-gradient(180deg, rgba(255, 252, 246, 0.045) 0%, rgba(255, 252, 246, 0.025) 100%);
+  --demo-border: rgba(236, 234, 228, 0.11);
+  --demo-panel-bg: rgba(20, 22, 27, 0.56);
+  --demo-pill-bg: rgba(236, 234, 228, 0.07);
+  --demo-pill-active-bg: var(--accent-soft);
+  --demo-pill-active-border: var(--accent-border);
+  --demo-pill-active-text: var(--accent);
+  --demo-bar-track: rgba(120, 167, 216, 0.15);
+  --demo-bar-fill: linear-gradient(180deg, #8ec0ee 0%, #5c94cf 100%);
+  --demo-sky-sunrise: linear-gradient(95deg, #273c63 0%, #c06a50 52%, #e6aa5e 100%);
+  --demo-sky-sunset: linear-gradient(95deg, #232140 0%, #b4424e 48%, #e2863e 100%);
+  --demo-sky-stars: linear-gradient(95deg, #0d1424 0%, #1d304f 55%, #3c5c85 100%);
+  --demo-sky-badge: rgba(16, 18, 24, 0.72);
+  --demo-sky-badge-text: #f3f0ea;
+
   /* 文库与阅读页：暖炭黑底与清亮钴蓝强调（暗色） */
   --paper-bg: var(--bg);
   --paper-bg-glow:
@@ -490,6 +528,10 @@ html[data-theme="dark"] {
   --paper-scrim: rgba(4, 8, 14, 0.56);
   --paper-mark-bg: #3b6ea6;
   --paper-mark-fg: #f8fbfe;
+  --paper-btn-primary-bg: rgba(120, 167, 216, 0.16);
+  --paper-btn-primary-border: rgba(120, 167, 216, 0.36);
+  --paper-btn-primary-fg: #d6e6f8;
+  --paper-btn-primary-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
 }
 
 @media (max-width: 768px) {

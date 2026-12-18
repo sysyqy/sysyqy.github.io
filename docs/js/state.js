@@ -32,8 +32,8 @@ export const DEFAULT_CONTENT = {
       id: "photography",
       icon: "camera",
       title: "摄影与影像",
-      desc: "拍鸟为主，街景和山也拍几张",
-      intro: "周末不是在林子里等鸟，就是在去林子的路上。碰上好天气，顺手拍几张街景。",
+      desc: "拍鸟为主，也拍街景和山野",
+      intro: "",
       directionsTitle: "拍摄方向与记录",
       directions: [
         { name: "鸟类摄影", desc: "在湿地、林子和公园里蹲鸟，记下它们什么时候来、什么时候走" },
@@ -48,7 +48,7 @@ export const DEFAULT_CONTENT = {
       icon: "terminal",
       title: "写点实用的东西",
       desc: "重复的活儿，写个脚本替我干",
-      intro: "整理文件、批量处理、网页上的小功能，能自动的就别手动。",
+      intro: "重复的活儿写成脚本和小工具，顺手也省事。",
       link: { label: "查看开源项目", href: "#projects" }
     },
     {
@@ -56,13 +56,13 @@ export const DEFAULT_CONTENT = {
       icon: "book",
       title: "记笔记和踩坑教程",
       desc: "配环境踩的坑，记下来下次不踩",
-      intro: "问题怎么查的、哪一步管用，都记在这儿。",
+      intro: "",
       topics: [
         { title: "排障与踩坑记录", desc: "问题长什么样、怎么查的、最后哪一步管用" },
         { title: "Markdown 整理", desc: "命令和配置用 Markdown 存起来" },
         { title: "文档与示意图", desc: "配上截图和示意图，回头看得快" }
       ],
-      link: { label: "查看开源项目", href: "#projects" }
+      link: { label: "查看教程笔记", href: "#projects", category: "教程笔记" }
     }
   ],
   socials: [
@@ -97,7 +97,7 @@ export const DEFAULT_CONTENT = {
   ],
   gallery: [],
   skills: [
-    { id: "python", name: "Python", cat: "自动化脚本", desc: "处理文件整理、数据清洗和公开接口抓取", chips: ["文件整理", "数据处理", "接口抓取"], related: [{ repo: "watch-echo", label: "Watch it" }, { repo: "afterglow", label: "Afterglow" }] },
+    { id: "python", name: "Python", cat: "自动化脚本", desc: "处理文件整理、数据清洗和公开接口抓取", chips: ["文件整理", "数据处理", "接口抓取"], related: [{ repo: "watch-echo", label: "WatchEcho" }, { repo: "afterglow", label: "Afterglow" }] },
     { id: "powershell", name: "PowerShell", cat: "Windows 命令行", desc: "批量整理文件、检查系统状态和处理计划任务", chips: ["批处理", "系统检查", "任务计划"], related: [{ repo: "ai-workflow", label: "AI Workflow" }] },
     { id: "shell", name: "Shell / Bash", cat: "命令行", desc: "在 Linux 和 macOS 上写初始化、备份与定时任务脚本", chips: ["初始化", "日志处理", "跨平台"], related: [{ repo: "ai-workflow", label: "AI Workflow" }] },
     { id: "web", name: "HTML / CSS", cat: "页面排版", desc: "用原生 HTML 和 CSS 搭静态页面、响应式布局与深浅主题", chips: ["语义结构", "响应式", "双主题"], related: [{ repo: "afterglow", label: "Afterglow" }] },
