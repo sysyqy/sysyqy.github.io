@@ -114,7 +114,6 @@
 │   │   ├── papers.json            # 文库文章索引
 │   │   ├── previews.json          # 项目预览图索引
 │   │   └── papers/
-│   │       ├── recframe-design.json
 │   │       └── site-architecture.json
 │   ├── fonts/
 │   │   ├── caveat-sig.woff2
