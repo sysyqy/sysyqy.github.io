@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T07:21:04+08:00",
+  "updatedAt": "2026-12-19T07:19:57+08:00",
   "timezone": "Asia/Shanghai",
   "channels": {
     "youtube": {
@@ -24,7 +24,7 @@
       "status": "stale",
       "source": "xiaohongshu-profile",
       "updatedAt": "2026-12-17T03:44:52+08:00",
-      "note": "网页端需要登录验证，当前展示历史快照数据"
+      "note": "小红书公开页跳转到登录页"
     },
     "douyin": {
       "followers": 954,
