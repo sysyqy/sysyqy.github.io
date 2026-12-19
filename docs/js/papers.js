@@ -57,13 +57,19 @@ function setState(value) {
   document.documentElement.dataset.papersState = value;
 }
 
-function createBookItem(paper, originalIndex, order) {
+function createBookItem(paper, originalIndex, order, isSingle = false) {
   const item = document.createElement("li");
   item.className = "book-item";
   item.style.setProperty("--enter-delay", `${Math.min(order, 6) * 70}ms`);
   const href = `./paper.html?slug=${encodeURIComponent(paper.slug)}`;
-  const category = paper.category || "笔记";
   const summary = paper.summary || paper.subtitle || "";
+  const highlights = isSingle && Array.isArray(paper.highlights) ? paper.highlights.slice(0, 6) : [];
+  const outlineHtml = highlights.length
+    ? `<span class="book-outline" aria-hidden="true">
+        <span class="book-outline-label">章节概览</span>
+        ${highlights.map((h, i) => `<span class="book-outline-item"><span class="book-outline-no">${pad2(i + 1)}</span><span>${escapeHtml(String(h || ""))}</span></span>`).join("")}
+      </span>`
+    : "";
   item.innerHTML = `
     <a class="book-card" href="${href}" aria-label="阅读《${escapeHtml(paper.title || "")}》">
       <span class="book-fiber" aria-hidden="true"></span>
@@ -75,6 +81,7 @@ function createBookItem(paper, originalIndex, order) {
         <span class="book-title">${escapeHtml(paper.title || "")}</span>
       </span>
       ${summary ? `<span class="book-summary">${escapeHtml(summary)}</span>` : ""}
+      ${outlineHtml}
       <span class="book-meta">${renderMeta(paper)}</span>
       <span class="book-cta">
         <span>阅读</span>
@@ -102,9 +109,11 @@ function renderShelf() {
     return;
   }
 
+  const isSingle = visible.length === 1 && Array.isArray(visible[0].paper.highlights) && visible[0].paper.highlights.length > 0;
+  gridEl.classList.toggle("is-single", isSingle);
   const fragment = document.createDocumentFragment();
   visible.forEach(({ paper, index }, order) => {
-    fragment.appendChild(createBookItem(paper, index, order));
+    fragment.appendChild(createBookItem(paper, index, order, isSingle));
   });
   gridEl.appendChild(fragment);
 

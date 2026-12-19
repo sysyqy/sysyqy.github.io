@@ -439,7 +439,18 @@ html[data-theme="dark"] .theme-switch.is-pressing .theme-switch-track {
 
 .theme-switch.is-pressing .theme-switch-orb {
   --orb-scale: 1.08;
+  transform: translateX(calc(var(--toggle-drag) * 26px)) scaleX(1.1) scaleY(0.92);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+.theme-switch.is-switching .theme-switch-orb {
+  animation: theme-orb-stretch 340ms var(--ease-spring);
+}
+
+@keyframes theme-orb-stretch {
+  0% { transform: translateX(calc(var(--toggle-drag) * 26px)) scale(1, 1); }
+  40% { transform: translateX(calc(var(--toggle-drag) * 26px)) scale(1.14, 0.88); }
+  100% { transform: translateX(calc(var(--toggle-drag) * 26px)) scale(1, 1); }
 }
 
 .theme-switch.is-dragging .theme-switch-orb,
@@ -530,6 +541,15 @@ html[data-theme="dark"] .theme-switch.is-pressing .theme-switch-track {
   color: var(--text);
   border-color: var(--accent-border);
   background: var(--surface-hover);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.to-top svg {
+  transition: transform 0.22s var(--ease-bounce);
+}
+
+.to-top:hover svg {
+  transform: translateY(-2px);
 }
 
 .to-top:active {

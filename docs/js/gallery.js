@@ -112,7 +112,7 @@ export function getGalleryPreloadRadius() {
 
 export function getGalleryCloneCount(n) {
   const total = Math.max(0, Number(n) || 0);
-  return total > 1 ? Math.min(3, total - 1) : 0;
+  return total > 1 ? Math.min(5, total - 1) : 0;
 }
 
 export function getGalleryList() {
@@ -416,12 +416,18 @@ export function releaseGalleryShotImage(card) {
 }
 
 export function attachGalleryImageReady(card, img, url, instant) {
-  galleryDecodedUrls.add(url);
-  img.dataset.srcUrl = url;
-  img.classList.toggle("is-instant", Boolean(instant));
-  img.classList.add("is-ready");
-  card.classList.add("is-loaded");
-  img.src = url;
+  if (img.dataset.srcUrl !== url || !img.getAttribute("src")) {
+    img.dataset.srcUrl = url;
+    img.src = url;
+  }
+  if (img.complete && img.naturalWidth > 0) {
+    galleryDecodedUrls.add(url);
+    img.classList.toggle("is-instant", Boolean(instant));
+    img.classList.add("is-ready");
+    card.classList.add("is-loaded");
+    return true;
+  }
+  return false;
 }
 
 export function loadGalleryActiveImage(card, item, isActive = true) {
@@ -440,8 +446,7 @@ export function loadGalleryActiveImage(card, item, isActive = true) {
     if (img.getAttribute("src")) return;
   }
   if (isGalleryPreloadedReady(url) || galleryDecodedUrls.has(url)) {
-    attachGalleryImageReady(card, img, url, true);
-    return;
+    if (attachGalleryImageReady(card, img, url, true)) return;
   }
   img.dataset.srcUrl = url;
   img.classList.remove("is-ready", "is-instant");
@@ -499,7 +504,7 @@ export function loadGalleryActiveImage(card, item, isActive = true) {
   if (img.complete && img.naturalWidth > 0) reveal();
 }
 
-/* 滑动窗口预挂载：真实卡片按当前索引前后窗口挂图，克隆槽按虚拟位置同步并保留正在回绕的克隆 */
+/* 滑动窗口预挂载：回绕过渡期同时保留回绕视觉窗口与目标真实窗口，确保克隆槽与邻图 0 帧无卸载不闪动 */
 export function syncGalleryShotWindow(items, cur) {
   const n = items.length;
   if (!n) return;
@@ -507,12 +512,23 @@ export function syncGalleryShotWindow(items, cur) {
   const cloneCount = getGalleryCloneCount(n);
   const leftEdge = cur < cloneCount;
   const rightEdge = cur >= n - cloneCount;
+  const isWrapping = galleryWrapTarget >= 0 && Boolean(galleryWrapClone);
+  const wrapPos = isWrapping ? Number(galleryWrapClone.dataset.clonePos) : NaN;
+  const hasWrapPos = isWrapping && Number.isFinite(wrapPos);
+
   const desired = new Set();
   const order = [0];
   for (let d = 1; d <= radius; d += 1) order.push(d, -d);
   order.forEach((delta) => {
     desired.add(((cur + delta) % n + n) % n);
   });
+  if (hasWrapPos) {
+    order.forEach((delta) => {
+      const virtualIdx = wrapPos + delta;
+      if (virtualIdx >= 0 && virtualIdx < n) desired.add(virtualIdx);
+      else desired.add(((virtualIdx % n) + n) % n);
+    });
+  }
   cancelGallerySideLoads();
 
   galleryShotEls.forEach((card, idx) => {
@@ -544,9 +560,10 @@ export function syncGalleryShotWindow(items, cur) {
     const side = card.dataset.clone;
     const pos = Number(card.dataset.clonePos);
     const edgeCovered = (side === "prev" && leftEdge) || (side === "next" && rightEdge);
-    const inWindow = Number.isFinite(pos) && pos >= cur - radius && pos <= cur + radius;
-    const isWrapClone = galleryWrapTarget >= 0 && card === galleryWrapClone;
-    if (!edgeCovered && !inWindow && !isWrapClone) {
+    const inTargetWindow = Number.isFinite(pos) && pos >= cur - radius && pos <= cur + radius;
+    const inWrapWindow = hasWrapPos && Number.isFinite(pos) && pos >= wrapPos - radius && pos <= wrapPos + radius;
+    const isWrapClone = isWrapping && card === galleryWrapClone;
+    if (!edgeCovered && !inTargetWindow && !inWrapWindow && !isWrapClone) {
       releaseGalleryShotImage(card);
       return;
     }
@@ -556,8 +573,8 @@ export function syncGalleryShotWindow(items, cur) {
       card.appendChild(img);
     }
     card.classList.remove("is-idle");
-    setGalleryImagePriority(img, false);
-    loadGalleryActiveImage(card, item, false);
+    setGalleryImagePriority(img, isWrapClone);
+    loadGalleryActiveImage(card, item, isWrapClone);
   });
 }
 
@@ -887,12 +904,21 @@ function animateGalleryWrap(cloneEl, targetIdx, animate) {
     galleryWrapClone = null;
     galleryWrapTarget = -1;
     galleryWrapToken += 1;
-    if (clone) clone.classList.remove("is-wrap-active");
+    const snapToken = galleryWrapToken;
     const items = state.galleryList || [];
     state.galleryIndex = target;
+    track.classList.add("is-snapping");
+    if (clone) clone.classList.remove("is-wrap-active");
     syncGalleryShotClasses(items, target);
     syncGalleryShotWindow(items, target);
     centerGalleryStage(target, false);
+    void track.offsetWidth;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (snapToken !== galleryWrapToken) return;
+        track.classList.remove("is-snapping");
+      });
+    });
     scheduleGalleryNeighbors();
   };
   galleryWrapEndHandler = (ev) => {
@@ -916,6 +942,7 @@ export function setGalleryIndex(next, options = {}) {
     const items = state.galleryList || [];
     stopGalleryWrapState();
     state.galleryIndex = interrupted;
+    if (track) track.classList.add("is-snapping");
     syncGalleryShotClasses(items, interrupted);
     syncGalleryShotWindow(items, interrupted);
     if (track) {
@@ -926,19 +953,32 @@ export function setGalleryIndex(next, options = {}) {
         track.classList.add("no-transition");
         track.style.transform = `translate3d(${centerX.toFixed(2)}px, 0, 0)`;
         void track.offsetWidth;
+        track.classList.remove("is-snapping");
         if (animate && !prefersReducedMotion()) track.classList.remove("no-transition");
+      } else {
+        track.classList.remove("is-snapping");
       }
     }
   }
   const cur = ((state.galleryIndex % n) + n) % n;
+  const cloneCount = getGalleryCloneCount(n);
   if (n > 1 && animate && !prefersReducedMotion() && !options.skipWrap && cur !== target) {
-    const forwardWrap = cur === n - 1 && target === 0;
-    const backwardWrap = cur === 0 && target === n - 1;
-    if (forwardWrap || backwardWrap) {
+    let wrapClonePos = null;
+    if (raw >= n && raw < n + cloneCount) {
+      wrapClonePos = raw;
+    } else if (raw < 0 && raw >= -cloneCount) {
+      wrapClonePos = raw;
+    } else if (cur === n - 1 && target === 0) {
+      wrapClonePos = n;
+    } else if (cur === 0 && target === n - 1) {
+      wrapClonePos = -1;
+    }
+    if (wrapClonePos !== null) {
       const track = document.getElementById("gallery-track");
-      const clone = track
-        ? track.querySelector(forwardWrap ? `.gallery-clone-next[data-clone-pos="${n}"]` : '.gallery-clone-prev[data-clone-pos="-1"]')
-        : null;
+      const selector = wrapClonePos >= n
+        ? `.gallery-clone-next[data-clone-pos="${wrapClonePos}"]`
+        : `.gallery-clone-prev[data-clone-pos="${wrapClonePos}"]`;
+      const clone = track ? track.querySelector(selector) : null;
       if (clone) {
         animateGalleryWrap(clone, target, true);
         return;
@@ -1040,6 +1080,13 @@ export function initGallery() {
   const activateGalleryShot = (shot) => {
     if (!shot) return;
     const idx = Number(shot.dataset.index) || 0;
+    if (shot.classList.contains("gallery-clone")) {
+      const clonePos = Number(shot.dataset.clonePos);
+      if (Number.isFinite(clonePos)) {
+        animateGalleryWrap(shot, idx, true);
+        return;
+      }
+    }
     if (shot.classList.contains("is-active") || idx === state.galleryIndex) {
       openLightbox(idx);
     } else if (idx !== state.galleryIndex) {

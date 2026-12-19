@@ -265,6 +265,19 @@ html[data-theme="dark"] .hero-main::after {
   transform: scale(1.04);
 }
 
+.avatar-ring:hover .avatar-ring-spin::before {
+  animation: avatar-ring-hue 6s linear infinite;
+}
+
+.avatar-ring:active {
+  transform: scale(0.96);
+}
+
+@keyframes avatar-ring-hue {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .avatar-ring-spin {
   position: absolute;
   inset: 0;
@@ -1152,6 +1165,26 @@ html[data-theme="dark"] .repo-preview-fallback {
   opacity: 1;
 }
 
+.repo-preview-img.is-instant {
+  transition: transform 0.36s var(--ease-apple);
+}
+
+.repo-card.is-swap-in {
+  animation: repo-swap-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--swap-delay, 0ms);
+}
+
+@keyframes repo-swap-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .repo-card:hover .repo-preview-img.loaded {
   transform: scale(1.03);
 }
@@ -1918,7 +1951,7 @@ html[data-theme="dark"] .social-cover-mark {
 }
 
 .social-card:hover .social-cover-mark {
-  transform: rotate(-4deg) scale(1.04);
+  transform: rotate(-3deg) translate3d(-4px, -4px, 0) scale(1.06);
 }
 
 .social-arrow {

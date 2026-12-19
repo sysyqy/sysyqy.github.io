@@ -153,7 +153,7 @@ export function normalizeHomepageUrl(raw) {
   return `https://${text}`;
 }
 
-const PREVIEW_VERSION = "20261218d";
+const PREVIEW_VERSION = "20261219a";
 
 function withPreviewVersion(url) {
   const raw = String(url || "").trim();
@@ -161,21 +161,28 @@ function withPreviewVersion(url) {
   return `${raw}?v=${PREVIEW_VERSION}`;
 }
 
+const AFTERGLOW_CITIES = [
+  { name: "广州 · 珠江", modes: { sunrise: { window: "06:42 – 07:12", score: "烧云 74%", tip: "东向江面开阔，适合早起蹲日出" }, sunset: { window: "17:46 – 18:22", score: "烧云 91%", tip: "高云有缝，珠江边值得等晚霞" }, stars: { window: "21:30 – 03:20", score: "晴朗 82%", tip: "郊外光害较低，适合拍冬季星座" } } },
+  { name: "深圳 · 深圳湾", modes: { sunrise: { window: "06:38 – 07:08", score: "烧云 86%", tip: "海湾晨雾通透，逆光剪影好看" }, sunset: { window: "17:42 – 18:16", score: "烧云 88%", tip: "西南云层轻薄，海面反光很柔" }, stars: { window: "22:00 – 03:10", score: "晴朗 79%", tip: "去东涌西涌方向银河更清晰" } } },
+  { name: "杭州 · 西湖", modes: { sunrise: { window: "06:28 – 06:58", score: "烧云 80%", tip: "断桥平湖微风，易出柔和金光" }, sunset: { window: "17:18 – 17:52", score: "烧云 93%", tip: "雷峰塔剪影配晚霞，层次感足" }, stars: { window: "21:10 – 02:50", score: "晴朗 76%", tip: "北山街西段或郊山光污染更小" } } },
+  { name: "大理 · 洱海", modes: { sunrise: { window: "07:18 – 07:50", score: "烧云 95%", tip: "西岸观日出，云海映雪山绝美" }, sunset: { window: "18:28 – 19:02", score: "烧云 90%", tip: "苍山背光轮廓分明，余晖持久" }, stars: { window: "21:40 – 04:00", score: "晴朗 97%", tip: "高原夜空极通透，肉眼可见银心" } } }
+];
+
 const AFTERGLOW_MODES = {
-  sunrise: { label: "日出", tone: "sunrise", window: "05:38 – 06:14", score: "烧云 78%", tip: "东向水面开阔，适合早起蹲日出" },
-  sunset: { label: "晚霞", tone: "sunset", window: "17:46 – 18:22", score: "烧云 91%", tip: "高云有缝，傍晚值得出门等霞" },
-  stars: { label: "观星", tone: "stars", window: "21:30 – 03:20", score: "晴朗 94%", tip: "夜空通透无月，适合出门拍星" }
+  sunrise: { label: "日出", tone: "sunrise", pos: "18%" },
+  sunset: { label: "晚霞", tone: "sunset", pos: "72%" },
+  stars: { label: "观星", tone: "stars", pos: "88%" }
 };
 
 const LIVEPHOTO_MODES = {
-  apple: { label: "Apple .pvt", out: "JPG + MOV", frames: ["0.4s", "1.5s", "2.6s"] },
-  android: { label: "Android MP", out: "MP.jpg", frames: ["0.4s", "1.5s", "2.6s"] }
+  apple: { label: "Apple .pvt", out: "JPG + MOV", frames: [0.5, 1.8, 2.7] },
+  android: { label: "Android MP", out: "MP.jpg", frames: [0.5, 1.8, 2.7] }
 };
 
 const RECFRAME_MODES = {
-  f60: { label: "60 FPS", badge: "NV12 · 60fps", tip: "默认快捷键 PrtSc 启停录屏" },
-  f120: { label: "120 FPS", badge: "NV12 · 120fps", tip: "高刷直出，无多余后台占用" },
-  native: { label: "原生", badge: "NV12 · 原生分辨率", tip: "随显示器刷新率硬件编码" }
+  f60: { label: "60 FPS", badge: "NV12 · 60fps", tip: "按 PrtSc 即刻启停录屏", exportSize: "2.1 MB" },
+  f120: { label: "120 FPS", badge: "NV12 · 120fps", tip: "高刷直出，无多余后台占用", exportSize: "3.4 MB" },
+  native: { label: "原生", badge: "NV12 · 原生分辨率", tip: "随显示器刷新率硬件编码", exportSize: "4.6 MB" }
 };
 
 const WORKFLOW_MODES = {
@@ -209,32 +216,56 @@ const WORKFLOW_MODES = {
 };
 
 const WATCHECHO_MODES = {
-  week: { label: "7 天", bars: [18, 28, 36, 48, 86, 62], labels: ["09", "12", "15", "18", "21", "23"], peak: "晚上 9 点后看得最多" },
-  month: { label: "30 天", bars: [22, 34, 42, 64, 92, 54], labels: ["09", "12", "15", "18", "21", "23"], peak: "睡前常刷科普和纪录片" },
-  quarter: { label: "季度", bars: [26, 40, 50, 72, 88, 70], labels: ["09", "12", "15", "18", "21", "23"], peak: "周末晚间最集中（演示数据）" }
+  week: {
+    label: "7 天",
+    bars: [18, 28, 36, 48, 86, 62],
+    labels: ["09", "12", "15", "18", "21", "23"],
+    notes: ["早晨通勤 · 资讯速览 12 分钟", "午休碎片 · 短视频 19 分钟", "下午间隙 · 工具评测 24 分钟", "傍晚下班 · 摄影与Vlog 33 分钟", "晚间黄金 · 科普纪录片 58 分钟", "睡前放松 · 轻博客 41 分钟"],
+    peakIdx: 4
+  },
+  month: {
+    label: "30 天",
+    bars: [22, 34, 42, 64, 92, 54],
+    labels: ["09", "12", "15", "18", "21", "23"],
+    notes: ["晨间浏览 · 偏新闻与科技", "午间片段 · 偏短篇技术", "午后回看 · 收藏夹复盘", "晚饭前后 · 摄影教程集中", "睡前常刷 · 科普与纪录片", "深夜收尾 · 偏音乐与白噪"],
+    peakIdx: 4
+  },
+  quarter: {
+    label: "季度",
+    bars: [26, 40, 50, 72, 88, 70],
+    labels: ["09", "12", "15", "18", "21", "23"],
+    notes: ["季度均值 · 早间较平稳", "季度均值 · 午间小高峰", "季度均值 · 周末下午活跃", "季度均值 · 傍晚持续上升", "周末晚间最集中（演示数据）", "季度均值 · 深夜阅读偏多"],
+    peakIdx: 4
+  }
 };
 
 function renderProjectDemo(repoName) {
   const name = String(repoName || "");
   if (name === "afterglow") {
+    const city = AFTERGLOW_CITIES[0];
     const m = AFTERGLOW_MODES.sunset;
+    const cm = city.modes.sunset;
     const tabs = Object.entries(AFTERGLOW_MODES).map(([k, item]) =>
       `<button type="button" class="demo-tab${k === "sunset" ? " is-active" : ""}" data-demo-action="afterglow" data-demo-key="${k}" aria-pressed="${k === "sunset" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
     ).join("");
     return `
-      <div class="project-demo" data-demo-repo="afterglow" aria-label="天象时段切换演示">
+      <div class="project-demo" data-demo-repo="afterglow" data-ag-city="0" data-ag-mode="sunset" aria-label="天象时段与城市切换演示">
         <div class="project-demo-head">
           <span class="project-demo-title">时段预览</span>
           <div class="project-demo-tabs" role="group" aria-label="预报时段">${tabs}</div>
         </div>
-        <div class="project-demo-stage">
-          <div class="demo-sky-band" data-role="sky-band" data-tone="${m.tone}">
-            <span class="demo-sky-window" data-role="sky-window">${escapeHtml(m.window)}</span>
-            <span class="demo-sky-score" data-role="sky-score">${escapeHtml(m.score)}</span>
+        <div class="project-demo-stage demo-ag-stage">
+          <div class="demo-sky-band" data-role="sky-band" data-tone="${m.tone}" style="--sun-pos:${m.pos};">
+            <span class="demo-sky-orb" aria-hidden="true"></span>
+            <span class="demo-sky-window" data-role="sky-window">${escapeHtml(cm.window)}</span>
+            <span class="demo-sky-score" data-role="sky-score">${escapeHtml(cm.score)}</span>
           </div>
-          <div class="demo-caption-row">
-            <span class="demo-caption-tag">机位参考</span>
-            <span data-role="sky-tip">${escapeHtml(m.tip)}</span>
+          <div class="demo-ag-meta">
+            <button type="button" class="demo-city-btn" data-demo-action="afterglow-city" aria-label="切换预览城市">
+              <span data-role="ag-city">${escapeHtml(city.name)}</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            </button>
+            <span class="demo-ag-tip" data-role="sky-tip">${escapeHtml(cm.tip)}</span>
           </div>
         </div>
       </div>`;
@@ -244,28 +275,28 @@ function renderProjectDemo(repoName) {
     const tabs = Object.entries(LIVEPHOTO_MODES).map(([k, item]) =>
       `<button type="button" class="demo-tab${k === "apple" ? " is-active" : ""}" data-demo-action="livephoto-mode" data-demo-key="${k}" aria-pressed="${k === "apple" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
     ).join("");
-    const frameBtns = m.frames.map((t, i) =>
-      `<button type="button" class="demo-frame-btn${i === 1 ? " is-active" : ""}" data-demo-action="livephoto-frame" data-demo-key="${i}" aria-pressed="${i === 1 ? "true" : "false"}">${escapeHtml(t)}</button>`
+    const frameBtns = m.frames.map((sec, i) =>
+      `<button type="button" class="demo-frame-btn${i === 1 ? " is-active" : ""}" data-demo-action="livephoto-frame" data-demo-key="${sec}" aria-pressed="${i === 1 ? "true" : "false"}">${sec.toFixed(1)}s</button>`
     ).join("");
     return `
-      <div class="project-demo" data-demo-repo="livephoto" data-lp-mode="apple" data-lp-frame="1" aria-label="实况照片动态预览演示">
+      <div class="project-demo" data-demo-repo="livephoto" data-lp-mode="apple" data-lp-frame="1.8" aria-label="真实实况照片视频预览演示">
         <div class="project-demo-head">
           <span class="project-demo-title">实况预览</span>
           <div class="project-demo-tabs" role="group" aria-label="输出格式">${tabs}</div>
         </div>
         <div class="project-demo-stage demo-lp-stage">
-          <button type="button" class="demo-live-frame" data-demo-action="livephoto-play" aria-label="播放实况微动预览" data-frame="1">
-            <img class="demo-live-img" src="photos/thumbs/Photography/photo-02.webp" alt="" loading="lazy" decoding="async" draggable="false" />
+          <div class="demo-live-frame" data-demo-action="livephoto-play" role="button" tabindex="0" aria-label="播放或暂停实况视频预览">
+            <video class="demo-live-video" src="assets/demos/livephoto-bird.mp4?v=${PREVIEW_VERSION}" poster="assets/demos/livephoto-bird-poster.webp?v=${PREVIEW_VERSION}" muted playsinline preload="metadata" loop disablepictureinpicture></video>
             <span class="demo-live-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span>LIVE</span></span>
-            <span class="demo-live-bar" aria-hidden="true"><i></i></span>
-          </button>
+            <span class="demo-live-bar" aria-hidden="true"><i data-role="lp-progress"></i></span>
+          </div>
           <div class="demo-live-side">
             <div class="demo-live-row">
-              <span class="demo-caption-tag">封面帧</span>
+              <span class="demo-caption-tag" data-role="lp-hint">封面帧 1.8s</span>
               <span class="demo-lp-out" data-role="lp-out">${escapeHtml(m.out)}</span>
             </div>
             <div class="demo-frame-group" role="group" aria-label="选择封面帧">${frameBtns}</div>
-            <button type="button" class="demo-action-btn" data-demo-action="livephoto-play">播放实况</button>
+            <button type="button" class="demo-action-btn" data-demo-action="livephoto-play" data-role="lp-btn">播放实况</button>
           </div>
         </div>
       </div>`;
@@ -283,12 +314,16 @@ function renderProjectDemo(repoName) {
         </div>
         <div class="project-demo-stage demo-rf-stage">
           <button type="button" class="demo-rf-screen" data-demo-action="recframe-toggle" aria-label="切换试录状态">
+            <span class="rf-mini-win" aria-hidden="true">
+              <span class="rf-mini-bar"><i></i><i></i><i></i></span>
+              <span class="rf-mini-lines"><b></b><b></b></span>
+            </span>
             <span class="rf-corner rf-tl" aria-hidden="true"></span>
             <span class="rf-corner rf-tr" aria-hidden="true"></span>
             <span class="rf-corner rf-bl" aria-hidden="true"></span>
             <span class="rf-corner rf-br" aria-hidden="true"></span>
             <span class="rf-dot-row"><span class="rf-dot" aria-hidden="true"></span><span data-role="rf-status">待机</span></span>
-            <span class="rf-time num" data-role="rf-time">00:00</span>
+            <span class="rf-time num" data-role="rf-time">00:00.0</span>
           </button>
           <div class="demo-rf-side">
             <span class="demo-caption-tag" data-role="rf-badge">${escapeHtml(m.badge)}</span>
@@ -327,19 +362,19 @@ function renderProjectDemo(repoName) {
       `<button type="button" class="demo-tab${k === "week" ? " is-active" : ""}" data-demo-action="watchecho" data-demo-key="${k}" aria-pressed="${k === "week" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
     ).join("");
     const barsHtml = m.bars.map((val, idx) =>
-      `<div class="demo-bar-col"><div class="demo-bar-track"><div class="demo-bar-fill" style="--bar-h:${val}%;"></div></div><span class="demo-bar-lbl">${escapeHtml(m.labels[idx] || "")}</span></div>`
+      `<button type="button" class="demo-bar-col${idx === m.peakIdx ? " is-selected" : ""}" data-demo-action="watchecho-bar" data-demo-key="${idx}" aria-label="${escapeHtml(m.labels[idx] || "")} 点时段"><span class="demo-bar-track"><span class="demo-bar-fill" style="--bar-h:${val}%;"></span></span><span class="demo-bar-lbl">${escapeHtml(m.labels[idx] || "")}</span></button>`
     ).join("");
     return `
-      <div class="project-demo" data-demo-repo="watch-echo" aria-label="观看时段示例演示">
+      <div class="project-demo" data-demo-repo="watch-echo" data-we-mode="week" data-we-bar="${m.peakIdx}" aria-label="观看时段示例演示">
         <div class="project-demo-head">
           <span class="project-demo-title">习惯示例</span>
           <div class="project-demo-tabs" role="group" aria-label="统计范围">${tabs}</div>
         </div>
-        <div class="project-demo-stage">
+        <div class="project-demo-stage demo-we-stage">
           <div class="demo-bars" data-role="we-bars">${barsHtml}</div>
           <div class="demo-caption-row">
-            <span class="demo-caption-tag">示例看板</span>
-            <span data-role="we-peak">${escapeHtml(m.peak)}</span>
+            <span class="demo-caption-tag" data-role="we-tag">${escapeHtml(m.labels[m.peakIdx])}:00</span>
+            <span data-role="we-peak">${escapeHtml(m.notes[m.peakIdx])}</span>
           </div>
         </div>
       </div>`;
@@ -347,7 +382,106 @@ function renderProjectDemo(repoName) {
   return "";
 }
 
+let liveVideoVisibilityObs = null;
+const liveVideoRafMap = new WeakMap();
+const liveVideoHoverTimers = new WeakMap();
+
+function stopLiveVideoProgress(video) {
+  const raf = liveVideoRafMap.get(video);
+  if (raf) {
+    cancelAnimationFrame(raf);
+    liveVideoRafMap.delete(video);
+  }
+}
+
+function syncLiveVideoUi(frame, playing) {
+  if (!frame) return;
+  frame.classList.toggle("is-playing", playing);
+  const box = frame.closest(".project-demo");
+  const btn = box ? box.querySelector('[data-role="lp-btn"]') : null;
+  if (btn) btn.textContent = playing ? "暂停实况" : "播放实况";
+}
+
+function pauseLiveVideo(video, frame) {
+  if (!video) return;
+  stopLiveVideoProgress(video);
+  try { video.pause(); } catch {}
+  syncLiveVideoUi(frame, false);
+}
+
+function startLiveVideo(video, frame) {
+  if (!video || !frame) return;
+  stopLiveVideoProgress(video);
+  const bar = frame.querySelector('[data-role="lp-progress"]');
+  const tick = () => {
+    if (!video.isConnected || video.paused || video.ended) {
+      liveVideoRafMap.delete(video);
+      if (video.paused || video.ended) syncLiveVideoUi(frame, false);
+      return;
+    }
+    if (bar && Number.isFinite(video.duration) && video.duration > 0) {
+      bar.style.transform = `scaleX(${Math.min(1, video.currentTime / video.duration).toFixed(4)})`;
+    }
+    liveVideoRafMap.set(video, requestAnimationFrame(tick));
+  };
+  const playPromise = video.play();
+  syncLiveVideoUi(frame, true);
+  if (playPromise && typeof playPromise.then === "function") {
+    playPromise.then(() => {
+      liveVideoRafMap.set(video, requestAnimationFrame(tick));
+    }).catch(() => {
+      syncLiveVideoUi(frame, false);
+    });
+  } else {
+    liveVideoRafMap.set(video, requestAnimationFrame(tick));
+  }
+}
+
+function initLiveVideoBindings(grid) {
+  if (!grid) return;
+  if (liveVideoVisibilityObs) {
+    liveVideoVisibilityObs.disconnect();
+    liveVideoVisibilityObs = null;
+  }
+  const frames = Array.from(grid.querySelectorAll('.project-demo[data-demo-repo="livephoto"] .demo-live-frame'));
+  if (!frames.length) return;
+  if (typeof IntersectionObserver !== "undefined") {
+    liveVideoVisibilityObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) return;
+        const frame = entry.target;
+        const video = frame.querySelector("video");
+        if (video && !video.paused) pauseLiveVideo(video, frame);
+      });
+    }, { threshold: 0.05 });
+  }
+  frames.forEach((frame) => {
+    const video = frame.querySelector("video");
+    if (!video) return;
+    if (liveVideoVisibilityObs) liveVideoVisibilityObs.observe(frame);
+    frame.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse" || !video.paused) return;
+      clearTimeout(liveVideoHoverTimers.get(video));
+      liveVideoHoverTimers.set(video, window.setTimeout(() => {
+        if (frame.matches(":hover") && video.paused) startLiveVideo(video, frame);
+      }, 160));
+    });
+    frame.addEventListener("pointerleave", (e) => {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(liveVideoHoverTimers.get(video));
+      if (!video.paused) pauseLiveVideo(video, frame);
+    });
+    frame.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      if (video.paused) startLiveVideo(video, frame);
+      else pauseLiveVideo(video, frame);
+    });
+  });
+}
+
 function bindProjectDemos(grid) {
+  initLiveVideoBindings(grid);
   if (!grid || grid.dataset.demoBound === "1") return;
   grid.dataset.demoBound = "1";
   grid.addEventListener("click", (e) => {
@@ -362,6 +496,9 @@ function bindProjectDemos(grid) {
 
     if (action === "afterglow" && AFTERGLOW_MODES[key]) {
       const m = AFTERGLOW_MODES[key];
+      const cityIdx = Number(box.dataset.agCity || 0) % AFTERGLOW_CITIES.length;
+      const cm = AFTERGLOW_CITIES[cityIdx].modes[key];
+      box.dataset.agMode = key;
       box.querySelectorAll(".demo-tab").forEach((t) => {
         const on = t === btn;
         t.classList.toggle("is-active", on);
@@ -371,10 +508,33 @@ function bindProjectDemos(grid) {
       const winEl = box.querySelector('[data-role="sky-window"]');
       const scoreEl = box.querySelector('[data-role="sky-score"]');
       const tipEl = box.querySelector('[data-role="sky-tip"]');
-      if (band) band.dataset.tone = m.tone;
-      if (winEl) winEl.textContent = m.window;
-      if (scoreEl) scoreEl.textContent = m.score;
-      if (tipEl) tipEl.textContent = m.tip;
+      if (band) {
+        band.dataset.tone = m.tone;
+        band.style.setProperty("--sun-pos", m.pos);
+      }
+      if (winEl) winEl.textContent = cm.window;
+      if (scoreEl) scoreEl.textContent = cm.score;
+      if (tipEl) tipEl.textContent = cm.tip;
+      return;
+    }
+
+    if (action === "afterglow-city") {
+      const nextIdx = (Number(box.dataset.agCity || 0) + 1) % AFTERGLOW_CITIES.length;
+      const modeKey = box.dataset.agMode || "sunset";
+      const city = AFTERGLOW_CITIES[nextIdx];
+      const cm = city.modes[modeKey] || city.modes.sunset;
+      box.dataset.agCity = String(nextIdx);
+      const cityEl = box.querySelector('[data-role="ag-city"]');
+      const winEl = box.querySelector('[data-role="sky-window"]');
+      const scoreEl = box.querySelector('[data-role="sky-score"]');
+      const tipEl = box.querySelector('[data-role="sky-tip"]');
+      if (cityEl) cityEl.textContent = city.name;
+      if (winEl) winEl.textContent = cm.window;
+      if (scoreEl) scoreEl.textContent = cm.score;
+      if (tipEl) tipEl.textContent = cm.tip;
+      btn.classList.remove("is-cycling");
+      void btn.offsetWidth;
+      btn.classList.add("is-cycling");
       return;
     }
 
@@ -392,28 +552,39 @@ function bindProjectDemos(grid) {
     }
 
     if (action === "livephoto-frame") {
-      const idx = String(key || "1");
-      box.dataset.lpFrame = idx;
+      const sec = Number.parseFloat(key) || 1.8;
+      box.dataset.lpFrame = String(sec);
       box.querySelectorAll(".demo-frame-btn").forEach((t) => {
         const on = t === btn;
         t.classList.toggle("is-active", on);
         t.setAttribute("aria-pressed", on ? "true" : "false");
       });
       const frame = box.querySelector(".demo-live-frame");
-      if (frame) frame.dataset.frame = idx;
+      const video = box.querySelector("video");
+      const hint = box.querySelector('[data-role="lp-hint"]');
+      const bar = box.querySelector('[data-role="lp-progress"]');
+      if (hint) hint.textContent = `封面帧 ${sec.toFixed(1)}s`;
+      if (video) {
+        pauseLiveVideo(video, frame);
+        const seek = () => {
+          const maxT = Number.isFinite(video.duration) && video.duration > 0 ? video.duration - 0.05 : sec;
+          try { video.currentTime = Math.max(0, Math.min(sec, maxT)); } catch {}
+          if (bar && Number.isFinite(video.duration) && video.duration > 0) {
+            bar.style.transform = `scaleX(${Math.min(1, video.currentTime / video.duration).toFixed(4)})`;
+          }
+        };
+        if (video.readyState >= 1) seek();
+        else video.addEventListener("loadedmetadata", seek, { once: true });
+      }
       return;
     }
 
     if (action === "livephoto-play") {
       const frame = box.querySelector(".demo-live-frame");
-      if (!frame) return;
-      frame.classList.remove("is-playing");
-      void frame.offsetWidth;
-      frame.classList.add("is-playing");
-      clearTimeout(Number(frame.dataset.timer || 0));
-      frame.dataset.timer = String(window.setTimeout(() => {
-        frame.classList.remove("is-playing");
-      }, 2200));
+      const video = box.querySelector("video");
+      if (!frame || !video) return;
+      if (video.paused || video.ended) startLiveVideo(video, frame);
+      else pauseLiveVideo(video, frame);
       return;
     }
 
@@ -443,24 +614,27 @@ function bindProjectDemos(grid) {
       if (cur !== "rec") {
         box.dataset.rfState = "rec";
         box.classList.add("is-recording");
-        let sec = 0;
+        const started = performance.now();
         if (statusEl) statusEl.textContent = "REC";
-        if (timeEl) timeEl.textContent = "00:00";
+        if (timeEl) timeEl.textContent = "00:00.0";
         if (tipEl) tipEl.textContent = "电影机红框录制中，再按停止";
         if (btnEl) btnEl.textContent = "停止并保存";
         box.dataset.rfTimer = String(window.setInterval(() => {
-          sec += 1;
-          const mm = String(Math.floor(sec / 60)).padStart(2, "0");
-          const ss = String(sec % 60).padStart(2, "0");
-          if (timeEl) timeEl.textContent = `${mm}:${ss}`;
-        }, 1000));
+          const elapsed = (performance.now() - started) / 1000;
+          const totalTenths = Math.floor(elapsed * 10);
+          const tenths = totalTenths % 10;
+          const totalSec = Math.floor(totalTenths / 10);
+          const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
+          const ss = String(totalSec % 60).padStart(2, "0");
+          if (timeEl) timeEl.textContent = `${mm}:${ss}.${tenths}`;
+        }, 100));
       } else {
         box.dataset.rfState = "saved";
         box.dataset.rfTimer = "";
         box.classList.remove("is-recording");
         const modeInfo = RECFRAME_MODES[box.dataset.rfMode || "f60"] || RECFRAME_MODES.f60;
         if (statusEl) statusEl.textContent = "已保存";
-        if (tipEl) tipEl.textContent = `已写入 MP4 · ${modeInfo.badge}`;
+        if (tipEl) tipEl.textContent = `已导出 MP4 · ${modeInfo.exportSize}`;
         if (btnEl) btnEl.textContent = "再录一段";
       }
       return;
@@ -486,18 +660,39 @@ function bindProjectDemos(grid) {
 
     if (action === "watchecho" && WATCHECHO_MODES[key]) {
       const m = WATCHECHO_MODES[key];
+      box.dataset.weMode = key;
+      const barIdx = Math.min(m.bars.length - 1, Math.max(0, Number(box.dataset.weBar != null ? box.dataset.weBar : m.peakIdx)));
       box.querySelectorAll(".demo-tab").forEach((t) => {
         const on = t === btn;
         t.classList.toggle("is-active", on);
         t.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      const fills = box.querySelectorAll('[data-role="we-bars"] .demo-bar-fill');
-      fills.forEach((el, idx) => {
+      const barBtns = box.querySelectorAll('[data-role="we-bars"] .demo-bar-col');
+      barBtns.forEach((col, idx) => {
+        const fill = col.querySelector(".demo-bar-fill");
         const h = m.bars[idx] != null ? m.bars[idx] : 40;
-        el.style.setProperty("--bar-h", `${h}%`);
+        if (fill) fill.style.setProperty("--bar-h", `${h}%`);
+        col.classList.toggle("is-selected", idx === barIdx);
       });
+      const tagEl = box.querySelector('[data-role="we-tag"]');
       const peakEl = box.querySelector('[data-role="we-peak"]');
-      if (peakEl) peakEl.textContent = m.peak;
+      if (tagEl) tagEl.textContent = `${m.labels[barIdx] || "21"}:00`;
+      if (peakEl) peakEl.textContent = m.notes[barIdx] || "";
+      return;
+    }
+
+    if (action === "watchecho-bar") {
+      const modeKey = box.dataset.weMode || "week";
+      const m = WATCHECHO_MODES[modeKey] || WATCHECHO_MODES.week;
+      const idx = Math.min(m.bars.length - 1, Math.max(0, Number(key) || 0));
+      box.dataset.weBar = String(idx);
+      box.querySelectorAll('[data-role="we-bars"] .demo-bar-col').forEach((col, i) => {
+        col.classList.toggle("is-selected", i === idx);
+      });
+      const tagEl = box.querySelector('[data-role="we-tag"]');
+      const peakEl = box.querySelector('[data-role="we-peak"]');
+      if (tagEl) tagEl.textContent = `${m.labels[idx] || "21"}:00`;
+      if (peakEl) peakEl.textContent = m.notes[idx] || "";
     }
   });
 }
@@ -683,8 +878,10 @@ export async function loadPreviews(force = false) {
       const value = raw[name];
       if (typeof value === "string" && /^assets\/previews\/[A-Za-z0-9._-]+$/.test(value)) clean[name] = value;
     });
+    const prevSig = JSON.stringify(state.repoPreviews || {});
+    const nextSig = JSON.stringify(clean);
     state.repoPreviews = clean;
-    if (state.repos.length) {
+    if (prevSig !== nextSig && state.repos.length) {
       renderProjects(false);
       measureSections();
     }
@@ -766,7 +963,7 @@ export function selectProjectCategory(category) {
   state.activeCategory = next;
   state.expanded = false;
   renderToolbar();
-  renderProjects(false);
+  renderProjects(false, { stagger: true });
   return next;
 }
 
@@ -843,16 +1040,38 @@ export function cleanProjectDescription(raw, homepage) {
   return text;
 }
 
-export function renderProjects(animate = true) {
+let projectsSwapGen = 0;
+
+export function renderProjects(animate = true, options = {}) {
   const grid = document.getElementById("projects-grid");
+  if (!grid) return;
   const filtered = state.repos.filter((r) => state.activeCategory === "all" || r.category === state.activeCategory);
   const visible = state.expanded ? filtered : filtered.slice(0, COLLAPSE_LIMIT);
   const soloClass = visible.length === 1 ? "solo" : (visible.length === 2 ? "pair" : "");
 
   if (!visible.length) {
+    state.renderSigs.projects = "";
     grid.innerHTML = `<div class="card card-sm repo-card repo-empty" style="cursor:default;min-height:110px;padding:24px;justify-content:center;align-items:center;color:var(--text-muted);">暂时没有读到公开项目，点刷新按钮再试一次</div>`;
     return;
   }
+
+  const projectSig = JSON.stringify([
+    state.activeCategory,
+    state.expanded,
+    visible.map((p) => [
+      p.name,
+      p.updatedAt || p.updated || "",
+      p.stars,
+      p.forks,
+      p.openIssues,
+      withPreviewVersion(p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "")
+    ])
+  ]);
+  if (state.renderSigs.projects === projectSig && !options.force) return;
+  state.renderSigs.projects = projectSig;
+
+  const swapStagger = Boolean(options.stagger) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const myGen = ++projectsSwapGen;
 
   const cardsHtml = visible.map((p) => {
     const starLit = p.stars > 0 ? "star-lit" : "";
@@ -861,7 +1080,7 @@ export function renderProjects(animate = true) {
     const createdExact = formatLocalDateTime(p.createdAt);
     const timeTitle = createdExact ? `创建于 ${createdExact}，更新于 ${updatedExact}` : `更新于 ${updatedExact}`;
     const fallbackLang = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-  const langDotColor = readableLangColor(p.language, fallbackLang);
+    const langDotColor = readableLangColor(p.language, fallbackLang);
     const langRgb = hexToRgbTriplet(langDotColor);
     const rawPreviewUrl = p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "";
     const previewUrl = withPreviewVersion(rawPreviewUrl);
@@ -883,7 +1102,7 @@ export function renderProjects(animate = true) {
             </span>
             <span class="repo-fallback-lines"><span></span><span></span><span></span></span>
           </div>
-          ${previewUrl ? `<img class="repo-preview-img" src="${escapeHtml(previewUrl)}" alt="" loading="lazy" decoding="async" draggable="false" onload="this.classList.add('loaded')" onerror="this.remove()" />` : ""}
+          ${previewUrl ? `<img class="repo-preview-img" src="${escapeHtml(previewUrl)}" alt="" loading="eager" decoding="async" draggable="false" onload="this.classList.add('loaded')" onerror="this.remove()" />` : ""}
         </div>
         <div class="repo-body">
           <div class="project-top">
@@ -938,6 +1157,26 @@ export function renderProjects(animate = true) {
     : "";
 
   grid.innerHTML = cardsHtml + toggleHtml;
+  // 已在浏览器缓存里完成的预览图立即同步点亮并跳过淡入，避免下拉或切换分类闪白
+  grid.querySelectorAll(".repo-preview-img").forEach((img) => {
+    if (img.complete && img.naturalWidth > 0) {
+      img.classList.add("is-instant", "loaded");
+    }
+  });
+  if (swapStagger) {
+    const cards = Array.from(grid.querySelectorAll(".repo-card"));
+    cards.forEach((card, idx) => {
+      card.style.setProperty("--swap-delay", `${Math.min(idx, 5) * 38}ms`);
+      card.classList.add("is-swap-in");
+    });
+    window.setTimeout(() => {
+      if (myGen !== projectsSwapGen) return;
+      cards.forEach((card) => {
+        card.classList.remove("is-swap-in");
+        card.style.removeProperty("--swap-delay");
+      });
+    }, 520);
+  }
   bindProjectDemos(grid);
   bindSpotlight(grid);
   emitAppEvent("reveals:refresh");
@@ -961,7 +1200,7 @@ export function renderProjects(animate = true) {
   if (expandBtn) {
     expandBtn.addEventListener("click", () => {
       state.expanded = !state.expanded;
-      renderProjects();
+      renderProjects(true, { stagger: true });
     });
   }
 }

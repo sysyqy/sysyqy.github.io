@@ -79,6 +79,12 @@ function applyTheme(theme, instant = false) {
       themeBtn.classList.remove("is-instant");
     } else {
       setToggleRaw(target);
+      themeBtn.classList.remove("is-switching");
+      void themeBtn.offsetWidth;
+      themeBtn.classList.add("is-switching");
+      window.setTimeout(() => {
+        if (themeBtn) themeBtn.classList.remove("is-switching");
+      }, 360);
     }
   }
   document.querySelectorAll(".theme-switch, .reader-dock-theme").forEach((btn) => {
