@@ -181,9 +181,9 @@ const LIVEPHOTO_MODES = {
 };
 
 const RECFRAME_MODES = {
-  h264: { label: "H.264 60", badge: "NV12 · Q80", tip: "点画面试看纯直角红框", exportSize: "4.48 MB" },
-  hevc: { label: "HEVC 60", badge: "HEVC · Q80", tip: "体积更小，文字边缘锐利", exportSize: "2.19 MB" },
-  f120: { label: "120 FPS", badge: "NV12 · 120fps", tip: "高刷直出，录制约 39 MB 内存", exportSize: "2.97 MB" }
+  h264: { label: "H.264 60", badge: "NV12 · Q80", tip: "点画面试看四边红框，默认不进成片" },
+  hevc: { label: "HEVC 60", badge: "HEVC · Q80", tip: "同码率下体积更小，文字边缘清楚" },
+  f120: { label: "120 FPS", badge: "NV12 · 120fps", tip: "高刷直出，帧率跟显示器和编码器能力走" }
 };
 
 const WORKFLOW_MODES = {
@@ -691,7 +691,7 @@ function bindProjectDemos(grid) {
         box.classList.remove("is-recording");
         const modeInfo = RECFRAME_MODES[box.dataset.rfMode || "h264"] || RECFRAME_MODES.h264;
         if (statusEl) statusEl.textContent = "演示结束";
-        if (tipEl) tipEl.textContent = "网页演示，不会生成文件；实际导出约 " + modeInfo.exportSize;
+        if (tipEl) tipEl.textContent = "网页演示，不会生成文件；实际文件大小按画面内容和时长变化";
         if (btnEl) btnEl.textContent = "再录一段";
       }
       return;
