@@ -153,7 +153,7 @@ export function normalizeHomepageUrl(raw) {
   return `https://${text}`;
 }
 
-const PREVIEW_VERSION = "20261219a";
+const PREVIEW_VERSION = "20261219b";
 
 function withPreviewVersion(url) {
   const raw = String(url || "").trim();
@@ -180,9 +180,9 @@ const LIVEPHOTO_MODES = {
 };
 
 const RECFRAME_MODES = {
-  f60: { label: "60 FPS", badge: "NV12 · 60fps", tip: "按 PrtSc 即刻启停录屏", exportSize: "2.1 MB" },
-  f120: { label: "120 FPS", badge: "NV12 · 120fps", tip: "高刷直出，无多余后台占用", exportSize: "3.4 MB" },
-  native: { label: "原生", badge: "NV12 · 原生分辨率", tip: "随显示器刷新率硬件编码", exportSize: "4.6 MB" }
+  h264: { label: "H.264 60", badge: "NV12 · Q80", tip: "按 PrtSc 展开纯直角红框", exportSize: "4.48 MB" },
+  hevc: { label: "HEVC 60", badge: "HEVC · Q80", tip: "体积更小，文字边缘锐利", exportSize: "2.19 MB" },
+  f120: { label: "120 FPS", badge: "NV12 · 120fps", tip: "高刷直出，录制约 39 MB 内存", exportSize: "2.97 MB" }
 };
 
 const WORKFLOW_MODES = {
@@ -302,15 +302,15 @@ function renderProjectDemo(repoName) {
       </div>`;
   }
   if (name === "recframe") {
-    const m = RECFRAME_MODES.f60;
+    const m = RECFRAME_MODES.h264;
     const tabs = Object.entries(RECFRAME_MODES).map(([k, item]) =>
-      `<button type="button" class="demo-tab${k === "f60" ? " is-active" : ""}" data-demo-action="recframe-mode" data-demo-key="${k}" aria-pressed="${k === "f60" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
+      `<button type="button" class="demo-tab${k === "h264" ? " is-active" : ""}" data-demo-action="recframe-mode" data-demo-key="${k}" aria-pressed="${k === "h264" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
     ).join("");
     return `
-      <div class="project-demo" data-demo-repo="recframe" data-rf-mode="f60" data-rf-state="idle" aria-label="录屏红框取景演示">
+      <div class="project-demo" data-demo-repo="recframe" data-rf-mode="h264" data-rf-state="idle" aria-label="录屏纯直角红框演示">
         <div class="project-demo-head">
           <span class="project-demo-title">取景试录</span>
-          <div class="project-demo-tabs" role="group" aria-label="帧率档位">${tabs}</div>
+          <div class="project-demo-tabs" role="group" aria-label="编码与帧率档位">${tabs}</div>
         </div>
         <div class="project-demo-stage demo-rf-stage">
           <button type="button" class="demo-rf-screen" data-demo-action="recframe-toggle" aria-label="切换试录状态">
@@ -318,10 +318,10 @@ function renderProjectDemo(repoName) {
               <span class="rf-mini-bar"><i></i><i></i><i></i></span>
               <span class="rf-mini-lines"><b></b><b></b></span>
             </span>
-            <span class="rf-corner rf-tl" aria-hidden="true"></span>
-            <span class="rf-corner rf-tr" aria-hidden="true"></span>
-            <span class="rf-corner rf-bl" aria-hidden="true"></span>
-            <span class="rf-corner rf-br" aria-hidden="true"></span>
+            <span class="rf-edge rf-edge-t" aria-hidden="true"></span>
+            <span class="rf-edge rf-edge-r" aria-hidden="true"></span>
+            <span class="rf-edge rf-edge-b" aria-hidden="true"></span>
+            <span class="rf-edge rf-edge-l" aria-hidden="true"></span>
             <span class="rf-dot-row"><span class="rf-dot" aria-hidden="true"></span><span data-role="rf-status">待机</span></span>
             <span class="rf-time num" data-role="rf-time">00:00.0</span>
           </button>
@@ -617,7 +617,7 @@ function bindProjectDemos(grid) {
         const started = performance.now();
         if (statusEl) statusEl.textContent = "REC";
         if (timeEl) timeEl.textContent = "00:00.0";
-        if (tipEl) tipEl.textContent = "电影机红框录制中，再按停止";
+        if (tipEl) tipEl.textContent = "纯直角红框录制中，再按停止";
         if (btnEl) btnEl.textContent = "停止并保存";
         box.dataset.rfTimer = String(window.setInterval(() => {
           const elapsed = (performance.now() - started) / 1000;
@@ -632,7 +632,7 @@ function bindProjectDemos(grid) {
         box.dataset.rfState = "saved";
         box.dataset.rfTimer = "";
         box.classList.remove("is-recording");
-        const modeInfo = RECFRAME_MODES[box.dataset.rfMode || "f60"] || RECFRAME_MODES.f60;
+        const modeInfo = RECFRAME_MODES[box.dataset.rfMode || "h264"] || RECFRAME_MODES.h264;
         if (statusEl) statusEl.textContent = "已保存";
         if (tipEl) tipEl.textContent = `已导出 MP4 · ${modeInfo.exportSize}`;
         if (btnEl) btnEl.textContent = "再录一段";
