@@ -28,7 +28,7 @@
         {
           "type": "note",
           "title": "版本与数据",
-          "html": "本文按 v0.5.6 的设置与行为整理：Windows 11 26300、Ryzen 9 5900HX、RTX 3060 Laptop、1920×1080 @ 240 Hz（125% 缩放）。文件体积与内存占用随分辨率、帧率、编码器、画面内容和录制时长变化，文中不写死某一台机器上的瞬时数字。软件当前版本 v0.5.6，协议 GPL-3.0-only，发布页为 <a href=\"https://sysyqy.github.io/recframe/\">sysyqy.github.io/recframe</a>。"
+          "html": "本文按 v0.5.7 的设置与行为整理：Windows 11 26300、Ryzen 9 5900HX、RTX 3060 Laptop、1920×1080 @ 240 Hz（125% 缩放）。文件体积与内存占用随分辨率、帧率、编码器、画面内容和录制时长变化，文中不写死某一台机器上的瞬时数字。软件当前版本 v0.5.7，协议 GPL-3.0-only，发布页为 <a href=\"https://sysyqy.github.io/recframe/\">sysyqy.github.io/recframe</a>。"
         }
       ]
     },
@@ -237,7 +237,7 @@
           "type": "table",
           "head": [
             "项目",
-            "RECFrame QY v0.5.6",
+            "RECFrame QY v0.5.7",
             "Windows 自带（Win+G）",
             "WCap",
             "OBS Studio 32.2.2",
