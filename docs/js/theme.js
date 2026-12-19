@@ -71,8 +71,6 @@ function applyTheme(theme, instant = false) {
   root.setAttribute("data-theme", theme);
   syncThemeChrome(theme);
   if (themeBtn) {
-    themeBtn.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
-    themeBtn.setAttribute("aria-label", theme === "dark" ? "切换到浅色模式" : "切换到深色模式");
     const target = theme === "dark" ? 1 : 0;
     if (instant) {
       themeBtn.classList.add("is-instant");
@@ -83,6 +81,10 @@ function applyTheme(theme, instant = false) {
       setToggleRaw(target);
     }
   }
+  document.querySelectorAll(".theme-switch, .reader-dock-theme").forEach((btn) => {
+    btn.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
+    btn.setAttribute("aria-label", theme === "dark" ? "切换到浅色模式" : "切换到深色模式");
+  });
   if (!instant) {
     themeSwitchTimer = window.setTimeout(() => {
       root.classList.remove("theme-switching");
@@ -96,8 +98,9 @@ export function getCurrentTheme() {
   return currentTheme;
 }
 
-function getCircleGeometry() {
-  const rect = themeBtn ? themeBtn.getBoundingClientRect() : null;
+function getCircleGeometry(originEl) {
+  const anchor = originEl && typeof originEl.getBoundingClientRect === "function" ? originEl : themeBtn;
+  const rect = anchor ? anchor.getBoundingClientRect() : null;
   const x = rect && rect.width ? rect.left + rect.width / 2 : (window.innerWidth || 1200) - 48;
   const y = rect && rect.height ? rect.top + rect.height / 2 : 36;
   const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
@@ -160,13 +163,13 @@ export function switchTheme(nextTheme, options = {}) {
     return;
   }
 
-  const { x, y, r } = getCircleGeometry();
+  const { x, y, r } = getCircleGeometry(options.origin);
   root.classList.add("theme-vt-running");
   let vt;
   try {
     vt = document.startViewTransition(() => {
       if (token !== themeTransitionSeq) return;
-      applyTheme(nextTheme, false);
+      applyTheme(nextTheme, true);
     });
   } catch {
     root.classList.remove("theme-vt-running");
@@ -190,8 +193,9 @@ export function switchTheme(nextTheme, options = {}) {
             ]
           },
           {
-            duration: 460,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            duration: 420,
+            easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+            fill: "both",
             pseudoElement: "::view-transition-new(root)"
           }
         );

@@ -40,16 +40,16 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261218b" />
-  <link rel="stylesheet" href="./css/base.css?v=20261218b" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261218b" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261218b" />
-  <link rel="stylesheet" href="./css/sections.css?v=20261218b" />
-  <link rel="stylesheet" href="./css/project-demo.css?v=20261218b" />
-  <link rel="stylesheet" href="./css/gallery.css?v=20261218b" />
-  <link rel="stylesheet" href="./css/timeline.css?v=20261218b" />
-  <link rel="stylesheet" href="./css/sky.css?v=20261218b" />
-  <script type="module" src="./js/main.js?v=20261218b"></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=20261218c" />
+  <link rel="stylesheet" href="./css/base.css?v=20261218c" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261218c" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261218c" />
+  <link rel="stylesheet" href="./css/sections.css?v=20261218c" />
+  <link rel="stylesheet" href="./css/project-demo.css?v=20261218c" />
+  <link rel="stylesheet" href="./css/gallery.css?v=20261218c" />
+  <link rel="stylesheet" href="./css/timeline.css?v=20261218c" />
+  <link rel="stylesheet" href="./css/sky.css?v=20261218c" />
+  <script type="module" src="./js/main.js?v=20261218c"></script>
 </head>
 <body>
   <div id="sky-layer" class="sky-layer" aria-hidden="true">
@@ -90,7 +90,6 @@
       <nav class="nav-center" id="nav-center" aria-label="主导航">
         <span class="liquid-thumb nav-glass-pill" id="nav-glass-pill" aria-hidden="true"></span>
         <a class="nav-link active" href="#home">首页</a>
-        <a class="nav-link" href="#about">关于</a>
         <a class="nav-link" href="#activity">动态</a>
         <a class="nav-link" href="#timeline">这些年</a>
         <a class="nav-link" href="#gallery">摄影</a>
@@ -162,7 +161,6 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="板块快捷导航">
       <span class="liquid-thumb mobile-nav-pill" id="mobile-nav-pill" aria-hidden="true"></span>
       <a class="mobile-nav-link active" href="#home">首页</a>
-      <a class="mobile-nav-link" href="#about">关于</a>
       <a class="mobile-nav-link" href="#activity">动态</a>
       <a class="mobile-nav-link" href="#timeline">这些年</a>
       <a class="mobile-nav-link" href="#gallery">摄影</a>
@@ -221,51 +219,56 @@
           </div>
 
           <div class="kpi-grid num">
-            <div class="kpi-cell">
-              <div class="kpi-num accent" id="kpi-stars">--</div>
+            <div class="kpi-cell" data-kpi="stars">
+              <div class="kpi-top">
+                <span class="kpi-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg></span>
+                <div class="kpi-num accent" id="kpi-stars">--</div>
+              </div>
               <div class="kpi-lbl">星标</div>
             </div>
-            <div class="kpi-cell">
-              <div class="kpi-num accent" id="kpi-commits">--</div>
+            <div class="kpi-cell" data-kpi="commits">
+              <div class="kpi-top">
+                <span class="kpi-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></svg></span>
+                <div class="kpi-num accent" id="kpi-commits">--</div>
+              </div>
               <div class="kpi-lbl">提交</div>
             </div>
-            <div class="kpi-cell">
-              <div class="kpi-num" id="kpi-repos">--</div>
+            <div class="kpi-cell" data-kpi="repos">
+              <div class="kpi-top">
+                <span class="kpi-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.2L12 13l8.7-4.8M12 13v9"/></svg></span>
+                <div class="kpi-num" id="kpi-repos">--</div>
+              </div>
               <div class="kpi-lbl">项目</div>
             </div>
-            <div class="kpi-cell">
-              <div class="kpi-num" id="kpi-contribs">--</div>
+            <div class="kpi-cell" data-kpi="contribs">
+              <div class="kpi-top">
+                <span class="kpi-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+                <div class="kpi-num" id="kpi-contribs">--</div>
+              </div>
               <div class="kpi-lbl">年度贡献</div>
             </div>
-            <div class="kpi-cell">
-              <div class="kpi-num" id="kpi-forks">--</div>
+            <div class="kpi-cell" data-kpi="forks">
+              <div class="kpi-top">
+                <span class="kpi-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v2.5c0 2 2 3 6 3s6-1 6-3V8.5M12 14v1.5"/></svg></span>
+                <div class="kpi-num" id="kpi-forks">--</div>
+              </div>
               <div class="kpi-lbl">分支</div>
             </div>
-            <div class="kpi-cell">
-              <div class="kpi-num" id="kpi-followers">--</div>
+            <div class="kpi-cell" data-kpi="followers">
+              <div class="kpi-top">
+                <span class="kpi-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 19.5a7 7 0 0114 0"/></svg></span>
+                <div class="kpi-num" id="kpi-followers">--</div>
+              </div>
               <div class="kpi-lbl">关注者</div>
             </div>
           </div>
         </aside>
       </section>
 
-      <!-- 关于我：3 张切换卡 + 固定高度详情面板 -->
-      <section id="about" class="section" aria-label="关于我">
-        <div class="section-head">
-          <div class="section-heading">
-            <span class="section-eyebrow">ABOUT</span>
-            <h2 class="section-title">关于我</h2>
-            <span class="section-rule" aria-hidden="true"></span>
-          </div>
-        </div>
-        <div id="about-cards" class="about-shell" aria-live="polite"></div>
-      </section>
-
       <!-- 活跃动态：热力图 + 近 30 天趋势曲线 + 常用代码语言 + 最新动态 -->
       <section id="activity" class="section" aria-label="活跃动态">
         <div class="section-head">
           <div class="section-heading">
-            <span class="section-eyebrow">ACTIVITY</span>
             <h2 class="section-title">活跃动态</h2>
             <span class="section-rule" aria-hidden="true"></span>
           </div>
@@ -359,7 +362,6 @@
       <section id="timeline" class="section timeline-section" aria-label="这些年">
         <div class="section-head">
           <div class="section-heading">
-            <span class="section-eyebrow">TIMELINE</span>
             <h2 class="section-title">这些年</h2>
             <span class="section-rule" aria-hidden="true"></span>
           </div>
@@ -379,7 +381,6 @@
       <section id="gallery" class="section" aria-label="摄影集">
         <div class="section-head gallery-head">
           <div class="section-heading">
-            <span class="section-eyebrow">GALLERY</span>
             <h2 class="section-title">摄影集</h2>
             <span class="section-rule" aria-hidden="true"></span>
           </div>
@@ -426,7 +427,6 @@
       <section id="social" class="section" aria-label="我的频道">
         <div class="section-head">
           <div class="section-heading">
-            <span class="section-eyebrow">CHANNELS</span>
             <h2 class="section-title">我的频道</h2>
             <span class="section-rule" aria-hidden="true"></span>
           </div>
@@ -438,7 +438,6 @@
       <section id="projects" class="section" aria-label="开源项目">
         <div class="section-head">
           <div class="section-heading">
-            <span class="section-eyebrow">PROJECTS</span>
             <h2 class="section-title">开源项目</h2>
             <span class="section-rule" aria-hidden="true"></span>
           </div>
@@ -461,7 +460,6 @@
       <section id="library" class="section library-section" aria-label="文库">
         <div class="section-head">
           <div class="section-heading">
-            <span class="section-eyebrow">NOTES</span>
             <h2 class="section-title">文库</h2>
             <span class="section-rule" aria-hidden="true"></span>
           </div>
@@ -470,13 +468,13 @@
           <div class="library-card-main">
             <span class="library-card-meta" id="library-card-meta">2026.12.17 · 约 10 分钟</span>
             <h3 class="library-card-title" id="library-card-title">个人网站架构与实现原理</h3>
-            <p class="library-card-summary" id="library-card-summary">记录这个无后端个人站点的整体架构、设计令牌体系、缓存策略、离线天球计算、隐私脱敏流水线与已知能力边界。</p>
+            <p class="library-card-summary" id="library-card-summary">记录这个无后端个人站点的结构、配色变量、缓存分层、离线天球计算与图片处理边界。</p>
           </div>
           <span class="library-card-cta">阅读 <span aria-hidden="true">→</span></span>
         </a>
         <div class="library-actions">
           <a class="library-all-link" href="./papers.html">查看全部文章 <span aria-hidden="true">→</span></a>
-          <span class="library-hint" id="library-hint">目前 2 篇 · 最近更新 2026.12.18</span>
+          <span class="library-hint" id="library-hint">目前 1 篇 · 最近更新 2026.12.18</span>
         </div>
       </section>
 
@@ -493,7 +491,6 @@
     <div class="gallery-wall-shell">
       <div class="gallery-wall-head">
         <div class="gallery-wall-heading">
-          <span class="section-eyebrow">ARCHIVE</span>
           <div class="gallery-wall-title-row">
             <h3 class="gallery-wall-title" id="gallery-wall-title">全部相册</h3>
             <span class="gallery-wall-count num" id="gallery-wall-count"></span>

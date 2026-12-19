@@ -118,11 +118,48 @@ export function initLibraryShell() {
       }
       if (!followRaf) followRaf = requestAnimationFrame(stepProgress);
     };
+    const isPaperPage = body.classList.contains("paper-page");
+    const readerDock = isPaperPage ? document.getElementById("reader-dock") : null;
+    const dockTopBtn = readerDock ? document.getElementById("reader-dock-top") : null;
+    const dockThemeBtn = readerDock ? document.getElementById("reader-dock-theme") : null;
+    let docked = false;
+
+    const syncDockState = (y) => {
+      if (!isPaperPage || !readerDock) return;
+      const wide = window.innerWidth >= 1180;
+      let nextDocked = docked;
+      if (!wide) {
+        nextDocked = false;
+      } else if (!docked && y >= 152) {
+        nextDocked = true;
+      } else if (docked && y <= 112) {
+        nextDocked = false;
+      }
+      if (nextDocked === docked) return;
+      docked = nextDocked;
+      root.classList.toggle("reader-bar-docked", docked);
+      readerDock.setAttribute("aria-hidden", docked ? "false" : "true");
+    };
+
+    if (dockTopBtn) {
+      dockTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+      });
+    }
+    if (dockThemeBtn) {
+      dockThemeBtn.setAttribute("aria-checked", getCurrentTheme() === "dark" ? "true" : "false");
+      dockThemeBtn.addEventListener("click", () => {
+        const next = getCurrentTheme() === "dark" ? "light" : "dark";
+        switchTheme(next, { origin: dockThemeBtn });
+      });
+    }
+
     const applyTopbar = () => {
       ticking = false;
       const y = window.scrollY || 0;
       const next = Math.min(1, Math.max(0, y / TOPBAR_SHRINK_DISTANCE));
       if (next !== targetP || reducedMotion.matches) syncProgress(next, reducedMotion.matches);
+      syncDockState(y);
     };
     syncProgress(Math.min(1, Math.max(0, (window.scrollY || 0) / TOPBAR_SHRINK_DISTANCE)), true);
     window.addEventListener("scroll", () => {
@@ -130,6 +167,7 @@ export function initLibraryShell() {
       ticking = true;
       requestAnimationFrame(applyTopbar);
     }, { passive: true });
+    window.addEventListener("resize", () => syncDockState(window.scrollY || 0), { passive: true });
     applyTopbar();
   }
 

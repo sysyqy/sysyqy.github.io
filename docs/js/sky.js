@@ -81,15 +81,15 @@ const PALETTES = [
 ];
 
 const DAY_GRADIENT =
-  "radial-gradient(96% 58% at 14% 0%, rgba(188,216,242,0.44) 0%, transparent 66%), " +
-  "radial-gradient(84% 56% at 88% 100%, rgba(248,224,196,0.44) 0%, transparent 68%), " +
-  "linear-gradient(180deg, #eaeff5 0%, #f3f0e8 48%, #f4f1ea 100%)";
+  "radial-gradient(90% 54% at 14% 0%, rgba(196,220,242,0.30) 0%, transparent 66%), " +
+  "radial-gradient(82% 52% at 88% 100%, rgba(246,226,202,0.34) 0%, transparent 68%), " +
+  "linear-gradient(180deg, #f1f2ee 0%, #f5f2eb 50%, #f4f1ea 100%)";
 
-/* 浅色入夜：压暗一点的雾蓝灰夜色，卡片和顶栏跟着带一点淡暗，不再刺白 */
+/* 浅色入夜：温润暖纸底微带轻盈月光，不染灰浊 */
 const LIGHT_NIGHT_GRADIENT =
-  "radial-gradient(78% 52% at 84% 8%, rgba(236,244,253,0.5) 0%, rgba(188,205,226,0.28) 36%, transparent 68%), " +
-  "radial-gradient(86% 56% at 12% 98%, rgba(176,196,220,0.42) 0%, transparent 70%), " +
-  "linear-gradient(180deg, #c6d2e2 0%, #ccd7e5 50%, #d6dfeb 100%)";
+  "radial-gradient(80% 52% at 86% 6%, rgba(210,224,242,0.34) 0%, transparent 68%), " +
+  "radial-gradient(84% 54% at 12% 98%, rgba(238,228,214,0.28) 0%, transparent 70%), " +
+  "linear-gradient(180deg, #eceff2 0%, #f3f1ec 52%, #f4f1ea 100%)";
 
 /* 深色白昼：Claude 暖炭纸底微带冷蓝夜空层次 */
 const DARK_DAY_GRADIENT =
@@ -1181,7 +1181,7 @@ function onReducedMotionChange() {
 }
 
 function onThemeChange() {
-  refresh();
+  refresh(true);
 }
 
 function getState() {

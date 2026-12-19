@@ -2,13 +2,13 @@
    不使用强制覆盖、全属性过渡或静态图层提升。 */
 
 .project-demo {
-  margin: 0 0 14px;
+  margin: auto 0 14px;
   padding: 10px 12px 11px;
   border: 1px solid var(--demo-border);
   border-radius: var(--radius-md);
   background: var(--demo-bg);
   box-shadow: var(--glass-tag-shadow);
-  min-height: 138px;
+  height: 152px;
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -20,10 +20,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-height: 24px;
 }
 
 .project-demo-title {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
@@ -34,7 +37,7 @@
 .project-demo-tabs {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
 }
 
@@ -57,6 +60,7 @@
 
 .demo-tab:hover {
   color: var(--text);
+  transform: translateY(-1px);
 }
 
 .demo-tab:active {
@@ -133,9 +137,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 22px;
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--text-secondary);
+}
+
+.demo-caption-row > span:not(.demo-caption-tag) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .demo-caption-tag {
@@ -151,12 +163,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .demo-file-chip {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   height: 22px;
   padding: 0 8px;
   border-radius: 6px;
@@ -165,9 +179,13 @@
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .demo-lp-arrow {
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-muted);
@@ -175,6 +193,8 @@
 
 .demo-lp-out {
   margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 600;
@@ -240,7 +260,12 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.2s var(--ease-bounce);
+}
+
+.demo-step:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-border);
 }
 
 .demo-step.is-lit {
@@ -301,7 +326,11 @@
   height: var(--bar-h, 40%);
   border-radius: 4px 4px 0 0;
   background: var(--demo-bar-fill);
-  transition: height 0.28s var(--ease-apple);
+  transition: height 0.28s var(--ease-apple), filter 0.18s ease;
+}
+
+.demo-bar-col:hover .demo-bar-fill {
+  filter: brightness(1.14);
 }
 
 .demo-bar-lbl {
@@ -313,6 +342,7 @@
 
 @media (max-width: 640px) {
   .project-demo {
+    height: auto;
     min-height: 0;
     padding: 9px 10px 10px;
   }

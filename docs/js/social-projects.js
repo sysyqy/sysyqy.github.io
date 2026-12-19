@@ -153,7 +153,7 @@ export function normalizeHomepageUrl(raw) {
   return `https://${text}`;
 }
 
-const PREVIEW_VERSION = "20261218b";
+const PREVIEW_VERSION = "20261218c";
 
 function withPreviewVersion(url) {
   const raw = String(url || "").trim();
@@ -162,50 +162,50 @@ function withPreviewVersion(url) {
 }
 
 const AFTERGLOW_MODES = {
-  sunrise: { label: "今晨日出", tone: "sunrise", window: "05:38 – 06:14", score: "烧云 78%", tip: "东向开阔水面机位最佳" },
-  sunset: { label: "傍晚火烧云", tone: "sunset", window: "17:46 – 18:22", score: "烧云 91%", tip: "高云透光窗口明显，值得守候" },
-  stars: { label: "夜间观星", tone: "stars", window: "21:30 – 03:20", score: "晴朗 94%", tip: "视宁度良好，适合深空露营" }
+  sunrise: { label: "日出", tone: "sunrise", window: "05:38 – 06:14", score: "烧云 78%", tip: "东向水面开阔，适合早起蹲日出" },
+  sunset: { label: "晚霞", tone: "sunset", window: "17:46 – 18:22", score: "烧云 91%", tip: "高云有缝，傍晚值得出门等霞" },
+  stars: { label: "观星", tone: "stars", window: "21:30 – 03:20", score: "晴朗 94%", tip: "夜空通透无月，适合出门拍星" }
 };
 
 const LIVEPHOTO_MODES = {
-  single: { label: "单张合成", left: "IMG_4821.JPG", right: "IMG_4821.MOV", done: "1 张 · 3.0s 实况", idle: "待配对", note: "识别同名前缀并写入微动帧" },
-  batch: { label: "批量整理", left: "48 张静态图", right: "48 段短片", done: "48/48 已配对", idle: "就绪 48 组", note: "按拍摄时间戳自动归档" }
+  single: { label: "单张", left: "IMG_4821.JPG", right: "IMG_4821.MOV", done: "已合成 3.0s", idle: "待配对", note: "同名图片和短片自动配对" },
+  batch: { label: "批量", left: "48 张静态图", right: "48 段短片", done: "48/48 完成", idle: "待处理 48 组", note: "按拍摄时间一次批量配齐" }
 };
 
 const WORKFLOW_MODES = {
   quick: {
     label: "轻问答",
     steps: [
-      { k: "01 判定", v: "直答免读档", lit: true },
-      { k: "02 执行", v: "零改动输出", lit: true },
-      { k: "03 收尾", v: "简洁回答", lit: false }
+      { k: "01 判定", v: "直接回复", lit: true },
+      { k: "02 执行", v: "不动文件", lit: true },
+      { k: "03 收尾", v: "简短答完", lit: false }
     ],
-    tip: "不改动工程文件，零打扰响应"
+    tip: "纯问答直接回，不碰工程文件"
   },
   small: {
-    label: "单文件小改",
+    label: "小改动",
     steps: [
       { k: "01 说明", v: "先一句交代", lit: true },
-      { k: "02 修改", v: "定点小改", lit: true },
-      { k: "03 检查", v: "语法通过", lit: true }
+      { k: "02 修改", v: "改单文件", lit: true },
+      { k: "03 校验", v: "跑完检查", lit: true }
     ],
-    tip: "改动明确可回退，做完即校验"
+    tip: "明确的小改动，改完顺手核对"
   },
   multi: {
-    label: "多模块改造",
+    label: "多文件",
     steps: [
-      { k: "01 读档", v: "读规范拆步骤", lit: true },
+      { k: "01 读档", v: "先看上下文", lit: true },
       { k: "02 方案", v: "确认后动手", lit: true },
-      { k: "03 验收", v: "实测无误", lit: true }
+      { k: "03 验收", v: "逐项核验", lit: true }
     ],
-    tip: "多文件修改先定路线再全链路实测"
+    tip: "跨多文件先定步骤，改完逐项验"
   }
 };
 
 const WATCHECHO_MODES = {
-  week: { label: "近 7 天", bars: [18, 28, 36, 48, 86, 62], labels: ["09", "12", "15", "18", "21", "23"], peak: "偏好：科普 · 21:00–22:30" },
-  month: { label: "近 30 天", bars: [22, 34, 42, 64, 92, 54], labels: ["09", "12", "15", "18", "21", "23"], peak: "偏好：数码与记录 · 20:30–22:30" },
-  quarter: { label: "季度偏好", bars: [26, 40, 50, 72, 88, 70], labels: ["09", "12", "15", "18", "21", "23"], peak: "示例数据 · 夜间完播率最高" }
+  week: { label: "7 天", bars: [18, 28, 36, 48, 86, 62], labels: ["09", "12", "15", "18", "21", "23"], peak: "晚上 9 点后看得最多" },
+  month: { label: "30 天", bars: [22, 34, 42, 64, 92, 54], labels: ["09", "12", "15", "18", "21", "23"], peak: "睡前常刷科普和纪录片" },
+  quarter: { label: "季度", bars: [26, 40, 50, 72, 88, 70], labels: ["09", "12", "15", "18", "21", "23"], peak: "周末晚间最集中（演示数据）" }
 };
 
 function renderProjectDemo(repoName) {
@@ -804,7 +804,7 @@ export function renderProjects(animate = true) {
             </div>
           </div>
           <h3 class="project-name">${escapeHtml(p.name)}</h3>
-          <p class="project-desc">${escapeHtml(descText)}</p>
+          <p class="project-desc" title="${escapeHtml(descText)}">${escapeHtml(descText)}</p>
           ${renderProjectDemo(p.name)}
         </div>
         <div class="repo-bottom">

@@ -14,7 +14,7 @@ export const REPO_PREVIEWS = {
 };
 export const COLLAPSE_LIMIT = 4;
 export const EVENTS_LIMIT = 24;
-export const EVENTS_COLLAPSED = 5;
+export const EVENTS_COLLAPSED = 4;
 export const MAX_EVENTS_PER_REPO = 10;
 export const EVENT_FOLD_WINDOW_MS = 45 * 60 * 1000;
 export const GITHUB_EVENTS_API = `https://api.github.com/users/${GITHUB_USER}/events/public?per_page=100`;
@@ -27,44 +27,6 @@ export const DEFAULT_CONTENT = {
     motto: "一切优秀的作品  皆始于一个敢迈出的开始\n绝非一步到位的构想",
     bio: "既然随时都可以开始，那为什么不是现在。"
   },
-  about: [
-    {
-      id: "photography",
-      icon: "camera",
-      title: "摄影与影像",
-      desc: "拍鸟为主，也拍街景和山野",
-      intro: "",
-      directionsTitle: "拍摄方向与记录",
-      directions: [
-        { name: "鸟类摄影", desc: "在湿地、林子和公园里蹲鸟，记下它们什么时候来、什么时候走" },
-        { name: "风光与人文", desc: "早晚的云、山里的雾、街上随手拍到的东西" },
-        { name: "天文观测", desc: "记月相、认星座，偶尔守着日子等一场流星或月食" }
-      ],
-      awards: [],
-      link: { label: "查看摄影集", href: "#gallery" }
-    },
-    {
-      id: "tools",
-      icon: "terminal",
-      title: "写点实用的东西",
-      desc: "重复的活儿，写个脚本替我干",
-      intro: "重复的活儿写成脚本和小工具，顺手也省事。",
-      link: { label: "查看开源项目", href: "#projects" }
-    },
-    {
-      id: "notes",
-      icon: "book",
-      title: "记笔记和踩坑教程",
-      desc: "配环境踩的坑，记下来下次不踩",
-      intro: "",
-      topics: [
-        { title: "排障与踩坑记录", desc: "问题长什么样、怎么查的、最后哪一步管用" },
-        { title: "Markdown 整理", desc: "命令和配置用 Markdown 存起来" },
-        { title: "文档与示意图", desc: "配上截图和示意图，回头看得快" }
-      ],
-      link: { label: "查看教程笔记", href: "#projects", category: "教程笔记" }
-    }
-  ],
   socials: [
     {
       brand: "youtube",
@@ -95,15 +57,7 @@ export const DEFAULT_CONTENT = {
       desc: "江山如此多娇 我想 你也要一直开心呀～"
     }
   ],
-  gallery: [],
-  skills: [
-    { id: "python", name: "Python", cat: "自动化脚本", desc: "处理文件整理、数据清洗和公开接口抓取", chips: ["文件整理", "数据处理", "接口抓取"], related: [{ repo: "watch-echo", label: "WatchEcho" }, { repo: "afterglow", label: "Afterglow" }] },
-    { id: "powershell", name: "PowerShell", cat: "Windows 命令行", desc: "批量整理文件、检查系统状态和处理计划任务", chips: ["批处理", "系统检查", "任务计划"], related: [{ repo: "ai-workflow", label: "AI Workflow" }] },
-    { id: "shell", name: "Shell / Bash", cat: "命令行", desc: "在 Linux 和 macOS 上写初始化、备份与定时任务脚本", chips: ["初始化", "日志处理", "跨平台"], related: [{ repo: "ai-workflow", label: "AI Workflow" }] },
-    { id: "web", name: "HTML / CSS", cat: "页面排版", desc: "用原生 HTML 和 CSS 搭静态页面、响应式布局与深浅主题", chips: ["语义结构", "响应式", "双主题"], related: [{ repo: "afterglow", label: "Afterglow" }] },
-    { id: "js", name: "JavaScript", cat: "前端交互", desc: "写页面交互、Canvas 绘制和公开接口的数据同步", chips: ["DOM 交互", "Canvas", "接口请求"], related: [{ repo: "afterglow", label: "Afterglow" }] },
-    { id: "git", name: "Git & GitHub", cat: "版本管理", desc: "用 Git 管理代码版本，用 GitHub Pages 与 Actions 部署站点", chips: ["提交管理", "Actions", "Pages"], related: [{ repo: "ai-workflow", label: "AI Workflow" }] }
-  ]
+  gallery: []
 };
 
 export const state = {
@@ -117,10 +71,8 @@ export const state = {
   publicRepos: [],
   events: [],
   eventsExpanded: false,
-  activeAboutId: "photography",
   projectsSource: "",
   activeCategory: "all",
-  activeSkillId: "python",
   expanded: false,
   galleryFilter: "all",
   galleryIndex: 0,

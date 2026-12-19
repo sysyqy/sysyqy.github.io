@@ -404,7 +404,7 @@ export function renderTrendCurve(data) {
   if (summaryEl) summaryEl.innerHTML = `近 30 天公开动态 <strong>${total30}</strong> 次 · 活跃 ${activeDays} 天`;
 
   const W = 540, H = 154;
-  const padL = 32, padR = 14, padT = 16, padB = 26;
+  const padL = 32, padR = 14, padT = 22, padB = 26;
   const chartW = W - padL - padR;
   const chartH = H - padT - padB;
   const baseY = padT + chartH;

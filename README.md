@@ -12,12 +12,12 @@
 
 主页从上到下包含这些内容：
 
-- **首屏名片与关于我**：首屏保留签名、两行箴言、头像、GitHub 统计以及随本地时间变化的全屏天空背景；其下紧接「关于我」模块（3 组切换卡与固定高度详情面板）。同步内联脚本确保从文库返回主页时深浅底色瞬间对齐，不出现白闪黑。
-- **活跃动态与近期实况**：近一年贡献热力图、近 30 天公开动态趋势、常用语言、近期开发动态与右侧实况卡；两侧卡片采用定高内部滚动设计，点击「展开」不会把下方「这些年」板块往下推。
+- **首屏名片**：签名、两行箴言、头像、GitHub 统计以及随本地时间变化的全屏天空背景；统计 6 格与标题采用双主题差异化呈现（浅色为暖纸手账格、深色为暗夜星图仪）。同步内联脚本确保跨页切换底色瞬间对齐，不出现白闪黑。
+- **活跃动态与近期实况**：近一年贡献热力图、近 30 天公开动态趋势、常用语言、近期开发动态与右侧实况卡；两侧卡片采用定高内部滚动设计，收起态完整展示 4 条动态和 3 条实况，点击「展开」不会把下方「这些年」板块往下推。
 - **这些年、摄影集与全部相册**：`timeline` 时间轴；纯 2D 水平原比例摄影长廊，支持分类筛选、跟手拖拽、滚轮切换、自动轮转与首尾无缝循环；「全部相册」弹窗支持按时间月份分段、按分类筛选、最短列拼图瀑布流、离线矢量地图相册和地点筛选；灯箱支持缩放、平移、拖拽和拍摄参数展示。当前收录 189 张照片，风光人文 156 张、鸟类摄影 33 张。
 - **我的频道**：YouTube、哔哩哔哩、小红书、抖音四张平台头卡，使用本地头像与频道简介（小红书保留包含 138 粉丝的历史快照）。
 - **开源项目**：2×2 卡片网格按分类展示公开仓库的语言、协议、星标、分支与更新时间；有主页的项目使用本地预览图（其中 `watch-echo` 使用隔离示例数据手动截图并受 `MANUAL_PREVIEWS` 保护）。每张精选项目卡内置轻量可交互小演示。
-- **文库**：主页底部保留一张文库文章横卡（页内锚点 `#library`），完整列表在 `docs/papers.html`；通用长文阅读器 `docs/paper.html`（默认 `?slug=site-architecture`）采用居中双列、贴左细线轻目录、已读进度与深浅自适应按钮。
+- **文库**：主页底部保留一张文库文章横卡（页内锚点 `#library`），完整列表在 `docs/papers.html`；通用长文阅读器 `docs/paper.html`（默认 `?slug=site-architecture`）采用居中双列、贴左细线轻目录、已读进度与深浅自适应按钮，桌面宽屏下滑时顶栏平滑收起并移入左侧竖向停靠栏。
 
 天空背景不动用定位权限，也不请求外部接口：按系统时区映射代表经纬度，计算太阳高度与昼夜阶段、银道面倾角，按 60 秒低频刷新，切到后台自动暂停。银河与星点完全采用轻盈矢量与纯 CSS 渐变构造，8 个流星节点在全屏多分区之间随机交错划过，浅色模式下保留温和的晴空与晨昏层次。2026–2060 年日食本地表共 79 条，在对应日期与顶栏开关联动。预览参数：
 
@@ -38,9 +38,9 @@
 ### 前端结构
 
 - **样式 10 个模块**：`tokens`、`base`、`topbar`、`liquid`、`sections`、`gallery`、`timeline`、`sky`、`project-demo`、`papers`。主页加载除 `papers` 外的 9 个，文库页与阅读页使用 `tokens`、`base`、`topbar`、`liquid`、`papers`。
-- **脚本 18 个模块**：主页入口 `main.js` 按顺序使用 `state`、`utils`、`theme`、`sky`、`topbar`、`liquid`、`about`、`activity`、`gallery`、`album`、`timeline`、`map-album`、`lightbox`、`social-projects`；文库页面的壳与页面逻辑拆在 `library-shell`、`papers`、`paper`。文库页面不加载主页脚本。
+- **脚本 17 个模块**：主页入口 `main.js` 按顺序使用 `state`、`utils`、`theme`、`sky`、`topbar`、`liquid`、`activity`、`gallery`、`album`、`timeline`、`map-album`、`lightbox`、`social-projects`；文库页面的壳与页面逻辑拆在 `library-shell`、`papers`、`paper`。文库页面不加载主页脚本。
 - **设计变量**：颜色、圆角、玻璃、阴影和动效曲线统一放在 `docs/css/tokens.css`。`html[data-theme="dark"]` 只覆盖变量，其他 CSS 不写主题色字面量，不使用 `!important`、`transition: all` 或静态 `will-change`。
-- **内容与数据**：`docs/content.json` 保存个人信息、「关于我」与技能、频道、摄影集索引和 `timeline` 节点；`docs/data/` 保存活动快照、频道快照、项目预览索引、离线地图轮廓、文库索引 `papers.json` 与文章正文 `papers/<slug>.json`。
+- **内容与数据**：`docs/content.json` 保存个人信息、频道、摄影集索引和 `timeline` 节点；`docs/data/` 保存活动快照、频道快照、项目预览索引、离线地图轮廓、文库索引 `papers.json` 与文章正文 `papers/<slug>.json`。
 - **本地资源**：`docs/fonts/` 存放裁剪后的 Caveat 签名、Newsreader 拉丁字母与首屏箴言字体子集（woff2）；全站中文标题与正文统一使用系统无衬线栈；`docs/assets/paper-grain.png` 提供静态纸感纹理；不请求 Google Fonts 或外部 CDN。
 - **Service Worker**：`docs/sw.js` 对 HTML、CSS、JS、JSON 走网络优先、断网回退缓存；缩略图、字体和照片走有容量上限的缓存优先；升级版本号会清理旧壳缓存。
 
@@ -75,7 +75,7 @@
 │   ├── 404.html                   # 404 页面
 │   ├── ARCHITECTURE.md            # 模块边界、性能约定、测试清单与发文流程
 │   ├── SKY_PRINCIPLE.md           # 天空与日月食计算口径
-│   ├── content.json               # 个人资料、关于我、频道、技能与摄影集索引
+│   ├── content.json               # 个人资料、频道与摄影集索引
 │   ├── index.html                 # 主页结构、元信息与弹层
 │   ├── paper.html                 # 通用长文阅读页（?slug=site-architecture）
 │   ├── papers.html                # 文库列表页

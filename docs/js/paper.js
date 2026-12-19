@@ -175,6 +175,46 @@ function renderArticle() {
   articleEl.removeAttribute("aria-busy");
   articleEl.innerHTML = hero + bodyHtml + end;
   articleEl.classList.add("is-loaded");
+  observePaperReveals();
+}
+
+let paperRevealObserver = null;
+
+function observePaperReveals() {
+  if (!articleEl || prefersReducedMotion() || typeof IntersectionObserver === "undefined") return;
+  if (paperRevealObserver) paperRevealObserver.disconnect();
+  const targets = Array.from(articleEl.querySelectorAll(
+    ".paper-section-head, .paper-p, .paper-h3, .paper-list, .paper-note, .paper-code, .paper-table-wrap, .paper-figure, .paper-end"
+  ));
+  const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+  const pending = [];
+  targets.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < vh * 0.96) return;
+    el.classList.add("paper-reveal");
+    pending.push(el);
+  });
+  if (!pending.length) return;
+  let batch = 0;
+  paperRevealObserver = new IntersectionObserver((entries, obs) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      obs.unobserve(el);
+      const delay = Math.min(batch * 40, 140);
+      batch += 1;
+      el.style.transitionDelay = `${delay}ms`;
+      requestAnimationFrame(() => {
+        el.classList.add("is-in");
+      });
+      window.setTimeout(() => {
+        el.classList.remove("paper-reveal", "is-in");
+        el.style.removeProperty("transition-delay");
+      }, 650 + delay);
+    });
+    batch = 0;
+  }, { threshold: 0.01, rootMargin: "0px 0px -36px 0px" });
+  pending.forEach((el) => paperRevealObserver.observe(el));
 }
 
 function renderToc() {

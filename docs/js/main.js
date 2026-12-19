@@ -10,7 +10,7 @@ import {
   fetchWithTimeout
 } from "./utils.js";
 import { initTheme, switchTheme, getCurrentTheme } from "./theme.js";
-import { initSky } from "./sky.js?v=20261218b";
+import { initSky } from "./sky.js?v=20261218c";
 import {
   initTopbar,
   measureSections,
@@ -24,13 +24,6 @@ import {
   refreshEventTimes,
   renderNow
 } from "./activity.js";
-import {
-  ensureActiveSkill,
-  refreshAboutHighlighters,
-  renderAbout,
-  renderSkillDetail,
-  renderSkills
-} from "./about.js";
 import {
   initGallery,
   renderGallery,
@@ -56,7 +49,7 @@ const REVEAL_GRID_SELECTORS = [
   "#social-grid > .social-card",
   "#projects-grid > .repo-card"
 ];
-const REVEAL_MAX_DELAY = 170;
+const REVEAL_MAX_DELAY = 220;
 const pendingRevealEls = new Set();
 
 function clearRevealHints(el) {
@@ -94,7 +87,7 @@ function markRevealed(el) {
     finished = true;
     el.removeEventListener("transitionend", done);
     finishReveal(el);
-  }, 1100);
+  }, 1200);
 }
 
 const revealObserver = (prefersReducedMotion() || typeof IntersectionObserver === "undefined")
@@ -105,7 +98,7 @@ const revealObserver = (prefersReducedMotion() || typeof IntersectionObserver ==
         obs.unobserve(entry.target);
         markRevealed(entry.target);
       });
-    }, { threshold: 0.01, rootMargin: "0px 0px -28px 0px" });
+    }, { threshold: 0.01, rootMargin: "0px 0px -36px 0px" });
 
 function isRevealInView(el) {
   const rect = el.getBoundingClientRect();
@@ -139,7 +132,7 @@ function observeGridReveals(selector) {
     const row = Math.max(0, tops.indexOf(rowKey(el)));
     const col = rowCols.get(row) || 0;
     rowCols.set(row, col + 1);
-    const delay = Math.min(row * 70 + col * 45, REVEAL_MAX_DELAY);
+    const delay = Math.min(row * 65 + col * 55, REVEAL_MAX_DELAY);
     prepareReveal(el, "card", delay);
   });
 }
@@ -154,11 +147,12 @@ function observeReveals() {
   }
   document.querySelectorAll("main .section > .section-head").forEach((el) => prepareReveal(el, "head", 0));
   REVEAL_GRID_SELECTORS.forEach(observeGridReveals);
-  prepareReveal(document.getElementById("about-cards"), "fade", 0);
   prepareReveal(document.getElementById("timeline-rail"), "stage", 0);
   prepareReveal(document.getElementById("gallery-stage"), "stage", 0);
   prepareReveal(document.querySelector("#gallery .gallery-controls"), "fade", 70);
   prepareReveal(document.getElementById("library-card"), "card", 60);
+  prepareReveal(document.querySelector(".library-actions"), "fade", 110);
+  prepareReveal(document.querySelector(".footer"), "fade", 60);
 }
 
 onAppEvent("reveals:refresh", observeReveals);
@@ -196,24 +190,19 @@ function renderContent() {
     if (compSpan) compSpan.textContent = p.company;
   }
 
-  const skills = Array.isArray(c.skills) && c.skills.length > 0 ? c.skills : DEFAULT_CONTENT.skills;
-  ensureActiveSkill(skills);
-  renderAbout();
   renderTimeline();
   renderNow();
   renderGallery();
   renderSocial();
   observeReveals();
   measureSections();
-  renderSkills(skills);
-  renderSkillDetail(skills, false);
 }
 
 
 const LIBRARY_FALLBACK = {
   slug: "site-architecture",
   title: "个人网站架构与实现原理",
-  summary: "记录这个无后端个人站点的整体架构、设计令牌体系、缓存策略、离线天球计算、隐私脱敏流水线与已知能力边界。",
+  summary: "记录这个无后端个人站点的结构、配色变量、缓存分层、离线天球计算与图片处理边界。",
   date: "2026-12-17",
   readMinutes: 10
 };
@@ -227,7 +216,7 @@ async function loadLibraryCard() {
   const card = document.getElementById("library-card");
   if (!card) return;
   let paper = LIBRARY_FALLBACK;
-  let count = 2;
+  let count = 1;
   let latestUpdated = LIBRARY_FALLBACK.date;
   try {
     const resp = await fetch("data/papers.json", { cache: "no-store" });
@@ -312,7 +301,6 @@ function syncReducedMotionClass() {
 
 function refreshLayoutHighlighters() {
   refreshTopbarLayout(true);
-  refreshAboutHighlighters(true);
   refreshGalleryHighlighter(true);
   refreshProjectHighlighter(true);
   measureSections();

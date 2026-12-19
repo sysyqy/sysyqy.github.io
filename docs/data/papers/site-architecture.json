@@ -1,11 +1,11 @@
 {
   "slug": "site-architecture",
   "title": "个人网站架构与实现原理",
-  "subtitle": "无后端静态站在模块边界、缓存分层、数据脱敏与交互性能上的工程取舍",
+  "subtitle": "无后端静态站在模块拆分、缓存分层、数据整理与界面交互上的做法",
   "date": "2026-12-17",
   "updated": "2026-12-18",
   "readMinutes": 10,
-  "summary": "记录这个无后端个人站点的整体架构、设计令牌体系、缓存策略、离线天球计算、隐私脱敏流水线与已知能力边界。",
+  "summary": "记录这个无后端个人站点的结构、配色变量、缓存分层、离线天球计算与图片处理边界。",
   "tags": [
     "静态架构",
     "Service Worker",
@@ -21,68 +21,68 @@
       "blocks": [
         {
           "type": "p",
-          "html": "站点直接托管在 GitHub Pages 上，不依赖后端服务器、数据库或前端打包工具，仓库内的 <code>docs/</code> 即为最终线上产物。设计目标是在零运维成本、离线可用、隐私可控与交互克制之间找到稳定的工程平衡。"
+          "html": "站点直接托管在 GitHub Pages 上，没有后端服务器、数据库或前端打包器，仓库内的 <code>docs/</code> 就是最终发布的全部文件。整体按零运维、断网可读、隐私不外泄和交互克制来设计。"
         },
         {
           "type": "p",
-          "html": "页面自上而下组织为首屏名片、关于我、活跃动态、这些年、摄影集、我的频道、开源项目与文库八个板块，另设独立书架页 <code>papers.html</code> 与通用长文阅读页 <code>paper.html</code>。全站采用原生 HTML、CSS 与 ES Module，不加载外部字体或第三方 CDN。"
+          "html": "主页从上到下分为首屏名片、活跃动态、这些年、摄影集、我的频道、开源项目与文库 7 个板块，另配书架页 <code>papers.html</code> 与阅读页 <code>paper.html</code>。全站使用原生 HTML、CSS 和 ES Module，不请求外部字体或第三方 CDN。"
         },
         {
           "type": "p",
-          "html": "核心取舍集中在三点：视觉材质服务于可读性与主线程性能预算，背景天色与星夜不压过内容卡片；所有静态索引仅保存脱敏后的公开粒度数据，原始照片、精确坐标与本地查重台账留在本地环境；外部动态与频道接口限流或受阻时沿用历史快照，确保页面可完整访问。"
+          "html": "主要取舍有三处：界面材质和动效优先保证滚动流畅，天空背景不压过主体卡片；仓库里只存放经过位置脱敏的公开索引，原图与本地查重记录留在本地；外部接口被限流或要求登录时沿用最近一次有效快照，页面保持完整可用。"
         }
       ]
     },
     {
       "id": "visual-system",
       "number": "02",
-      "title": "视觉令牌体系与排版",
+      "title": "配色变量、双主题质感与排版",
       "blocks": [
         {
           "type": "p",
-          "html": "全站色板、圆角、阴影、动效时长与玻璃材质均收敛在 <code>docs/css/tokens.css</code>。浅色模式以温润暖纸色 <code>#f4f1ea</code> 为底，深色模式采用暖炭纸底 <code>#151413</code>，卡片背景、边界与投影通过语义变量统一切换，其余样式文件不硬编码主题色字面量。"
+          "html": "全站颜色、圆角、阴影、动效曲线和卡片表面集中在 <code>docs/css/tokens.css</code>。浅色模式以暖纸色 <code>#f4f1ea</code> 为底，采用带书签细线与淡折角的纸本手账风格；深色模式以暖炭色 <code>#151413</code> 为底，名片统计区切换为带星盘点阵与微光指示点的暗夜仪表盘样式。其余样式文件不直接写主题色字面量。"
         },
         {
           "type": "h3",
-          "text": "玻璃材质分层与排版一致性"
+          "text": "玻璃分层与字体统一"
         },
         {
           "type": "p",
-          "html": "玻璃效果按面积与合成代价分成两层：顶栏、液态透镜滑块与弹窗遮罩等小型或浮层控件启用 <code>backdrop-filter</code>；内容流卡片（Hero、关于我、活跃动态、频道与项目卡片）采用高不透明度的半透明纸底叠加细发丝边框与轻投影，在保证与星空背景清晰分离的同时，避免滚动时产生大面积实时模糊合成开销。"
+          "html": "实时模糊（<code>backdrop-filter</code>）只用在顶栏、左侧阅读停靠栏、滑块和弹窗遮罩上；正文流卡片使用高不透明度纸底搭配细边框和轻投影，既让内容清晰浮起，又避免滚动时反复合成大面积模糊区域。"
         },
         {
           "type": "p",
-          "html": "全站中文正文与标题统一走系统无衬线字体栈 <code>--font-sans</code>，避免中文子集裁剪缺字时在同一行内回退造成字重与基线不齐；英文编号与阅读百分比保留 <code>Newsreader</code> 衬线栈，首屏签名与两行箴言使用专用本地子集 <code>caveat-sig.woff2</code> 与 <code>serif-cn-subset.woff2</code>，数值与时间标签统一启用等宽表格数字 <code>tabular-nums</code>。"
+          "html": "全站中文正文与标题统一走系统无衬线字体栈 <code>--font-sans</code>，避免字库子集缺字时在同一行里高低错位；英文装饰字保留 <code>Newsreader</code>，首屏签名与两行箴言使用本地裁剪字体 <code>caveat-sig.woff2</code> 与 <code>serif-cn-subset.woff2</code>，数值与时间标签统一开启等宽表格数字 <code>tabular-nums</code>。"
         }
       ]
     },
     {
       "id": "architecture",
       "number": "03",
-      "title": "模块化架构、缓存与性能预算",
+      "title": "模块拆分、缓存分层与渲染预算",
       "blocks": [
         {
           "type": "p",
-          "html": "站点样式拆分为 <code>docs/css/</code> 下的 10 个文件（主页加载 9 个，文库两页按需加载 5 个公共及文库模块），脚本拆分为 <code>docs/js/</code> 下的 18 个 ES Module。主页由 <code>main.js</code> 按固定顺序初始化主题、天空、顶栏、关于我、活跃动态、摄影长廊、相册、时间轴、灯箱与项目演示；文库列表与阅读页共享轻量壳 <code>library-shell.js</code>，不加载主页大模块。"
+          "html": "样式拆成 <code>docs/css/</code> 下的 10 个文件（主页加载 9 个，文库两页加载 5 个）；脚本拆成 <code>docs/js/</code> 下的 17 个 ES Module。主页入口 <code>main.js</code> 按顺序初始化主题、天空、顶栏、活跃动态、摄影长廊、全部相册、时间轴、灯箱与项目演示；文库列表与阅读页共用轻量壳 <code>library-shell.js</code>，不加载主页模块。"
         },
         {
           "type": "p",
-          "html": "模块间避免互相抓取私有状态：跨模块布局或重绘通知统一走 <code>state.js</code> 的轻量事件总线（<code>layout:changed</code>、<code>reveals:refresh</code>），相册与灯箱弹出层通过引用计数型滚动锁 <code>lockPageScroll</code> / <code>unlockPageScroll</code> 与 <code>scrollbar-gutter: stable</code> 协同控制，保证关闭弹窗后页面零水平偏移。"
+          "html": "模块之间通过 <code>state.js</code> 里的轻量事件（<code>layout:changed</code>、<code>reveals:refresh</code>）联动。相册与灯箱弹窗用引用计数滚动锁 <code>lockPageScroll</code> / <code>unlockPageScroll</code> 和 <code>scrollbar-gutter: stable</code> 协同控制，保证关闭弹窗后页面没有横向抖动。"
         },
         {
           "type": "figure",
           "id": "fig-1",
           "title": "图 1　纯静态站点模块化与双层缓存流向",
-          "svg": "<svg class=\"paper-figure-svg\" viewBox=\"0 0 720 320\" role=\"img\" aria-label=\"纯静态站点模块化与双层缓存流向图\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"figArrow1\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M1 1.5 L8.5 5 L1 8.5 Z\" fill=\"var(--paper-fig-line)\"></path>\n    </marker>\n  </defs>\n\n  <rect class=\"fig-box\" x=\"18\" y=\"24\" width=\"196\" height=\"108\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"34\" y=\"48\">浏览器页面</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"68\">index.html · papers.html · paper.html</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"86\">ES Module 按页按需加载</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"104\">tokens.css 统一双主题令牌</text>\n  <rect class=\"fig-box-soft\" x=\"34\" y=\"112\" width=\"82\" height=\"14\" rx=\"7\"></rect>\n  <text class=\"fig-mono\" x=\"43\" y=\"122.5\" font-size=\"8.5\">零框架 · 零后端</text>\n\n  <rect class=\"fig-box-accent\" x=\"262\" y=\"24\" width=\"190\" height=\"108\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"278\" y=\"48\">GitHub Actions</text>\n  <text class=\"fig-sub\" x=\"278\" y=\"68\">pages.yml · 每 3 小时 + push</text>\n  <text class=\"fig-sub\" x=\"278\" y=\"86\">update-activity / channels</text>\n  <text class=\"fig-sub\" x=\"278\" y=\"104\">update-previews · 每周截图</text>\n  <text class=\"fig-mono\" x=\"278\" y=\"122\" font-size=\"8.5\">产出 JSON / WebP 后提交</text>\n\n  <rect class=\"fig-box\" x=\"500\" y=\"24\" width=\"202\" height=\"108\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"516\" y=\"48\">静态仓库 docs/</text>\n  <text class=\"fig-sub\" x=\"516\" y=\"68\">HTML · CSS · JS</text>\n  <text class=\"fig-sub\" x=\"516\" y=\"86\">content.json · data/*.json</text>\n  <text class=\"fig-sub\" x=\"516\" y=\"104\">photos/*.webp · fonts/*.woff2</text>\n  <text class=\"fig-mono\" x=\"516\" y=\"122\" font-size=\"8.5\">GitHub Pages 直接发布</text>\n\n  <path class=\"fig-arrow\" d=\"M452 78 H494\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"456\" y=\"70\" font-size=\"8.5\">提交数据</text>\n\n  <path class=\"fig-arrow\" d=\"M214 78 H256\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"216\" y=\"70\" font-size=\"8.5\">触发</text>\n\n  <rect class=\"fig-box-accent\" x=\"18\" y=\"192\" width=\"322\" height=\"106\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"34\" y=\"216\">Service Worker 混合缓存</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"236\">网络优先：HTML / CSS / JS · SWR：JSON</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"254\">缓存优先：缩略图 · 字体 · 摄影大图</text>\n  <text class=\"fig-mono\" x=\"34\" y=\"274\" font-size=\"8.5\">上限 120 / 320 / 24 / 64，版本变更自动清理</text>\n\n  <rect class=\"fig-box-soft\" x=\"408\" y=\"192\" width=\"294\" height=\"106\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"424\" y=\"216\">主线程预算</text>\n  <text class=\"fig-sub\" x=\"424\" y=\"236\">唯一滚动监听 + requestAnimationFrame 合并</text>\n  <text class=\"fig-sub\" x=\"424\" y=\"254\">布局变化才测量，滚动帧只写类名与 transform</text>\n  <text class=\"fig-sub\" x=\"424\" y=\"272\">纯矢量星夜 · 无 Canvas 循环与实时滤镜</text>\n\n  <path class=\"fig-arrow\" d=\"M214 132 V160 H112 V186\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"122\" y=\"154\" font-size=\"8.5\">同源请求 / 页面脚本</text>\n\n  <path class=\"fig-arrow\" d=\"M500 132 V166 H340 V224 H346\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"382\" y=\"160\" font-size=\"8.5\">同源拉取与回退</text>\n\n  <path class=\"fig-dash\" d=\"M346 245 H402\"></path>\n  <text class=\"fig-mono\" x=\"348\" y=\"238\" font-size=\"8.5\">约束渲染成本</text>\n</svg>",
-          "caption": "静态资源生成在 GitHub Actions 与本地预处理脚本阶段完成；浏览器端通过 Service Worker 分流混合缓存并严格约束主线程渲染开销。"
+          "svg": "<svg class=\"paper-figure-svg\" viewBox=\"0 0 760 330\" role=\"img\" aria-label=\"纯静态站点模块化与双层缓存流向图\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"figArrow1\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M1 1.5 L8.5 5 L1 8.5 Z\" fill=\"var(--paper-fig-line)\"></path>\n    </marker>\n  </defs>\n\n  <rect class=\"fig-box\" x=\"16\" y=\"24\" width=\"212\" height=\"118\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"32\" y=\"48\">浏览器页面</text>\n  <text class=\"fig-sub\" x=\"32\" y=\"69\">index · papers · paper.html</text>\n  <text class=\"fig-sub\" x=\"32\" y=\"87\">17 个 ES Module 按页加载</text>\n  <text class=\"fig-sub\" x=\"32\" y=\"105\">tokens.css 统管双主题色阶</text>\n  <rect class=\"fig-box-soft\" x=\"32\" y=\"114\" width=\"98\" height=\"18\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"43\" y=\"126.5\">零框架 · 零后端</text>\n\n  <rect class=\"fig-box-accent\" x=\"274\" y=\"24\" width=\"212\" height=\"118\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"290\" y=\"48\">GitHub Actions</text>\n  <text class=\"fig-sub\" x=\"290\" y=\"69\">pages.yml · 每 3 小时运行</text>\n  <text class=\"fig-sub\" x=\"290\" y=\"87\">update-activity / channels</text>\n  <text class=\"fig-sub\" x=\"290\" y=\"105\">update-previews 每周截图</text>\n  <text class=\"fig-mono\" x=\"290\" y=\"126\">产出 JSON 与 WebP 快照</text>\n\n  <rect class=\"fig-box\" x=\"532\" y=\"24\" width=\"212\" height=\"118\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"548\" y=\"48\">静态仓库 docs/</text>\n  <text class=\"fig-sub\" x=\"548\" y=\"69\">原生 HTML · CSS · JS</text>\n  <text class=\"fig-sub\" x=\"548\" y=\"87\">content.json · data/*.json</text>\n  <text class=\"fig-sub\" x=\"548\" y=\"105\">photos/*.webp · fonts/*.woff2</text>\n  <text class=\"fig-mono\" x=\"548\" y=\"126\">Pages 直接静态托管</text>\n\n  <path class=\"fig-arrow\" d=\"M228 83 H268\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"236\" y=\"75\">触发</text>\n\n  <path class=\"fig-arrow\" d=\"M486 83 H526\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"491\" y=\"75\">提交</text>\n\n  <rect class=\"fig-box-accent\" x=\"16\" y=\"200\" width=\"348\" height=\"112\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"32\" y=\"225\">Service Worker 混合缓存</text>\n  <text class=\"fig-sub\" x=\"32\" y=\"247\">网络优先：HTML / CSS / JS · SWR：JSON</text>\n  <text class=\"fig-sub\" x=\"32\" y=\"267\">缓存优先：缩略图 · 字体 · 摄影大图</text>\n  <text class=\"fig-mono\" x=\"32\" y=\"291\">上限 120 / 320 / 24 / 64，升级版本自动清理</text>\n\n  <rect class=\"fig-box-soft\" x=\"408\" y=\"200\" width=\"336\" height=\"112\" rx=\"11\"></rect>\n  <text class=\"fig-title\" x=\"424\" y=\"225\">主线程预算</text>\n  <text class=\"fig-sub\" x=\"424\" y=\"247\">单一滚动监听 + rAF 节流合并回调</text>\n  <text class=\"fig-sub\" x=\"424\" y=\"267\">布局变更时再重测，滚动帧只写类名与位移</text>\n  <text class=\"fig-sub\" x=\"424\" y=\"287\">纯矢量星夜与 CSS 流星 · 零 Canvas 循环</text>\n\n  <path class=\"fig-arrow\" d=\"M122 142 V194\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"132\" y=\"174\">同源请求拦截</text>\n\n  <path class=\"fig-arrow\" d=\"M638 142 V170 H272 V194\" marker-end=\"url(#figArrow1)\"></path>\n  <text class=\"fig-mono\" x=\"404\" y=\"164\">拉取最新静态资源与回退缓存</text>\n\n  <path class=\"fig-dash\" d=\"M364 256 H408\"></path>\n</svg>",
+          "caption": "静态快照在 GitHub Actions 与本地预处理脚本阶段生成；浏览器侧由 Service Worker 负责分流缓存并控制主线程开销。"
         },
         {
           "type": "h3",
-          "text": "Service Worker 分层缓存与主线程预算"
+          "text": "Service Worker 分层缓存与主线程控制"
         },
         {
           "type": "p",
-          "html": "<code>docs/sw.js</code> 仅接管同源 GET 请求：页面、脚本与样式走网络优先以保证发版及时生效；数据 JSON 采用先返缓存再后台更新（SWR）缩短二次开屏等待；字体、缩略图与摄影大图走带淘汰上限的缓存优先。"
+          "html": "<code>docs/sw.js</code> 只处理同源 GET 请求：HTML、CSS、JS 走网络优先，保证发版及时生效；数据 JSON 采用先返缓存再后台更新（SWR），让二次打开更快；字体、缩略图与摄影大图走带数量上限的缓存优先。"
         },
         {
           "type": "table",
@@ -116,25 +116,25 @@
         },
         {
           "type": "p",
-          "html": "全站滚动监听收口在 <code>topbar.js</code> 并由 <code>requestAnimationFrame</code> 节流，布局区间只在初始化、<code>ResizeObserver</code> 回调与显式 <code>refresh()</code> 时重测，滚动过程只更新 <code>--topbar-p</code>、导航高亮与读条比例。所有页面内交互只对 <code>transform</code> 与 <code>opacity</code> 做动画，拒绝在静态或常驻元素上保留 <code>will-change</code>。"
+          "html": "全站滚动监听收口在 <code>topbar.js</code>（文库两页在 <code>library-shell.js</code>），由 <code>requestAnimationFrame</code> 节流，区间坐标只在初始化、<code>ResizeObserver</code> 回调与显式刷新时重测。页面动效只改动 <code>transform</code> 与 <code>opacity</code>，不在静态元素上保留常驻 <code>will-change</code>。"
         }
       ]
     },
     {
       "id": "data-and-privacy",
       "number": "04",
-      "title": "自动化数据流与隐私边界",
+      "title": "自动化数据同步与隐私边界",
       "blocks": [
         {
           "type": "p",
-          "html": "数据层由定时 GitHub Actions 与本地预处理脚本共同维护，全部以静态 JSON 与 WebP 形式落盘，运行时浏览器不向任何自建后台发起写入或代理请求。"
+          "html": "数据由定时 GitHub Actions 与本地预处理脚本共同维护，全部以静态 JSON 与 WebP 形式存放在仓库中，访客浏览器不向任何自建后台发请求。"
         },
         {
           "type": "table",
           "head": [
             "工作流 / 脚本",
             "触发机制",
-            "产出与保护机制"
+            "产出与保护方式"
           ],
           "rows": [
             [
@@ -150,7 +150,7 @@
             [
               "<code>update-previews.yml</code> · <code>update-previews.py</code>",
               "每周定时",
-              "无头截取公开演示首页并压成 WebP；<code>MANUAL_PREVIEWS</code> 保护隔离示例截图"
+              "无头截取公开演示首页并压成 WebP；<code>MANUAL_PREVIEWS</code> 跳过指定项目"
             ]
           ]
         },
@@ -160,50 +160,54 @@
         },
         {
           "type": "p",
-          "html": "<code>scripts/import_photos.py</code> 按原始文件名、SHA-256 与 64 位 dHash 三重校验防重；读取 EXIF 拍摄时间与 GPS 后，将地点脱敏映射为城市、区县或公开景点中心点坐标写入 <code>docs/content.json</code>。导出的大图（最长边 2400px，&lt;1MB）与缩略图（960px，&lt;200KB）均以纯 RGB WebP 保存并清空原始 EXIF/GPS/XMP 信息。"
+          "html": "<code>scripts/import_photos.py</code> 按原始文件名、SHA-256 与 64 位 dHash 三重防重；读取 EXIF 拍摄时间与 GPS 后，把地点脱敏成城市、区县或公开景点中心点坐标写入 <code>docs/content.json</code>。导出的大图（最长边 2400px，&lt;1MB）与缩略图（960px，&lt;200KB）均以纯 RGB WebP 保存并清除 EXIF/GPS/XMP 元数据。"
         },
         {
           "type": "p",
-          "html": "当前摄影集共有 189 张作品（风光人文 156 张、鸟类摄影 33 张），其中 138 张携带真实拍摄日期（2024 年 26 张、2025 年 75 张、2026 年 37 张）并自动重建为「这些年」年度节点；其余 51 张因导出前原图缺失拍摄时间信息，仅保留在「摄影集」长廊与「全部相册」内，不编造默认日期。"
+          "html": "当前摄影集共有 189 张作品（风光人文 156 张、鸟类摄影 33 张），其中 138 张携带真实拍摄日期（2024 年 26 张、2025 年 75 张、2026 年 37 张）并自动重建为「这些年」年度节点；其余 51 张因导出前原图缺少拍摄时间信息，只保留在「摄影集」长廊与「全部相册」内，不补造日期。"
         },
         {
           "type": "note",
           "title": "隔离预览与频道降级",
-          "html": "本地运行类工具 <code>watch-echo</code> 的预览图通过独立临时目录注入内置体验数据并确认未登录态后截取，且在 <code>update-previews.py</code> 中加入 <code>MANUAL_PREVIEWS</code> 跳过自动覆盖；小红书因网页端未登录强制跳验证，沿用包含粉丝数与笔记数的历史快照并在前端屏蔽原始调试信息。"
+          "html": "本地运行类工具 <code>watch-echo</code> 的预览图在独立临时目录注入内置示例数据后截取，并在 <code>update-previews.py</code> 中加入 <code>MANUAL_PREVIEWS</code> 防止自动覆盖；小红书因网页端未登录跳转验证，沿用包含粉丝数与笔记数的历史快照，前端屏蔽原始调试备注。"
         }
       ]
     },
     {
       "id": "interaction-engineering",
       "number": "05",
-      "title": "交互工程与防跳动设计",
+      "title": "交互细节与版面稳定",
       "blocks": [
         {
           "type": "p",
-          "html": "高频交互遵循“可随时打断、无突兀闪跳、不改变下游版面高度”三条工程约束，重点处理四个易出错场景。"
+          "html": "页面内的交互遵守三条原则：动作随时可打断、不出现闪白跳色、展开或切换时不改变下游板块高度。"
         },
         {
           "type": "h3",
-          "text": "主题切换与跨页零闪烁"
+          "text": "主题切换与阅读停靠"
         },
         {
           "type": "p",
-          "html": "主题开关支持从日夜按钮圆心出发的 View Transition 圆形扩散动画，切换期间挂起子元素冗余过渡保证边缘流畅；在扩散中途再次点击或按 <code>T</code> 键时，先取消正在运行的 Web Animation 并跳过旧过渡，同时静默接住全部过渡 Promise 的中断状态，防止未捕获异常。主页、文库列表与阅读页头部均嵌入同步内联脚本，在首字节解析阶段读取存储主题与系统偏好直接写入背景色，实现文库返回主页零白屏闪烁。"
+          "html": "日夜切换支持从点击的开关圆心触发 View Transition 圆形扩散，期间短暂停掉顶栏与停靠栏的高开销实时模糊，保证 60fps 扩散边缘。在扩散过程中再次点击或按 <code>T</code> 键时，会先取消在途动画、跳过旧过渡并静默接住全部过渡 Promise。主页与文库两页头部都内联同步主题脚本，跨页切换瞬间对齐底色。"
+        },
+        {
+          "type": "p",
+          "html": "阅读页桌面宽屏下，顶栏随页面向下滚动平滑收缩；当收缩到与正文等宽后继续下滑，顶栏会向左上收隐，并在左侧留白区滑入竖向快捷停靠栏（提供回主页、返回书架、回顶、GitHub 与主题切换）；向上滑回接近顶部时，左侧停靠栏收回、顶栏立即无缝复原，不遮挡阅读视线。"
         },
         {
           "type": "h3",
-          "text": "摄影长廊与定高布局控制"
+          "text": "长廊循环、定高列表与 2×2 项目对齐"
         },
         {
           "type": "p",
-          "html": "摄影长廊在首尾各设置 3 个同比例克隆槽实现无缝循环，尺寸测算同步写入真实卡与克隆槽消除跨边界偏移；已成功解码的图片记录入地址集合，避免滑动回看时重复卸载引发闪动。下方「关于我」的 3 组切换面板采用固定高度，而「活跃动态」左右双栏则固定卡片高度并在展开时切换为内部纵向滚动，确保操作切换与展开按钮时「这些年」等下游板块高度保持稳定。"
+          "html": "摄影长廊首尾各设 3 个同比例克隆槽，尺寸测算同步写入真实卡与克隆槽，并记录已解码地址避免滑回闪白。「活跃动态」与「近期实况」左右双栏固定卡片高度，收起态完整展示 4 条动态和 3 条实况，展开时改为内部纵向滚动。2×2 开源项目卡将简介限制为两行并对内嵌交互演示框设定等高底栏，保持同行左右齐平。"
         },
         {
           "type": "figure",
           "id": "fig-2",
-          "title": "图 2　摄影长廊无缝循环与零跳动状态机",
-          "svg": "<svg class=\"paper-figure-svg\" viewBox=\"0 0 720 372\" role=\"img\" aria-label=\"摄影长廊无缝循环与零跳动状态机示意\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"figArrow2\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M1 1.5 L8.5 5 L1 8.5 Z\" fill=\"var(--paper-fig-line)\"></path>\n    </marker>\n  </defs>\n\n  <text class=\"fig-title\" x=\"22\" y=\"26\">2D 原比例长廊：等尺寸克隆槽 + 已解码地址缓存</text>\n\n  <rect class=\"fig-box-soft\" x=\"46\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\" stroke-dasharray=\"4 4\"></rect>\n  <rect class=\"fig-box\" x=\"138\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\"></rect>\n  <rect class=\"fig-box\" x=\"230\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\"></rect>\n  <rect class=\"fig-box-accent\" x=\"322\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\"></rect>\n  <rect class=\"fig-box\" x=\"414\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\"></rect>\n  <rect class=\"fig-box\" x=\"506\" y=\"42\" width=\"86\" height=\"62\" rx=\"8\"></rect>\n  <rect class=\"fig-box-soft\" x=\"598\" y=\"42\" width=\"78\" height=\"62\" rx=\"8\" stroke-dasharray=\"4 4\"></rect>\n\n  <text class=\"fig-mono\" x=\"62\" y=\"70\" font-size=\"9\">克隆 -1</text>\n  <text class=\"fig-mono\" x=\"62\" y=\"86\" font-size=\"8.5\">同宽居中</text>\n  <text class=\"fig-mono\" x=\"158\" y=\"70\" font-size=\"9\">原 0</text>\n  <text class=\"fig-mono\" x=\"250\" y=\"70\" font-size=\"9\">原 1</text>\n  <text class=\"fig-mono\" x=\"342\" y=\"70\" font-size=\"9\">当前 2</text>\n  <text class=\"fig-mono\" x=\"434\" y=\"70\" font-size=\"9\">原 3</text>\n  <text class=\"fig-mono\" x=\"526\" y=\"70\" font-size=\"9\">原 4</text>\n  <text class=\"fig-mono\" x=\"614\" y=\"70\" font-size=\"9\">克隆 0</text>\n  <text class=\"fig-mono\" x=\"614\" y=\"86\" font-size=\"8.5\">回绕入口</text>\n\n  <rect class=\"fig-dash\" x=\"226\" y=\"110\" width=\"278\" height=\"16\" rx=\"8\" fill=\"none\"></rect>\n  <text class=\"fig-mono\" x=\"236\" y=\"138\" font-size=\"8.5\">滑动窗口挂载 ±4/5 张，远处卸载 DOM 节点释放显存</text>\n\n  <path class=\"fig-arrow\" d=\"M365 160 V178\" marker-end=\"url(#figArrow2)\"></path>\n  <text class=\"fig-mono\" x=\"376\" y=\"173\" font-size=\"8.5\">跨边界滚动或拖拽后</text>\n\n  <rect class=\"fig-box-accent\" x=\"20\" y=\"190\" width=\"126\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"34\" y=\"214\" font-size=\"11.5\">拖动跟手</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"232\">pointer capture</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"244\">translate3d 实时吸附</text>\n\n  <path class=\"fig-arrow\" d=\"M150 219 H166\" marker-end=\"url(#figArrow2)\"></path>\n\n  <rect class=\"fig-box\" x=\"172\" y=\"190\" width=\"126\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"186\" y=\"214\" font-size=\"11.5\">多卡吸附</text>\n  <text class=\"fig-sub\" x=\"186\" y=\"232\">按位移估算跨距</text>\n  <text class=\"fig-sub\" x=\"186\" y=\"244\">可半途反向打断</text>\n\n  <path class=\"fig-arrow\" d=\"M302 219 H318\" marker-end=\"url(#figArrow2)\"></path>\n\n  <rect class=\"fig-box\" x=\"324\" y=\"190\" width=\"126\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"338\" y=\"214\" font-size=\"11.5\">落位克隆槽</text>\n  <text class=\"fig-sub\" x=\"338\" y=\"232\">transitionend 监听</text>\n  <text class=\"fig-sub\" x=\"338\" y=\"244\">超时保护瞬移归位</text>\n\n  <path class=\"fig-arrow\" d=\"M454 219 H470\" marker-end=\"url(#figArrow2)\"></path>\n\n  <rect class=\"fig-box-accent\" x=\"476\" y=\"190\" width=\"126\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"490\" y=\"214\" font-size=\"11.5\">静默复位</text>\n  <text class=\"fig-sub\" x=\"490\" y=\"232\">已解码图直接复现</text>\n  <text class=\"fig-sub\" x=\"490\" y=\"244\">连续循环不闪白</text>\n\n  <path class=\"fig-arrow\" d=\"M606 219 H624\" marker-end=\"url(#figArrow2)\"></path>\n  <rect class=\"fig-box-soft\" x=\"630\" y=\"190\" width=\"72\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"642\" y=\"214\" font-size=\"9\">继续</text>\n  <text class=\"fig-mono\" x=\"642\" y=\"232\" font-size=\"9\">循环</text>\n\n  <path class=\"fig-dash\" d=\"M666 252 V270 H83 V254\" marker-end=\"url(#figArrow2)\"></path>\n  <text class=\"fig-mono\" x=\"322\" y=\"266\" font-size=\"8.5\">无缝回绕</text>\n\n  <rect class=\"fig-box\" x=\"20\" y=\"288\" width=\"326\" height=\"68\" rx=\"10\"></rect>\n  <text class=\"fig-title\" x=\"36\" y=\"310\">关于我与活跃动态定高</text>\n  <text class=\"fig-sub\" x=\"36\" y=\"328\">面板定高 + 列表展开改为容器内部滚动</text>\n  <text class=\"fig-mono\" x=\"36\" y=\"346\" font-size=\"8.5\">切换或展开前后下游板块 top 位移 = 0px</text>\n\n  <rect class=\"fig-box\" x=\"374\" y=\"288\" width=\"326\" height=\"68\" rx=\"10\"></rect>\n  <text class=\"fig-title\" x=\"390\" y=\"310\">2×2 项目轻交互演示</text>\n  <text class=\"fig-sub\" x=\"390\" y=\"328\">本地状态机模拟，点击控件拦截外跳</text>\n  <text class=\"fig-mono\" x=\"390\" y=\"346\" font-size=\"8.5\">纯前端驱动，零额外网络依赖</text>\n</svg>",
-          "caption": "长廊通过等宽克隆槽与已解码缓存保证循环连续性；下方两项约束则保证页面内容高度稳定、交互不外跳。"
+          "title": "图 2　摄影长廊无缝循环与零跳动交互设计",
+          "svg": "<svg class=\"paper-figure-svg\" viewBox=\"0 0 760 360\" role=\"img\" aria-label=\"摄影长廊无缝循环与零跳动交互设计图\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"figArrow2\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M1 1.5 L8.5 5 L1 8.5 Z\" fill=\"var(--paper-fig-line)\"></path>\n    </marker>\n  </defs>\n\n  <text class=\"fig-title\" x=\"18\" y=\"26\">2D 原比例长廊：等尺寸克隆槽 + 已解码地址缓存</text>\n\n  <rect class=\"fig-box-soft\" x=\"18\" y=\"42\" width=\"94\" height=\"60\" rx=\"8\" stroke-dasharray=\"4 4\"></rect>\n  <rect class=\"fig-box\" x=\"122\" y=\"42\" width=\"94\" height=\"60\" rx=\"8\"></rect>\n  <rect class=\"fig-box\" x=\"226\" y=\"42\" width=\"94\" height=\"60\" rx=\"8\"></rect>\n  <rect class=\"fig-box-accent\" x=\"330\" y=\"42\" width=\"98\" height=\"60\" rx=\"8\"></rect>\n  <rect class=\"fig-box\" x=\"438\" y=\"42\" width=\"94\" height=\"60\" rx=\"8\"></rect>\n  <rect class=\"fig-box\" x=\"542\" y=\"42\" width=\"94\" height=\"60\" rx=\"8\"></rect>\n  <rect class=\"fig-box-soft\" x=\"646\" y=\"42\" width=\"96\" height=\"60\" rx=\"8\" stroke-dasharray=\"4 4\"></rect>\n\n  <text class=\"fig-mono\" x=\"38\" y=\"68\">克隆 -1</text>\n  <text class=\"fig-mono\" x=\"38\" y=\"85\">同宽居中</text>\n  <text class=\"fig-mono\" x=\"152\" y=\"75\">原 0</text>\n  <text class=\"fig-mono\" x=\"256\" y=\"75\">原 1</text>\n  <text class=\"fig-mono\" x=\"357\" y=\"75\">当前 2</text>\n  <text class=\"fig-mono\" x=\"468\" y=\"75\">原 3</text>\n  <text class=\"fig-mono\" x=\"572\" y=\"75\">原 4</text>\n  <text class=\"fig-mono\" x=\"668\" y=\"68\">克隆 0</text>\n  <text class=\"fig-mono\" x=\"668\" y=\"85\">回绕入口</text>\n\n  <text class=\"fig-mono\" x=\"208\" y=\"128\">滑动窗口挂载 ±4/5 张，远处卸载节点释放显存</text>\n  <path class=\"fig-arrow\" d=\"M380 138 V162\" marker-end=\"url(#figArrow2)\"></path>\n\n  <rect class=\"fig-box-accent\" x=\"18\" y=\"170\" width=\"130\" height=\"64\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"32\" y=\"194\">拖动跟手</text>\n  <text class=\"fig-sub\" x=\"32\" y=\"212\">pointer capture</text>\n  <text class=\"fig-sub\" x=\"32\" y=\"226\">translate3d 吸附</text>\n\n  <path class=\"fig-arrow\" d=\"M148 202 H168\" marker-end=\"url(#figArrow2)\"></path>\n\n  <rect class=\"fig-box\" x=\"174\" y=\"170\" width=\"130\" height=\"64\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"188\" y=\"194\">多卡吸附</text>\n  <text class=\"fig-sub\" x=\"188\" y=\"212\">按位移估算跨距</text>\n  <text class=\"fig-sub\" x=\"188\" y=\"226\">可半途反向打断</text>\n\n  <path class=\"fig-arrow\" d=\"M304 202 H324\" marker-end=\"url(#figArrow2)\"></path>\n\n  <rect class=\"fig-box\" x=\"330\" y=\"170\" width=\"130\" height=\"64\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"344\" y=\"194\">落位克隆槽</text>\n  <text class=\"fig-sub\" x=\"344\" y=\"212\">transitionend 监听</text>\n  <text class=\"fig-sub\" x=\"344\" y=\"226\">超时保护瞬移归位</text>\n\n  <path class=\"fig-arrow\" d=\"M460 202 H480\" marker-end=\"url(#figArrow2)\"></path>\n\n  <rect class=\"fig-box-accent\" x=\"486\" y=\"170\" width=\"130\" height=\"64\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"500\" y=\"194\">静默复位</text>\n  <text class=\"fig-sub\" x=\"500\" y=\"212\">已解码图直接复现</text>\n  <text class=\"fig-sub\" x=\"500\" y=\"226\">连续循环不闪白</text>\n\n  <path class=\"fig-arrow\" d=\"M616 202 H640\" marker-end=\"url(#figArrow2)\"></path>\n  <rect class=\"fig-box-soft\" x=\"646\" y=\"170\" width=\"96\" height=\"64\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"672\" y=\"198\">继续</text>\n  <text class=\"fig-mono\" x=\"672\" y=\"216\">循环</text>\n\n  <path class=\"fig-dash\" d=\"M694 234 V258 H83 V240\" marker-end=\"url(#figArrow2)\"></path>\n  <text class=\"fig-mono\" x=\"352\" y=\"253\">无缝回绕</text>\n\n  <rect class=\"fig-box\" x=\"18\" y=\"276\" width=\"348\" height=\"68\" rx=\"10\"></rect>\n  <text class=\"fig-title\" x=\"34\" y=\"299\">活跃动态与近期实况定高内滚</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"318\">收起展示完整 4 / 3 条，展开改为内部滚动</text>\n  <text class=\"fig-mono\" x=\"34\" y=\"334\">展开后下游「这些年」位移 = 0px</text>\n\n  <rect class=\"fig-box\" x=\"394\" y=\"276\" width=\"348\" height=\"68\" rx=\"10\"></rect>\n  <text class=\"fig-title\" x=\"410\" y=\"299\">2×2 项目轻交互与阅读停靠</text>\n  <text class=\"fig-sub\" x=\"410\" y=\"318\">同排演示框等高对齐，阅读下滑自动停靠左侧</text>\n  <text class=\"fig-mono\" x=\"410\" y=\"334\">纯前端驱动 · 零外网依赖</text>\n</svg>",
+          "caption": "长廊通过等尺寸克隆槽与已解码缓存保证循环顺滑；活跃动态与阅读停靠各自锁定外围尺寸，避免页面高度突跳。"
         }
       ]
     },
@@ -214,7 +218,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "页面背景没有请求定位权限或天气接口，而是由 <code>sky.js</code> 按浏览器 IANA 时区映射至 33 组代表坐标，每 60 秒按儒略日、太阳赤纬与地平高度判定黎明、白昼、黄昏或入夜阶段，并驱动 2026–2060 年共 79 条日食表。"
+          "html": "页面背景没有请求定位权限或天气接口，而是由 <code>sky.js</code> 按浏览器 IANA 时区映射至 33 组代表坐标，每 60 秒按儒略日、太阳赤纬与地平高度判定黎明、白昼、黄昏或入夜阶段，并匹配 2026–2060 年共 79 条日食表。"
         },
         {
           "type": "h3",
@@ -222,18 +226,18 @@
         },
         {
           "type": "p",
-          "html": "深色背景下的星点采用一次生成的高锐度静态 SVG 图案叠加 4 颗慢速呼吸亮星；银河帯采用多层轻盈 CSS 径向与线性渐变构造，由太阳时与银道面采样控制微弱倾角，不再加载或旋转大尺寸位图，既避免生硬边缘，又把 GPU 合成负荷压到最低。浅色模式下保留白昼晴空与晨昏柔光渐变层次，入夜后平滑过渡为柔和冷蓝灰。"
+          "html": "深色背景下的星点采用一次生成的高锐度静态 SVG 图案叠加 4 颗慢速呼吸亮星；银河带用多层 CSS 渐变构造，由恒星时与银道面倾角控制斜度，不加载大位图，避免生硬切边并减轻合成负担。浅色模式下保留干净的暖纸晴空与晨昏柔光层次，入夜后保持温润纸面。"
         },
         {
           "type": "p",
-          "html": "流星池由 8 个纯 CSS 节点循环复用，全部以 <code>transform</code> 与 <code>opacity</code> 驱动。轨迹起点在视口上中部的全屏避重分区内随机采样，并在左斜落与右斜落角度之间自然交错，随机分配长度、行程、时长与粗细，通过 60 秒滑动窗上限节流（日常夜空 16 道、白昼切深色 8 道、流星雨日 28 道），后台标签页或开启减弱动效时自动停发。"
+          "html": "流星池由 8 个 CSS 节点循环复用，全部以 <code>transform</code> 与 <code>opacity</code> 驱动。轨迹起点在全屏避重分区内随机采样，在左斜落与右斜落之间交错出现，通过 60 秒滑动窗上限节流（日常夜空 16 道、白昼切深色 8 道、流星雨日 28 道），切到后台或开启减弱动效时自动停发。"
         },
         {
           "type": "figure",
           "id": "fig-3",
           "title": "图 3　天色状态判定与全屏随机流星调度配额",
-          "svg": "<svg class=\"paper-figure-svg\" viewBox=\"0 0 720 340\" role=\"img\" aria-label=\"天色状态判定与流星滑动窗配额示意\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"figArrow3\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M1 1.5 L8.5 5 L1 8.5 Z\" fill=\"var(--paper-fig-line)\"></path>\n    </marker>\n  </defs>\n\n  <text class=\"fig-title\" x=\"22\" y=\"28\">时区映射与太阳高度判定</text>\n  <rect class=\"fig-box\" x=\"22\" y=\"48\" width=\"312\" height=\"64\" rx=\"9\"></rect>\n  <text class=\"fig-sub\" x=\"38\" y=\"74\">IANA 时区 → 代表经纬度（33 组）</text>\n  <text class=\"fig-mono\" x=\"38\" y=\"94\" font-size=\"8.5\">计算儒略日 · GMST / LST · NOAA 太阳高度角</text>\n\n  <path class=\"fig-arrow\" d=\"M178 112 V132\" marker-end=\"url(#figArrow3)\"></path>\n\n  <rect class=\"fig-box-soft\" x=\"22\" y=\"138\" width=\"312\" height=\"84\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"38\" y=\"160\" font-size=\"11.5\">昼夜阶段与天象事件</text>\n  <text class=\"fig-sub\" x=\"38\" y=\"180\">Dawn / Day / Dusk / Night / Deep Night</text>\n  <text class=\"fig-sub\" x=\"38\" y=\"198\">浅色保留晴空晨昏色层 · 深色开启矢量星云</text>\n  <text class=\"fig-mono\" x=\"38\" y=\"214\" font-size=\"8.5\">79 条本地日食表（2026–2060）触发日冕微晕</text>\n\n  <path class=\"fig-line-soft\" d=\"M356 26 V314\" stroke-dasharray=\"3 5\"></path>\n\n  <text class=\"fig-title\" x=\"380\" y=\"28\">8 节点复用 · 60 秒滑动窗流星调度</text>\n  <text class=\"fig-sub\" x=\"380\" y=\"52\">全屏多分区避重采样，左/右斜向轨迹交错生成</text>\n\n  <rect class=\"fig-box\" x=\"380\" y=\"68\" width=\"312\" height=\"52\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"394\" y=\"88\" font-size=\"11\">日常深色夜空 / 白昼切深色</text>\n  <text class=\"fig-mono\" x=\"394\" y=\"108\" font-size=\"8.5\">上限 16 道 / 60s（间隔 1.8–4.2s） · 白昼深色 8 道</text>\n\n  <rect class=\"fig-box-accent\" x=\"380\" y=\"134\" width=\"312\" height=\"52\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"394\" y=\"154\" font-size=\"11\">三大流星雨极大期</text>\n  <text class=\"fig-mono\" x=\"394\" y=\"174\" font-size=\"8.5\">上限 28 道 / 60s（间隔 0.9–1.9s），保持辐射角一致</text>\n\n  <rect class=\"fig-box-soft\" x=\"380\" y=\"202\" width=\"148\" height=\"50\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"392\" y=\"224\" font-size=\"8.5\">8 个 CSS 节点</text>\n  <text class=\"fig-mono\" x=\"392\" y=\"240\" font-size=\"8.5\">零逐帧 JS 动画</text>\n\n  <rect class=\"fig-box-soft\" x=\"544\" y=\"202\" width=\"148\" height=\"50\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"556\" y=\"224\" font-size=\"8.5\">后台 / 减弱动效</text>\n  <text class=\"fig-mono\" x=\"556\" y=\"240\" font-size=\"8.5\">自动回收定时器</text>\n\n  <text class=\"fig-mono\" x=\"22\" y=\"276\" font-size=\"8.5\">写入 CSS 变量：--sky-galaxy-angle · --sky-galaxy-op · --sky-stars-dark-op</text>\n  <text class=\"fig-mono\" x=\"22\" y=\"296\" font-size=\"8.5\">零 Canvas · 零定位权限 · 零外部天象接口</text>\n</svg>",
-          "caption": "左侧根据系统时区与太阳高度输出当前昼夜与渐变变量；右侧基于全屏分区采样和 60 秒配额调度多向随机流星。"
+          "svg": "<svg class=\"paper-figure-svg\" viewBox=\"0 0 760 330\" role=\"img\" aria-label=\"天色状态判定与流星滑动窗配额示意\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"figArrow3\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M1 1.5 L8.5 5 L1 8.5 Z\" fill=\"var(--paper-fig-line)\"></path>\n    </marker>\n  </defs>\n\n  <text class=\"fig-title\" x=\"18\" y=\"26\">时区映射与太阳高度判定</text>\n  <rect class=\"fig-box\" x=\"18\" y=\"44\" width=\"334\" height=\"66\" rx=\"9\"></rect>\n  <text class=\"fig-sub\" x=\"34\" y=\"69\">IANA 时区 → 33 组代表经纬度</text>\n  <text class=\"fig-mono\" x=\"34\" y=\"92\">计算儒略日 · GMST / LST · NOAA 太阳高度角</text>\n\n  <path class=\"fig-arrow\" d=\"M185 110 V132\" marker-end=\"url(#figArrow3)\"></path>\n\n  <rect class=\"fig-box-soft\" x=\"18\" y=\"138\" width=\"334\" height=\"92\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"34\" y=\"161\">昼夜阶段与天象事件</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"182\">Dawn / Day / Dusk / Night / Deep Night</text>\n  <text class=\"fig-sub\" x=\"34\" y=\"200\">浅色保持暖纸天光 · 深色开启矢量星云</text>\n  <text class=\"fig-mono\" x=\"34\" y=\"218\">79 条本地日食表（2026–2060）联动日冕</text>\n\n  <path class=\"fig-line-soft\" d=\"M376 22 V308\" stroke-dasharray=\"3 5\"></path>\n\n  <text class=\"fig-title\" x=\"400\" y=\"26\">8 节点复用 · 60 秒滑动窗流星调度</text>\n  <text class=\"fig-sub\" x=\"400\" y=\"48\">全屏分区避重采样，左/右斜向轨迹交错生成</text>\n\n  <rect class=\"fig-box\" x=\"400\" y=\"66\" width=\"342\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"416\" y=\"88\">日常深色夜空 / 白昼切深色</text>\n  <text class=\"fig-mono\" x=\"416\" y=\"110\">上限 16 道 / 60s（间隔 1.8–4.2s） · 白昼 8 道</text>\n\n  <rect class=\"fig-box-accent\" x=\"400\" y=\"138\" width=\"342\" height=\"58\" rx=\"9\"></rect>\n  <text class=\"fig-title\" x=\"416\" y=\"160\">三大流星雨极大期</text>\n  <text class=\"fig-mono\" x=\"416\" y=\"182\">上限 28 道 / 60s（间隔 0.9–1.9s），保持辐射角</text>\n\n  <rect class=\"fig-box-soft\" x=\"400\" y=\"210\" width=\"164\" height=\"50\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"414\" y=\"231\">8 个 CSS 节点</text>\n  <text class=\"fig-mono\" x=\"414\" y=\"248\">零逐帧 JS 动画</text>\n\n  <rect class=\"fig-box-soft\" x=\"578\" y=\"210\" width=\"164\" height=\"50\" rx=\"9\"></rect>\n  <text class=\"fig-mono\" x=\"592\" y=\"231\">后台 / 减弱动效</text>\n  <text class=\"fig-mono\" x=\"592\" y=\"248\">自动回收定时器</text>\n\n  <text class=\"fig-mono\" x=\"18\" y=\"278\">CSS 变量：--sky-galaxy-angle · --sky-galaxy-op · --sky-stars-dark-op</text>\n  <text class=\"fig-mono\" x=\"18\" y=\"298\">零 Canvas · 零定位权限 · 零外部天象接口</text>\n</svg>",
+          "caption": "左侧根据系统时区与太阳高度输出昼夜渐变；右侧按全屏分区采样与 60 秒配额调度多向随机流星。"
         }
       ]
     },
@@ -244,14 +248,14 @@
       "blocks": [
         {
           "type": "p",
-          "html": "作为纯静态站点，部分限制由浏览器安全策略与第三方平台特性决定，记录在此以便后续排查："
+          "html": "作为纯静态站点，部分限制由浏览器安全策略与第三方平台特性决定："
         },
         {
           "type": "ul",
           "items": [
             "GitHub 公开接口不统计私有仓库提交，贡献热力图与近期动态只反映公开仓库活动；接口限流时自动回退本地快照。",
-            "部分内容平台对非登录浏览有拦截策略，无法稳定直连时保持上次有效快照，不写入零值覆盖历史记录。",
-            "天球计算使用浏览器时区代表点经纬度，与真实物理位置存在数十分钟内地方时差，定位为展示用途。",
+            "部分内容平台对非登录浏览有拦截策略，无法稳定直连时保持上次有效快照，不用零值覆盖历史记录。",
+            "天球计算使用浏览器时区代表点经纬度，与真实物理位置存在数十分钟内地方时差，只作展示用途。",
             "图库中有 51 张早年或鸟类照片缺少原图拍摄时间元数据，无法自动归入按年时间轴。"
           ]
         },
@@ -294,7 +298,7 @@
             ],
             [
               "<code>?sky=light-night</code>",
-              "浅色模式下的温和雾蓝夜色"
+              "浅色模式下的温和夜间纸底"
             ],
             [
               "<code>?sky=milkyway</code>",

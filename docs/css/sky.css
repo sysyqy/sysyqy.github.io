@@ -140,14 +140,7 @@ html[data-sky-eclipse="solar"]:not([data-sky-night="1"]) .sky-eclipse-glow {
     linear-gradient(180deg, rgba(22, 26, 38, 0.08) 0%, rgba(22, 26, 38, 0.045) 40%, transparent 78%);
 }
 
-/* 浅色入夜：蓝灰夜色底，卡片和顶栏带一点淡暗蓝灰，不再接近纯白 */
-html:not([data-theme="dark"])[data-sky-night="1"] {
-  --content-card-bg: linear-gradient(180deg, rgba(214, 223, 235, 0.86) 0%, rgba(203, 214, 228, 0.76) 100%);
-  --hero-card-bg: var(--content-card-bg);
-  --glass-surface: rgba(214, 223, 235, 0.82);
-  --glass-surface-hover: rgba(223, 231, 240, 0.9);
-}
-
+/* 浅色入夜：卡片与顶栏保持暖纸白面，不染灰蓝 */
 html:not([data-theme="dark"])[data-sky-night="1"] .ambient-glow {
   opacity: 0.18;
 }

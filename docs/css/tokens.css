@@ -1,20 +1,20 @@
 :root {
-  /* 液态玻璃统一变量（浅色） */
+  /* 液态玻璃统一变量（浅色暖纸） */
   --glass-blur: 20px;
-  --glass-surface: rgba(255, 255, 255, 0.64);
-  --glass-surface-hover: rgba(255, 255, 255, 0.82);
+  --glass-surface: rgba(253, 251, 247, 0.82);
+  --glass-surface-hover: rgba(255, 254, 251, 0.94);
   --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.03) 100%);
-  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(38, 33, 26, 0.09);
   --glass-highlight: rgba(255, 255, 255, 0.90);
-  --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 22px rgba(15, 23, 42, 0.05);
-  --glass-shadow-hover: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(15, 23, 42, 0.06), 0 3px 10px rgba(15, 23, 42, 0.055), 0 12px 28px rgba(15, 23, 42, 0.075);
+  --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(28, 24, 18, 0.045), 0 1px 2px rgba(28, 24, 18, 0.03), 0 8px 22px rgba(28, 24, 18, 0.045);
+  --glass-shadow-hover: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(28, 24, 18, 0.06), 0 3px 10px rgba(28, 24, 18, 0.055), 0 12px 28px rgba(28, 24, 18, 0.07);
 
-  /* 页面主内容卡片：温润纸感半透明底与清晰边界 */
-  --content-card-bg: linear-gradient(180deg, rgba(255, 254, 251, 0.94) 0%, rgba(252, 250, 246, 0.88) 100%);
-  --content-card-border: rgba(36, 32, 26, 0.085);
+  /* 页面主内容卡片：温润纸感底与清晰发丝边界 */
+  --content-card-bg: linear-gradient(180deg, rgba(255, 254, 252, 0.96) 0%, rgba(252, 250, 246, 0.92) 100%);
+  --content-card-border: rgba(38, 33, 26, 0.085);
   --content-card-highlight: rgba(255, 255, 255, 0.96);
-  --content-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 2px rgba(28, 24, 18, 0.045), 0 8px 22px rgba(28, 24, 18, 0.055);
-  --content-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2px 5px rgba(28, 24, 18, 0.06), 0 12px 28px rgba(28, 24, 18, 0.085);
+  --content-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 1px 2px rgba(28, 24, 18, 0.04), 0 8px 22px rgba(28, 24, 18, 0.045);
+  --content-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 2px 6px rgba(28, 24, 18, 0.055), 0 12px 26px rgba(28, 24, 18, 0.07);
 
   /* 基础表面与文字 */
   --bg: #f4f1ea;
@@ -22,7 +22,7 @@
   --surface-solid: #ffffff;
   --hero-card-bg: var(--content-card-bg);
   --surface-hover: var(--glass-surface-hover);
-  --surface-subtle: rgba(255, 255, 255, 0.44);
+  --surface-subtle: rgba(38, 33, 26, 0.036);
   --topbar-bg: var(--glass-surface);
   --topbar-bg-scrolled: var(--glass-surface-hover);
   --topbar-border: var(--glass-border);
@@ -69,9 +69,9 @@
   --hm-3: #1c88f5;
   --hm-4: #0058c7;
   --chart-grid: rgba(0, 0, 0, 0.06);
-  --ambient-blue: rgba(188, 218, 244, 0.64);
-  --ambient-lavender: rgba(222, 214, 240, 0.48);
-  --ambient-peach: rgba(252, 232, 206, 0.66);
+  --ambient-blue: rgba(196, 218, 238, 0.36);
+  --ambient-lavender: rgba(226, 218, 236, 0.28);
+  --ambient-peach: rgba(248, 228, 204, 0.42);
   --grain-opacity: 0.045;
   --preview-veil: rgba(255, 255, 255, 0.42);
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
@@ -89,14 +89,21 @@
   --gallery-shot-dim: rgba(12, 18, 28, 0.2);
   --gallery-shot-shadow: 0 12px 30px -24px rgba(30, 50, 80, 0.18), 0 3px 10px -8px rgba(30, 50, 80, 0.08);
   --gallery-shot-shadow-active: 0 24px 56px -26px rgba(30, 50, 80, 0.26), 0 8px 22px -14px rgba(30, 50, 80, 0.13);
-  --section-rule: linear-gradient(90deg, rgba(46, 109, 164, 0.34) 0%, rgba(255, 255, 255, 0.95) 26%, rgba(46, 109, 164, 0.12) 64%, rgba(46, 109, 164, 0) 100%);
+  --section-rule: linear-gradient(90deg, rgba(46, 109, 164, 0.28) 0%, rgba(38, 33, 26, 0.08) 46%, rgba(46, 109, 164, 0) 100%);
+  --kpi-bg: linear-gradient(180deg, rgba(255, 254, 252, 0.92) 0%, rgba(249, 246, 240, 0.86) 100%);
+  --kpi-border: rgba(38, 33, 26, 0.085);
+  --kpi-hover-border: rgba(46, 109, 164, 0.30);
+  --kpi-hover-bg: #ffffff;
+  --kpi-shadow: 0 1px 2px rgba(28, 24, 18, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --kpi-hover-shadow: 0 6px 16px -6px rgba(46, 109, 164, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --kpi-dot: transparent;
+  --hero-ornament: rgba(46, 109, 164, 0.14);
 
-  /* 统一液态玻璃轨道、滑块、按下折射与标签 */
-  --glass-track: linear-gradient(180deg, rgba(122, 112, 98, 0.10) 0%, rgba(122, 112, 98, 0.05) 100%);
-  --glass-track-border: rgba(255, 255, 255, 0.76);
-  --about-tabs-bg: var(--glass-track);
+  /* 统一滑块轨道、标签（浅色暖纸） */
+  --glass-track: rgba(38, 33, 26, 0.052);
+  --glass-track-border: rgba(38, 33, 26, 0.08);
   --section-sub-bg: var(--glass-tag-bg);
-  --glass-track-shadow: inset 0 1.5px 3px rgba(60, 48, 32, 0.09), 0 1px 0 rgba(255, 255, 255, 0.8);
+  --glass-track-shadow: inset 0 1px 2px rgba(38, 33, 26, 0.06);
   --glass-pill-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.78) 54%, rgba(233, 239, 246, 0.72) 100%);
   --glass-pill-border: rgba(255, 255, 255, 0.92);
   --glass-pill-shadow:
@@ -113,9 +120,9 @@
     0 2px 8px rgba(15, 23, 42, 0.12);
   --lens-press-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.18) 55%, rgba(255, 255, 255, 0) 100%);
   --lens-glint: rgba(255, 255, 255, 0.65);
-  --glass-tag-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(236, 243, 250, 0.30) 100%);
-  --glass-tag-border: rgba(255, 255, 255, 0.78);
-  --glass-tag-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.035);
+  --glass-tag-bg: rgba(38, 33, 26, 0.038);
+  --glass-tag-border: rgba(38, 33, 26, 0.085);
+  --glass-tag-shadow: 0 1px 2px rgba(28, 24, 18, 0.03);
 
   /* 组件细部：阴影、渐变与遮罩（浅色） */
   --mask-opaque: #000000;
@@ -168,10 +175,10 @@
   --map-pin-shadow: 0 8px 22px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.06);
 
   /* 项目卡轻交互演示（浅色） */
-  --demo-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(244, 241, 236, 0.72) 100%);
-  --demo-border: var(--hairline);
-  --demo-panel-bg: rgba(255, 255, 255, 0.78);
-  --demo-pill-bg: rgba(122, 112, 98, 0.08);
+  --demo-bg: rgba(38, 33, 26, 0.028);
+  --demo-border: rgba(38, 33, 26, 0.085);
+  --demo-panel-bg: rgba(255, 254, 252, 0.88);
+  --demo-pill-bg: rgba(38, 33, 26, 0.055);
   --demo-pill-active-bg: var(--accent-soft);
   --demo-pill-active-border: var(--accent-border);
   --demo-pill-active-text: var(--accent);
@@ -275,12 +282,13 @@
   --paper-rule: rgba(49, 95, 140, 0.22);
   --paper-table-head: rgba(49, 95, 140, 0.08);
   --paper-table-stripe: rgba(49, 95, 140, 0.03);
-  --paper-fig-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(235, 242, 249, 0.58) 100%);
-  --paper-fig-line: #2f5f8c;
-  --paper-fig-line-soft: rgba(49, 95, 140, 0.32);
-  --paper-fig-fill: rgba(49, 95, 140, 0.10);
-  --paper-fig-fill-2: rgba(108, 142, 177, 0.16);
-  --paper-fig-text: #2b4e73;
+  --paper-fig-bg: linear-gradient(180deg, rgba(252, 250, 246, 0.94) 0%, rgba(244, 241, 234, 0.82) 100%);
+  --paper-fig-line: #34608c;
+  --paper-fig-line-soft: rgba(52, 96, 140, 0.42);
+  --paper-fig-fill: rgba(255, 254, 252, 0.95);
+  --paper-fig-fill-accent: rgba(46, 109, 164, 0.085);
+  --paper-fig-fill-2: rgba(38, 33, 26, 0.035);
+  --paper-fig-text: #345c82;
   --paper-dropcap: #2b5d8e;
   --paper-progress: linear-gradient(90deg, #2e5f8c 0%, #4d83b5 100%);
   --paper-chip-bg: rgba(49, 95, 140, 0.08);
@@ -384,11 +392,18 @@ html[data-theme="dark"] {
   --gallery-shot-dim: rgba(0, 0, 0, 0.36);
   --gallery-shot-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.55), 0 3px 10px -6px rgba(0, 0, 0, 0.35);
   --gallery-shot-shadow-active: 0 20px 44px -20px rgba(0, 0, 0, 0.62), 0 6px 18px -10px rgba(0, 0, 0, 0.42);
-  --section-rule: linear-gradient(90deg, rgba(78, 147, 230, 0.5) 0%, rgba(236, 234, 228, 0.25) 24%, rgba(78, 147, 230, 0.14) 62%, rgba(78, 147, 230, 0) 100%);
+  --section-rule: linear-gradient(90deg, rgba(120, 167, 216, 0.48) 0%, rgba(236, 234, 228, 0.14) 38%, rgba(120, 167, 216, 0) 100%);
+  --kpi-bg: linear-gradient(180deg, rgba(28, 30, 35, 0.72) 0%, rgba(22, 23, 27, 0.82) 100%);
+  --kpi-border: rgba(120, 167, 216, 0.14);
+  --kpi-hover-border: rgba(120, 167, 216, 0.42);
+  --kpi-hover-bg: linear-gradient(180deg, rgba(35, 39, 48, 0.88) 0%, rgba(26, 29, 36, 0.92) 100%);
+  --kpi-shadow: inset 0 1px 0 rgba(236, 234, 228, 0.06), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --kpi-hover-shadow: inset 0 1px 0 rgba(196, 220, 248, 0.14), 0 0 16px rgba(120, 167, 216, 0.16), 0 8px 20px rgba(0, 0, 0, 0.36);
+  --kpi-dot: rgba(120, 167, 216, 0.45);
+  --hero-ornament: rgba(120, 167, 216, 0.18);
 
   --glass-track: linear-gradient(180deg, rgba(236, 234, 228, 0.115) 0%, rgba(236, 234, 228, 0.05) 100%);
   --glass-track-border: rgba(236, 234, 228, 0.16);
-  --about-tabs-bg: linear-gradient(180deg, rgba(40, 38, 36, 0.90) 0%, rgba(30, 30, 32, 0.86) 100%);
   --section-sub-bg: rgba(32, 31, 33, 0.86);
   --glass-track-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(236, 234, 228, 0.06);
   --glass-pill-bg: linear-gradient(155deg, rgba(202, 216, 232, 0.095) 0%, rgba(188, 204, 222, 0.058) 52%, rgba(120, 164, 210, 0.075) 100%);
@@ -483,8 +498,8 @@ html[data-theme="dark"] {
   --paper-fiber:
     repeating-linear-gradient(90deg, rgba(236, 234, 228, 0.018) 0 1px, transparent 1px 5px),
     repeating-linear-gradient(0deg, rgba(236, 234, 228, 0.014) 0 1px, transparent 1px 7px);
-  --paper-surface: linear-gradient(180deg, rgba(35, 34, 33, 0.80) 0%, rgba(26, 26, 28, 0.80) 100%);
-  --paper-card: linear-gradient(160deg, rgba(45, 43, 41, 0.88) 0%, rgba(32, 33, 36, 0.86) 56%, rgba(22, 28, 38, 0.90) 100%);
+  --paper-surface: linear-gradient(180deg, rgba(35, 34, 32, 0.92) 0%, rgba(29, 28, 27, 0.92) 100%);
+  --paper-card: linear-gradient(160deg, rgba(40, 38, 36, 0.94) 0%, rgba(32, 31, 29, 0.92) 100%);
   --paper-card-solid: #1d1d1e;
   --paper-border: rgba(120, 167, 216, 0.16);
   --paper-border-strong: rgba(120, 167, 216, 0.33);
@@ -513,12 +528,13 @@ html[data-theme="dark"] {
   --paper-rule: rgba(120, 167, 216, 0.28);
   --paper-table-head: rgba(120, 167, 216, 0.10);
   --paper-table-stripe: rgba(120, 167, 216, 0.035);
-  --paper-fig-bg: linear-gradient(180deg, rgba(41, 42, 46, 0.82) 0%, rgba(28, 32, 40, 0.78) 100%);
-  --paper-fig-line: #8cb6e2;
-  --paper-fig-line-soft: rgba(140, 182, 226, 0.38);
-  --paper-fig-fill: rgba(120, 167, 216, 0.12);
-  --paper-fig-fill-2: rgba(140, 166, 196, 0.18);
-  --paper-fig-text: #a8c4e1;
+  --paper-fig-bg: linear-gradient(180deg, rgba(34, 33, 31, 0.92) 0%, rgba(26, 25, 24, 0.90) 100%);
+  --paper-fig-line: #82afd9;
+  --paper-fig-line-soft: rgba(130, 175, 217, 0.44);
+  --paper-fig-fill: rgba(42, 41, 39, 0.94);
+  --paper-fig-fill-accent: rgba(120, 167, 216, 0.14);
+  --paper-fig-fill-2: rgba(236, 234, 228, 0.045);
+  --paper-fig-text: #a5c5e6;
   --paper-dropcap: #8cb8e6;
   --paper-progress: linear-gradient(90deg, #5d97da 0%, #9cc4ec 100%);
   --paper-chip-bg: rgba(120, 167, 216, 0.12);
@@ -549,14 +565,14 @@ html[data-theme="dark"] {
 @media (hover: none), (pointer: coarse) {
   :root {
     --glass-blur: 10px;
-    --glass-surface: rgba(255, 255, 255, 0.8);
-    --glass-surface-hover: rgba(255, 255, 255, 0.9);
-    --glass-border: rgba(255, 255, 255, 0.86);
+    --glass-surface: rgba(253, 251, 247, 0.92);
+    --glass-surface-hover: rgba(255, 254, 251, 0.96);
+    --glass-border: rgba(38, 33, 26, 0.10);
     --glass-highlight: rgba(255, 255, 255, 0.94);
-    --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 18px rgba(15, 23, 42, 0.08);
+    --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 18px rgba(28, 24, 18, 0.06);
     --glass-shadow-hover: var(--glass-shadow);
-    --surface-subtle: rgba(255, 255, 255, 0.54);
-    --glass-track: rgba(122, 112, 98, 0.10);
+    --surface-subtle: rgba(38, 33, 26, 0.042);
+    --glass-track: rgba(38, 33, 26, 0.06);
   }
 
   html[data-theme="dark"] {

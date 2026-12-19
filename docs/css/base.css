@@ -148,8 +148,6 @@ button,
 .icon-btn,
 .social-card,
 .repo-card,
-.about-tab,
-.skill-tile,
 .gallery-filter,
 .gallery-thumb,
 .gallery-ctrl,
@@ -206,31 +204,32 @@ button,
   }
 }
 
-/* 差异化进场：只在进入视口前挂初始态，播放完移除类名与内联提示 */
+/* 苹果级滚动显现：只在进入视口前挂初始态，播放完移除类名与内联提示 */
 .reveal-head {
   opacity: 0;
-  transform: translate(var(--reveal-x, -14px), var(--reveal-y, 0px));
-  transition: opacity var(--motion-mid) var(--ease-apple), transform var(--motion-mid) var(--ease-apple);
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-card {
   opacity: 0;
-  transform: translate(var(--reveal-x, 0px), var(--reveal-y, 8px));
-  transition: opacity var(--motion-mid) var(--ease-apple), transform var(--motion-mid) var(--ease-apple);
+  transform: translate3d(0, 20px, 0) scale(0.986);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-stage {
   opacity: 0;
-  transform: scale(0.988);
-  transition: opacity var(--motion-mid) var(--ease-apple), transform 300ms var(--ease-apple);
+  transform: translate3d(0, 16px, 0) scale(0.985);
+  transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 580ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-fade {
   opacity: 0;
-  transition: opacity 240ms var(--ease-apple);
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -243,7 +242,11 @@ button,
 
 .reveal-stage.is-revealed {
   opacity: 1;
-  transform: scale(1);
+  transform: none;
+}
+
+::view-transition-group(root) {
+  animation-duration: 0s;
 }
 
 ::view-transition-old(root),
@@ -266,7 +269,16 @@ button,
   }
 }
 
-/* 切主题圆扩散快照期间停掉子孙元素渐变，保证扩散边缘 60fps 顺滑 */
+/* 切主题圆扩散期间暂停重度模糊与子孙元素渐变，保证 60fps 顺滑 */
+html.theme-vt-running .topbar,
+html.theme-vt-running .reader-bar,
+html.theme-vt-running .reader-dock,
+html.theme-vt-running .to-top,
+html.theme-vt-running .social-arrow {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 html.theme-vt-running.theme-vt-running,
 html.theme-vt-running.theme-vt-running body,
 html.theme-vt-running.theme-vt-running body *:not([class^="theme-"]):not([class*=" theme-"]),
@@ -309,28 +321,4 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion .reveal-stage,
 html.reduce-motion.reduce-motion.reduce-motion.reduce-motion .reveal-fade {
   opacity: 1;
   transform: none;
-}
-
-/* 进场方向轮换：双列网格按左右交替，移动端单列归位为柔和上浮 */
-#activity .grid > .card:nth-child(2n+1),
-#social-grid > .social-card:nth-child(2n+1),
-#projects-grid > .repo-card:nth-child(2n+1) {
-  --reveal-x: -18px;
-  --reveal-y: 0px;
-}
-
-#activity .grid > .card:nth-child(2n),
-#social-grid > .social-card:nth-child(2n),
-#projects-grid > .repo-card:nth-child(2n) {
-  --reveal-x: 18px;
-  --reveal-y: 0px;
-}
-
-@media (max-width: 900px) {
-  #activity .grid > .card:nth-child(n),
-  #social-grid > .social-card:nth-child(n),
-  #projects-grid > .repo-card:nth-child(n) {
-    --reveal-x: 0px;
-    --reveal-y: 12px;
-  }
 }
