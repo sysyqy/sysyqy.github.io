@@ -181,7 +181,7 @@ const LIVEPHOTO_MODES = {
 };
 
 const RECFRAME_MODES = {
-  h264: { label: "H.264 60", badge: "NV12 · Q80", tip: "按 PrtSc 展开纯直角红框", exportSize: "4.48 MB" },
+  h264: { label: "H.264 60", badge: "NV12 · Q80", tip: "点画面试看纯直角红框", exportSize: "4.48 MB" },
   hevc: { label: "HEVC 60", badge: "HEVC · Q80", tip: "体积更小，文字边缘锐利", exportSize: "2.19 MB" },
   f120: { label: "120 FPS", badge: "NV12 · 120fps", tip: "高刷直出，录制约 39 MB 内存", exportSize: "2.97 MB" }
 };
@@ -329,7 +329,7 @@ function renderProjectDemo(repoName) {
           <div class="demo-rf-side">
             <span class="demo-caption-tag" data-role="rf-badge">${escapeHtml(m.badge)}</span>
             <span class="demo-rf-tip" data-role="rf-tip">${escapeHtml(m.tip)}</span>
-            <button type="button" class="demo-action-btn" data-demo-action="recframe-toggle" data-role="rf-btn">按 PrtSc 试录</button>
+            <button type="button" class="demo-action-btn" data-demo-action="recframe-toggle" data-role="rf-btn">开始试录</button>
           </div>
         </div>
       </div>`;
