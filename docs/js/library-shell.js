@@ -1,4 +1,4 @@
-import { getCurrentTheme, initTheme, switchTheme } from "./theme.js";
+import { getCurrentTheme, initTheme, switchTheme } from "./theme.js?v=20261219g";
 import { createLiquidHighlighter } from "./liquid.js";
 import { safeStorageGet } from "./utils.js";
 
@@ -131,11 +131,12 @@ export function initLibraryShell() {
 
     const writeDockProgress = (value) => {
       if (!isPaperPage || !readerDock) return;
-      if (Math.abs(value - lastDockWritten) >= 0.0005) {
-        lastDockWritten = value;
-        root.style.setProperty("--dock-p", value.toFixed(4));
+      const snapped = value <= 0.002 ? 0 : value >= 0.998 ? 1 : value;
+      if (Math.abs(snapped - lastDockWritten) >= 0.0005) {
+        lastDockWritten = snapped;
+        root.style.setProperty("--dock-p", snapped.toFixed(4));
       }
-      const nextActive = value > 0.55;
+      const nextActive = snapped > 0.55;
       if (nextActive !== dockActive) {
         dockActive = nextActive;
         root.classList.toggle("reader-dock-active", dockActive);

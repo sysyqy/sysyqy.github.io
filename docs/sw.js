@@ -1,5 +1,5 @@
 /* 站点本地缓存：页面与代码网络优先（更新不卡），数据文件先给缓存再后台更新（书架不等网络），缩略图与字体缓存优先（二次打开毫秒直出） */
-const SW_VERSION = "20261219e";
+const SW_VERSION = "20261219g";
 const SHELL_CACHE = `sysyqy-shell-${SW_VERSION}`;
 const THUMB_CACHE = "sysyqy-thumbs-v1";
 const FONT_CACHE = "sysyqy-fonts-v1";
@@ -32,18 +32,31 @@ async function cacheFirst(request, cacheName, maxEntries) {
   return response;
 }
 
+const NETWORK_FIRST_TIMEOUT = 1500;
+
+/* 页面与代码：有缓存时最多等网络 1.5 秒，超时先给缓存并后台继续更新，避免 GitHub Pages 偶发慢响应把整页拖到 6~9 秒 */
 async function networkFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
-  try {
-    const response = await fetch(request);
+  const cachedPromise = cache.match(request);
+  const networkPromise = fetch(request).then((response) => {
     if (response && response.ok) {
-      await cache.put(request, response.clone());
-      await trimCache(SHELL_CACHE, MAX_SHELL);
+      return cache
+        .put(request, response.clone())
+        .then(() => trimCache(SHELL_CACHE, MAX_SHELL))
+        .then(() => response);
     }
     return response;
+  });
+  const cached = await cachedPromise;
+  if (cached) {
+    networkPromise.catch(() => {});
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(null), NETWORK_FIRST_TIMEOUT));
+    const fresh = await Promise.race([networkPromise.catch(() => null), timeout]);
+    return fresh || cached;
+  }
+  try {
+    return await networkPromise;
   } catch (err) {
-    const cached = await cache.match(request);
-    if (cached) return cached;
     if (request.mode === "navigate") {
       const fallback = (await cache.match("./index.html")) || (await cache.match("./"));
       if (fallback) return fallback;

@@ -1,7 +1,7 @@
-import { applySnapshotProjects } from "./social-projects.js";
+import { applySnapshotProjects } from "./social-projects.js?v=20261219g";
 import { animateNumber, cleanEventTitle, curateEvents, escapeHtml, fetchWithTimeout, formatLocalDateTime, hideTooltip, relativeTime, safeStorageGet, safeStorageSet, showTooltip, trimEndPeriod } from "./utils.js";
 import { EVENTS_CACHE_KEY, EVENTS_CACHE_TTL_MS, EVENTS_COLLAPSED, EVENTS_LIMIT, GITHUB_EVENTS_API, GITHUB_USER, MAX_EVENTS_PER_REPO, emitAppEvent, state } from "./state.js";
-import { getCurrentTheme } from "./theme.js";
+import { getCurrentTheme } from "./theme.js?v=20261219g";
 import { measureSections } from "./topbar.js";
 let liveApiBlocked = false;
 let activityReqSeq = 0;

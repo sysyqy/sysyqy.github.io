@@ -143,6 +143,11 @@
   transition: none;
 }
 
+.gallery-track.is-wrapping .gallery-shot:not(.is-active):not(.is-wrap-active):hover {
+  opacity: 0.58;
+  transform: translate3d(0, 0, 0) scale(0.8);
+}
+
 .gallery-shot {
   position: relative;
   flex: 0 0 auto;
@@ -167,7 +172,9 @@
   opacity: 0.58;
   z-index: 1;
   pointer-events: auto;
-  transform: scale(0.8);
+  transform: translate3d(0, 0, 0) scale(0.8);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   box-shadow: var(--gallery-shot-shadow);
   transition: transform var(--motion-mid) var(--ease-apple), opacity var(--motion-fast) ease;
   user-select: none;
@@ -228,7 +235,7 @@
 
 .gallery-shot:not(.is-active):not(.is-wrap-active):hover {
   opacity: 0.80;
-  transform: scale(0.84);
+  transform: translate3d(0, 0, 0) scale(0.835);
 }
 
 .gallery-shot-caption {
@@ -262,7 +269,7 @@
 
 .gallery-shot.is-active,
 .gallery-shot.is-wrap-active {
-  transform: scale(1.12);
+  transform: translate3d(0, 0, 0) scale(1.12);
   opacity: 1;
   z-index: 3;
   cursor: zoom-in;

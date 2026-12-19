@@ -242,7 +242,7 @@ function finishToggleGesture(event, canceled = false) {
     if (!canceled && event && event.type === "pointerup") {
       const nextTheme = raw > 0.5 ? "dark" : "light";
       if (nextTheme !== currentTheme) {
-        switchTheme(nextTheme, { skipVt: true });
+        switchTheme(nextTheme, { origin: themeBtn });
       } else {
         setToggleRaw(currentTheme === "dark" ? 1 : 0);
       }

@@ -58,6 +58,8 @@ function clearGalleryWrapHandlers() {
 function stopGalleryWrapState() {
   clearGalleryWrapHandlers();
   if (galleryWrapClone) galleryWrapClone.classList.remove("is-wrap-active");
+  const track = document.getElementById("gallery-track");
+  if (track) track.classList.remove("is-wrapping");
   galleryWrapClone = null;
   galleryWrapTarget = -1;
   galleryWrapToken += 1;
@@ -365,15 +367,12 @@ export function applyGalleryShotSizes(items) {
     clone.style.width = `${size.w.toFixed(2)}px`;
     clone.style.height = `${size.h.toFixed(2)}px`;
   });
-  /* 前挂克隆槽占掉的宽度要算进真实卡片偏移，否则居中会整体错位 */
-  let prefix = 0;
-  for (let j = 1; j <= cloneCount; j += 1) {
-    prefix += (galleryShotWidths[items.length - j] || 0) + gap;
-  }
-  let left = prefix;
+  /* 直接读取真实 DOM 偏移与宽度，避免 188 张卡片亚像素累加误差导致回绕落位抖动 */
   items.forEach((item, idx) => {
-    galleryShotLefts[idx] = left;
-    left += (galleryShotWidths[idx] || 0) + gap;
+    const el = galleryShotEls.get(idx);
+    if (!item || !el) return;
+    galleryShotLefts[idx] = el.offsetLeft;
+    galleryShotWidths[idx] = el.offsetWidth;
   });
 }
 
@@ -890,6 +889,7 @@ function animateGalleryWrap(cloneEl, targetIdx, animate) {
   galleryWrapTarget = targetIdx;
   galleryWrapClone = cloneEl;
   state.galleryIndex = targetIdx;
+  track.classList.add("is-wrapping");
   cloneEl.classList.add("is-wrap-active");
   updateGalleryStage({ animate: false, skipCenter: true });
   const cloneX = stage.clientWidth / 2 - (cloneEl.offsetLeft + cloneEl.offsetWidth / 2);
@@ -916,7 +916,7 @@ function animateGalleryWrap(cloneEl, targetIdx, animate) {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         if (snapToken !== galleryWrapToken) return;
-        track.classList.remove("is-snapping");
+        track.classList.remove("is-snapping", "is-wrapping");
       });
     });
     scheduleGalleryNeighbors();

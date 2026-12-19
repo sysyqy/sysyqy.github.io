@@ -1,4 +1,4 @@
-import { initLibraryShell } from "./library-shell.js";
+import { initLibraryShell } from "./library-shell.js?v=20261219g";
 import { escapeHtml, prefersReducedMotion, fetchWithTimeout } from "./utils.js";
 
 initLibraryShell();
@@ -93,6 +93,20 @@ function renderBlock(block, isFirstBlock, isLeadSection) {
         .join("");
       return `<div class="paper-table-wrap"><table class="paper-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
     }
+    case "stats":
+      return `<div class="paper-live-stats" data-live-stats data-repo="${escapeHtml(block.repo || "sysyqy/recframe")}" role="group" aria-label="${escapeHtml(block.title || "实时数据")}">
+        <div class="paper-live-stat">
+          <span class="paper-live-label">${escapeHtml(block.downloadLabel || "累计下载")}</span>
+          <strong class="paper-live-value" data-stat-downloads>—</strong>
+          <span class="paper-live-unit">次</span>
+        </div>
+        <div class="paper-live-stat">
+          <span class="paper-live-label">${escapeHtml(block.visitLabel || "本站访问")}</span>
+          <strong class="paper-live-value"><span id="busuanzi_value_site_uv">—</span></strong>
+          <span class="paper-live-unit">次</span>
+        </div>
+        ${block.note ? `<p class="paper-live-note">${escapeHtml(block.note)}</p>` : ""}
+      </div>`;
     case "figure":
       return `
         <figure class="paper-figure" id="${escapeHtml(block.id || "")}">
@@ -186,10 +200,119 @@ function renderArticle() {
   articleEl.innerHTML = (heroBand ? "" : hero) + bodyHtml + end;
   articleEl.classList.add("is-loaded");
   observePaperReveals();
+  initLiveStats();
+}
+
+const statsLoaded = new WeakSet();
+
+function initLiveStats() {
+  if (!articleEl) return;
+  articleEl.querySelectorAll("[data-live-stats]").forEach((box) => {
+    if (statsLoaded.has(box)) return;
+    statsLoaded.add(box);
+    loadDownloadTotal(box);
+    loadVisitTotal(box);
+  });
+}
+
+/* 下载总量：GitHub Releases API 里所有 release 的 .exe / .zip 安装包 download_count 之和，
+   update.json、校验文件等不计入。失败重试一次，仍失败保留占位“—”。 */
+async function loadDownloadTotal(box) {
+  const target = box.querySelector("[data-stat-downloads]");
+  if (!target) return;
+  const repo = box.getAttribute("data-repo") || "sysyqy/recframe";
+  const once = async () => {
+    const res = await fetchWithTimeout(
+      `https://api.github.com/repos/${repo}/releases?per_page=100`,
+      { headers: { Accept: "application/vnd.github+json" } },
+      8000
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const list = await res.json();
+    if (!Array.isArray(list)) throw new Error("unexpected releases payload");
+    let total = 0;
+    list.forEach((rel) => {
+      (Array.isArray(rel.assets) ? rel.assets : []).forEach((asset) => {
+        const name = String(asset.name || "").toLowerCase();
+        if (name.endsWith(".exe") || name.endsWith(".zip")) total += Number(asset.download_count) || 0;
+      });
+    });
+    return total;
+  };
+  try {
+    target.textContent = (await once()).toLocaleString("zh-CN");
+  } catch (err) {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      target.textContent = (await once()).toLocaleString("zh-CN");
+    } catch (err2) {
+      target.textContent = "—";
+    }
+  }
+}
+
+/* 访问量：加载 Busuanzi 脚本统计本站访问（UV）。脚本失败或 6 秒内没有结果保留占位“—”。 */
+function loadVisitTotal(box) {
+  const target = box.querySelector("#busuanzi_value_site_uv");
+  if (!target) return;
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    const text = String(target.textContent || "").trim();
+    if (/^\d+$/.test(text) && Number(text) > 0) {
+      settled = true;
+      target.textContent = Number(text).toLocaleString("zh-CN");
+    }
+  };
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js";
+  script.onerror = () => {
+    settled = true;
+    target.textContent = "—";
+  };
+  script.onload = () => {
+    const started = performance.now();
+    const timer = window.setInterval(() => {
+      finish();
+      if (settled || performance.now() - started > 4000) {
+        window.clearInterval(timer);
+        if (!settled) {
+          settled = true;
+          target.textContent = "—";
+        }
+      }
+    }, 200);
+  };
+  document.head.appendChild(script);
+  window.setTimeout(() => {
+    finish();
+    if (!settled) {
+      settled = true;
+      target.textContent = "—";
+    }
+  }, 6000);
 }
 
 let paperRevealEnterObs = null;
 let paperRevealLeaveObs = null;
+let tocScrollLock = null;
+
+function revealSectionItems(sectionId) {
+  if (!articleEl || !sectionId) return;
+  const sec = articleEl.querySelector(`#sec-${CSS && CSS.escape ? CSS.escape(sectionId) : sectionId}`);
+  if (!sec) return;
+  sec.querySelectorAll(".paper-reveal-item").forEach((el) => {
+    el.style.setProperty("--reveal-delay", "0ms");
+    el.classList.add("in");
+  });
+}
+
+function releaseTocScrollLock() {
+  if (!tocScrollLock) return;
+  if (tocScrollLock.timer) clearTimeout(tocScrollLock.timer);
+  tocScrollLock = null;
+}
 
 /* 往返显现动画：仿照 LivePhoto 原理页做法，只作用于章节内直系块，
    章节盒子本身不动，目录跳转精准无偏差，上下往返滑都有轻盈浮动。 */
@@ -223,12 +346,15 @@ function observePaperReveals() {
   }, { rootMargin: "0px 0px -6% 0px", threshold: 0.01 });
   paperRevealLeaveObs = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (!entry.isIntersecting) {
-        entry.target.classList.remove("in");
-        entry.target.style.setProperty("--reveal-delay", "0ms");
+      if (entry.isIntersecting) return;
+      if (tocScrollLock) {
+        const targetSec = entry.target.closest(".paper-section");
+        if (targetSec && targetSec.dataset.section === tocScrollLock.targetId) return;
       }
+      entry.target.classList.remove("in");
+      entry.target.style.setProperty("--reveal-delay", "0ms");
     });
-  }, { threshold: 0 });
+  }, { threshold: 0, rootMargin: "12% 0px 12% 0px" });
   targets.forEach((el) => {
     paperRevealEnterObs.observe(el);
     paperRevealLeaveObs.observe(el);
@@ -325,6 +451,14 @@ function applyScrollState() {
     if (tocPercent) tocPercent.textContent = `${percent}%`;
   }
 
+  if (tocScrollLock) {
+    if (Math.abs(y - tocScrollLock.targetY) <= 4 || performance.now() >= tocScrollLock.until) {
+      releaseTocScrollLock();
+    } else {
+      return;
+    }
+  }
+
   const probe = y + stickyTopOffset + 18;
   let active = tocLinks[0] ? tocLinks[0].dataset.section : "";
   for (let i = 0; i < sectionTops.length; i += 1) {
@@ -391,11 +525,21 @@ function syncDrawerMode() {
 }
 
 function scrollToSection(sectionId, smooth = true) {
+  refreshMetrics();
   const index = tocLinks.findIndex((item) => item.dataset.section === sectionId);
   if (index < 0) return;
-  const targetY = Math.max(0, sectionTops[index] - stickyTopOffset);
-  const behavior = smooth && !prefersReducedMotion() ? "smooth" : "auto";
-  window.scrollTo({ top: targetY, behavior });
+  const targetY = Math.min(maxScroll, Math.max(0, Math.round(sectionTops[index] - stickyTopOffset)));
+  const useSmooth = smooth && !prefersReducedMotion();
+  releaseTocScrollLock();
+  revealSectionItems(sectionId);
+  setActiveSection(sectionId, false);
+  if (useSmooth) {
+    const timer = window.setTimeout(() => {
+      releaseTocScrollLock();
+    }, 750);
+    tocScrollLock = { targetId: sectionId, targetY, until: performance.now() + 750, timer };
+  }
+  window.scrollTo({ top: targetY, behavior: useSmooth ? "smooth" : "auto" });
 }
 
 function bindEvents() {
@@ -419,7 +563,6 @@ function bindEvents() {
       const sectionId = link.dataset.section || "";
       if (!sectionId) return;
       if (mobileQuery.matches) setDrawer(false);
-      setActiveSection(sectionId, false);
       scrollToSection(sectionId, true);
       try {
         window.history.replaceState(null, "", `#sec-${sectionId}`);
@@ -429,10 +572,20 @@ function bindEvents() {
     });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("scrollend", () => releaseTocScrollLock(), { passive: true });
+  window.addEventListener("wheel", releaseTocScrollLock, { passive: true });
+  window.addEventListener("touchstart", releaseTocScrollLock, { passive: true });
+  window.addEventListener("pointerdown", (event) => {
+    if (event.target && event.target.closest && event.target.closest("#toc-list")) return;
+    releaseTocScrollLock();
+  }, { passive: true });
   window.addEventListener("resize", scheduleRefresh, { passive: true });
   window.addEventListener("orientationchange", scheduleRefresh, { passive: true });
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && drawerOpen) setDrawer(false, true);
+    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) {
+      releaseTocScrollLock();
+    }
   });
   mobileQuery.addEventListener("change", () => {
     syncDrawerMode();

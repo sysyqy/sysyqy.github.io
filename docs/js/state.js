@@ -7,7 +7,7 @@ export const REPOS_CACHE_KEY = "sysyqy-repos-v1";
 export const CACHE_TTL_MS = 60 * 1000;
 export const REPOS_CACHE_TTL_MS = 5 * 60 * 1000;
 export const EVENTS_CACHE_TTL_MS = 5 * 60 * 1000;
-export const FEATURED_REPOS = ["afterglow", "livephoto", "recframe", "watch-echo"];
+export const FEATURED_REPOS = ["recframe", "livephoto", "watch-echo", "ai-workflow"];
 export const REPO_PREVIEWS = {
   afterglow: "assets/previews/afterglow.webp",
   livephoto: "assets/previews/livephoto.webp",
@@ -28,7 +28,7 @@ export const DEFAULT_CONTENT = {
     signature: "sysyqy",
     serveMotto: "Serve the people",
     motto: "一切优秀的作品  皆始于一个敢迈出的开始\n绝非一步到位的构想",
-    bio: "既然随时都可以开始，那为什么不是现在。"
+    bio: "既然随时都可以开始 那为什么不是现在"
   },
   socials: [
     {
