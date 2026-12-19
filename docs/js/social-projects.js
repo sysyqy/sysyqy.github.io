@@ -675,7 +675,7 @@ function bindProjectDemos(grid) {
         if (statusEl) statusEl.textContent = "REC";
         if (timeEl) timeEl.textContent = "00:00.0";
         if (tipEl) tipEl.textContent = "纯直角红框录制中，再按停止";
-        if (btnEl) btnEl.textContent = "停止并保存";
+        if (btnEl) btnEl.textContent = "停止试录";
         box.dataset.rfTimer = String(window.setInterval(() => {
           const elapsed = (performance.now() - started) / 1000;
           const totalTenths = Math.floor(elapsed * 10);
@@ -690,8 +690,8 @@ function bindProjectDemos(grid) {
         box.dataset.rfTimer = "";
         box.classList.remove("is-recording");
         const modeInfo = RECFRAME_MODES[box.dataset.rfMode || "h264"] || RECFRAME_MODES.h264;
-        if (statusEl) statusEl.textContent = "已保存";
-        if (tipEl) tipEl.textContent = `已导出 MP4 · ${modeInfo.exportSize}`;
+        if (statusEl) statusEl.textContent = "演示结束";
+        if (tipEl) tipEl.textContent = "网页演示，不会生成文件；实际导出约 " + modeInfo.exportSize;
         if (btnEl) btnEl.textContent = "再录一段";
       }
       return;
