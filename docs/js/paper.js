@@ -239,16 +239,30 @@ async function loadDownloadTotal(box) {
     });
     return total;
   };
-  try {
-    target.textContent = (await once()).toLocaleString("zh-CN");
-  } catch (err) {
+  const refresh = async (fallback) => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 900));
-      target.textContent = (await once()).toLocaleString("zh-CN");
-    } catch (err2) {
-      target.textContent = "—";
+      const list = await once();
+      target.textContent = list.toLocaleString("zh-CN");
+      return true;
+    } catch (err) {
+      if (fallback) target.textContent = "—";
+      return false;
     }
+  };
+  const ok = await refresh(false);
+  if (!ok) {
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    await refresh(true);
   }
+  let busy = false;
+  const tick = async () => {
+    if (busy || document.hidden || !target.isConnected) return;
+    busy = true;
+    await refresh(false);
+    busy = false;
+  };
+  window.setInterval(tick, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 }
 
 /* 访问量：加载 Busuanzi 脚本统计本站访问（UV）。脚本失败或 6 秒内没有结果保留占位“—”。 */
