@@ -153,12 +153,13 @@ export function normalizeHomepageUrl(raw) {
   return `https://${text}`;
 }
 
-const PREVIEW_VERSION = "20261219b";
+const PREVIEW_VERSION = "20261219c";
 
 function withPreviewVersion(url) {
   const raw = String(url || "").trim();
   if (!raw || raw.includes("?")) return raw;
-  return `${raw}?v=${PREVIEW_VERSION}`;
+  const ver = state.repoPreviewsVersion || PREVIEW_VERSION;
+  return `${raw}?v=${encodeURIComponent(ver)}`;
 }
 
 const AFTERGLOW_CITIES = [
@@ -338,11 +339,11 @@ function renderProjectDemo(repoName) {
     const tabs = Object.entries(WORKFLOW_MODES).map(([k, item]) =>
       `<button type="button" class="demo-tab${k === "small" ? " is-active" : ""}" data-demo-action="workflow" data-demo-key="${k}" aria-pressed="${k === "small" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
     ).join("");
-    const stepsHtml = m.steps.map((s) =>
-      `<div class="demo-step${s.lit ? " is-lit" : ""}"><span class="demo-step-k">${escapeHtml(s.k)}</span><span class="demo-step-v">${escapeHtml(s.v)}</span></div>`
+    const stepsHtml = m.steps.map((s, idx) =>
+      `<button type="button" class="demo-step${s.lit ? " is-lit" : ""}" data-demo-action="workflow-step" data-demo-key="${idx}" aria-label="${escapeHtml(s.k)} ${escapeHtml(s.v)}"><span class="demo-step-k">${escapeHtml(s.k)}</span><span class="demo-step-v">${escapeHtml(s.v)}</span></button>`
     ).join("");
     return `
-      <div class="project-demo" data-demo-repo="ai-workflow" aria-label="工作流分流演示">
+      <div class="project-demo" data-demo-repo="ai-workflow" data-wf-mode="small" aria-label="工作流分流演示">
         <div class="project-demo-head">
           <span class="project-demo-title">任务级别</span>
           <div class="project-demo-tabs" role="group" aria-label="任务级别">${tabs}</div>
@@ -480,8 +481,83 @@ function initLiveVideoBindings(grid) {
   });
 }
 
+function applyAfterglowMode(box, key) {
+  const m = AFTERGLOW_MODES[key];
+  if (!m || !box) return;
+  const cityIdx = Number(box.dataset.agCity || 0) % AFTERGLOW_CITIES.length;
+  const cm = AFTERGLOW_CITIES[cityIdx].modes[key];
+  if (box.dataset.agMode === key) return;
+  box.dataset.agMode = key;
+  box.querySelectorAll(".demo-tab").forEach((t) => {
+    const on = t.dataset.demoKey === key;
+    t.classList.toggle("is-active", on);
+    t.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const band = box.querySelector('[data-role="sky-band"]');
+  const winEl = box.querySelector('[data-role="sky-window"]');
+  const scoreEl = box.querySelector('[data-role="sky-score"]');
+  const tipEl = box.querySelector('[data-role="sky-tip"]');
+  if (band) {
+    band.dataset.tone = m.tone;
+    band.style.setProperty("--sun-pos", m.pos);
+  }
+  if (winEl) winEl.textContent = cm.window;
+  if (scoreEl) scoreEl.textContent = cm.score;
+  if (tipEl) tipEl.textContent = cm.tip;
+}
+
+function applyWatchEchoBar(box, idx) {
+  if (!box) return;
+  const modeKey = box.dataset.weMode || "week";
+  const m = WATCHECHO_MODES[modeKey] || WATCHECHO_MODES.week;
+  const clamped = Math.min(m.bars.length - 1, Math.max(0, Number(idx) || 0));
+  box.dataset.weBar = String(clamped);
+  box.querySelectorAll('[data-role="we-bars"] .demo-bar-col').forEach((col, i) => {
+    col.classList.toggle("is-selected", i === clamped);
+  });
+  const tagEl = box.querySelector('[data-role="we-tag"]');
+  const peakEl = box.querySelector('[data-role="we-peak"]');
+  if (tagEl) tagEl.textContent = `${m.labels[clamped] || "21"}:00`;
+  if (peakEl) peakEl.textContent = m.notes[clamped] || "";
+}
+
+function bindInteractiveHoverScrub(grid) {
+  if (!grid || grid.dataset.demoHoverBound === "1") return;
+  grid.dataset.demoHoverBound = "1";
+  const handleSkyScrub = (e) => {
+    const band = e.target && e.target.closest ? e.target.closest('.project-demo[data-demo-repo="afterglow"] .demo-sky-band') : null;
+    if (!band) return;
+    const rect = band.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const pct = Math.round(10 + ratio * 82);
+    band.style.setProperty("--sun-pos", `${pct}%`);
+    const nextMode = ratio < 0.36 ? "sunrise" : ratio < 0.72 ? "sunset" : "stars";
+    const box = band.closest(".project-demo");
+    if (box) applyAfterglowMode(box, nextMode);
+  };
+  grid.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    handleSkyScrub(e);
+    const barCol = e.target && e.target.closest ? e.target.closest('[data-demo-action="watchecho-bar"]') : null;
+    if (barCol) {
+      const box = barCol.closest(".project-demo");
+      const idx = Number(barCol.dataset.demoKey) || 0;
+      if (box && Number(box.dataset.weBar) !== idx) applyWatchEchoBar(box, idx);
+    }
+  });
+  grid.addEventListener("click", (e) => {
+    const band = e.target && e.target.closest ? e.target.closest('.project-demo[data-demo-repo="afterglow"] .demo-sky-band') : null;
+    if (!band) return;
+    e.preventDefault();
+    e.stopPropagation();
+    handleSkyScrub(e);
+  });
+}
+
 function bindProjectDemos(grid) {
   initLiveVideoBindings(grid);
+  bindInteractiveHoverScrub(grid);
   if (!grid || grid.dataset.demoBound === "1") return;
   grid.dataset.demoBound = "1";
   grid.addEventListener("click", (e) => {
@@ -495,26 +571,7 @@ function bindProjectDemos(grid) {
     const key = btn.dataset.demoKey || "";
 
     if (action === "afterglow" && AFTERGLOW_MODES[key]) {
-      const m = AFTERGLOW_MODES[key];
-      const cityIdx = Number(box.dataset.agCity || 0) % AFTERGLOW_CITIES.length;
-      const cm = AFTERGLOW_CITIES[cityIdx].modes[key];
-      box.dataset.agMode = key;
-      box.querySelectorAll(".demo-tab").forEach((t) => {
-        const on = t === btn;
-        t.classList.toggle("is-active", on);
-        t.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      const band = box.querySelector('[data-role="sky-band"]');
-      const winEl = box.querySelector('[data-role="sky-window"]');
-      const scoreEl = box.querySelector('[data-role="sky-score"]');
-      const tipEl = box.querySelector('[data-role="sky-tip"]');
-      if (band) {
-        band.dataset.tone = m.tone;
-        band.style.setProperty("--sun-pos", m.pos);
-      }
-      if (winEl) winEl.textContent = cm.window;
-      if (scoreEl) scoreEl.textContent = cm.score;
-      if (tipEl) tipEl.textContent = cm.tip;
+      applyAfterglowMode(box, key);
       return;
     }
 
@@ -642,6 +699,7 @@ function bindProjectDemos(grid) {
 
     if (action === "workflow" && WORKFLOW_MODES[key]) {
       const m = WORKFLOW_MODES[key];
+      box.dataset.wfMode = key;
       box.querySelectorAll(".demo-tab").forEach((t) => {
         const on = t === btn;
         t.classList.toggle("is-active", on);
@@ -650,11 +708,23 @@ function bindProjectDemos(grid) {
       const stepsEl = box.querySelector('[data-role="wf-steps"]');
       const tipEl = box.querySelector('[data-role="wf-tip"]');
       if (stepsEl) {
-        stepsEl.innerHTML = m.steps.map((s) =>
-          `<div class="demo-step${s.lit ? " is-lit" : ""}"><span class="demo-step-k">${escapeHtml(s.k)}</span><span class="demo-step-v">${escapeHtml(s.v)}</span></div>`
+        stepsEl.innerHTML = m.steps.map((s, idx) =>
+          `<button type="button" class="demo-step${s.lit ? " is-lit" : ""}" data-demo-action="workflow-step" data-demo-key="${idx}" aria-label="${escapeHtml(s.k)} ${escapeHtml(s.v)}"><span class="demo-step-k">${escapeHtml(s.k)}</span><span class="demo-step-v">${escapeHtml(s.v)}</span></button>`
         ).join("");
       }
       if (tipEl) tipEl.textContent = m.tip;
+      return;
+    }
+
+    if (action === "workflow-step") {
+      const modeKey = box.dataset.wfMode || "small";
+      const m = WORKFLOW_MODES[modeKey] || WORKFLOW_MODES.small;
+      const idx = Math.min(m.steps.length - 1, Math.max(0, Number(key) || 0));
+      box.querySelectorAll(".demo-step").forEach((el, i) => {
+        el.classList.toggle("is-lit", i <= idx);
+      });
+      const tipEl = box.querySelector('[data-role="wf-tip"]');
+      if (tipEl && m.steps[idx]) tipEl.textContent = `${m.steps[idx].k}：${m.steps[idx].v}`;
       return;
     }
 
@@ -682,17 +752,7 @@ function bindProjectDemos(grid) {
     }
 
     if (action === "watchecho-bar") {
-      const modeKey = box.dataset.weMode || "week";
-      const m = WATCHECHO_MODES[modeKey] || WATCHECHO_MODES.week;
-      const idx = Math.min(m.bars.length - 1, Math.max(0, Number(key) || 0));
-      box.dataset.weBar = String(idx);
-      box.querySelectorAll('[data-role="we-bars"] .demo-bar-col').forEach((col, i) => {
-        col.classList.toggle("is-selected", i === idx);
-      });
-      const tagEl = box.querySelector('[data-role="we-tag"]');
-      const peakEl = box.querySelector('[data-role="we-peak"]');
-      if (tagEl) tagEl.textContent = `${m.labels[idx] || "21"}:00`;
-      if (peakEl) peakEl.textContent = m.notes[idx] || "";
+      applyWatchEchoBar(box, Number(key) || 0);
     }
   });
 }
@@ -878,9 +938,11 @@ export async function loadPreviews(force = false) {
       const value = raw[name];
       if (typeof value === "string" && /^assets\/previews\/[A-Za-z0-9._-]+$/.test(value)) clean[name] = value;
     });
-    const prevSig = JSON.stringify(state.repoPreviews || {});
-    const nextSig = JSON.stringify(clean);
+    const prevSig = JSON.stringify([state.repoPreviews || {}, state.repoPreviewsVersion || ""]);
+    const nextVer = String((json && json.updatedAt) || PREVIEW_VERSION).replace(/[^0-9A-Za-z._-]/g, "");
     state.repoPreviews = clean;
+    state.repoPreviewsVersion = nextVer || PREVIEW_VERSION;
+    const nextSig = JSON.stringify([clean, state.repoPreviewsVersion]);
     if (prevSig !== nextSig && state.repos.length) {
       renderProjects(false);
       measureSections();
@@ -898,6 +960,19 @@ function isAbortError(err) {
   return Boolean(err && (err.name === "AbortError" || err.code === 20));
 }
 
+const GH_RATE_BACKOFF_KEY = "sysyqy-gh-backoff-until";
+const GH_RATE_BACKOFF_MS = 15 * 60 * 1000;
+
+function isGitHubBackedOff() {
+  const raw = safeStorageGet(GH_RATE_BACKOFF_KEY);
+  const until = Number(raw || 0);
+  return Number.isFinite(until) && until > Date.now();
+}
+
+function markGitHubBackoff() {
+  safeStorageSet(GH_RATE_BACKOFF_KEY, String(Date.now() + GH_RATE_BACKOFF_MS));
+}
+
 export async function loadGitHub(force = false) {
   const seq = ++githubLoadSeq;
   if (githubAbort) githubAbort.abort();
@@ -906,33 +981,38 @@ export async function loadGitHub(force = false) {
   githubAbort = controller;
 
   let liveReposOk = false;
+  let rateLimited = false;
   try {
-    const tasks = [];
+    const cachedRepos = readReposCache();
     if (!force) {
-      // 首屏先吃本地缓存与同步快照，避免匿名 GitHub API 限额把访客请求打成 403
-      const cachedRepos = readReposCache();
+      // 首屏先秒出本地缓存与同步快照；缓存过期且不在限流退避期时，后台静默拉取最新简介与星标
       if (cachedRepos && cachedRepos.length) applyProjects(cachedRepos, "cache", false);
       const cachedRaw = safeSessionGet(CACHE_KEY);
+      let userFresh = false;
       if (cachedRaw) {
         try {
           const cached = JSON.parse(cachedRaw);
           if (cached && Date.now() - cached.ts < CACHE_TTL_MS && cached.data && cached.data.user) {
             applyUserProfile(cached.data.user);
+            userFresh = true;
           }
         } catch {
           // 缓存内容损坏时忽略，等待快照渲染
         }
       }
-      return;
+      if ((cachedRepos && cachedRepos.length && userFresh) || isGitHubBackedOff()) return;
     }
-    tasks.push(fetchLiveRepos(signal), fetchLiveUser(signal));
+    const tasks = [fetchLiveRepos(signal), fetchLiveUser(signal)];
     const results = await Promise.allSettled(tasks);
     if (seq !== githubLoadSeq || signal.aborted) return;
     results.forEach((result) => {
-      if (result.status !== "fulfilled") return;
+      if (result.status !== "fulfilled") {
+        if (result.reason && result.reason.message === "rate-limited") rateLimited = true;
+        return;
+      }
       const value = result.value || {};
       if (Array.isArray(value.repos)) {
-        if (applyProjects(value.repos, "live", true)) {
+        if (applyProjects(value.repos, "live", force)) {
           liveReposOk = true;
           writeReposCache(value.repos);
         }
@@ -942,9 +1022,11 @@ export async function loadGitHub(force = false) {
         safeSessionSet(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: { user: value.user } }));
       }
     });
+    if (rateLimited) markGitHubBackoff();
     if (seq !== githubLoadSeq || signal.aborted) return;
     if (force) showToast(liveReposOk ? "已刷新最新项目与数据" : "已展示本地同步快照");
   } catch (err) {
+    if (err && err.message === "rate-limited") markGitHubBackoff();
     if (seq !== githubLoadSeq || signal.aborted || isAbortError(err)) return;
     if (!state.repos.length && state.activity) applySnapshotProjects(state.activity);
     if (force) showToast("已展示本地同步快照");
