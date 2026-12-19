@@ -153,7 +153,7 @@ export function normalizeHomepageUrl(raw) {
   return `https://${text}`;
 }
 
-const PREVIEW_VERSION = "20261218c";
+const PREVIEW_VERSION = "20261218d";
 
 function withPreviewVersion(url) {
   const raw = String(url || "").trim();
@@ -168,8 +168,14 @@ const AFTERGLOW_MODES = {
 };
 
 const LIVEPHOTO_MODES = {
-  single: { label: "单张", left: "IMG_4821.JPG", right: "IMG_4821.MOV", done: "已合成 3.0s", idle: "待配对", note: "同名图片和短片自动配对" },
-  batch: { label: "批量", left: "48 张静态图", right: "48 段短片", done: "48/48 完成", idle: "待处理 48 组", note: "按拍摄时间一次批量配齐" }
+  apple: { label: "Apple .pvt", out: "JPG + MOV", frames: ["0.4s", "1.5s", "2.6s"] },
+  android: { label: "Android MP", out: "MP.jpg", frames: ["0.4s", "1.5s", "2.6s"] }
+};
+
+const RECFRAME_MODES = {
+  f60: { label: "60 FPS", badge: "NV12 · 60fps", tip: "默认快捷键 PrtSc 启停录屏" },
+  f120: { label: "120 FPS", badge: "NV12 · 120fps", tip: "高刷直出，无多余后台占用" },
+  native: { label: "原生", badge: "NV12 · 原生分辨率", tip: "随显示器刷新率硬件编码" }
 };
 
 const WORKFLOW_MODES = {
@@ -234,27 +240,60 @@ function renderProjectDemo(repoName) {
       </div>`;
   }
   if (name === "livephoto") {
-    const m = LIVEPHOTO_MODES.single;
+    const m = LIVEPHOTO_MODES.apple;
     const tabs = Object.entries(LIVEPHOTO_MODES).map(([k, item]) =>
-      `<button type="button" class="demo-tab${k === "single" ? " is-active" : ""}" data-demo-action="livephoto-mode" data-demo-key="${k}" aria-pressed="${k === "single" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
+      `<button type="button" class="demo-tab${k === "apple" ? " is-active" : ""}" data-demo-action="livephoto-mode" data-demo-key="${k}" aria-pressed="${k === "apple" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
+    ).join("");
+    const frameBtns = m.frames.map((t, i) =>
+      `<button type="button" class="demo-frame-btn${i === 1 ? " is-active" : ""}" data-demo-action="livephoto-frame" data-demo-key="${i}" aria-pressed="${i === 1 ? "true" : "false"}">${escapeHtml(t)}</button>`
     ).join("");
     return `
-      <div class="project-demo" data-demo-repo="livephoto" data-lp-mode="single" data-lp-done="0" aria-label="实况照片配对演示">
+      <div class="project-demo" data-demo-repo="livephoto" data-lp-mode="apple" data-lp-frame="1" aria-label="实况照片动态预览演示">
         <div class="project-demo-head">
-          <span class="project-demo-title">配对模式</span>
-          <div class="project-demo-tabs" role="group" aria-label="配对模式">${tabs}</div>
+          <span class="project-demo-title">实况预览</span>
+          <div class="project-demo-tabs" role="group" aria-label="输出格式">${tabs}</div>
         </div>
-        <div class="project-demo-stage">
-          <div class="demo-lp-pair">
-            <span class="demo-file-chip" data-role="lp-left">${escapeHtml(m.left)}</span>
-            <span class="demo-lp-arrow">+</span>
-            <span class="demo-file-chip" data-role="lp-right">${escapeHtml(m.right)}</span>
-            <span class="demo-lp-out" data-role="lp-out">${escapeHtml(m.idle)}</span>
+        <div class="project-demo-stage demo-lp-stage">
+          <button type="button" class="demo-live-frame" data-demo-action="livephoto-play" aria-label="播放实况微动预览" data-frame="1">
+            <img class="demo-live-img" src="photos/thumbs/Photography/photo-02.webp" alt="" loading="lazy" decoding="async" draggable="false" />
+            <span class="demo-live-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span>LIVE</span></span>
+            <span class="demo-live-bar" aria-hidden="true"><i></i></span>
+          </button>
+          <div class="demo-live-side">
+            <div class="demo-live-row">
+              <span class="demo-caption-tag">封面帧</span>
+              <span class="demo-lp-out" data-role="lp-out">${escapeHtml(m.out)}</span>
+            </div>
+            <div class="demo-frame-group" role="group" aria-label="选择封面帧">${frameBtns}</div>
+            <button type="button" class="demo-action-btn" data-demo-action="livephoto-play">播放实况</button>
           </div>
-          <div class="demo-lp-bar" aria-hidden="true"><div class="demo-lp-fill" data-role="lp-fill" style="--demo-progress:28%;"></div></div>
-          <div class="demo-caption-row">
-            <span data-role="lp-note">${escapeHtml(m.note)}</span>
-            <button type="button" class="demo-action-btn" data-demo-action="livephoto-run">试跑配对</button>
+        </div>
+      </div>`;
+  }
+  if (name === "recframe") {
+    const m = RECFRAME_MODES.f60;
+    const tabs = Object.entries(RECFRAME_MODES).map(([k, item]) =>
+      `<button type="button" class="demo-tab${k === "f60" ? " is-active" : ""}" data-demo-action="recframe-mode" data-demo-key="${k}" aria-pressed="${k === "f60" ? "true" : "false"}">${escapeHtml(item.label)}</button>`
+    ).join("");
+    return `
+      <div class="project-demo" data-demo-repo="recframe" data-rf-mode="f60" data-rf-state="idle" aria-label="录屏红框取景演示">
+        <div class="project-demo-head">
+          <span class="project-demo-title">取景试录</span>
+          <div class="project-demo-tabs" role="group" aria-label="帧率档位">${tabs}</div>
+        </div>
+        <div class="project-demo-stage demo-rf-stage">
+          <button type="button" class="demo-rf-screen" data-demo-action="recframe-toggle" aria-label="切换试录状态">
+            <span class="rf-corner rf-tl" aria-hidden="true"></span>
+            <span class="rf-corner rf-tr" aria-hidden="true"></span>
+            <span class="rf-corner rf-bl" aria-hidden="true"></span>
+            <span class="rf-corner rf-br" aria-hidden="true"></span>
+            <span class="rf-dot-row"><span class="rf-dot" aria-hidden="true"></span><span data-role="rf-status">待机</span></span>
+            <span class="rf-time num" data-role="rf-time">00:00</span>
+          </button>
+          <div class="demo-rf-side">
+            <span class="demo-caption-tag" data-role="rf-badge">${escapeHtml(m.badge)}</span>
+            <span class="demo-rf-tip" data-role="rf-tip">${escapeHtml(m.tip)}</span>
+            <button type="button" class="demo-action-btn" data-demo-action="recframe-toggle" data-role="rf-btn">按 PrtSc 试录</button>
           </div>
         </div>
       </div>`;
@@ -342,37 +381,88 @@ function bindProjectDemos(grid) {
     if (action === "livephoto-mode" && LIVEPHOTO_MODES[key]) {
       const m = LIVEPHOTO_MODES[key];
       box.dataset.lpMode = key;
-      box.dataset.lpDone = "0";
       box.querySelectorAll(".demo-tab").forEach((t) => {
         const on = t === btn;
         t.classList.toggle("is-active", on);
         t.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      const leftEl = box.querySelector('[data-role="lp-left"]');
-      const rightEl = box.querySelector('[data-role="lp-right"]');
       const outEl = box.querySelector('[data-role="lp-out"]');
-      const fillEl = box.querySelector('[data-role="lp-fill"]');
-      const noteEl = box.querySelector('[data-role="lp-note"]');
-      const runBtn = box.querySelector('[data-demo-action="livephoto-run"]');
-      if (leftEl) leftEl.textContent = m.left;
-      if (rightEl) rightEl.textContent = m.right;
-      if (outEl) outEl.textContent = m.idle;
-      if (fillEl) fillEl.style.setProperty("--demo-progress", "28%");
-      if (noteEl) noteEl.textContent = m.note;
-      if (runBtn) runBtn.textContent = "试跑配对";
+      if (outEl) outEl.textContent = m.out;
       return;
     }
 
-    if (action === "livephoto-run") {
-      const modeKey = box.dataset.lpMode || "single";
-      const m = LIVEPHOTO_MODES[modeKey] || LIVEPHOTO_MODES.single;
-      const done = box.dataset.lpDone !== "1";
-      box.dataset.lpDone = done ? "1" : "0";
-      const outEl = box.querySelector('[data-role="lp-out"]');
-      const fillEl = box.querySelector('[data-role="lp-fill"]');
-      if (outEl) outEl.textContent = done ? m.done : m.idle;
-      if (fillEl) fillEl.style.setProperty("--demo-progress", done ? "100%" : "28%");
-      btn.textContent = done ? "重置示例" : "试跑配对";
+    if (action === "livephoto-frame") {
+      const idx = String(key || "1");
+      box.dataset.lpFrame = idx;
+      box.querySelectorAll(".demo-frame-btn").forEach((t) => {
+        const on = t === btn;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const frame = box.querySelector(".demo-live-frame");
+      if (frame) frame.dataset.frame = idx;
+      return;
+    }
+
+    if (action === "livephoto-play") {
+      const frame = box.querySelector(".demo-live-frame");
+      if (!frame) return;
+      frame.classList.remove("is-playing");
+      void frame.offsetWidth;
+      frame.classList.add("is-playing");
+      clearTimeout(Number(frame.dataset.timer || 0));
+      frame.dataset.timer = String(window.setTimeout(() => {
+        frame.classList.remove("is-playing");
+      }, 2200));
+      return;
+    }
+
+    if (action === "recframe-mode" && RECFRAME_MODES[key]) {
+      const m = RECFRAME_MODES[key];
+      box.dataset.rfMode = key;
+      box.querySelectorAll(".demo-tab").forEach((t) => {
+        const on = t === btn;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const badgeEl = box.querySelector('[data-role="rf-badge"]');
+      const tipEl = box.querySelector('[data-role="rf-tip"]');
+      if (badgeEl) badgeEl.textContent = m.badge;
+      if (tipEl && box.dataset.rfState !== "rec") tipEl.textContent = m.tip;
+      return;
+    }
+
+    if (action === "recframe-toggle") {
+      const cur = box.dataset.rfState || "idle";
+      const statusEl = box.querySelector('[data-role="rf-status"]');
+      const timeEl = box.querySelector('[data-role="rf-time"]');
+      const tipEl = box.querySelector('[data-role="rf-tip"]');
+      const btnEl = box.querySelector('[data-role="rf-btn"]');
+      const prevTimer = Number(box.dataset.rfTimer || 0);
+      if (prevTimer) clearInterval(prevTimer);
+      if (cur !== "rec") {
+        box.dataset.rfState = "rec";
+        box.classList.add("is-recording");
+        let sec = 0;
+        if (statusEl) statusEl.textContent = "REC";
+        if (timeEl) timeEl.textContent = "00:00";
+        if (tipEl) tipEl.textContent = "电影机红框录制中，再按停止";
+        if (btnEl) btnEl.textContent = "停止并保存";
+        box.dataset.rfTimer = String(window.setInterval(() => {
+          sec += 1;
+          const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+          const ss = String(sec % 60).padStart(2, "0");
+          if (timeEl) timeEl.textContent = `${mm}:${ss}`;
+        }, 1000));
+      } else {
+        box.dataset.rfState = "saved";
+        box.dataset.rfTimer = "";
+        box.classList.remove("is-recording");
+        const modeInfo = RECFRAME_MODES[box.dataset.rfMode || "f60"] || RECFRAME_MODES.f60;
+        if (statusEl) statusEl.textContent = "已保存";
+        if (tipEl) tipEl.textContent = `已写入 MP4 · ${modeInfo.badge}`;
+        if (btnEl) btnEl.textContent = "再录一段";
+      }
       return;
     }
 

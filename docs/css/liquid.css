@@ -1,15 +1,12 @@
-/* 通用滑动指示块：顶栏导航、关于我切换、技能工具栏、摄影分类、项目筛选共用。
-   材质用纸面实底 + 发丝边框，不做背景模糊、高光弧面和扫光，保持和暖纸页面同一套质感。 */
+/* 通用滑动指示块：主题色轻染实体胶囊，告别灰槽白块。 */
 .liquid-thumb {
   position: absolute;
   top: 0;
   left: 0;
   border-radius: var(--radius-pill);
-  background: var(--paper-card-solid);
-  border: 1px solid var(--paper-border);
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 6px 16px -8px rgba(30, 60, 100, 0.22);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  box-shadow: none;
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -25,10 +22,10 @@
   opacity: 1;
 }
 
-/* 按下时只加深边框，不做折射放大 */
+/* 按下时只加深边框 */
 .liquid-thumb.is-pressing {
-  border-color: var(--paper-border-strong);
-  background: var(--paper-card-solid);
+  border-color: var(--accent);
+  background: var(--accent-soft);
   transition:
     transform var(--motion-fast) var(--ease-apple),
     border-color var(--motion-fast) ease;
@@ -80,10 +77,8 @@
 @media (hover: none), (pointer: coarse) {
   .liquid-thumb,
   .liquid-thumb.is-pressing {
-    background: var(--paper-card-solid);
-    border-color: var(--paper-border);
-    box-shadow:
-      0 1px 2px rgba(15, 23, 42, 0.06),
-      0 6px 16px -8px rgba(30, 60, 100, 0.22);
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    box-shadow: none;
   }
 }

@@ -292,6 +292,16 @@ export function createGalleryShot(item, idx) {
   el.setAttribute("aria-label", `查看作品：${title}`);
   el.setAttribute("aria-hidden", "true");
   el.tabIndex = -1;
+  const year = item.year || (typeof item.takenAt === "string" ? item.takenAt.slice(0, 4) : "");
+  const location = typeof item.location === "string" ? item.location.trim() : "";
+  const meta = [year, location].filter(Boolean).join(" · ");
+  if (meta) {
+    const caption = document.createElement("span");
+    caption.className = "gallery-shot-caption";
+    caption.setAttribute("aria-hidden", "true");
+    caption.textContent = meta;
+    el.appendChild(caption);
+  }
   return el;
 }
 

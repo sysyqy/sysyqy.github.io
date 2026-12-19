@@ -1,17 +1,21 @@
 :root {
-  /* 液态玻璃统一变量（浅色暖纸） */
-  --glass-blur: 20px;
-  --glass-surface: rgba(253, 251, 247, 0.82);
-  --glass-surface-hover: rgba(255, 254, 251, 0.94);
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.03) 100%);
-  --glass-border: rgba(38, 33, 26, 0.09);
-  --glass-highlight: rgba(255, 255, 255, 0.90);
-  --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(28, 24, 18, 0.045), 0 1px 2px rgba(28, 24, 18, 0.03), 0 8px 22px rgba(28, 24, 18, 0.045);
-  --glass-shadow-hover: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(28, 24, 18, 0.06), 0 3px 10px rgba(28, 24, 18, 0.055), 0 12px 28px rgba(28, 24, 18, 0.07);
+  /* 洁净实体表面变量（浅色暖纸，去灰底液态玻璃） */
+  --glass-blur: 0px;
+  --glass-surface: rgba(252, 250, 246, 0.94);
+  --glass-surface-hover: #ffffff;
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 100%);
+  --glass-border: rgba(38, 33, 26, 0.095);
+  --glass-highlight: rgba(255, 255, 255, 0.92);
+  --glass-shadow: 0 1px 2px rgba(28, 24, 18, 0.035), 0 8px 22px -12px rgba(28, 24, 18, 0.08);
+  --glass-shadow-hover: 0 2px 6px rgba(28, 24, 18, 0.05), 0 14px 28px -14px rgba(28, 24, 18, 0.12);
 
-  /* 页面主内容卡片：温润纸感底与清晰发丝边界 */
-  --content-card-bg: linear-gradient(180deg, rgba(255, 254, 252, 0.96) 0%, rgba(252, 250, 246, 0.92) 100%);
-  --content-card-border: rgba(38, 33, 26, 0.085);
+  /* 随太阳角度动态注入的极淡天光呼应（由 sky.js 写入） */
+  --sky-card-tint: rgba(255, 255, 255, 0);
+  --sky-card-border-tint: rgba(38, 33, 26, 0.085);
+
+  /* 页面主内容卡片：温润纸面叠加随天色呼应的极轻顶缘光泽 */
+  --content-card-bg: linear-gradient(180deg, var(--sky-card-tint, transparent) 0%, transparent 44%), linear-gradient(180deg, rgba(255, 254, 252, 0.97) 0%, rgba(252, 250, 246, 0.94) 100%);
+  --content-card-border: var(--sky-card-border-tint, rgba(38, 33, 26, 0.085));
   --content-card-highlight: rgba(255, 255, 255, 0.96);
   --content-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 1px 2px rgba(28, 24, 18, 0.04), 0 8px 22px rgba(28, 24, 18, 0.045);
   --content-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 2px 6px rgba(28, 24, 18, 0.055), 0 12px 26px rgba(28, 24, 18, 0.07);
@@ -22,7 +26,7 @@
   --surface-solid: #ffffff;
   --hero-card-bg: var(--content-card-bg);
   --surface-hover: var(--glass-surface-hover);
-  --surface-subtle: rgba(38, 33, 26, 0.036);
+  --surface-subtle: rgba(38, 33, 26, 0.04);
   --topbar-bg: var(--glass-surface);
   --topbar-bg-scrolled: var(--glass-surface-hover);
   --topbar-border: var(--glass-border);
@@ -99,30 +103,22 @@
   --kpi-dot: transparent;
   --hero-ornament: rgba(46, 109, 164, 0.14);
 
-  /* 统一滑块轨道、标签（浅色暖纸） */
-  --glass-track: rgba(38, 33, 26, 0.052);
-  --glass-track-border: rgba(38, 33, 26, 0.08);
+  /* 统一滑块轨道、标签（浅色洁净实体纸面，去灰底凹槽） */
+  --glass-track: rgba(255, 254, 251, 0.72);
+  --glass-track-border: rgba(38, 33, 26, 0.09);
   --section-sub-bg: var(--glass-tag-bg);
-  --glass-track-shadow: inset 0 1px 2px rgba(38, 33, 26, 0.06);
-  --glass-pill-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.78) 54%, rgba(233, 239, 246, 0.72) 100%);
-  --glass-pill-border: rgba(255, 255, 255, 0.92);
-  --glass-pill-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
-    inset 0 -1.5px 3px rgba(46, 109, 164, 0.08),
-    0 5px 16px rgba(30, 60, 100, 0.10),
-    0 1px 3px rgba(15, 23, 42, 0.06);
-  --glass-pill-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 100%);
-  --lens-press-border: rgba(255, 255, 255, 0.96);
-  --lens-press-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.98),
-    inset 0 -2px 5px rgba(46, 109, 164, 0.24),
-    0 10px 28px rgba(30, 90, 145, 0.22),
-    0 2px 8px rgba(15, 23, 42, 0.12);
-  --lens-press-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.18) 55%, rgba(255, 255, 255, 0) 100%);
-  --lens-glint: rgba(255, 255, 255, 0.65);
-  --glass-tag-bg: rgba(38, 33, 26, 0.038);
-  --glass-tag-border: rgba(38, 33, 26, 0.085);
-  --glass-tag-shadow: 0 1px 2px rgba(28, 24, 18, 0.03);
+  --glass-track-shadow: 0 1px 2px rgba(28, 24, 18, 0.03);
+  --glass-pill-bg: #fcfaf6;
+  --glass-pill-border: rgba(38, 33, 26, 0.11);
+  --glass-pill-shadow: 0 1px 3px rgba(28, 24, 18, 0.05), 0 6px 16px -8px rgba(28, 24, 18, 0.10);
+  --glass-pill-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 100%);
+  --lens-press-border: var(--accent-border);
+  --lens-press-shadow: 0 2px 8px rgba(46, 109, 164, 0.14);
+  --lens-press-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 100%);
+  --lens-glint: rgba(255, 255, 255, 0);
+  --glass-tag-bg: #faf8f3;
+  --glass-tag-border: rgba(38, 33, 26, 0.10);
+  --glass-tag-shadow: 0 1px 2px rgba(28, 24, 18, 0.025);
 
   /* 组件细部：阴影、渐变与遮罩（浅色） */
   --mask-opaque: #000000;
@@ -315,18 +311,21 @@ html:not([data-theme="dark"])[data-sky-night="1"] {
 }
 
 html[data-theme="dark"] {
-  /* 暖炭黑纸张与液态玻璃层级（Claude 暗夜版思路） */
-  --glass-blur: 20px;
-  --glass-surface: rgba(35, 33, 31, 0.78);
-  --glass-surface-hover: rgba(44, 41, 38, 0.88);
-  --glass-sheen: linear-gradient(180deg, rgba(236, 234, 228, 0.055) 0%, rgba(236, 234, 228, 0.008) 100%);
-  --glass-border: rgba(236, 234, 228, 0.12);
-  --glass-highlight: rgba(198, 214, 232, 0.065);
+  /* 暖炭黑实体纸面层级（去灰雾液态玻璃） */
+  --glass-blur: 0px;
+  --glass-surface: rgba(29, 28, 26, 0.94);
+  --glass-surface-hover: rgba(38, 36, 34, 0.98);
+  --glass-sheen: linear-gradient(180deg, rgba(236, 234, 228, 0) 0%, rgba(236, 234, 228, 0) 100%);
+  --glass-border: rgba(236, 234, 228, 0.11);
+  --glass-highlight: rgba(198, 214, 232, 0.06);
   --glass-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(0, 0, 0, 0.26), 0 8px 24px rgba(0, 0, 0, 0.32);
   --glass-shadow-hover: inset 0 1px 0 var(--glass-highlight), 0 0 0 0.5px rgba(0, 0, 0, 0.30), 0 12px 30px rgba(0, 0, 0, 0.38);
 
-  --content-card-bg: linear-gradient(180deg, rgba(35, 34, 32, 0.94) 0%, rgba(29, 28, 27, 0.93) 100%);
-  --content-card-border: rgba(244, 240, 232, 0.11);
+  --sky-card-tint: rgba(0, 0, 0, 0);
+  --sky-card-border-tint: rgba(244, 240, 232, 0.11);
+
+  --content-card-bg: linear-gradient(180deg, var(--sky-card-tint, transparent) 0%, transparent 48%), linear-gradient(180deg, rgba(35, 34, 32, 0.95) 0%, rgba(28, 27, 26, 0.94) 100%);
+  --content-card-border: var(--sky-card-border-tint, rgba(244, 240, 232, 0.11));
   --content-card-highlight: rgba(244, 240, 232, 0.075);
   --content-card-shadow: inset 0 1px 0 var(--content-card-highlight), 0 1px 3px rgba(0, 0, 0, 0.34), 0 10px 24px rgba(0, 0, 0, 0.28);
   --content-card-shadow-hover: inset 0 1px 0 var(--content-card-highlight), 0 2px 5px rgba(0, 0, 0, 0.38), 0 14px 28px rgba(0, 0, 0, 0.34);
@@ -337,8 +336,8 @@ html[data-theme="dark"] {
   --hero-card-bg: var(--content-card-bg);
   --surface-hover: var(--glass-surface-hover);
   --surface-subtle: rgba(236, 234, 228, 0.055);
-  --topbar-bg: rgba(31, 30, 28, 0.82);
-  --topbar-bg-scrolled: rgba(35, 34, 32, 0.93);
+  --topbar-bg: rgba(28, 27, 25, 0.94);
+  --topbar-bg-scrolled: rgba(32, 31, 29, 0.98);
   --topbar-border: var(--glass-border);
   --topbar-border-scrolled: rgba(236, 234, 228, 0.16);
   --topbar-shadow: var(--glass-shadow);
@@ -402,17 +401,13 @@ html[data-theme="dark"] {
   --kpi-dot: rgba(120, 167, 216, 0.45);
   --hero-ornament: rgba(120, 167, 216, 0.18);
 
-  --glass-track: linear-gradient(180deg, rgba(236, 234, 228, 0.115) 0%, rgba(236, 234, 228, 0.05) 100%);
-  --glass-track-border: rgba(236, 234, 228, 0.16);
+  --glass-track: rgba(26, 25, 24, 0.88);
+  --glass-track-border: rgba(236, 234, 228, 0.11);
   --section-sub-bg: rgba(32, 31, 33, 0.86);
-  --glass-track-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(236, 234, 228, 0.06);
-  --glass-pill-bg: linear-gradient(155deg, rgba(202, 216, 232, 0.095) 0%, rgba(188, 204, 222, 0.058) 52%, rgba(120, 164, 210, 0.075) 100%);
-  --glass-pill-border: rgba(190, 208, 228, 0.16);
-  --glass-pill-shadow:
-    inset 0 1px 1px rgba(198, 214, 232, 0.13),
-    inset 0 -1.5px 3px rgba(10, 12, 18, 0.36),
-    0 6px 18px rgba(0, 0, 0, 0.36),
-    0 0 0 0.5px rgba(198, 214, 232, 0.05);
+  --glass-track-shadow: none;
+  --glass-pill-bg: #22211f;
+  --glass-pill-border: rgba(236, 234, 228, 0.13);
+  --glass-pill-shadow: 0 2px 8px rgba(0, 0, 0, 0.34);
   --glass-pill-sheen: linear-gradient(180deg, rgba(198, 214, 232, 0.06) 0%, rgba(198, 214, 232, 0) 100%);
   --lens-press-border: rgba(190, 208, 228, 0.24);
   --lens-press-shadow:

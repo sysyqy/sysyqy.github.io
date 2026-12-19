@@ -80,28 +80,49 @@ const PALETTES = [
   }
 ];
 
+/* 浅色太阳角度天色梯度：明度干净通透，告别灰浊感，同时与卡片顶缘微呼应 */
 const DAY_GRADIENT =
-  "radial-gradient(90% 54% at 14% 0%, rgba(196,220,242,0.30) 0%, transparent 66%), " +
-  "radial-gradient(82% 52% at 88% 100%, rgba(246,226,202,0.34) 0%, transparent 68%), " +
-  "linear-gradient(180deg, #f1f2ee 0%, #f5f2eb 50%, #f4f1ea 100%)";
+  "radial-gradient(88% 52% at 14% 0%, rgba(164,208,246,0.40) 0%, transparent 64%), " +
+  "radial-gradient(76% 50% at 88% 100%, rgba(252,222,186,0.42) 0%, transparent 68%), " +
+  "linear-gradient(180deg, #e7f0f8 0%, #f4f2ec 50%, #f5efe6 100%)";
 
-/* 浅色入夜：温润暖纸底微带轻盈月光，不染灰浊 */
+const MORNING_GRADIENT =
+  "radial-gradient(84% 52% at 12% 0%, rgba(176,222,236,0.42) 0%, transparent 64%), " +
+  "radial-gradient(72% 46% at 90% 8%, rgba(254,230,204,0.42) 0%, transparent 64%), " +
+  "linear-gradient(180deg, #e8f3f4 0%, #f5f1ea 52%, #f4ede3 100%)";
+
+const AFTERNOON_GRADIENT =
+  "radial-gradient(82% 52% at 88% 0%, rgba(252,214,168,0.46) 0%, transparent 64%), " +
+  "radial-gradient(76% 48% at 14% 100%, rgba(190,214,238,0.34) 0%, transparent 66%), " +
+  "linear-gradient(180deg, #f3ede2 0%, #f5efe6 52%, #efeae2 100%)";
+
+/* 浅色入夜：清澈浅月靛，干净微凉不发脏 */
 const LIGHT_NIGHT_GRADIENT =
-  "radial-gradient(80% 52% at 86% 6%, rgba(210,224,242,0.34) 0%, transparent 68%), " +
-  "radial-gradient(84% 54% at 12% 98%, rgba(238,228,214,0.28) 0%, transparent 70%), " +
-  "linear-gradient(180deg, #eceff2 0%, #f3f1ec 52%, #f4f1ea 100%)";
+  "radial-gradient(76% 48% at 82% 4%, rgba(186,210,242,0.44) 0%, transparent 66%), " +
+  "radial-gradient(82% 52% at 14% 96%, rgba(212,208,236,0.28) 0%, transparent 70%), " +
+  "linear-gradient(180deg, #e4eaf3 0%, #eceef4 50%, #f2f1f0 100%)";
 
-/* 深色白昼：Claude 暖炭纸底微带冷蓝夜空层次 */
+/* 深色白昼：沉稳炭黑底，地平线略带克制的冷蓝或暖金微光 */
 const DARK_DAY_GRADIENT =
-  "radial-gradient(88% 54% at 50% 108%, rgba(92,84,74,0.16) 0%, transparent 64%), " +
-  "radial-gradient(70% 48% at 10% 0%, rgba(58,76,104,0.18) 0%, transparent 70%), " +
-  "linear-gradient(180deg, #12151b 0%, #151413 54%, #181715 100%)";
+  "radial-gradient(88% 54% at 50% 108%, rgba(84,76,66,0.20) 0%, transparent 64%), " +
+  "radial-gradient(70% 48% at 10% 0%, rgba(44,68,98,0.24) 0%, transparent 70%), " +
+  "linear-gradient(180deg, #10141c 0%, #141312 54%, #171614 100%)";
 
-/* 深色星夜：静谧午夜蓝黑过渡到暖炭黑，留出对比度让内容卡片清晰浮起 */
+const DARK_DAWN_GRADIENT =
+  "radial-gradient(84% 48% at 16% 0%, rgba(128,84,64,0.24) 0%, transparent 64%), " +
+  "radial-gradient(72% 48% at 88% 100%, rgba(48,64,96,0.24) 0%, transparent 68%), " +
+  "linear-gradient(180deg, #171316 0%, #141314 54%, #101218 100%)";
+
+const DARK_DUSK_GRADIENT =
+  "radial-gradient(84% 48% at 86% 0%, rgba(124,72,62,0.24) 0%, transparent 64%), " +
+  "radial-gradient(72% 48% at 14% 100%, rgba(56,50,86,0.24) 0%, transparent 68%), " +
+  "linear-gradient(180deg, #161217 0%, #131214 54%, #0f1118 100%)";
+
+/* 深色星夜：更纯粹的午夜蓝黑底色，衬托真实双分布星图与银河暗尘带 */
 const DARK_DEEP_GRADIENT =
-  "radial-gradient(92% 54% at 50% 110%, rgba(84,76,68,0.22) 0%, transparent 64%), " +
-  "radial-gradient(72% 48% at 10% 0%, rgba(44,62,92,0.26) 0%, transparent 70%), " +
-  "linear-gradient(180deg, #0d1016 0%, #121316 52%, #161514 100%)";
+  "radial-gradient(92% 54% at 50% 110%, rgba(62,56,54,0.16) 0%, transparent 64%), " +
+  "radial-gradient(72% 48% at 12% 0%, rgba(28,46,76,0.28) 0%, transparent 70%), " +
+  "linear-gradient(180deg, #090c12 0%, #0e1015 52%, #131315 100%)";
 
 /* 2026–2060 年 NASA 日月食目录，格式 UTC ISO + 类型 */
 const SOLAR_ROWS = [
@@ -426,27 +447,67 @@ function normalizeDeg(deg) {
   return v - 180;
 }
 
-/* 三档大小锐利星点：小星、中星、亮星各自独立半径与透明度，不用低对比噪点堆灰尘 */
+/* 真实天文双分布星图：约 460 颗星点，55% 沿斜向银道带高斯聚集，45% 均匀分布；
+   按恒星光谱色温配色（O/B 蓝白、A 纯白、F/G 暖白、K/M 浅橙金），14 颗亮星配柔和光晕与纤细星芒 */
 function buildStarSvg({ seed, width = 1440, height = 900 }) {
   const rand = mulberry32(seed);
-  const circles = [];
-  const tiers = [
-    { count: 190, minR: 0.55, maxR: 0.78, minO: 0.36, maxO: 0.54 },
-    { count: 68, minR: 0.92, maxR: 1.18, minO: 0.62, maxO: 0.8 },
-    { count: 24, minR: 1.42, maxR: 1.88, minO: 0.84, maxO: 0.98 }
-  ];
-  tiers.forEach((tier) => {
-    for (let i = 0; i < tier.count; i += 1) {
-      const x = (rand() * width).toFixed(1);
-      const y = (rand() * height).toFixed(1);
-      const r = (tier.minR + rand() * (tier.maxR - tier.minR)).toFixed(2);
-      const opacity = (tier.minO + rand() * (tier.maxO - tier.minO)).toFixed(2);
-      const colorRoll = rand();
-      const color = colorRoll < 0.22 ? "#f0e7d8" : colorRoll < 0.62 ? "#dce8ff" : "#ffffff";
-      circles.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="${opacity}"/>`);
-    }
-  });
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid slice">${circles.join("")}</svg>`;
+  const gauss = () => ((rand() + rand() + rand()) / 3 - 0.5) * 2;
+  const pickColor = () => {
+    const roll = rand();
+    if (roll < 0.24) return "#bdd8ff";
+    if (roll < 0.62) return "#ffffff";
+    if (roll < 0.86) return "#fff4df";
+    return "#ffd2a0";
+  };
+  const parts = [];
+  const galaxyPoint = () => {
+    const t = rand();
+    const cx = width * (-0.08 + t * 1.16);
+    const cy = height * (0.86 - t * 0.72);
+    const spread = gauss() * height * 0.26;
+    return {
+      x: cx + spread * 0.55,
+      y: cy + spread * 0.82
+    };
+  };
+  const addStar = (x, y, minR, maxR, minO, maxO) => {
+    if (x < -4 || x > width + 4 || y < -4 || y > height + 4) return;
+    const r = (minR + rand() * (maxR - minR)).toFixed(2);
+    const o = (minO + rand() * (maxO - minO)).toFixed(2);
+    parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${pickColor()}" fill-opacity="${o}"/>`);
+  };
+  // 银道带密集微尘星
+  for (let i = 0; i < 252; i += 1) {
+    const pt = galaxyPoint();
+    const tier = rand();
+    if (tier < 0.72) addStar(pt.x, pt.y, 0.35, 0.65, 0.22, 0.52);
+    else if (tier < 0.94) addStar(pt.x, pt.y, 0.7, 1.05, 0.48, 0.78);
+    else addStar(pt.x, pt.y, 1.1, 1.48, 0.72, 0.94);
+  }
+  // 全天球随机恒星
+  for (let i = 0; i < 196; i += 1) {
+    const x = rand() * width;
+    const y = rand() * height;
+    const tier = rand();
+    if (tier < 0.68) addStar(x, y, 0.4, 0.72, 0.26, 0.55);
+    else if (tier < 0.93) addStar(x, y, 0.78, 1.15, 0.52, 0.82);
+    else addStar(x, y, 1.2, 1.56, 0.76, 0.96);
+  }
+  // 14 颗一等亮星：柔晕 + 细十字星芒
+  for (let i = 0; i < 14; i += 1) {
+    const useGal = i < 6;
+    const pt = useGal ? galaxyPoint() : { x: width * (0.04 + rand() * 0.92), y: height * (0.05 + rand() * 0.90) };
+    const x = clamp(pt.x, 12, width - 12);
+    const y = clamp(pt.y, 12, height - 12);
+    const color = pickColor();
+    const spike = (3.4 + rand() * 2.8).toFixed(1);
+    const fx = x.toFixed(1);
+    const fy = y.toFixed(1);
+    parts.push(`<circle cx="${fx}" cy="${fy}" r="${(3.2 + rand() * 2.0).toFixed(1)}" fill="${color}" fill-opacity="0.16"/>`);
+    parts.push(`<path d="M${(x - Number(spike)).toFixed(1)} ${fy} H${(x + Number(spike)).toFixed(1)} M${fx} ${(y - Number(spike)).toFixed(1)} V${(y + Number(spike)).toFixed(1)}" stroke="${color}" stroke-opacity="0.34" stroke-width="0.6" stroke-linecap="round"/>`);
+    parts.push(`<circle cx="${fx}" cy="${fy}" r="${(1.3 + rand() * 0.48).toFixed(2)}" fill="${color}" fill-opacity="0.96"/>`);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid slice">${parts.join("")}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
@@ -780,28 +841,64 @@ function computeState(now, instant = false) {
   const palette = applyPaletteVars(dateKey);
   let gradient;
   let washKey;
+  let cardTint = "rgba(255, 255, 255, 0)";
+  let cardBorderTint = theme === "dark" ? "rgba(244, 240, 232, 0.11)" : "rgba(38, 33, 26, 0.085)";
 
   if (theme === "dark") {
     if (isNight) {
       gradient = DARK_DEEP_GRADIENT;
       washKey = "dark-deep";
+      cardTint = "rgba(116, 152, 206, 0.055)";
+      cardBorderTint = "rgba(136, 168, 212, 0.13)";
+    } else if (phase === "dawn") {
+      gradient = DARK_DAWN_GRADIENT;
+      washKey = "dark-dawn";
+      cardTint = "rgba(222, 152, 118, 0.065)";
+      cardBorderTint = "rgba(218, 164, 134, 0.15)";
+    } else if (phase === "dusk") {
+      gradient = DARK_DUSK_GRADIENT;
+      washKey = "dark-dusk";
+      cardTint = "rgba(208, 128, 112, 0.065)";
+      cardBorderTint = "rgba(208, 146, 136, 0.15)";
     } else {
       gradient = DARK_DAY_GRADIENT;
       washKey = "dark-day";
+      cardTint = "rgba(156, 180, 214, 0.045)";
     }
   } else if (isNight) {
     gradient = LIGHT_NIGHT_GRADIENT;
     washKey = "light-night";
+    cardTint = "rgba(196, 214, 238, 0.14)";
+    cardBorderTint = "rgba(49, 95, 140, 0.12)";
   } else if (phase === "dawn") {
     gradient = palette.dawnCss;
     washKey = `light-dawn-${dateKey}-${palette.index}`;
+    cardTint = "rgba(244, 206, 186, 0.20)";
+    cardBorderTint = "rgba(182, 118, 92, 0.14)";
   } else if (phase === "dusk") {
     gradient = palette.duskCss;
     washKey = `light-dusk-${dateKey}-${palette.index}`;
+    cardTint = "rgba(242, 194, 168, 0.22)";
+    cardBorderTint = "rgba(176, 108, 86, 0.15)";
+  } else if (subphase === "morning") {
+    gradient = MORNING_GRADIENT;
+    washKey = `light-morning-${dateKey}-${palette.index}`;
+    cardTint = "rgba(204, 230, 238, 0.16)";
+    cardBorderTint = "rgba(46, 109, 148, 0.11)";
+  } else if (subphase === "afternoon") {
+    gradient = AFTERNOON_GRADIENT;
+    washKey = `light-afternoon-${dateKey}-${palette.index}`;
+    cardTint = "rgba(248, 224, 190, 0.18)";
+    cardBorderTint = "rgba(164, 124, 78, 0.12)";
   } else {
     gradient = DAY_GRADIENT;
     washKey = `light-day-${dateKey}-${palette.index}`;
+    cardTint = "rgba(200, 224, 246, 0.15)";
+    cardBorderTint = "rgba(46, 109, 164, 0.11)";
   }
+
+  root.style.setProperty("--sky-card-tint", cardTint);
+  root.style.setProperty("--sky-card-border-tint", cardBorderTint);
 
   const galaxy = computeGalaxy(now, tz.lat, tz.lon, metrics);
   let galaxyOp = 0;

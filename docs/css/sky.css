@@ -74,6 +74,16 @@ html[data-theme="dark"] .sky-stars::before {
   top: 73%;
 }
 
+.sky-twinkle-5 {
+  left: 11.8%;
+  top: 41%;
+}
+
+.sky-twinkle-6 {
+  left: 88.2%;
+  top: 52%;
+}
+
 html[data-theme="dark"][data-sky-night="1"] .sky-twinkle {
   animation: sky-twinkle-breathe 7.4s ease-in-out infinite alternate;
 }
@@ -93,6 +103,16 @@ html[data-theme="dark"][data-sky-night="1"] .sky-twinkle-4 {
   animation-delay: -1.3s;
 }
 
+html[data-theme="dark"][data-sky-night="1"] .sky-twinkle-5 {
+  animation-duration: 10.4s;
+  animation-delay: -3.2s;
+}
+
+html[data-theme="dark"][data-sky-night="1"] .sky-twinkle-6 {
+  animation-duration: 7.9s;
+  animation-delay: -5.6s;
+}
+
 @keyframes sky-twinkle-breathe {
   0% {
     opacity: 0.26;
@@ -102,20 +122,22 @@ html[data-theme="dark"][data-sky-night="1"] .sky-twinkle-4 {
   }
 }
 
-/* 银河：轻盈纯矢量斜向星云微光带，不依赖大图层缩放旋转，柔和不抢主卡片 */
+/* 银河：多层非对称银道云带（银心暖金尘雾 + 银盘冷蓝微光 + 中央柔和暗尘埃裂隙） */
 .sky-milkyway {
   position: absolute;
-  inset: -12% -16%;
+  inset: -14% -18%;
   pointer-events: none;
   opacity: 0;
   transform: translate3d(var(--sky-galaxy-x, 0px), var(--sky-galaxy-y, 0px), 0) rotate(var(--sky-galaxy-angle, -28deg));
   transform-origin: 50% 50%;
   background:
-    radial-gradient(66% 14% at 50% 48%, rgba(186, 206, 232, 0.24) 0%, rgba(142, 168, 202, 0.11) 42%, transparent 82%),
-    radial-gradient(52% 20% at 44% 53%, rgba(214, 198, 178, 0.10) 0%, rgba(148, 166, 194, 0.06) 50%, transparent 86%),
-    linear-gradient(90deg, transparent 8%, rgba(136, 162, 198, 0.10) 34%, rgba(188, 206, 232, 0.16) 52%, rgba(136, 162, 198, 0.08) 72%, transparent 94%);
-  -webkit-mask-image: radial-gradient(ellipse 72% 42% at 50% 50%, #000 32%, transparent 94%);
-  mask-image: radial-gradient(ellipse 72% 42% at 50% 50%, #000 32%, transparent 94%);
+    radial-gradient(38% 6.5% at 52% 49%, rgba(8, 11, 18, 0.42) 0%, transparent 100%),
+    radial-gradient(30% 10% at 56% 52%, rgba(232, 206, 174, 0.14) 0%, rgba(164, 182, 212, 0.06) 52%, transparent 86%),
+    radial-gradient(58% 12% at 46% 47%, rgba(178, 204, 240, 0.22) 0%, rgba(124, 152, 198, 0.10) 46%, transparent 82%),
+    radial-gradient(48% 19% at 42% 55%, rgba(146, 162, 204, 0.10) 0%, transparent 84%),
+    linear-gradient(90deg, transparent 6%, rgba(122, 154, 198, 0.09) 30%, rgba(186, 206, 236, 0.18) 52%, rgba(214, 196, 176, 0.10) 64%, rgba(118, 146, 188, 0.07) 78%, transparent 94%);
+  -webkit-mask-image: radial-gradient(ellipse 74% 42% at 50% 50%, #000 32%, transparent 94%);
+  mask-image: radial-gradient(ellipse 74% 42% at 50% 50%, #000 32%, transparent 94%);
   transition: opacity 1.4s ease, transform 2.4s ease;
 }
 

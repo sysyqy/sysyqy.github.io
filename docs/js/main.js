@@ -10,7 +10,7 @@ import {
   fetchWithTimeout
 } from "./utils.js";
 import { initTheme, switchTheme, getCurrentTheme } from "./theme.js";
-import { initSky } from "./sky.js?v=20261218c";
+import { initSky } from "./sky.js?v=20261218d";
 import {
   initTopbar,
   measureSections,

@@ -29,14 +29,15 @@
   </script>
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261218c" />
-  <link rel="stylesheet" href="./css/base.css?v=20261218c" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261218c" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261218c" />
-  <link rel="stylesheet" href="./css/papers.css?v=20261218c" />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261218d" />
+  <link rel="stylesheet" href="./css/base.css?v=20261218d" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261218d" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261218d" />
+  <link rel="stylesheet" href="./css/papers.css?v=20261218d" />
 </head>
 <body class="library-page paper-page">
   <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="paper-read-bar" aria-hidden="true"><i id="paper-read-fill"></i></div>
 
   <div class="reader-bar-wrap">
     <header class="reader-bar">
@@ -127,8 +128,12 @@
   <div class="paper-toc-scrim" id="paper-toc-scrim" aria-hidden="true"></div>
 
   <aside class="reader-dock" id="reader-dock" aria-label="阅读快捷栏" aria-hidden="true">
-    <a class="reader-dock-btn" href="./index.html" data-tip="回到主页" aria-label="回到主页">
-      <img class="reader-dock-avatar" src="assets/avatar.png" alt="sysyqy" />
+    <a class="reader-dock-btn reader-dock-brand" href="./index.html" data-tip="回到主页" aria-label="回到主页">
+      <span class="brand-avatar-ring reader-dock-ring">
+        <span class="brand-avatar-inner">
+          <img class="brand-avatar" src="assets/avatar.png" alt="sysyqy" />
+        </span>
+      </span>
     </a>
     <a class="reader-dock-btn" href="./papers.html" data-tip="返回书架" aria-label="返回书架">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -156,6 +161,8 @@
       </svg>
     </button>
   </aside>
+
+  <div class="paper-hero-band" id="paper-hero-band"></div>
 
   <main class="paper-shell" id="paper-shell">
     <div class="paper-toc-wrap" id="paper-toc-wrap">
@@ -202,7 +209,7 @@
     <div class="library-footer"><span>阅读页需要 JavaScript 读取文章数据，请开启后刷新。</span></div>
   </noscript>
 
-  <script type="module" src="./js/paper.js?v=20261218c"></script>
+  <script type="module" src="./js/paper.js?v=20261218d"></script>
   <script>
     window.setTimeout(function () {
       if (window.__paperState && window.__paperState !== "loading") return;

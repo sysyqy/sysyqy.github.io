@@ -1,9 +1,10 @@
 {
-  "updatedAt": "2026-12-18T17:45:00+08:00",
+  "updatedAt": "2026-12-19T10:42:00+08:00",
   "previews": {
     "afterglow": "assets/previews/afterglow.webp",
     "ai-workflow": "assets/previews/ai-workflow.webp",
     "livephoto": "assets/previews/livephoto.webp",
+    "recframe": "assets/previews/recframe.webp",
     "watch-echo": "assets/previews/watch-echo.webp"
   }
 }

@@ -7,10 +7,13 @@ export const REPOS_CACHE_KEY = "sysyqy-repos-v1";
 export const CACHE_TTL_MS = 60 * 1000;
 export const REPOS_CACHE_TTL_MS = 5 * 60 * 1000;
 export const EVENTS_CACHE_TTL_MS = 5 * 60 * 1000;
-export const FEATURED_REPOS = ["afterglow"];
+export const FEATURED_REPOS = ["afterglow", "livephoto", "recframe", "watch-echo"];
 export const REPO_PREVIEWS = {
   afterglow: "assets/previews/afterglow.webp",
-  "ai-workflow": "assets/previews/ai-workflow.webp"
+  livephoto: "assets/previews/livephoto.webp",
+  recframe: "assets/previews/recframe.webp",
+  "ai-workflow": "assets/previews/ai-workflow.webp",
+  "watch-echo": "assets/previews/watch-echo.webp"
 };
 export const COLLAPSE_LIMIT = 4;
 export const EVENTS_LIMIT = 24;

@@ -122,23 +122,71 @@ export function initLibraryShell() {
     const readerDock = isPaperPage ? document.getElementById("reader-dock") : null;
     const dockTopBtn = readerDock ? document.getElementById("reader-dock-top") : null;
     const dockThemeBtn = readerDock ? document.getElementById("reader-dock-theme") : null;
-    let docked = false;
+    const DOCK_START = 140;
+    const DOCK_END = 230;
+    let currentDockP = 0;
+    let targetDockP = 0;
+    let lastDockWritten = -1;
+    let dockActive = false;
 
-    const syncDockState = (y) => {
+    const writeDockProgress = (value) => {
       if (!isPaperPage || !readerDock) return;
-      const wide = window.innerWidth >= 1180;
-      let nextDocked = docked;
-      if (!wide) {
-        nextDocked = false;
-      } else if (!docked && y >= 152) {
-        nextDocked = true;
-      } else if (docked && y <= 112) {
-        nextDocked = false;
+      if (Math.abs(value - lastDockWritten) >= 0.0005) {
+        lastDockWritten = value;
+        root.style.setProperty("--dock-p", value.toFixed(4));
       }
-      if (nextDocked === docked) return;
-      docked = nextDocked;
-      root.classList.toggle("reader-bar-docked", docked);
-      readerDock.setAttribute("aria-hidden", docked ? "false" : "true");
+      const nextActive = value > 0.55;
+      if (nextActive !== dockActive) {
+        dockActive = nextActive;
+        root.classList.toggle("reader-dock-active", dockActive);
+        readerDock.setAttribute("aria-hidden", dockActive ? "false" : "true");
+      }
+    };
+
+    const computeDockTarget = (y) => {
+      if (!isPaperPage || !readerDock || window.innerWidth < 1220) return 0;
+      return Math.min(1, Math.max(0, (y - DOCK_START) / (DOCK_END - DOCK_START)));
+    };
+
+    const stepMotion = () => {
+      followRaf = 0;
+      const diffTop = targetP - currentP;
+      const diffDock = targetDockP - currentDockP;
+      let keep = false;
+      if (Math.abs(diffTop) < 0.002) {
+        currentP = targetP;
+      } else {
+        currentP += diffTop * 0.24;
+        keep = true;
+      }
+      if (Math.abs(diffDock) < 0.002) {
+        currentDockP = targetDockP;
+      } else {
+        currentDockP += diffDock * 0.22;
+        keep = true;
+      }
+      writeProgress(currentP);
+      writeDockProgress(currentDockP);
+      if (keep) followRaf = requestAnimationFrame(stepMotion);
+    };
+
+    const syncMotion = (nextTop, nextDock, snap = false) => {
+      targetP = nextTop;
+      targetDockP = nextDock;
+      if (snap || reducedMotion.matches) {
+        if (followRaf) {
+          cancelAnimationFrame(followRaf);
+          followRaf = 0;
+        }
+        currentP = nextTop;
+        currentDockP = nextDock;
+        writeProgress(currentP);
+        writeDockProgress(currentDockP);
+        return;
+      }
+      if (!followRaf && (Math.abs(targetP - currentP) >= 0.002 || Math.abs(targetDockP - currentDockP) >= 0.002)) {
+        followRaf = requestAnimationFrame(stepMotion);
+      }
     };
 
     if (dockTopBtn) {
@@ -154,21 +202,20 @@ export function initLibraryShell() {
       });
     }
 
-    const applyTopbar = () => {
+    const applyTopbar = (snap = false) => {
       ticking = false;
       const y = window.scrollY || 0;
-      const next = Math.min(1, Math.max(0, y / TOPBAR_SHRINK_DISTANCE));
-      if (next !== targetP || reducedMotion.matches) syncProgress(next, reducedMotion.matches);
-      syncDockState(y);
+      const nextTop = Math.min(1, Math.max(0, y / TOPBAR_SHRINK_DISTANCE));
+      const nextDock = computeDockTarget(y);
+      syncMotion(nextTop, nextDock, snap || reducedMotion.matches);
     };
-    syncProgress(Math.min(1, Math.max(0, (window.scrollY || 0) / TOPBAR_SHRINK_DISTANCE)), true);
+    applyTopbar(true);
     window.addEventListener("scroll", () => {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(applyTopbar);
+      requestAnimationFrame(() => applyTopbar(false));
     }, { passive: true });
-    window.addEventListener("resize", () => syncDockState(window.scrollY || 0), { passive: true });
-    applyTopbar();
+    window.addEventListener("resize", () => applyTopbar(true), { passive: true });
   }
 
   // 与主页一致的 T 键切换主题

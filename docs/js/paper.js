@@ -9,7 +9,9 @@ const params = new URLSearchParams(window.location.search);
 const slug = params.get("slug") || "site-architecture";
 
 const shell = document.getElementById("paper-shell");
+const heroBand = document.getElementById("paper-hero-band");
 const articleEl = document.getElementById("paper-article");
+const readFill = document.getElementById("paper-read-fill");
 const tocWrap = document.getElementById("paper-toc-wrap");
 const tocList = document.getElementById("toc-list");
 const tocCount = document.getElementById("toc-count");
@@ -121,8 +123,14 @@ function renderArticle() {
     <header class="paper-hero" id="paper-hero">
       <h1 class="paper-title">${escapeHtml(docData.title || meta.title)}</h1>
       ${docData.subtitle ? `<p class="paper-subtitle">${escapeHtml(docData.subtitle)}</p>` : ""}
+      ${docData.summary || meta.summary ? `<p class="paper-dek">${escapeHtml(docData.summary || meta.summary)}</p>` : ""}
       <div class="paper-meta">${metaParts}</div>
     </header>`;
+
+  if (heroBand) {
+    heroBand.innerHTML = hero;
+    heroBand.classList.add("is-loaded");
+  }
 
   const bodyHtml = sections
     .map((section, sectionIndex) => {
@@ -130,9 +138,11 @@ function renderArticle() {
       const inner = blocks
         .map((block, blockIndex) => renderBlock(block, blockIndex === 0, sectionIndex === 0))
         .join("");
+      const secNo = escapeHtml(section.number || pad2(sectionIndex + 1));
       return `
         <section class="paper-section" id="sec-${escapeHtml(section.id)}" data-section="${escapeHtml(section.id)}">
           <div class="paper-section-head">
+            <span class="paper-sec-no">${secNo}</span>
             <h2 class="paper-section-title">${escapeHtml(section.title || "")}</h2>
           </div>
           ${inner}
@@ -173,48 +183,56 @@ function renderArticle() {
 
   articleEl.className = "paper-article";
   articleEl.removeAttribute("aria-busy");
-  articleEl.innerHTML = hero + bodyHtml + end;
+  articleEl.innerHTML = (heroBand ? "" : hero) + bodyHtml + end;
   articleEl.classList.add("is-loaded");
   observePaperReveals();
 }
 
-let paperRevealObserver = null;
+let paperRevealEnterObs = null;
+let paperRevealLeaveObs = null;
 
+/* 往返显现动画：仿照 LivePhoto 原理页做法，只作用于章节内直系块，
+   章节盒子本身不动，目录跳转精准无偏差，上下往返滑都有轻盈浮动。 */
 function observePaperReveals() {
   if (!articleEl || prefersReducedMotion() || typeof IntersectionObserver === "undefined") return;
-  if (paperRevealObserver) paperRevealObserver.disconnect();
-  const targets = Array.from(articleEl.querySelectorAll(
-    ".paper-section-head, .paper-p, .paper-h3, .paper-list, .paper-note, .paper-code, .paper-table-wrap, .paper-figure, .paper-end"
-  ));
+  if (paperRevealEnterObs) paperRevealEnterObs.disconnect();
+  if (paperRevealLeaveObs) paperRevealLeaveObs.disconnect();
+  const targets = Array.from(articleEl.querySelectorAll(".paper-section > *, .paper-end"));
+  if (!targets.length) return;
+  articleEl.classList.add("reveal-on");
   const vh = window.innerHeight || document.documentElement.clientHeight || 900;
-  const pending = [];
+  let initIdx = 0;
   targets.forEach((el) => {
+    el.classList.add("paper-reveal-item");
     const rect = el.getBoundingClientRect();
-    if (rect.top < vh * 0.96) return;
-    el.classList.add("paper-reveal");
-    pending.push(el);
+    if (rect.top < vh * 0.94 && rect.bottom > 0) {
+      el.style.setProperty("--reveal-delay", `${Math.min(initIdx, 5) * 45}ms`);
+      el.classList.add("in");
+      initIdx += 1;
+    }
   });
-  if (!pending.length) return;
-  let batch = 0;
-  paperRevealObserver = new IntersectionObserver((entries, obs) => {
+  paperRevealEnterObs = new IntersectionObserver((entries) => {
+    let batchIdx = 0;
     entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      const el = entry.target;
-      obs.unobserve(el);
-      const delay = Math.min(batch * 40, 140);
-      batch += 1;
-      el.style.transitionDelay = `${delay}ms`;
-      requestAnimationFrame(() => {
-        el.classList.add("is-in");
-      });
-      window.setTimeout(() => {
-        el.classList.remove("paper-reveal", "is-in");
-        el.style.removeProperty("transition-delay");
-      }, 650 + delay);
+      if (entry.isIntersecting && !entry.target.classList.contains("in")) {
+        entry.target.style.setProperty("--reveal-delay", `${Math.min(batchIdx, 5) * 45}ms`);
+        entry.target.classList.add("in");
+        batchIdx += 1;
+      }
     });
-    batch = 0;
-  }, { threshold: 0.01, rootMargin: "0px 0px -36px 0px" });
-  pending.forEach((el) => paperRevealObserver.observe(el));
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.01 });
+  paperRevealLeaveObs = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) {
+        entry.target.classList.remove("in");
+        entry.target.style.setProperty("--reveal-delay", "0ms");
+      }
+    });
+  }, { threshold: 0 });
+  targets.forEach((el) => {
+    paperRevealEnterObs.observe(el);
+    paperRevealLeaveObs.observe(el);
+  });
 }
 
 function renderToc() {
@@ -300,6 +318,7 @@ function applyScrollState() {
 
   const p = Math.min(1, Math.max(0, y / maxScroll));
   if (progressFill) progressFill.style.transform = `scaleX(${p.toFixed(4)})`;
+  if (readFill) readFill.style.transform = `scaleX(${p.toFixed(4)})`;
   const percent = Math.round(p * 100);
   if (percent !== lastPercent) {
     lastPercent = percent;
@@ -462,6 +481,8 @@ function resetLoadingUi() {
   if (tocCount) tocCount.textContent = "00 节";
   if (tocPercent) tocPercent.textContent = "0%";
   if (progressFill) progressFill.style.transform = "scaleX(0)";
+  if (readFill) readFill.style.transform = "scaleX(0)";
+  if (heroBand) heroBand.innerHTML = "";
   if (tocWrap) {
     tocWrap.hidden = false;
     tocWrap.classList.remove("is-open");
