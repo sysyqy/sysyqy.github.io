@@ -1,4 +1,4 @@
-import { initLibraryShell } from "./library-shell.js?v=20261219g";
+import { initLibraryShell } from "./library-shell.js?v=20261220c";
 import { escapeHtml, prefersReducedMotion, fetchWithTimeout } from "./utils.js";
 
 initLibraryShell();
@@ -216,11 +216,30 @@ function initLiveStats() {
 }
 
 /* 下载总量：GitHub Releases API 里所有 release 的 .exe / .zip 安装包 download_count 之和，
-   update.json、校验文件等不计入。失败重试一次，仍失败保留占位“—”。 */
+   update.json、校验文件等不计入。结果在会话内缓存 10 分钟，避免反复请求耗尽匿名 API 额度；
+   请求失败时保留上次结果，仍无结果才保留占位“—”。 */
+const DL_CACHE_PREFIX = "recframe_dl_total_v1:";
+const DL_CACHE_TTL = 10 * 60 * 1000;
+
 async function loadDownloadTotal(box) {
   const target = box.querySelector("[data-stat-downloads]");
   if (!target) return;
   const repo = box.getAttribute("data-repo") || "sysyqy/recframe";
+  const cacheKey = DL_CACHE_PREFIX + repo;
+  let cached = null;
+  try {
+    const raw = window.sessionStorage.getItem(cacheKey);
+    if (raw) cached = JSON.parse(raw);
+  } catch (err) {
+    cached = null;
+  }
+  const show = (value) => {
+    target.textContent = Number.isFinite(Number(value)) ? Number(value).toLocaleString("zh-CN") : "—";
+  };
+  if (cached && Number.isFinite(Number(cached.total))) {
+    show(cached.total);
+    if (Date.now() - Number(cached.ts || 0) < DL_CACHE_TTL) return;
+  }
   const once = async () => {
     const res = await fetchWithTimeout(
       `https://api.github.com/repos/${repo}/releases?per_page=100`,
@@ -239,30 +258,28 @@ async function loadDownloadTotal(box) {
     });
     return total;
   };
-  const refresh = async (fallback) => {
+  try {
+    const total = await once();
+    show(total);
     try {
-      const list = await once();
-      target.textContent = list.toLocaleString("zh-CN");
-      return true;
-    } catch (err) {
-      if (fallback) target.textContent = "—";
-      return false;
+      window.sessionStorage.setItem(cacheKey, JSON.stringify({ total, ts: Date.now() }));
+    } catch (err) { /* 隐私模式下忽略缓存写入 */ }
+  } catch (err) {
+    if (cached && Number.isFinite(Number(cached.total))) {
+      show(cached.total);
+      return;
     }
-  };
-  const ok = await refresh(false);
-  if (!ok) {
     await new Promise((resolve) => setTimeout(resolve, 900));
-    await refresh(true);
+    try {
+      const total = await once();
+      show(total);
+      try {
+        window.sessionStorage.setItem(cacheKey, JSON.stringify({ total, ts: Date.now() }));
+      } catch (err2) { /* ignore */ }
+    } catch (err2) {
+      target.textContent = "—";
+    }
   }
-  let busy = false;
-  const tick = async () => {
-    if (busy || document.hidden || !target.isConnected) return;
-    busy = true;
-    await refresh(false);
-    busy = false;
-  };
-  window.setInterval(tick, 60000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 }
 
 /* 访问量：加载 Busuanzi 脚本统计本站访问（UV）。脚本失败或 6 秒内没有结果保留占位“—”。 */

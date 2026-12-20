@@ -9,8 +9,8 @@ import {
   prefersReducedMotion,
   fetchWithTimeout
 } from "./utils.js";
-import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261219g";
-import { initSky } from "./sky.js?v=20261219g";
+import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261220c";
+import { initSky } from "./sky.js?v=20261220c";
 import {
   initTopbar,
   measureSections,
@@ -40,7 +40,7 @@ import {
   loadPreviews,
   refreshProjectHighlighter,
   applySnapshotProjects
-} from "./social-projects.js?v=20261219g";
+} from "./social-projects.js?v=20261220c";
 
 /* 方向性往返显现：下滑从下方浮起，回滚从上方轻落；
    摄影长廊舞台与项目卡保持单次显现，确保缩略图往返滚动全程稳固不闪。 */
