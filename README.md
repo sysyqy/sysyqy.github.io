@@ -46,10 +46,10 @@
 
 ### 自动同步与降级
 
-- `.github/workflows/pages.yml`：推送到 `main`、每 3 小时定时、手动触发和 `repository_dispatch` 时运行。构建阶段先执行 `scripts/update-activity.py`，再用 `GITHUB_TOKEN` 刷新公开贡献与仓库快照，随后部署 `docs/`。贡献日期统一按东八区聚合。
+- `.github/workflows/pages.yml`：推送到 `main`、每 2 小时定时（cron `17 */2 * * *`，错开整点以降低 GitHub Actions 调度延迟或被丢弃的概率）、手动触发和 `repository_dispatch` 时运行。构建阶段先执行 `scripts/update-activity.py`，再用 `GITHUB_TOKEN` 刷新公开贡献与仓库快照，随后部署 `docs/`。这份刷新只写进构建产物，不回写仓库里的 `docs/data/activity.json`，仓库那份是上次手动提交的旧快照，线上以 Pages 部署产物为准。贡献日期统一按东八区聚合。
 - `.github/workflows/update-channels.yml`：每天 UTC 20:00（东八区次日 04:00）运行 `scripts/update-channels.py`，从 YouTube、哔哩哔哩、小红书、抖音抓取频道数据，只提交 `docs/data/channels.json` 的变化。单个平台失败、为空或拿不到有效数字时保留上一次有效快照，不写入 0 或空值。
 - `.github/workflows/update-previews.yml`：每周 UTC 周日 19:30（东八区周一 03:30）运行 `scripts/update-previews.py`，用无头浏览器给项目主页截 1280×800 预览图，压成不超过 120KB 的 WebP，写入 `docs/assets/previews/` 与 `docs/data/previews.json`。
-- 前端启动时先吃本地 `activity.json` 快照，再向 GitHub 公开接口拉取更新；遇到 `403`、`429` 或网络失败时停止继续请求并沿用缓存或快照，不弹错误框。频道区域只展示已同步的本地频道数据。
+- 前端启动时先吃本地 `activity.json` 快照，再向 GitHub 公开接口拉取更新；遇到 `403`、`429` 或网络失败时停止继续请求并沿用缓存或快照，不弹错误框。页面可见时每 10 分钟静默重拉一次 `data/activity.json`，从后台切回标签页且距上次超过 10 分钟时也补拉一次；快照的 `updatedAt` 与贡献总数没变就不重绘界面。`data/*.json` 在 Service Worker 里走网络优先（`cache: "no-cache"` 跳过 HTTP 缓存），断网才回退缓存，保证打开页面和点刷新都拿到线上最新版本。频道区域只展示已同步的本地频道数据。
 
 ### 发一篇新论文或原理文
 

@@ -397,8 +397,23 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+/* 活跃数据自动刷新：页面可见时每 10 分钟静默拉一次最新 activity.json，
+   切回标签页时若距上次超过 10 分钟也补拉一次；数据没变时 loadActivity 不重绘界面。 */
+const ACTIVITY_REFRESH_MS = 10 * 60 * 1000;
+let lastActivityFetchAt = 0;
+function refreshActivityIfStale() {
+  if (document.visibilityState === "hidden") return;
+  if (Date.now() - lastActivityFetchAt < ACTIVITY_REFRESH_MS) return;
+  lastActivityFetchAt = Date.now();
+  loadActivity();
+}
+setInterval(refreshActivityIfStale, 60 * 1000);
+
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) refreshEventTimes();
+  if (!document.hidden) {
+    refreshEventTimes();
+    refreshActivityIfStale();
+  }
 });
 
 const reducedMotionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -421,8 +436,9 @@ if (refreshBtn) {
     refreshBusy = true;
     refreshBtn.setAttribute("aria-busy", "true");
     const startedAt = performance.now();
+    lastActivityFetchAt = Date.now();
     try {
-      await Promise.allSettled([loadGitHub(true), loadActivity(), loadRecentEvents(true), loadChannels(true), loadPreviews(true)]);
+      await Promise.allSettled([loadGitHub(true), loadActivity(true), loadRecentEvents(true), loadChannels(true), loadPreviews(true)]);
       const minSpin = prefersReducedMotion() ? 0 : 420;
       const remain = Math.max(0, minSpin - (performance.now() - startedAt));
       if (remain > 0) await new Promise((resolve) => setTimeout(resolve, remain));
@@ -456,6 +472,7 @@ loadLibraryCard();
 loadChannels();
 loadPreviews();
 loadActivity().then((data) => {
+  lastActivityFetchAt = Date.now();
   if (!state.repos.length) applySnapshotProjects(data || state.activity);
   loadRecentEvents(false);
 });

@@ -1,5 +1,5 @@
-/* 站点本地缓存：页面与代码网络优先（更新不卡），数据文件先给缓存再后台更新（书架不等网络），缩略图与字体缓存优先（二次打开毫秒直出） */
-const SW_VERSION = "20261220c";
+/* 站点本地缓存：页面、代码与数据文件网络优先（数据每次取最新，离线回退缓存），缩略图与字体缓存优先（二次打开毫秒直出） */
+const SW_VERSION = "20261224a";
 const SHELL_CACHE = `sysyqy-shell-${SW_VERSION}`;
 const THUMB_CACHE = "sysyqy-thumbs-v1";
 const FONT_CACHE = "sysyqy-fonts-v1";
@@ -73,26 +73,20 @@ async function networkFirst(request) {
   }
 }
 
-/* 数据文件：有缓存先交缓存，页面立刻能画出来，网络回来的新版本顺手写回缓存 */
-async function staleWhileRevalidate(request) {
+/* 数据文件：每次向服务器要最新版本（no-cache 跳过 HTTP 缓存），成功就写回缓存；
+   网络失败时回退到上次的缓存，保证离线也能画出来 */
+async function networkFirstData(request) {
   const cache = await caches.open(SHELL_CACHE);
   const cached = await cache.match(request);
-  const refresh = fetch(request).then((response) => {
-    if (!response || !response.ok) return response;
-    return cache
-      .put(request, response.clone())
-      .then(() => trimCache(SHELL_CACHE, MAX_SHELL))
-      .then(() => response);
-  });
-  if (cached) {
-    refresh.catch(() => {});
-    return cached;
-  }
   try {
-    return await refresh;
+    const response = await fetch(request, { cache: "no-cache" });
+    if (response && response.ok) {
+      await cache.put(request, response.clone());
+      await trimCache(SHELL_CACHE, MAX_SHELL);
+    }
+    return response;
   } catch (err) {
-    const fallback = await cache.match(request);
-    if (fallback) return fallback;
+    if (cached) return cached;
     throw err;
   }
 }
@@ -130,7 +124,7 @@ self.addEventListener("fetch", (event) => {
   }
   const isData = path.includes("/data/") && /\.json$/i.test(path);
   if (isData) {
-    event.respondWith(staleWhileRevalidate(request));
+    event.respondWith(networkFirstData(request));
     return;
   }
   const isDocument = request.mode === "navigate" || path.endsWith("/") || /\.html?$/i.test(path);

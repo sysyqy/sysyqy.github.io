@@ -4,7 +4,8 @@ on:
   push:
     branches: ["main"]
   schedule:
-    - cron: "0 */2 * * *"
+    # 错开整点：GitHub 在整点前后负载高，schedule 会被延迟甚至丢弃
+    - cron: "17 */2 * * *"
   workflow_dispatch:
   repository_dispatch:
 

@@ -896,12 +896,14 @@ export function loadActivity(force = false) {
       if (!resp.ok) throw new Error("activity load failed");
       const data = await resp.json();
       if (seq !== activityReqSeq || signal.aborted) return data;
-      renderActivity(data);
+      const prev = state.activity;
+      const unchanged = !force && prev && data && prev.updatedAt === data.updatedAt && prev.totalContributions === data.totalContributions;
+      if (!unchanged) renderActivity(data);
       return data;
     } catch (err) {
       if (seq === activityReqSeq && !signal.aborted && !isAbortError(err)) {
         const summary = document.getElementById("heatmap-summary");
-        if (summary) summary.textContent = "数据同步中";
+        if (summary && !state.activity) summary.textContent = "数据同步中";
       }
       return null;
     } finally {
