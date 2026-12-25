@@ -1,7 +1,7 @@
-import { applySnapshotProjects } from "./social-projects.js?v=20261220c";
+import { applySnapshotProjects } from "./social-projects.js?v=20261225a";
 import { animateNumber, cleanEventTitle, curateEvents, escapeHtml, fetchWithTimeout, formatLocalDateTime, hideTooltip, relativeTime, safeStorageGet, safeStorageSet, showTooltip, trimEndPeriod } from "./utils.js";
 import { EVENTS_CACHE_KEY, EVENTS_CACHE_TTL_MS, EVENTS_COLLAPSED, EVENTS_LIMIT, GITHUB_EVENTS_API, GITHUB_USER, MAX_EVENTS_PER_REPO, emitAppEvent, state } from "./state.js";
-import { getCurrentTheme } from "./theme.js?v=20261220c";
+import { getCurrentTheme } from "./theme.js?v=20261225a";
 import { measureSections } from "./topbar.js";
 let liveApiBlocked = false;
 let activityReqSeq = 0;
@@ -205,14 +205,15 @@ export function renderActivity(data) {
   };
   kpi("kpi-commits", data.totalCommits ?? 0);
   kpi("kpi-contribs", data.totalContributions ?? 0);
-  const kpiIfPlaceholder = (id, value) => {
+  const kpiIfNotLive = (id, value) => {
     const el = document.getElementById(id);
-    if (el && el.textContent === "--") animateNumber(el, value);
+    if (!el) return;
+    if (state.projectsSource !== "live" || el.textContent === "--") animateNumber(el, value);
   };
-  kpiIfPlaceholder("kpi-stars", data.totalStars ?? 0);
-  kpiIfPlaceholder("kpi-repos", data.publicProjects ?? 0);
-  kpiIfPlaceholder("kpi-forks", data.totalForks ?? 0);
-  kpiIfPlaceholder("kpi-followers", data.followers ?? 0);
+  kpiIfNotLive("kpi-stars", data.totalStars ?? 0);
+  kpiIfNotLive("kpi-repos", data.publicProjects ?? 0);
+  kpiIfNotLive("kpi-forks", data.totalForks ?? 0);
+  kpiIfNotLive("kpi-followers", data.followers ?? 0);
   if (data.createdAt) {
     const yr = String(data.createdAt).slice(0, 4);
     const sinceWrap = document.getElementById("profile-since");
@@ -807,10 +808,12 @@ export async function loadRecentEvents(force = false) {
       const fallback = fallbackRaw.map(normalizeStoredEvent).filter(Boolean);
       if (fallback.length) {
         renderEvents(fallback);
-        return;
-      }
-      if (cached && Array.isArray(cached.items) && cached.items.length) {
+      } else if (cached && Array.isArray(cached.items) && cached.items.length) {
         renderEvents(cached.items);
+      }
+      const backoffUntil = Number(safeStorageGet("sysyqy-gh-backoff-until") || 0);
+      if (Number.isFinite(backoffUntil) && backoffUntil > Date.now()) {
+        if (!fallback.length && (!cached || !cached.items || !cached.items.length)) renderEvents([]);
         return;
       }
     }
@@ -833,6 +836,9 @@ export async function loadRecentEvents(force = false) {
       }
       return;
     } catch (err) {
+      if (err && err.message === "rate-limited") {
+        safeStorageSet("sysyqy-gh-backoff-until", String(Date.now() + 15 * 60 * 1000));
+      }
       if (isStale() || isAbortError(err)) return;
       // 匿名访问 403/429 或网络失败：静默降级，不向界面暴露报错
     }

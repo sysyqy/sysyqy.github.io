@@ -806,10 +806,13 @@ export function sortProjects(list) {
 
 export const PROJECT_SOURCE_RANK = { snapshot: 1, cache: 2, live: 3 };
 
-export function applyProjects(rawList, source, animate = true) {
+export function applyProjects(rawList, source, animate = true, options = {}) {
   if (!Array.isArray(rawList) || !rawList.length) return false;
   const sourceRank = PROJECT_SOURCE_RANK[source] || 0;
-  if (sourceRank < (PROJECT_SOURCE_RANK[state.projectsSource] || 0)) return false;
+  const currentRank = PROJECT_SOURCE_RANK[state.projectsSource] || 0;
+  const incomingTs = Number(options.updatedTs || 0);
+  const allowNewerSnapshot = source === "snapshot" && state.projectsSource === "cache" && incomingTs > (Number(state.reposCacheTs) || 0);
+  if (sourceRank < currentRank && !allowNewerSnapshot) return false;
   const publicRepos = rawList
     .filter((r) => r && typeof r === "object" && r.name && !r.fork && !r.archived && !r.private)
     .map((r) => ({
@@ -826,6 +829,7 @@ export function applyProjects(rawList, source, animate = true) {
   const projects = sortProjects(rawList.map(normalizeProjectRecord).filter(Boolean));
   if (!projects.length) return false;
   state.projectsSource = source;
+  if (incomingTs > 0 && (source === "cache" || source === "live")) state.reposCacheTs = incomingTs;
   state.repos = projects;
   const cats = new Set(projects.map((r) => r.category));
   if (state.activeCategory !== "all" && !cats.has(state.activeCategory)) state.activeCategory = "all";
@@ -841,8 +845,9 @@ export function applyProjects(rawList, source, animate = true) {
 
 export function applySnapshotProjects(data) {
   if (!data) return false;
-  if (Array.isArray(data.repos) && data.repos.length) return applyProjects(data.repos, "snapshot", false);
-  if (Array.isArray(data.projects) && data.projects.length) return applyProjects(data.projects, "snapshot", false);
+  const ts = Date.parse(data.updatedAt || data.reposUpdatedAt || "") || 0;
+  if (Array.isArray(data.repos) && data.repos.length) return applyProjects(data.repos, "snapshot", false, { updatedTs: ts });
+  if (Array.isArray(data.projects) && data.projects.length) return applyProjects(data.projects, "snapshot", false, { updatedTs: ts });
   return false;
 }
 
@@ -851,7 +856,10 @@ export function readReposCache() {
   if (!raw) return null;
   try {
     const cached = JSON.parse(raw);
-    if (cached && Array.isArray(cached.data) && Date.now() - Number(cached.ts || 0) < REPOS_CACHE_TTL_MS) return cached.data;
+    if (cached && Array.isArray(cached.data) && Date.now() - Number(cached.ts || 0) < REPOS_CACHE_TTL_MS) {
+      state.reposCacheTs = Number(cached.ts || 0);
+      return cached.data;
+    }
   } catch {
     return null;
   }
@@ -859,7 +867,9 @@ export function readReposCache() {
 }
 
 export function writeReposCache(repos) {
-  safeStorageSet(REPOS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: repos }));
+  const now = Date.now();
+  state.reposCacheTs = now;
+  safeStorageSet(REPOS_CACHE_KEY, JSON.stringify({ ts: now, data: repos }));
 }
 
 export async function fetchLiveRepos(signal) {

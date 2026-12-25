@@ -781,6 +781,13 @@ def fetch_public_events(token: str, limit: int = EVENTS_LIMIT) -> list[dict]:
     return curate_events(events, limit)
 
 
+BOT_EVENT_TITLES = {
+    "更新开源项目预览截图",
+    "同步频道公开数据",
+    "同步个人简介仓库列表",
+}
+
+
 def fetch_repo_commit_events(repos: list[dict], limit: int = EVENTS_LIMIT) -> list[dict]:
     """REST 限流时的兜底：读取各公开仓库 commits.atom，不经 API 配额。"""
     public_repos = [
@@ -817,7 +824,7 @@ def fetch_repo_commit_events(repos: list[dict], limit: int = EVENTS_LIMIT) -> li
             updated = (entry.findtext("atom:updated", default="", namespaces=ns) or "").strip()
             link_el = entry.find("atom:link", ns)
             link = link_el.attrib.get("href", "") if link_el is not None else ""
-            if not title or not link:
+            if not title or not link or title in BOT_EVENT_TITLES:
                 continue
             events.append(
                 {
@@ -942,14 +949,20 @@ def update_activity_snapshot(token: str) -> bool:
     events: list[dict] = []
     if token:
         try:
-            events = fetch_public_events(token, EVENTS_LIMIT)
+            events.extend(fetch_public_events(token, EVENTS_LIMIT))
         except Exception as exc:
             print(f"WARN: 拉取公开 events 失败 ({exc})，改用 commits.atom 汇总。", file=sys.stderr)
     else:
         print("INFO: 未设置 Token，近期动态改用 commits.atom 汇总。", file=sys.stderr)
-    if not events:
-        events = fetch_repo_commit_events(repos, EVENTS_LIMIT)
-    if not events:
+    atom_events = fetch_repo_commit_events(repos, EVENTS_LIMIT)
+    if atom_events:
+        events.extend(atom_events)
+    if events:
+        events = curate_events(
+            [e for e in events if e.get("title") not in BOT_EVENT_TITLES],
+            EVENTS_LIMIT,
+        )
+    else:
         events = curate_events(prev.get("recentEvents") or [], EVENTS_LIMIT)
 
     prev["username"] = USERNAME
@@ -998,13 +1011,19 @@ def main() -> int:
         print(f"WARN: 拉取公开仓库 REST 失败 ({exc})，使用 GraphQL 公开仓库兜底。", file=sys.stderr)
         public_repos = repos_from_graphql_nodes(repo_nodes)
 
+    recent_events: list[dict] = []
     try:
-        recent_events = fetch_public_events(token, EVENTS_LIMIT)
+        recent_events.extend(fetch_public_events(token, EVENTS_LIMIT))
     except Exception as exc:
         print(f"WARN: 拉取公开 events 失败 ({exc})，改用 commits.atom 汇总。", file=sys.stderr)
-        recent_events = []
-    if not recent_events:
-        recent_events = fetch_repo_commit_events(public_repos, EVENTS_LIMIT)
+    atom_events = fetch_repo_commit_events(public_repos, EVENTS_LIMIT)
+    if atom_events:
+        recent_events.extend(atom_events)
+    if recent_events:
+        recent_events = curate_events(
+            [e for e in recent_events if e.get("title") not in BOT_EVENT_TITLES],
+            EVENTS_LIMIT,
+        )
     if not recent_events and OUT_FILE.exists():
         try:
             prev_data = json.loads(OUT_FILE.read_text(encoding="utf-8"))

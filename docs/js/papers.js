@@ -1,4 +1,4 @@
-import { initLibraryShell } from "./library-shell.js?v=20261220c";
+import { initLibraryShell } from "./library-shell.js?v=20261225a";
 import { createLiquidHighlighter } from "./liquid.js";
 import { escapeHtml, fetchWithTimeout } from "./utils.js";
 

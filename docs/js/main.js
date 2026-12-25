@@ -9,8 +9,8 @@ import {
   prefersReducedMotion,
   fetchWithTimeout
 } from "./utils.js";
-import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261220c";
-import { initSky } from "./sky.js?v=20261220c";
+import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261225a";
+import { initSky } from "./sky.js?v=20261225a";
 import {
   initTopbar,
   measureSections,
@@ -40,10 +40,9 @@ import {
   loadPreviews,
   refreshProjectHighlighter,
   applySnapshotProjects
-} from "./social-projects.js?v=20261220c";
+} from "./social-projects.js?v=20261225a";
 
-/* 方向性往返显现：下滑从下方浮起，回滚从上方轻落；
-   摄影长廊舞台与项目卡保持单次显现，确保缩略图往返滚动全程稳固不闪。 */
+/* 主页单次轻盈显现：首次进入视口柔和浮现一次后常驻可见，上下翻看稳定不闪烁 */
 const REVEAL_CLASSES = ["reveal-head", "reveal-card", "reveal-stage", "reveal-fade"];
 const REVEAL_GRID_SELECTORS = [
   "#activity .grid > .card",
@@ -52,12 +51,6 @@ const REVEAL_GRID_SELECTORS = [
 ];
 const REVEAL_MAX_DELAY = 220;
 const pendingRevealEls = new Set();
-const bidirectionalRevealEls = new Set();
-const revealTypeMap = new WeakMap();
-
-function isSingleShotReveal(el) {
-  return Boolean(el && (el.id === "gallery-stage" || el.classList.contains("repo-card")));
-}
 
 function clearRevealHints(el) {
   el.style.removeProperty("--reveal-delay");
@@ -74,9 +67,8 @@ function finishReveal(el) {
   pendingRevealEls.delete(el);
 }
 
-function markRevealed(el, keepForRepeat = false) {
-  if (!el) return;
-  if (!keepForRepeat && el.dataset.revealDone === "1") return;
+function markRevealed(el) {
+  if (!el || el.dataset.revealDone === "1") return;
   if (!REVEAL_CLASSES.some((cls) => el.classList.contains(cls))) {
     el.dataset.revealDone = "1";
     return;
@@ -89,12 +81,7 @@ function markRevealed(el, keepForRepeat = false) {
     if (finished || el.dataset.revealToken !== token) return;
     finished = true;
     el.removeEventListener("transitionend", done);
-    if (keepForRepeat) {
-      el.dataset.revealDone = "1";
-      clearRevealHints(el);
-    } else {
-      finishReveal(el);
-    }
+    finishReveal(el);
   };
   el.addEventListener("transitionend", done);
   el.classList.add("is-revealed");
@@ -102,12 +89,7 @@ function markRevealed(el, keepForRepeat = false) {
     if (finished || el.dataset.revealToken !== token) return;
     finished = true;
     el.removeEventListener("transitionend", done);
-    if (keepForRepeat) {
-      el.dataset.revealDone = "1";
-      clearRevealHints(el);
-    } else {
-      finishReveal(el);
-    }
+    finishReveal(el);
   }, 900);
 }
 
@@ -117,37 +99,10 @@ const revealObserver = (prefersReducedMotion() || typeof IntersectionObserver ==
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const el = entry.target;
-        const repeatable = bidirectionalRevealEls.has(el);
-        if (!repeatable) {
-          obs.unobserve(el);
-          markRevealed(el, false);
-          return;
-        }
-        if (el.classList.contains("is-revealed")) return;
-        const type = revealTypeMap.get(el) || "card";
-        if (!el.classList.contains(`reveal-${type}`)) el.classList.add(`reveal-${type}`);
-        requestAnimationFrame(() => {
-          if (el.isConnected && !el.classList.contains("is-revealed")) markRevealed(el, true);
-        });
+        obs.unobserve(el);
+        markRevealed(el);
       });
-    }, { threshold: 0.01, rootMargin: "0px 0px -6% 0px" });
-
-const revealLeaveObserver = (prefersReducedMotion() || typeof IntersectionObserver === "undefined")
-  ? null
-  : new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) return;
-        const el = entry.target;
-        if (!bidirectionalRevealEls.has(el)) return;
-        const type = revealTypeMap.get(el) || "card";
-        const dir = entry.boundingClientRect.bottom <= 0 ? "up" : "down";
-        el.dataset.revealToken = String((Number(el.dataset.revealToken) || 0) + 1);
-        el.dataset.revealDir = dir;
-        el.style.setProperty("--reveal-delay", "0ms");
-        el.classList.remove("is-revealed");
-        if (!el.classList.contains(`reveal-${type}`)) el.classList.add(`reveal-${type}`);
-      });
-    }, { threshold: 0, rootMargin: "8% 0px 8% 0px" });
+    }, { threshold: 0.01, rootMargin: "0px 0px 40px 0px" });
 
 function isRevealInView(el) {
   const rect = el.getBoundingClientRect();
@@ -157,26 +112,11 @@ function isRevealInView(el) {
 }
 
 function prepareReveal(el, type, delay = 0) {
-  if (!el || el.dataset.revealBound === "1") return;
+  if (!el || el.dataset.revealBound === "1" || el.dataset.revealDone === "1") return;
   el.dataset.revealBound = "1";
-  revealTypeMap.set(el, type);
-  if (prefersReducedMotion() || !revealObserver) {
+  if (prefersReducedMotion() || !revealObserver || isRevealInView(el)) {
     el.dataset.revealDone = "1";
     clearRevealHints(el);
-    return;
-  }
-  const singleShot = isSingleShotReveal(el);
-  if (isRevealInView(el)) {
-    el.dataset.revealDone = "1";
-    if (!singleShot && revealLeaveObserver) {
-      bidirectionalRevealEls.add(el);
-      el.classList.add(`reveal-${type}`, "is-revealed");
-      clearRevealHints(el);
-      revealObserver.observe(el);
-      revealLeaveObserver.observe(el);
-    } else {
-      clearRevealHints(el);
-    }
     return;
   }
   const clamped = Math.max(0, Math.min(REVEAL_MAX_DELAY, Math.round(delay)));
@@ -184,10 +124,6 @@ function prepareReveal(el, type, delay = 0) {
   el.dataset.revealDir = "down";
   el.classList.add(`reveal-${type}`);
   pendingRevealEls.add(el);
-  if (!singleShot && revealLeaveObserver) {
-    bidirectionalRevealEls.add(el);
-    revealLeaveObserver.observe(el);
-  }
   revealObserver.observe(el);
 }
 
@@ -212,14 +148,6 @@ function observeReveals() {
       if (el.isConnected) return;
       revealObserver.unobserve(el);
       pendingRevealEls.delete(el);
-    });
-  }
-  if (revealLeaveObserver) {
-    bidirectionalRevealEls.forEach((el) => {
-      if (el.isConnected) return;
-      revealLeaveObserver.unobserve(el);
-      if (revealObserver) revealObserver.unobserve(el);
-      bidirectionalRevealEls.delete(el);
     });
   }
   document.querySelectorAll("main .section > .section-head").forEach((el) => prepareReveal(el, "head", 0));
@@ -302,8 +230,13 @@ async function loadLibraryCard() {
       const papers = Array.isArray(json.papers) ? json.papers.filter((item) => item && item.slug) : [];
       if (papers.length) {
         count = papers.length;
-        paper = papers[0];
-        latestUpdated = json.updated || papers[0].updated || papers[0].date || LIBRARY_FALLBACK.date;
+        const sorted = papers.slice().sort((a, b) => {
+          const tb = String(b.updated || b.date || "");
+          const ta = String(a.updated || a.date || "");
+          return tb.localeCompare(ta);
+        });
+        paper = sorted[0];
+        latestUpdated = paper.updated || paper.date || json.updated || LIBRARY_FALLBACK.date;
       }
     }
   } catch {
@@ -405,7 +338,11 @@ function refreshActivityIfStale() {
   if (document.visibilityState === "hidden") return;
   if (Date.now() - lastActivityFetchAt < ACTIVITY_REFRESH_MS) return;
   lastActivityFetchAt = Date.now();
-  loadActivity();
+  loadActivity().then(() => loadRecentEvents(false));
+  loadChannels();
+  loadPreviews();
+  loadGitHub(false);
+  loadLibraryCard();
 }
 setInterval(refreshActivityIfStale, 60 * 1000);
 

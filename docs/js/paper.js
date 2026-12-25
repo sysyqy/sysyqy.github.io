@@ -1,4 +1,4 @@
-import { initLibraryShell } from "./library-shell.js?v=20261220c";
+import { initLibraryShell } from "./library-shell.js?v=20261225a";
 import { escapeHtml, prefersReducedMotion, fetchWithTimeout } from "./utils.js";
 
 initLibraryShell();
@@ -220,16 +220,22 @@ function initLiveStats() {
    请求失败时保留上次结果，仍无结果才保留占位“—”。 */
 const DL_CACHE_PREFIX = "recframe_dl_total_v1:";
 const DL_CACHE_TTL = 10 * 60 * 1000;
+const DL_BACKOFF_PREFIX = "recframe_dl_backoff_v1:";
+const DL_BACKOFF_MS = 15 * 60 * 1000;
 
 async function loadDownloadTotal(box) {
   const target = box.querySelector("[data-stat-downloads]");
   if (!target) return;
   const repo = box.getAttribute("data-repo") || "sysyqy/recframe";
   const cacheKey = DL_CACHE_PREFIX + repo;
+  const backoffKey = DL_BACKOFF_PREFIX + repo;
   let cached = null;
+  let backedOff = false;
   try {
     const raw = window.sessionStorage.getItem(cacheKey);
     if (raw) cached = JSON.parse(raw);
+    const until = Number(window.sessionStorage.getItem(backoffKey) || 0);
+    backedOff = Number.isFinite(until) && until > Date.now();
   } catch (err) {
     cached = null;
   }
@@ -240,12 +246,19 @@ async function loadDownloadTotal(box) {
     show(cached.total);
     if (Date.now() - Number(cached.ts || 0) < DL_CACHE_TTL) return;
   }
+  if (backedOff) return;
   const once = async () => {
     const res = await fetchWithTimeout(
       `https://api.github.com/repos/${repo}/releases?per_page=100`,
       { headers: { Accept: "application/vnd.github+json" } },
       8000
     );
+    if (res.status === 403 || res.status === 429) {
+      try {
+        window.sessionStorage.setItem(backoffKey, String(Date.now() + DL_BACKOFF_MS));
+      } catch (err) { /* ignore */ }
+      throw new Error(`HTTP ${res.status}`);
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const list = await res.json();
     if (!Array.isArray(list)) throw new Error("unexpected releases payload");
@@ -263,12 +276,14 @@ async function loadDownloadTotal(box) {
     show(total);
     try {
       window.sessionStorage.setItem(cacheKey, JSON.stringify({ total, ts: Date.now() }));
+      window.sessionStorage.removeItem(backoffKey);
     } catch (err) { /* 隐私模式下忽略缓存写入 */ }
   } catch (err) {
     if (cached && Number.isFinite(Number(cached.total))) {
       show(cached.total);
       return;
     }
+    if (String(err && err.message || "").includes("403") || String(err && err.message || "").includes("429")) return;
     await new Promise((resolve) => setTimeout(resolve, 900));
     try {
       const total = await once();
@@ -282,7 +297,7 @@ async function loadDownloadTotal(box) {
   }
 }
 
-/* 访问量：加载 Busuanzi 脚本统计本站访问（UV）。脚本失败或 6 秒内没有结果保留占位“—”。 */
+/* 访问量：加载 Busuanzi 脚本统计本站访问（UV）。脚本失败或 3.5 秒内没有结果保留占位“—”。 */
 function loadVisitTotal(box) {
   const target = box.querySelector("#busuanzi_value_site_uv");
   if (!target) return;
@@ -306,7 +321,7 @@ function loadVisitTotal(box) {
     const started = performance.now();
     const timer = window.setInterval(() => {
       finish();
-      if (settled || performance.now() - started > 4000) {
+      if (settled || performance.now() - started > 2800) {
         window.clearInterval(timer);
         if (!settled) {
           settled = true;
@@ -322,7 +337,7 @@ function loadVisitTotal(box) {
       settled = true;
       target.textContent = "—";
     }
-  }, 6000);
+  }, 3500);
 }
 
 let paperRevealEnterObs = null;

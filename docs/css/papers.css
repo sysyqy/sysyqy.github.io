@@ -1118,6 +1118,7 @@ html[data-theme="dark"] .reader-dock-theme .dock-icon-moon {
   width: 20px;
   font-family: var(--font-mono);
   font-size: 10.5px;
+  font-weight: 500;
   line-height: 1.65;
   letter-spacing: 0.02em;
   color: var(--paper-slate);
