@@ -3,7 +3,7 @@ import { openLightbox } from "./lightbox.js";
 import { escapeHtml, pad2, prefersReducedMotion } from "./utils.js";
 import { lockPageScroll, state, unlockPageScroll } from "./state.js";
 import { createLiquidHighlighter } from "./liquid.js";
-import { getPlaceLabel, initMapAlbum, refreshMapAlbum, renderMapAlbum, resizeMapAlbum, showMapAlbum } from "./map-album.js";
+import { UNLOCATED_PLACE, getPlaceLabel, initMapAlbum, refreshMapAlbum, renderMapAlbum, resizeMapAlbum, showMapAlbum } from "./map-album.js";
 
 /* 全部相册墙：按时间分段 / 按分类 / 离线地图相册 + 原比例拼图瀑布流 */
 const WALL_VIEWS = [
@@ -111,6 +111,9 @@ function sortByTakenDesc(items) {
 
 function matchesPlace(item, place) {
   if (!place || place === "all") return true;
+  if (place === UNLOCATED_PLACE) {
+    return !item || !item.location || !Array.isArray(item.coords) || item.coords.length < 2;
+  }
   const loc = String((item && item.location) || "");
   if (Array.isArray(place)) return place.includes(loc);
   return loc === place;

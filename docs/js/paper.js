@@ -1,4 +1,4 @@
-import { initLibraryShell } from "./library-shell.js?v=20261225a";
+import { initLibraryShell } from "./library-shell.js?v=20261225b";
 import { escapeHtml, prefersReducedMotion, fetchWithTimeout } from "./utils.js";
 
 initLibraryShell();
@@ -341,16 +341,22 @@ function loadVisitTotal(box) {
 }
 
 let paperRevealEnterObs = null;
-let paperRevealLeaveObs = null;
 let tocScrollLock = null;
 
 function revealSectionItems(sectionId) {
   if (!articleEl || !sectionId) return;
-  const sec = articleEl.querySelector(`#sec-${CSS && CSS.escape ? CSS.escape(sectionId) : sectionId}`);
+  const targetId = CSS && CSS.escape ? CSS.escape(sectionId) : sectionId;
+  const sec = articleEl.querySelector(`#sec-${targetId}`);
   if (!sec) return;
-  sec.querySelectorAll(".paper-reveal-item").forEach((el) => {
-    el.style.setProperty("--reveal-delay", "0ms");
-    el.classList.add("in");
+  const sections = Array.from(articleEl.querySelectorAll(".paper-section"));
+  const targetIdx = sections.indexOf(sec);
+  sections.forEach((section, idx) => {
+    if (targetIdx >= 0 && idx > targetIdx) return;
+    section.querySelectorAll(".paper-reveal-item").forEach((el) => {
+      el.style.setProperty("--reveal-delay", "0ms");
+      el.classList.add("in");
+      if (paperRevealEnterObs) paperRevealEnterObs.unobserve(el);
+    });
   });
 }
 
@@ -360,51 +366,41 @@ function releaseTocScrollLock() {
   tocScrollLock = null;
 }
 
-/* 往返显现动画：仿照 LivePhoto 原理页做法，只作用于章节内直系块，
-   章节盒子本身不动，目录跳转精准无偏差，上下往返滑都有轻盈浮动。 */
+/* 单次显现动画：进入视口柔和浮现一次后常驻可见，消除目录跳转与回滚时的闪动抽动。 */
 function observePaperReveals() {
   if (!articleEl || prefersReducedMotion() || typeof IntersectionObserver === "undefined") return;
   if (paperRevealEnterObs) paperRevealEnterObs.disconnect();
-  if (paperRevealLeaveObs) paperRevealLeaveObs.disconnect();
   const targets = Array.from(articleEl.querySelectorAll(".paper-section > *, .paper-end"));
   if (!targets.length) return;
   articleEl.classList.add("reveal-on");
   const vh = window.innerHeight || document.documentElement.clientHeight || 900;
   let initIdx = 0;
+  const pending = [];
   targets.forEach((el) => {
     el.classList.add("paper-reveal-item");
     const rect = el.getBoundingClientRect();
-    if (rect.top < vh * 0.94 && rect.bottom > 0) {
+    if (rect.top < vh * 0.94) {
       el.style.setProperty("--reveal-delay", `${Math.min(initIdx, 5) * 45}ms`);
       el.classList.add("in");
       initIdx += 1;
+    } else {
+      pending.push(el);
     }
   });
-  paperRevealEnterObs = new IntersectionObserver((entries) => {
+  if (!pending.length) return;
+  paperRevealEnterObs = new IntersectionObserver((entries, obs) => {
     let batchIdx = 0;
     entries.forEach((entry) => {
-      if (entry.isIntersecting && !entry.target.classList.contains("in")) {
+      if (!entry.isIntersecting) return;
+      if (!entry.target.classList.contains("in")) {
         entry.target.style.setProperty("--reveal-delay", `${Math.min(batchIdx, 5) * 45}ms`);
         entry.target.classList.add("in");
         batchIdx += 1;
       }
+      obs.unobserve(entry.target);
     });
-  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.01 });
-  paperRevealLeaveObs = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) return;
-      if (tocScrollLock) {
-        const targetSec = entry.target.closest(".paper-section");
-        if (targetSec && targetSec.dataset.section === tocScrollLock.targetId) return;
-      }
-      entry.target.classList.remove("in");
-      entry.target.style.setProperty("--reveal-delay", "0ms");
-    });
-  }, { threshold: 0, rootMargin: "12% 0px 12% 0px" });
-  targets.forEach((el) => {
-    paperRevealEnterObs.observe(el);
-    paperRevealLeaveObs.observe(el);
-  });
+  }, { rootMargin: "0px 0px 80px 0px", threshold: 0.01 });
+  pending.forEach((el) => paperRevealEnterObs.observe(el));
 }
 
 function renderToc() {

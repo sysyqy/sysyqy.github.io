@@ -9,8 +9,8 @@ import {
   prefersReducedMotion,
   fetchWithTimeout
 } from "./utils.js";
-import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261225a";
-import { initSky } from "./sky.js?v=20261225a";
+import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261225b";
+import { initSky } from "./sky.js?v=20261225b";
 import {
   initTopbar,
   measureSections,
@@ -40,7 +40,7 @@ import {
   loadPreviews,
   refreshProjectHighlighter,
   applySnapshotProjects
-} from "./social-projects.js?v=20261225a";
+} from "./social-projects.js?v=20261225b";
 
 /* 主页单次轻盈显现：首次进入视口柔和浮现一次后常驻可见，上下翻看稳定不闪烁 */
 const REVEAL_CLASSES = ["reveal-head", "reveal-card", "reveal-stage", "reveal-fade"];
@@ -102,7 +102,7 @@ const revealObserver = (prefersReducedMotion() || typeof IntersectionObserver ==
         obs.unobserve(el);
         markRevealed(el);
       });
-    }, { threshold: 0.01, rootMargin: "0px 0px 40px 0px" });
+    }, { threshold: 0.01, rootMargin: "0px 0px 180px 0px" });
 
 function isRevealInView(el) {
   const rect = el.getBoundingClientRect();
@@ -130,6 +130,7 @@ function prepareReveal(el, type, delay = 0) {
 function observeGridReveals(selector) {
   const nodes = Array.from(document.querySelectorAll(selector));
   if (!nodes.length) return;
+  const isProjectsGrid = selector === "#projects-grid > .repo-card";
   const rowKey = (el) => Math.round(el.offsetTop / 4) * 4;
   const tops = Array.from(new Set(nodes.map(rowKey))).sort((a, b) => a - b);
   const rowCols = new Map();
@@ -137,7 +138,7 @@ function observeGridReveals(selector) {
     const row = Math.max(0, tops.indexOf(rowKey(el)));
     const col = rowCols.get(row) || 0;
     rowCols.set(row, col + 1);
-    const delay = Math.min(row * 65 + col * 55, REVEAL_MAX_DELAY);
+    const delay = isProjectsGrid ? Math.min(col * 35, 70) : Math.min(row * 65 + col * 55, REVEAL_MAX_DELAY);
     prepareReveal(el, "card", delay);
   });
 }

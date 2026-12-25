@@ -1038,7 +1038,13 @@ html[data-theme="dark"] .kpi-cell:hover::before {
     radial-gradient(120% 140% at 88% 6%, rgba(var(--lang-rgb, var(--lang-default-rgb)), 0.24), transparent 58%),
     radial-gradient(85% 110% at 8% 100%, rgba(var(--lang-rgb, var(--lang-default-rgb)), 0.10), transparent 60%),
     linear-gradient(180deg, var(--surface-subtle) 0%, var(--surface-solid) 100%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
   overflow: hidden;
+}
+
+.repo-preview.is-fallback .repo-preview-fallback {
+  opacity: 1;
 }
 
 .repo-preview-fallback::before {
@@ -1154,7 +1160,7 @@ html[data-theme="dark"] .repo-preview-fallback {
   object-fit: cover;
   object-position: top center;
   opacity: 0;
-  transition: opacity var(--motion-fast) ease, transform 0.36s var(--ease-apple);
+  transition: opacity 240ms ease-out, transform 0.36s var(--ease-apple);
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;

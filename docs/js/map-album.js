@@ -3,6 +3,7 @@ import { createLiquidHighlighter } from "./liquid.js";
 import { escapeHtml, prefersReducedMotion } from "./utils.js";
 
 /* 离线矢量地图相册：本地 GeoJSON 轮廓 + 视口聚合缩略图图钉 + 地点胶囊 */
+export const UNLOCATED_PLACE = "__unlocated__";
 const WORLD_SIZE = 2048;
 const CLUSTER_RADIUS_DESKTOP = 68;
 const CLUSTER_RADIUS_MOBILE = 56;
@@ -232,6 +233,7 @@ function samePlace(a, b) {
 
 export function getPlaceLabel(place) {
   if (!place || place === "all") return "全部地点";
+  if (place === UNLOCATED_PLACE) return "未标地点";
   if (Array.isArray(place)) return place.join(" · ");
   return String(place);
 }
@@ -310,7 +312,7 @@ function renderPins() {
   positionPins();
 }
 
-function renderPlacePills(totalCount) {
+function renderPlacePills(totalCount, unlocatedCount = 0) {
   if (!placesEl) return;
   const allActive = !activePlace || activePlace === "all";
   const pills = [`<span class="liquid-thumb gallery-filter-pill" id="map-place-pill" aria-hidden="true"></span>`];
@@ -323,6 +325,12 @@ function renderPlacePills(totalCount) {
       `<button type="button" class="gallery-filter map-place-pill ${active ? "active" : ""}" role="tab" aria-selected="${active}" tabindex="${active ? 0 : -1}" data-map-place="${escapeHtml(loc.location)}">${escapeHtml(loc.location)}<span class="map-place-count num">${loc.count}</span></button>`
     );
   });
+  if (unlocatedCount > 0) {
+    const unlocatedActive = activePlace === UNLOCATED_PLACE;
+    pills.push(
+      `<button type="button" class="gallery-filter map-place-pill ${unlocatedActive ? "active" : ""}" role="tab" aria-selected="${unlocatedActive}" tabindex="${unlocatedActive ? 0 : -1}" data-map-place="${UNLOCATED_PLACE}">未标地点<span class="map-place-count num">${unlocatedCount}</span></button>`
+    );
+  }
   placesEl.innerHTML = pills.join("");
   const pill = placesEl.querySelector("#map-place-pill");
   placeHighlighter = createLiquidHighlighter(placesEl, pill, ".map-place-pill");
@@ -534,7 +542,14 @@ export function renderMapAlbum(items, place, options = {}) {
   activePlace = place || "all";
   const totalCount = Array.isArray(items) ? items.length : 0;
   locations = buildLocations(items);
-  renderPlacePills(totalCount);
+  const locatedCount = locations.reduce((sum, loc) => sum + loc.count, 0);
+  const unlocatedCount = Math.max(0, totalCount - locatedCount);
+  renderPlacePills(totalCount, unlocatedCount);
+  if (hintEl) {
+    hintEl.textContent = unlocatedCount > 0
+      ? `已定位 ${locatedCount} 张 · 另有 ${unlocatedCount} 张无拍摄地点 · 滚轮缩放拖拽`
+      : "滚轮缩放 · 拖拽平移 · 点击图钉筛选地点";
+  }
   const locKey = locations.map((loc) => `${loc.location}:${loc.count}`).join("|");
   const changed = locKey !== lastLocationKey;
   lastLocationKey = locKey;

@@ -154,6 +154,38 @@ export function normalizeHomepageUrl(raw) {
 }
 
 const PREVIEW_VERSION = "20261219c";
+const PREVIEWS_CACHE_KEY = "sysyqy-previews-v1";
+const LIVE_REFRESH_MIN_MS = 60 * 1000;
+const decodedPreviewUrls = new Set();
+
+function isSafePreviewPath(value) {
+  return typeof value === "string" && /^assets\/previews\/[A-Za-z0-9._-]+$/.test(value);
+}
+
+function readPreviewsCache() {
+  const raw = safeStorageGet(PREVIEWS_CACHE_KEY);
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.previews || typeof parsed.previews !== "object") return;
+    const clean = {};
+    Object.keys(parsed.previews).forEach((name) => {
+      const value = parsed.previews[name];
+      if (isSafePreviewPath(value)) clean[name] = value;
+    });
+    if (Object.keys(clean).length) state.repoPreviews = clean;
+    if (typeof parsed.version === "string" && parsed.version.trim()) {
+      state.repoPreviewsVersion = parsed.version.trim().replace(/[^0-9A-Za-z._-]/g, "");
+    }
+  } catch {
+    // 忽略损坏的本地预览清单缓存
+  }
+}
+
+function writePreviewsCache(previews, version) {
+  if (!previews || typeof previews !== "object") return;
+  safeStorageSet(PREVIEWS_CACHE_KEY, JSON.stringify({ previews, version: String(version || "") }));
+}
 
 function withPreviewVersion(url) {
   const raw = String(url || "").trim();
@@ -161,6 +193,33 @@ function withPreviewVersion(url) {
   const ver = state.repoPreviewsVersion || PREVIEW_VERSION;
   return `${raw}?v=${encodeURIComponent(ver)}`;
 }
+
+function getProjectPreviewUrl(p) {
+  if (!p) return "";
+  const raw = p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "";
+  return withPreviewVersion(raw);
+}
+
+function preloadProjectPreviews(repos) {
+  if (!Array.isArray(repos) || !repos.length) return;
+  repos.slice(0, COLLAPSE_LIMIT).forEach((p) => {
+    const url = getProjectPreviewUrl(p);
+    if (!url || decodedPreviewUrls.has(url)) return;
+    const pre = new Image();
+    pre.decoding = "async";
+    const markReady = () => {
+      if (pre.naturalWidth > 0) decodedPreviewUrls.add(url);
+    };
+    pre.addEventListener("load", () => {
+      if (typeof pre.decode === "function") pre.decode().then(markReady).catch(markReady);
+      else markReady();
+    }, { once: true });
+    pre.src = url;
+    if (pre.complete && pre.naturalWidth > 0) markReady();
+  });
+}
+
+readPreviewsCache();
 
 const AFTERGLOW_CITIES = [
   { name: "广州 · 珠江", modes: { sunrise: { window: "06:42 – 07:12", score: "烧云 74%", tip: "东向江面开阔，适合早起蹲日出" }, sunset: { window: "17:46 – 18:22", score: "烧云 91%", tip: "高云有缝，珠江边值得等晚霞" }, stars: { window: "21:30 – 03:20", score: "晴朗 82%", tip: "郊外光害较低，适合拍冬季星座" } } },
@@ -838,6 +897,7 @@ export function applyProjects(rawList, source, animate = true, options = {}) {
   animateNumber(document.getElementById("kpi-stars"), totalStars);
   animateNumber(document.getElementById("kpi-forks"), totalForks);
   animateNumber(document.getElementById("kpi-repos"), projects.length);
+  preloadProjectPreviews(projects);
   renderToolbar();
   renderProjects(animate);
   return true;
@@ -946,12 +1006,14 @@ export async function loadPreviews(force = false) {
     const clean = {};
     Object.keys(raw).forEach((name) => {
       const value = raw[name];
-      if (typeof value === "string" && /^assets\/previews\/[A-Za-z0-9._-]+$/.test(value)) clean[name] = value;
+      if (isSafePreviewPath(value)) clean[name] = value;
     });
     const prevSig = JSON.stringify([state.repoPreviews || {}, state.repoPreviewsVersion || ""]);
     const nextVer = String((json && json.updatedAt) || PREVIEW_VERSION).replace(/[^0-9A-Za-z._-]/g, "");
     state.repoPreviews = clean;
     state.repoPreviewsVersion = nextVer || PREVIEW_VERSION;
+    writePreviewsCache(clean, state.repoPreviewsVersion);
+    if (state.repos.length) preloadProjectPreviews(state.repos);
     const nextSig = JSON.stringify([clean, state.repoPreviewsVersion]);
     if (prevSig !== nextSig && state.repos.length) {
       renderProjects(false);
@@ -1010,7 +1072,9 @@ export async function loadGitHub(force = false) {
           // 缓存内容损坏时忽略，等待快照渲染
         }
       }
-      if ((cachedRepos && cachedRepos.length && userFresh) || isGitHubBackedOff()) return;
+      const reposCacheFresh = cachedRepos && cachedRepos.length
+        && (Date.now() - (Number(state.reposCacheTs) || 0) < LIVE_REFRESH_MIN_MS);
+      if ((reposCacheFresh && userFresh) || isGitHubBackedOff()) return;
     }
     const tasks = [fetchLiveRepos(signal), fetchLiveUser(signal)];
     const results = await Promise.allSettled(tasks);
@@ -1134,6 +1198,159 @@ export function cleanProjectDescription(raw, homepage) {
 
 let projectsSwapGen = 0;
 
+function buildProjectBadgesHtml(p, langDotColor) {
+  return `
+              <span class="badge accent">${escapeHtml(p.category)}</span>
+              ${p.language ? `<span class="badge"><span class="badge-dot" style="background:${escapeHtml(langDotColor)};"></span>${escapeHtml(p.language)}</span>` : ""}
+              ${p.license ? `<span class="badge">${escapeHtml(p.license)}</span>` : ""}`;
+}
+
+function buildProjectMetaLineHtml(p, updatedExact, timeTitle) {
+  const sizeBadgeHtml = p.sizeKb > 0
+    ? `<span class="stat-item muted" title="仓库体积">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.2L12 13l8.7-4.8M12 13v9"/></svg>
+              <span>${formatRepoSize(p.sizeKb)}</span>
+            </span>`
+    : "";
+  return `
+            <span class="stat-item muted" title="${escapeHtml(timeTitle)}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>更新于 ${escapeHtml(updatedExact)}</span>
+            </span>
+            ${sizeBadgeHtml}`;
+}
+
+function buildProjectStatsHtml(p) {
+  const starLit = p.stars > 0 ? "star-lit" : "";
+  return `
+              <span class="stat-item ${starLit}" title="星标数">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>
+                <span>${p.stars}</span>
+              </span>
+              <span class="stat-item" title="分支数">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v2.5c0 2 2 3 6 3s6-1 6-3V8.5M12 14v1.5"/></svg>
+                <span>${p.forks}</span>
+              </span>
+              <span class="stat-item" title="讨论与议题">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 01-12.4 7.5L4 20.5l1.2-4.2A8.5 8.5 0 1121 12z"/></svg>
+                <span>${p.openIssues}</span>
+              </span>`;
+}
+
+function buildProjectActionsHtml(p) {
+  return `
+              ${p.homepage ? `<a class="repo-demo-btn" href="${escapeHtml(p.homepage)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} 在线演示"><span>在线演示</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : ""}
+              <a class="repo-source-btn" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} GitHub 源码">
+                ${GITHUB_MARK_SOLID_16}
+                <span>源码</span>
+              </a>`;
+}
+
+function bindPreviewImage(img, previewUrl) {
+  const box = img.closest(".repo-preview");
+  const markLoaded = (instant) => {
+    if (!img.isConnected) return;
+    if (previewUrl) decodedPreviewUrls.add(previewUrl);
+    if (box) box.classList.remove("is-fallback");
+    if (instant) img.classList.add("is-instant");
+    img.classList.add("loaded");
+  };
+  if (img.complete && img.naturalWidth > 0) {
+    markLoaded(true);
+    return;
+  }
+  img.addEventListener("load", () => markLoaded(false), { once: true });
+  img.addEventListener("error", () => {
+    if (box) box.classList.add("is-fallback");
+    img.remove();
+  }, { once: true });
+}
+
+function swapPreviewImageSmooth(previewEl, previewUrl) {
+  if (!previewEl) return;
+  const currentImg = previewEl.querySelector(".repo-preview-img");
+  if (!previewUrl) {
+    if (currentImg) currentImg.remove();
+    previewEl.classList.add("is-fallback");
+    return;
+  }
+  if (currentImg && (currentImg.dataset.previewUrl || currentImg.getAttribute("src") || "") === previewUrl) {
+    return;
+  }
+  const pre = new Image();
+  pre.decoding = "async";
+  const apply = () => {
+    if (!previewEl.isConnected) return;
+    if (previewEl.dataset.pendingPreview !== previewUrl) return;
+    decodedPreviewUrls.add(previewUrl);
+    previewEl.classList.remove("is-fallback");
+    let target = previewEl.querySelector(".repo-preview-img");
+    if (!target) {
+      target = document.createElement("img");
+      target.className = "repo-preview-img is-instant loaded";
+      target.alt = "";
+      target.loading = "eager";
+      target.decoding = "auto";
+      target.draggable = false;
+      previewEl.appendChild(target);
+    } else {
+      target.classList.add("is-instant", "loaded");
+    }
+    target.dataset.previewUrl = previewUrl;
+    target.src = previewUrl;
+  };
+  previewEl.dataset.pendingPreview = previewUrl;
+  pre.addEventListener("load", () => {
+    if (typeof pre.decode === "function") pre.decode().then(apply).catch(apply);
+    else apply();
+  }, { once: true });
+  pre.addEventListener("error", () => {
+    if (!previewEl.isConnected || previewEl.dataset.pendingPreview !== previewUrl) return;
+    if (!previewEl.querySelector(".repo-preview-img")) previewEl.classList.add("is-fallback");
+  }, { once: true });
+  pre.src = previewUrl;
+}
+
+function patchExistingProjectCards(existingCards, visible, filteredCount) {
+  const fallbackLang = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  existingCards.forEach((card, idx) => {
+    const p = visible[idx];
+    if (!p) return;
+    const updatedExact = formatLocalDateTime(p.updatedAt || p.updated);
+    const createdExact = formatLocalDateTime(p.createdAt);
+    const timeTitle = createdExact ? `创建于 ${createdExact}，更新于 ${updatedExact}` : `更新于 ${updatedExact}`;
+    const langDotColor = readableLangColor(p.language, fallbackLang);
+    const langRgb = hexToRgbTriplet(langDotColor);
+    const previewUrl = getProjectPreviewUrl(p);
+    const descText = cleanProjectDescription(p.desc, p.homepage) || "暂无仓库简介";
+
+    card.dataset.href = p.url;
+    const previewEl = card.querySelector(".repo-preview");
+    if (previewEl) {
+      previewEl.style.setProperty("--lang-color", langDotColor);
+      previewEl.style.setProperty("--lang-rgb", langRgb);
+      swapPreviewImageSmooth(previewEl, previewUrl);
+    }
+    const badgeGroup = card.querySelector(".badge-group");
+    if (badgeGroup) badgeGroup.innerHTML = buildProjectBadgesHtml(p, langDotColor);
+    const descEl = card.querySelector(".project-desc");
+    if (descEl) {
+      descEl.textContent = descText;
+      descEl.title = descText;
+    }
+    const metaLine = card.querySelector(".repo-meta-line");
+    if (metaLine) metaLine.innerHTML = buildProjectMetaLineHtml(p, updatedExact, timeTitle);
+    const statsEl = card.querySelector(".repo-stats");
+    if (statsEl) statsEl.innerHTML = buildProjectStatsHtml(p);
+    const actionsEl = card.querySelector(".repo-actions");
+    if (actionsEl) actionsEl.innerHTML = buildProjectActionsHtml(p);
+  });
+  const expandBtn = document.getElementById("toggle-expand");
+  if (expandBtn) {
+    expandBtn.textContent = state.expanded ? "收起项目列表" : `展开其余 ${filteredCount - COLLAPSE_LIMIT} 个项目`;
+  }
+}
+
 export function renderProjects(animate = true, options = {}) {
   const grid = document.getElementById("projects-grid");
   if (!grid) return;
@@ -1153,40 +1370,48 @@ export function renderProjects(animate = true, options = {}) {
     visible.map((p) => [
       p.name,
       p.updatedAt || p.updated || "",
+      p.desc,
+      p.homepage,
+      p.language,
+      p.license,
+      p.sizeKb,
+      p.category,
       p.stars,
       p.forks,
       p.openIssues,
-      withPreviewVersion(p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "")
+      getProjectPreviewUrl(p)
     ])
   ]);
   if (state.renderSigs.projects === projectSig && !options.force) return;
   state.renderSigs.projects = projectSig;
 
+  const existingCards = Array.from(grid.querySelectorAll(":scope > .repo-card[data-repo-name]"));
+  const canPatch = !options.stagger && !options.force
+    && existingCards.length === visible.length
+    && existingCards.every((el, idx) => el.dataset.repoName === visible[idx].name);
+  if (canPatch) {
+    patchExistingProjectCards(existingCards, visible, filtered.length);
+    return;
+  }
+
   const swapStagger = Boolean(options.stagger) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const myGen = ++projectsSwapGen;
+  const fallbackLang = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
 
   const cardsHtml = visible.map((p) => {
-    const starLit = p.stars > 0 ? "star-lit" : "";
     const primaryUrl = p.url;
     const updatedExact = formatLocalDateTime(p.updatedAt || p.updated);
     const createdExact = formatLocalDateTime(p.createdAt);
     const timeTitle = createdExact ? `创建于 ${createdExact}，更新于 ${updatedExact}` : `更新于 ${updatedExact}`;
-    const fallbackLang = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
     const langDotColor = readableLangColor(p.language, fallbackLang);
     const langRgb = hexToRgbTriplet(langDotColor);
-    const rawPreviewUrl = p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "";
-    const previewUrl = withPreviewVersion(rawPreviewUrl);
+    const previewUrl = getProjectPreviewUrl(p);
+    const alreadyReady = Boolean(previewUrl && decodedPreviewUrls.has(previewUrl));
     const descText = cleanProjectDescription(p.desc, p.homepage) || "暂无仓库简介";
-    const sizeBadgeHtml = p.sizeKb > 0
-      ? `<span class="stat-item muted" title="仓库体积">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.2L12 13l8.7-4.8M12 13v9"/></svg>
-              <span>${formatRepoSize(p.sizeKb)}</span>
-            </span>`
-      : "";
 
     return `
       <article class="card repo-card ${soloClass}" data-repo-name="${escapeHtml(p.name)}" data-href="${escapeHtml(primaryUrl)}" role="link" tabindex="0" aria-label="${escapeHtml(p.name)}，点击打开 GitHub 仓库">
-        <div class="repo-preview" style="--lang-color:${escapeHtml(langDotColor)};--lang-rgb:${langRgb};">
+        <div class="repo-preview${previewUrl ? "" : " is-fallback"}" style="--lang-color:${escapeHtml(langDotColor)};--lang-rgb:${langRgb};">
           <div class="repo-preview-fallback" aria-hidden="true">
             <span class="repo-fallback-meta">
               <span class="repo-fallback-name">${escapeHtml(p.name)}</span>
@@ -1194,14 +1419,11 @@ export function renderProjects(animate = true, options = {}) {
             </span>
             <span class="repo-fallback-lines"><span></span><span></span><span></span></span>
           </div>
-          ${previewUrl ? `<img class="repo-preview-img" src="${escapeHtml(previewUrl)}" alt="" loading="eager" decoding="async" draggable="false" onload="this.classList.add('loaded')" onerror="this.remove()" />` : ""}
+          ${previewUrl ? `<img class="repo-preview-img${alreadyReady ? " is-instant loaded" : ""}" src="${escapeHtml(previewUrl)}" data-preview-url="${escapeHtml(previewUrl)}" alt="" loading="eager" decoding="auto" draggable="false" />` : ""}
         </div>
         <div class="repo-body">
           <div class="project-top">
-            <div class="badge-group">
-              <span class="badge accent">${escapeHtml(p.category)}</span>
-              ${p.language ? `<span class="badge"><span class="badge-dot" style="background:${escapeHtml(langDotColor)};"></span>${escapeHtml(p.language)}</span>` : ""}
-              ${p.license ? `<span class="badge">${escapeHtml(p.license)}</span>` : ""}
+            <div class="badge-group">${buildProjectBadgesHtml(p, langDotColor)}
             </div>
           </div>
           <h3 class="project-name">${escapeHtml(p.name)}</h3>
@@ -1209,34 +1431,12 @@ export function renderProjects(animate = true, options = {}) {
           ${renderProjectDemo(p.name)}
         </div>
         <div class="repo-bottom">
-          <div class="repo-meta-line num">
-            <span class="stat-item muted" title="${escapeHtml(timeTitle)}">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              <span>更新于 ${escapeHtml(updatedExact)}</span>
-            </span>
-            ${sizeBadgeHtml}
+          <div class="repo-meta-line num">${buildProjectMetaLineHtml(p, updatedExact, timeTitle)}
           </div>
           <div class="repo-footer">
-            <div class="repo-stats num">
-              <span class="stat-item ${starLit}" title="星标数">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>
-                <span>${p.stars}</span>
-              </span>
-              <span class="stat-item" title="分支数">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v2.5c0 2 2 3 6 3s6-1 6-3V8.5M12 14v1.5"/></svg>
-                <span>${p.forks}</span>
-              </span>
-              <span class="stat-item" title="讨论与议题">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 01-12.4 7.5L4 20.5l1.2-4.2A8.5 8.5 0 1121 12z"/></svg>
-                <span>${p.openIssues}</span>
-              </span>
+            <div class="repo-stats num">${buildProjectStatsHtml(p)}
             </div>
-            <div class="repo-actions">
-              ${p.homepage ? `<a class="repo-demo-btn" href="${escapeHtml(p.homepage)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} 在线演示"><span>在线演示</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : ""}
-              <a class="repo-source-btn" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} GitHub 源码">
-                ${GITHUB_MARK_SOLID_16}
-                <span>源码</span>
-              </a>
+            <div class="repo-actions">${buildProjectActionsHtml(p)}
             </div>
           </div>
         </div>
@@ -1249,11 +1449,9 @@ export function renderProjects(animate = true, options = {}) {
     : "";
 
   grid.innerHTML = cardsHtml + toggleHtml;
-  // 已在浏览器缓存里完成的预览图立即同步点亮并跳过淡入，避免下拉或切换分类闪白
+  // 统一监听预览图状态；已解码完成或缓存命中的图片立即跳过淡入避免闪白
   grid.querySelectorAll(".repo-preview-img").forEach((img) => {
-    if (img.complete && img.naturalWidth > 0) {
-      img.classList.add("is-instant", "loaded");
-    }
+    bindPreviewImage(img, img.dataset.previewUrl || img.getAttribute("src") || "");
   });
   if (swapStagger) {
     const cards = Array.from(grid.querySelectorAll(".repo-card"));
