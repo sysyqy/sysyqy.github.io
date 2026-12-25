@@ -1,5 +1,5 @@
 /* 站点本地缓存：页面、代码与数据文件网络优先（数据每次取最新，离线回退缓存），缩略图与字体缓存优先（二次打开毫秒直出） */
-const SW_VERSION = "20261225b";
+const SW_VERSION = "20261225c";
 const SHELL_CACHE = `sysyqy-shell-${SW_VERSION}`;
 const THUMB_CACHE = "sysyqy-thumbs-v1";
 const FONT_CACHE = "sysyqy-fonts-v1";

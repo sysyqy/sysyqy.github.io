@@ -528,8 +528,6 @@ html.page-scroll-locked {
   position: absolute;
   inset: 0;
   background: var(--lightbox-bg);
-  backdrop-filter: blur(26px) saturate(170%);
-  -webkit-backdrop-filter: blur(26px) saturate(170%);
   opacity: 0;
   transition: opacity 0.28s ease;
 }
@@ -848,8 +846,6 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   position: absolute;
   inset: 0;
   background: var(--lightbox-bg);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
   opacity: 0;
   transition: opacity 0.28s ease;
 }
@@ -1028,8 +1024,6 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   background: var(--glass-track);
   border: 1px solid var(--glass-track-border);
   box-shadow: var(--glass-track-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
 }
 
 .lightbox-zoom-btn {
@@ -1083,8 +1077,6 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   background: var(--glass-track);
   border: 1px solid var(--glass-track-border);
   box-shadow: var(--glass-track-shadow);
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
   color: var(--text-secondary);
   font-family: var(--font-sans);
   font-size: 12px;
@@ -1120,8 +1112,6 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   border-radius: 50%;
   border: 1px solid var(--glass-pill-border);
   background: var(--glass-pill-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
@@ -1680,8 +1670,6 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   border: 1px solid var(--map-control-border);
   background: var(--map-control-bg);
   box-shadow: var(--map-control-shadow);
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 20px;
@@ -1728,8 +1716,6 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   font-size: 10.5px;
   line-height: 1.4;
   pointer-events: none;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .map-album-frame.is-map-failed::after {

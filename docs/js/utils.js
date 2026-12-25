@@ -273,28 +273,7 @@ export function relativeTime(iso) {
 export const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 export const coarsePointer = window.matchMedia("(hover: none), (pointer: coarse)").matches;
 
-export function bindSpotlight(scope = document) {
-  if (!fineHover || coarsePointer) return;
-  scope.querySelectorAll(".card").forEach((card) => {
-    if (card.dataset.spotBound) return;
-    card.dataset.spotBound = "1";
-    let raf = 0;
-    let latest = null;
-    const paint = () => {
-      raf = 0;
-      if (!latest) return;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${latest.clientX - rect.left}px`);
-      card.style.setProperty("--my", `${latest.clientY - rect.top}px`);
-      latest = null;
-    };
-    card.addEventListener("pointermove", (e) => {
-      if (e.pointerType && e.pointerType !== "mouse") return;
-      latest = e;
-      if (!raf) raf = requestAnimationFrame(paint);
-    }, { passive: true });
-  });
-}
+export function bindSpotlight() {}
 
 /* 通用液态玻璃分段控制器：点击直达 + 长按/拖滑放大预览 + 移出回弹 */
 

@@ -17,8 +17,8 @@
   --content-card-bg: linear-gradient(180deg, var(--sky-card-tint, transparent) 0%, transparent 44%), linear-gradient(180deg, rgba(255, 254, 252, 0.97) 0%, rgba(252, 250, 246, 0.94) 100%);
   --content-card-border: var(--sky-card-border-tint, rgba(38, 33, 26, 0.085));
   --content-card-highlight: rgba(255, 255, 255, 0.96);
-  --content-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 1px 2px rgba(28, 24, 18, 0.04), 0 8px 22px rgba(28, 24, 18, 0.045);
-  --content-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 2px 6px rgba(28, 24, 18, 0.055), 0 12px 26px rgba(28, 24, 18, 0.07);
+  --content-card-shadow: 0 1px 2px rgba(28, 24, 18, 0.04), 0 6px 18px -12px rgba(28, 24, 18, 0.08);
+  --content-card-shadow-hover: 0 2px 6px rgba(28, 24, 18, 0.055), 0 10px 24px -14px rgba(28, 24, 18, 0.11);
 
   /* 基础表面与文字 */
   --bg: #f4f1ea;
@@ -37,7 +37,7 @@
   --btn-primary-border: rgba(255, 255, 255, 0.12);
   --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 1px 2px rgba(15, 23, 42, 0.12), 0 6px 14px rgba(15, 23, 42, 0.09);
   --avatar-mat: #ffffff;
-  --progress-grad: linear-gradient(90deg, var(--accent), #5e5ce6, #bf5af2);
+  --progress-grad: var(--accent);
 
   /* 极淡细边框（卡片内部区隔用） */
   --hairline: rgba(15, 23, 42, 0.07);
@@ -79,11 +79,11 @@
   --grain-opacity: 0.045;
   --preview-veil: rgba(255, 255, 255, 0.42);
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --ease-bounce: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-fast: 180ms;
   --motion-mid: 280ms;
-  --lightbox-bg: rgba(246, 244, 240, 0.74);
+  --lightbox-bg: rgba(244, 241, 234, 0.94);
   --lightbox-bg-solid: rgba(246, 244, 240, 0.95);
   --lightbox-caption: rgba(29, 29, 31, 0.82);
   --lightbox-media-shadow: 0 20px 52px rgba(15, 23, 42, 0.20), 0 2px 6px rgba(15, 23, 42, 0.08);
@@ -93,13 +93,13 @@
   --gallery-shot-dim: rgba(12, 18, 28, 0.2);
   --gallery-shot-shadow: 0 12px 30px -24px rgba(30, 50, 80, 0.18), 0 3px 10px -8px rgba(30, 50, 80, 0.08);
   --gallery-shot-shadow-active: 0 24px 56px -26px rgba(30, 50, 80, 0.26), 0 8px 22px -14px rgba(30, 50, 80, 0.13);
-  --section-rule: linear-gradient(90deg, rgba(46, 109, 164, 0.28) 0%, rgba(38, 33, 26, 0.08) 46%, rgba(46, 109, 164, 0) 100%);
-  --kpi-bg: linear-gradient(180deg, rgba(255, 254, 252, 0.92) 0%, rgba(249, 246, 240, 0.86) 100%);
+  --section-rule: var(--hairline);
+  --kpi-bg: rgba(38, 33, 26, 0.025);
   --kpi-border: rgba(38, 33, 26, 0.085);
-  --kpi-hover-border: rgba(46, 109, 164, 0.30);
-  --kpi-hover-bg: #ffffff;
-  --kpi-shadow: 0 1px 2px rgba(28, 24, 18, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --kpi-hover-shadow: 0 6px 16px -6px rgba(46, 109, 164, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --kpi-hover-border: rgba(38, 33, 26, 0.15);
+  --kpi-hover-bg: rgba(38, 33, 26, 0.05);
+  --kpi-shadow: none;
+  --kpi-hover-shadow: none;
   --kpi-dot: transparent;
   --hero-ornament: rgba(46, 109, 164, 0.14);
 
@@ -324,11 +324,11 @@ html[data-theme="dark"] {
   --sky-card-tint: rgba(0, 0, 0, 0);
   --sky-card-border-tint: rgba(244, 240, 232, 0.11);
 
-  --content-card-bg: linear-gradient(180deg, var(--sky-card-tint, transparent) 0%, transparent 48%), linear-gradient(180deg, rgba(35, 34, 32, 0.95) 0%, rgba(28, 27, 26, 0.94) 100%);
+  --content-card-bg: linear-gradient(180deg, var(--sky-card-tint, transparent) 0%, transparent 42%), #1d1c1a;
   --content-card-border: var(--sky-card-border-tint, rgba(244, 240, 232, 0.11));
   --content-card-highlight: rgba(244, 240, 232, 0.075);
-  --content-card-shadow: inset 0 1px 0 var(--content-card-highlight), 0 1px 3px rgba(0, 0, 0, 0.34), 0 10px 24px rgba(0, 0, 0, 0.28);
-  --content-card-shadow-hover: inset 0 1px 0 var(--content-card-highlight), 0 2px 5px rgba(0, 0, 0, 0.38), 0 14px 28px rgba(0, 0, 0, 0.34);
+  --content-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 22px -12px rgba(0, 0, 0, 0.42);
+  --content-card-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.38), 0 12px 26px -14px rgba(0, 0, 0, 0.48);
 
   --bg: #151413;
   --surface: var(--glass-surface);
@@ -346,7 +346,7 @@ html[data-theme="dark"] {
   --btn-primary-border: rgba(236, 234, 228, 0.36);
   --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 6px 16px rgba(0, 0, 0, 0.24);
   --avatar-mat: #efece5;
-  --progress-grad: linear-gradient(90deg, var(--accent), #7481dc, #d28ab5);
+  --progress-grad: var(--accent);
   --hairline: rgba(236, 234, 228, 0.085);
   --hairline-strong: rgba(236, 234, 228, 0.18);
   --shadow-1: var(--glass-shadow);
@@ -381,7 +381,7 @@ html[data-theme="dark"] {
   --ambient-peach: rgba(214, 146, 96, 0.055);
   --grain-opacity: 0.05;
   --preview-veil: rgba(236, 234, 228, 0.06);
-  --lightbox-bg: rgba(16, 15, 14, 0.80);
+  --lightbox-bg: rgba(18, 17, 16, 0.92);
   --lightbox-bg-solid: rgba(16, 15, 14, 0.95);
   --lightbox-caption: rgba(236, 234, 228, 0.86);
   --lightbox-media-shadow: 0 22px 54px rgba(0, 0, 0, 0.50), 0 2px 6px rgba(0, 0, 0, 0.30);
@@ -391,13 +391,13 @@ html[data-theme="dark"] {
   --gallery-shot-dim: rgba(0, 0, 0, 0.36);
   --gallery-shot-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.55), 0 3px 10px -6px rgba(0, 0, 0, 0.35);
   --gallery-shot-shadow-active: 0 20px 44px -20px rgba(0, 0, 0, 0.62), 0 6px 18px -10px rgba(0, 0, 0, 0.42);
-  --section-rule: linear-gradient(90deg, rgba(120, 167, 216, 0.48) 0%, rgba(236, 234, 228, 0.14) 38%, rgba(120, 167, 216, 0) 100%);
-  --kpi-bg: linear-gradient(180deg, rgba(28, 30, 35, 0.72) 0%, rgba(22, 23, 27, 0.82) 100%);
-  --kpi-border: rgba(120, 167, 216, 0.14);
-  --kpi-hover-border: rgba(120, 167, 216, 0.42);
-  --kpi-hover-bg: linear-gradient(180deg, rgba(35, 39, 48, 0.88) 0%, rgba(26, 29, 36, 0.92) 100%);
-  --kpi-shadow: inset 0 1px 0 rgba(236, 234, 228, 0.06), 0 2px 8px rgba(0, 0, 0, 0.24);
-  --kpi-hover-shadow: inset 0 1px 0 rgba(196, 220, 248, 0.14), 0 0 16px rgba(120, 167, 216, 0.16), 0 8px 20px rgba(0, 0, 0, 0.36);
+  --section-rule: var(--hairline);
+  --kpi-bg: rgba(236, 234, 228, 0.032);
+  --kpi-border: rgba(236, 234, 228, 0.08);
+  --kpi-hover-border: rgba(236, 234, 228, 0.16);
+  --kpi-hover-bg: rgba(236, 234, 228, 0.062);
+  --kpi-shadow: none;
+  --kpi-hover-shadow: none;
   --kpi-dot: rgba(120, 167, 216, 0.45);
   --hero-ornament: rgba(120, 167, 216, 0.18);
 

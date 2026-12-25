@@ -133,11 +133,8 @@ html[data-theme="dark"][data-sky-night="1"] .sky-twinkle-6 {
   background:
     radial-gradient(38% 6.5% at 52% 49%, rgba(8, 11, 18, 0.42) 0%, transparent 100%),
     radial-gradient(30% 10% at 56% 52%, rgba(232, 206, 174, 0.14) 0%, rgba(164, 182, 212, 0.06) 52%, transparent 86%),
-    radial-gradient(58% 12% at 46% 47%, rgba(178, 204, 240, 0.22) 0%, rgba(124, 152, 198, 0.10) 46%, transparent 82%),
-    radial-gradient(48% 19% at 42% 55%, rgba(146, 162, 204, 0.10) 0%, transparent 84%),
-    linear-gradient(90deg, transparent 6%, rgba(122, 154, 198, 0.09) 30%, rgba(186, 206, 236, 0.18) 52%, rgba(214, 196, 176, 0.10) 64%, rgba(118, 146, 188, 0.07) 78%, transparent 94%);
-  -webkit-mask-image: radial-gradient(ellipse 74% 42% at 50% 50%, #000 32%, transparent 94%);
-  mask-image: radial-gradient(ellipse 74% 42% at 50% 50%, #000 32%, transparent 94%);
+    radial-gradient(56% 12% at 46% 47%, rgba(178, 204, 240, 0.22) 0%, rgba(124, 152, 198, 0.09) 46%, transparent 78%),
+    radial-gradient(46% 18% at 42% 55%, rgba(146, 162, 204, 0.09) 0%, transparent 80%);
   transition: opacity 1.4s ease, transform 2.4s ease;
 }
 
@@ -217,6 +214,7 @@ html:not([data-theme="dark"])[data-sky-night="1"] .footer a {
 
 .sky-meteor.is-flying {
   visibility: visible;
+  will-change: transform, opacity;
   animation: sky-meteor-fly var(--m-duration, 1s) cubic-bezier(0.2, 0.55, 0.35, 1) forwards;
 }
 

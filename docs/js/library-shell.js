@@ -1,8 +1,6 @@
-import { getCurrentTheme, initTheme, switchTheme } from "./theme.js?v=20261225b";
+import { getCurrentTheme, initTheme, switchTheme } from "./theme.js?v=20261225c";
 import { createLiquidHighlighter } from "./liquid.js";
 import { safeStorageGet } from "./utils.js";
-
-const TOPBAR_SHRINK_DISTANCE = 140;
 
 function readSavedTheme() {
   const saved = safeStorageGet("sysyqy-theme");
@@ -76,48 +74,8 @@ export function initLibraryShell() {
 
   if (topbar) {
     let ticking = false;
-    let currentP = 0;
-    let targetP = 0;
     let followRaf = 0;
-    let lastWritten = -1;
-    const writeProgress = (value) => {
-      if (Math.abs(value - lastWritten) < 0.00005) return;
-      lastWritten = value;
-      topbar.style.setProperty("--topbar-p", value.toFixed(4));
-    };
-    const stepProgress = () => {
-      followRaf = 0;
-      const diff = targetP - currentP;
-      if (Math.abs(diff) < 0.002) {
-        currentP = targetP;
-        writeProgress(currentP);
-        return;
-      }
-      currentP += diff * 0.24;
-      writeProgress(currentP);
-      followRaf = requestAnimationFrame(stepProgress);
-    };
-    const syncProgress = (next, snap = false) => {
-      targetP = next;
-      if (snap || reducedMotion.matches) {
-        if (followRaf) {
-          cancelAnimationFrame(followRaf);
-          followRaf = 0;
-        }
-        currentP = next;
-        writeProgress(currentP);
-        return;
-      }
-      if (currentP === next) {
-        if (followRaf) {
-          cancelAnimationFrame(followRaf);
-          followRaf = 0;
-        }
-        writeProgress(currentP);
-        return;
-      }
-      if (!followRaf) followRaf = requestAnimationFrame(stepProgress);
-    };
+    let lastScrolled = null;
     const isPaperPage = body.classList.contains("paper-page");
     const readerDock = isPaperPage ? document.getElementById("reader-dock") : null;
     const dockTopBtn = readerDock ? document.getElementById("reader-dock-top") : null;
@@ -151,41 +109,29 @@ export function initLibraryShell() {
 
     const stepMotion = () => {
       followRaf = 0;
-      const diffTop = targetP - currentP;
       const diffDock = targetDockP - currentDockP;
-      let keep = false;
-      if (Math.abs(diffTop) < 0.002) {
-        currentP = targetP;
-      } else {
-        currentP += diffTop * 0.24;
-        keep = true;
-      }
       if (Math.abs(diffDock) < 0.002) {
         currentDockP = targetDockP;
-      } else {
-        currentDockP += diffDock * 0.22;
-        keep = true;
+        writeDockProgress(currentDockP);
+        return;
       }
-      writeProgress(currentP);
+      currentDockP += diffDock * 0.22;
       writeDockProgress(currentDockP);
-      if (keep) followRaf = requestAnimationFrame(stepMotion);
+      followRaf = requestAnimationFrame(stepMotion);
     };
 
-    const syncMotion = (nextTop, nextDock, snap = false) => {
-      targetP = nextTop;
+    const syncDockMotion = (nextDock, snap = false) => {
       targetDockP = nextDock;
       if (snap || reducedMotion.matches) {
         if (followRaf) {
           cancelAnimationFrame(followRaf);
           followRaf = 0;
         }
-        currentP = nextTop;
         currentDockP = nextDock;
-        writeProgress(currentP);
         writeDockProgress(currentDockP);
         return;
       }
-      if (!followRaf && (Math.abs(targetP - currentP) >= 0.002 || Math.abs(targetDockP - currentDockP) >= 0.002)) {
+      if (!followRaf && Math.abs(targetDockP - currentDockP) >= 0.002) {
         followRaf = requestAnimationFrame(stepMotion);
       }
     };
@@ -206,9 +152,13 @@ export function initLibraryShell() {
     const applyTopbar = (snap = false) => {
       ticking = false;
       const y = window.scrollY || 0;
-      const nextTop = Math.min(1, Math.max(0, y / TOPBAR_SHRINK_DISTANCE));
+      const scrolled = y > 16;
+      if (scrolled !== lastScrolled) {
+        lastScrolled = scrolled;
+        topbar.classList.toggle("is-scrolled", scrolled);
+      }
       const nextDock = computeDockTarget(y);
-      syncMotion(nextTop, nextDock, snap || reducedMotion.matches);
+      syncDockMotion(nextDock, snap || reducedMotion.matches);
     };
     applyTopbar(true);
     window.addEventListener("scroll", () => {

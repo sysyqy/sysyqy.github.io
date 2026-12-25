@@ -21,32 +21,14 @@
 .section-title {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 0;
   font-family: var(--font-sans);
-  font-size: 27px;
+  font-size: 23px;
   font-weight: 600;
-  letter-spacing: 0.015em;
+  letter-spacing: -0.015em;
   line-height: 1.24;
   color: var(--text);
   padding: 0;
-}
-
-.section-title::before {
-  content: "";
-  display: inline-block;
-  flex: 0 0 auto;
-  width: 3px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--accent);
-  transition: transform 0.24s var(--ease-bounce), box-shadow 0.24s ease;
-}
-
-html[data-theme="dark"] .section-title::before {
-  width: 6px;
-  height: 6px;
-  background: var(--accent);
-  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.72);
 }
 
 .section-rule {
@@ -84,24 +66,10 @@ html[data-theme="dark"] .section-title::before {
   transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, transform var(--motion-mid) var(--ease-apple);
 }
 
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(380px circle at var(--mx, -400px) var(--my, -400px), var(--spotlight), transparent 68%);
-  opacity: 0;
-  transition: opacity 0.26s ease;
-  pointer-events: none;
-}
-
-.card:hover::before {
-  opacity: 1;
-}
-
 .card-interactive:hover {
   border-color: var(--content-card-border);
   box-shadow: var(--content-card-shadow-hover);
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 .card-interactive:active {
@@ -124,37 +92,6 @@ html[data-theme="dark"] .section-title::before {
   justify-content: flex-start;
   min-height: 332px;
   background: var(--hero-card-bg);
-}
-
-/* 浅色下右上角呈现极淡书页折角细线，深色下呈现极淡星轨弧线 */
-.hero-main::after {
-  content: "";
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 56px;
-  height: 56px;
-  pointer-events: none;
-  border-top: 1px solid var(--hero-ornament);
-  border-right: 1px solid var(--hero-ornament);
-  border-top-right-radius: 14px;
-  opacity: 0.85;
-  transition: transform 0.35s var(--ease-apple), opacity 0.3s ease;
-}
-
-html[data-theme="dark"] .hero-main::after {
-  top: -28px;
-  right: -28px;
-  width: 148px;
-  height: 148px;
-  border: 1px dashed var(--hero-ornament);
-  border-radius: 50%;
-  opacity: 0.65;
-}
-
-.hero-main:hover::after {
-  opacity: 1;
-  transform: scale(1.03);
 }
 
 .hero-main > div:first-child {
@@ -262,20 +199,11 @@ html[data-theme="dark"] .hero-main::after {
 }
 
 .avatar-ring:hover {
-  transform: scale(1.04);
-}
-
-.avatar-ring:hover .avatar-ring-spin::before {
-  animation: avatar-ring-hue 6s linear infinite;
+  transform: scale(1.02);
 }
 
 .avatar-ring:active {
-  transform: scale(0.96);
-}
-
-@keyframes avatar-ring-hue {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  transform: scale(0.98);
 }
 
 .avatar-ring-spin {
@@ -294,18 +222,7 @@ html[data-theme="dark"] .hero-main::after {
 }
 
 .avatar-ring-glow {
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  background: var(--aurora-grad);
-  opacity: var(--avatar-glow-opacity);
-  box-shadow: 0 0 18px var(--accent-soft);
-  z-index: -1;
-  transition: opacity 0.3s ease;
-}
-
-.avatar-ring:hover .avatar-ring-glow {
-  opacity: calc(var(--avatar-glow-opacity) + 0.14);
+  display: none;
 }
 
 .avatar-ring-inner {
@@ -379,76 +296,13 @@ html[data-theme="dark"] .hero-main::after {
   padding: 10px 8px 9px;
   cursor: default;
   transition:
-    transform 0.26s var(--ease-bounce),
-    background-color 0.22s ease,
-    border-color 0.22s ease,
-    box-shadow 0.26s ease;
-}
-
-/* 浅色：顶部隐藏 2px 墨蓝书签条，悬停展开 */
-.kpi-cell::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 18%;
-  right: 18%;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--accent);
-  opacity: 0;
-  transform: scaleX(0.35);
-  transition: opacity 0.22s ease, transform 0.28s var(--ease-apple);
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .kpi-cell:hover {
-  transform: translateY(-3px);
   background: var(--kpi-hover-bg);
   border-color: var(--kpi-hover-border);
-  box-shadow: var(--kpi-hover-shadow);
-}
-
-.kpi-cell:hover::before {
-  opacity: 0.9;
-  transform: scaleX(1);
-}
-
-.kpi-cell:active {
-  transform: translateY(0) scale(0.97);
-}
-
-/* 深色：暗夜星图仪表盘格 + 左上角星点指示 + 极淡星盘点阵 */
-html[data-theme="dark"] .kpi-cell {
-  background-image:
-    radial-gradient(rgba(120, 167, 216, 0.10) 0.75px, transparent 0.8px),
-    var(--kpi-bg);
-  background-size: 11px 11px, 100% 100%;
-}
-
-html[data-theme="dark"] .kpi-cell::before {
-  top: 7px;
-  left: 7px;
-  right: auto;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--kpi-dot);
-  opacity: 0.65;
-  transform: none;
-  box-shadow: 0 0 6px var(--kpi-dot);
-  transition: opacity 0.22s ease, transform 0.26s var(--ease-bounce), box-shadow 0.26s ease;
-}
-
-html[data-theme="dark"] .kpi-cell[data-kpi="stars"]::before,
-html[data-theme="dark"] .kpi-cell[data-kpi="commits"]::before {
-  background: var(--accent);
-  opacity: 0.85;
-  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.75);
-}
-
-html[data-theme="dark"] .kpi-cell:hover::before {
-  opacity: 1;
-  transform: scale(1.4);
-  box-shadow: 0 0 10px var(--accent);
 }
 
 .kpi-top {
@@ -463,7 +317,7 @@ html[data-theme="dark"] .kpi-cell:hover::before {
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
-  transition: color 0.22s ease, transform 0.26s var(--ease-bounce);
+  transition: color 0.2s ease;
 }
 
 .kpi-cell[data-kpi="stars"] .kpi-icon,
@@ -473,7 +327,6 @@ html[data-theme="dark"] .kpi-cell:hover::before {
 
 .kpi-cell:hover .kpi-icon {
   color: var(--accent);
-  transform: scale(1.16) rotate(-4deg);
 }
 
 .kpi-num {
@@ -999,7 +852,7 @@ html[data-theme="dark"] .kpi-cell:hover::before {
 }
 
 .repo-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--hairline-strong);
   box-shadow: var(--card-shadow-hover);
 }
@@ -1975,8 +1828,6 @@ html[data-theme="dark"] .social-cover-mark {
   background: var(--social-arrow-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--social-arrow-shadow);
-  backdrop-filter: blur(8px) saturate(150%);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
   transition: color 0.2s ease, transform 0.28s var(--ease-apple), background-color 0.22s ease, border-color 0.22s ease;
 }
 

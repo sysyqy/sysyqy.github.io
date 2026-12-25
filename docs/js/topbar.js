@@ -19,11 +19,7 @@ const brandHome = document.getElementById("brand-home");
 let activeSection = "home";
 let scrollLock = null;
 let lastScrollY = 0;
-let topbarCurrentP = 0;
-let topbarTargetP = 0;
-let topbarFollowRaf = 0;
-let topbarLastWritten = -1;
-const TOPBAR_SHRINK_DISTANCE = 140;
+let lastTopbarScrolled = null;
 let sectionTops = [];
 let galleryTop = Infinity;
 let galleryBottom = -Infinity;
@@ -104,48 +100,6 @@ export function measureSections() {
   emitAppEvent("layout:changed");
 }
 
-function writeTopbarProgress(p) {
-  if (!topbarEl || Math.abs(p - topbarLastWritten) < 0.00005) return;
-  topbarLastWritten = p;
-  topbarEl.style.setProperty("--topbar-p", p.toFixed(4));
-}
-
-function stepTopbarProgress() {
-  topbarFollowRaf = 0;
-  const diff = topbarTargetP - topbarCurrentP;
-  if (Math.abs(diff) < 0.002) {
-    topbarCurrentP = topbarTargetP;
-    writeTopbarProgress(topbarCurrentP);
-    return;
-  }
-  topbarCurrentP += diff * 0.24;
-  writeTopbarProgress(topbarCurrentP);
-  topbarFollowRaf = requestAnimationFrame(stepTopbarProgress);
-}
-
-function syncTopbarProgress(target, snap = false) {
-  topbarTargetP = target;
-  if (!topbarEl) return;
-  if (snap || prefersReducedMotion()) {
-    if (topbarFollowRaf) {
-      cancelAnimationFrame(topbarFollowRaf);
-      topbarFollowRaf = 0;
-    }
-    topbarCurrentP = target;
-    writeTopbarProgress(topbarCurrentP);
-    return;
-  }
-  if (topbarCurrentP === target) {
-    if (topbarFollowRaf) {
-      cancelAnimationFrame(topbarFollowRaf);
-      topbarFollowRaf = 0;
-    }
-    writeTopbarProgress(topbarCurrentP);
-    return;
-  }
-  if (!topbarFollowRaf) topbarFollowRaf = requestAnimationFrame(stepTopbarProgress);
-}
-
 export function applyScrollState() {
   scrollTicking = false;
   const y = window.scrollY;
@@ -153,11 +107,12 @@ export function applyScrollState() {
   const docHeight = measuredDocHeight || document.documentElement.scrollHeight;
   const maxScroll = Math.max(0, docHeight - viewportH);
 
-  // 顶栏连续收缩进度：0px 到 140px 逐帧跟手插值，写入 --topbar-p，不再布尔硬切
+  // 顶栏滚动态切换：仅切类名触发颜色与阴影透明度过渡，零布局回流
   if (topbarEl) {
-    const targetP = Math.min(1, Math.max(0, y / TOPBAR_SHRINK_DISTANCE));
-    if (targetP !== topbarTargetP || prefersReducedMotion()) {
-      syncTopbarProgress(targetP, prefersReducedMotion());
+    const scrolled = y > 16;
+    if (scrolled !== lastTopbarScrolled) {
+      lastTopbarScrolled = scrolled;
+      topbarEl.classList.toggle("is-scrolled", scrolled);
     }
   }
 
@@ -289,7 +244,6 @@ export function initTopbar() {
   }
 
   measureSections();
-  syncTopbarProgress(Math.min(1, Math.max(0, (window.scrollY || 0) / TOPBAR_SHRINK_DISTANCE)), true);
   applyScrollState();
   window.addEventListener("scroll", onScroll, { passive: true });
 

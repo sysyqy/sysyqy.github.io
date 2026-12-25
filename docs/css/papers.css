@@ -846,25 +846,18 @@ html[data-theme="dark"] .reader-dock-theme .dock-icon-moon {
 
 @media (min-width: 1024px) {
   .reader-bar {
-    width: calc(
-      min(100%, var(--topbar-wide-max-width)) * (1 - var(--topbar-p)) +
-      min(100%, var(--content-max-width)) * var(--topbar-p)
-    );
-    max-width: none;
-    padding-left: calc(18px - 4px * var(--topbar-p));
-    padding-right: calc(18px - 4px * var(--topbar-p));
-    background-color: color-mix(
-      in srgb,
-      var(--topbar-bg-scrolled) calc(var(--topbar-p) * 100%),
-      var(--topbar-bg)
-    );
-    border-color: color-mix(
-      in srgb,
-      var(--topbar-border-scrolled) calc(var(--topbar-p) * 100%),
-      var(--topbar-border)
-    );
+    max-width: var(--content-max-width);
+    padding-left: 18px;
+    padding-right: 18px;
+    background-color: var(--topbar-bg);
+    border-color: var(--topbar-border);
     box-shadow: none;
-    transition: none;
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+
+  .reader-bar.is-scrolled {
+    background-color: var(--topbar-bg-scrolled);
+    border-color: var(--topbar-border-scrolled);
   }
 
   .reader-bar::after {
@@ -873,8 +866,13 @@ html[data-theme="dark"] .reader-dock-theme .dock-icon-moon {
     inset: 0;
     border-radius: inherit;
     box-shadow: var(--topbar-shadow-scrolled);
-    opacity: var(--topbar-p);
+    opacity: 0;
     pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+
+  .reader-bar.is-scrolled::after {
+    opacity: 1;
   }
 }
 

@@ -67,11 +67,17 @@ body {
   position: fixed;
   inset: 0;
   z-index: 0;
+  contain: strict;
   pointer-events: none;
   background:
     radial-gradient(58% 46% at 8% 0%, var(--ambient-blue), transparent 72%),
     radial-gradient(52% 44% at 92% 2%, var(--ambient-lavender), transparent 74%),
     radial-gradient(68% 54% at 50% 104%, var(--ambient-peach), transparent 72%);
+}
+
+/* 首页已有天色层，只保留极轻纸噪点，减少一层全屏渐变叠绘 */
+.sky-layer ~ .ambient-glow {
+  background: none;
 }
 
 .ambient-glow::after {
@@ -247,46 +253,40 @@ html:not(.reduce-motion) .kpi-grid .kpi-cell:nth-child(4) { animation-delay: 245
 html:not(.reduce-motion) .kpi-grid .kpi-cell:nth-child(5) { animation-delay: 280ms; }
 html:not(.reduce-motion) .kpi-grid .kpi-cell:nth-child(6) { animation-delay: 315ms; }
 
-/* 方向性往返显现：下滑从下方浮起，回滚从上方轻落；gallery-stage 保持单次显现不重置 */
+/* 单次轻量浮现：短行程无缩放，避免滚动时的拖沓与发黏感 */
 .reveal-head {
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
-  transition: opacity 460ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 320ms var(--ease-apple), transform 360ms var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-card {
   opacity: 0;
-  transform: translate3d(0, 20px, 0) scale(0.986);
-  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1), transform 540ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 320ms var(--ease-apple), transform 360ms var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-stage {
   opacity: 0;
-  transform: translate3d(0, 16px, 0) scale(0.985);
-  transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 580ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 320ms var(--ease-apple), transform 360ms var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-fade {
   opacity: 0;
-  transform: translate3d(0, 12px, 0);
-  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 320ms var(--ease-apple), transform 360ms var(--ease-apple);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal-head[data-reveal-dir="up"],
-.reveal-fade[data-reveal-dir="up"] {
-  transform: translate3d(0, -14px, 0);
-}
-
-.reveal-card[data-reveal-dir="up"] {
-  transform: translate3d(0, -14px, 0) scale(0.988);
-}
-
+.reveal-fade[data-reveal-dir="up"],
+.reveal-card[data-reveal-dir="up"],
 .reveal-stage[data-reveal-dir="up"] {
-  transform: translate3d(0, -14px, 0) scale(0.988);
+  transform: translate3d(0, -10px, 0);
 }
 
 .reveal-head.is-revealed,
