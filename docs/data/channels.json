@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T07:59:00+08:00",
+  "updatedAt": "2026-12-26T22:43:58+08:00",
   "timezone": "Asia/Shanghai",
   "channels": {
     "youtube": {
@@ -27,12 +27,12 @@
       "note": "小红书公开页跳转到登录页"
     },
     "douyin": {
-      "followers": 949,
+      "followers": 948,
       "likes": 22000,
       "works": 80,
       "status": "ok",
       "source": "douyin-browser",
-      "updatedAt": "2026-12-24T07:59:00+08:00",
+      "updatedAt": "2026-12-26T22:43:58+08:00",
       "note": "公开页缺少 works"
     }
   }
