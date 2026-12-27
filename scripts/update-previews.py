@@ -749,10 +749,14 @@ def main(argv: list[str] | None = None) -> int:
     session.close()
 
     previous_map = existing.get("previews") if isinstance(existing.get("previews"), dict) else {}
-    output = {
+    output: dict[str, Any] = {
         "updatedAt": now if (changed or not existing.get("updatedAt")) else existing.get("updatedAt"),
         "previews": dict(sorted(mapping.items())),
     }
+    if isinstance(existing.get("previewsDark"), dict):
+        output["previewsDark"] = dict(sorted(existing["previewsDark"].items()))
+    if isinstance(existing.get("darkToneRepos"), list):
+        output["darkToneRepos"] = list(existing["darkToneRepos"])
     if output != existing or previous_map != mapping:
         args.manifest.parent.mkdir(parents=True, exist_ok=True)
         args.manifest.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

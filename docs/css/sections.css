@@ -602,44 +602,6 @@
   min-height: 18px;
 }
 
-.heatmap-langs {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--hairline);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.heatmap-langs .lang-bar {
-  height: 6px;
-  margin: 0;
-}
-
-.heatmap-langs .lang-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
-  margin: 0;
-}
-
-.heatmap-langs .lang-item {
-  padding: 2px 4px;
-  gap: 6px;
-  font-size: 12px;
-}
-
-.heatmap-langs .lang-item:hover {
-  transform: none;
-  background: var(--surface-subtle);
-}
-
-.heatmap-langs .lang-item:hover .lang-dot {
-  transform: none;
-  box-shadow: none;
-}
-
 .lang-bar {
   display: flex;
   width: 100%;
@@ -1105,6 +1067,34 @@ html[data-theme="dark"] .repo-preview-fallback {
   transform: scale(1.03);
 }
 
+/* 深色模式下浅底官网截图不直接铺成刺眼白板，改用沉稳暗画框与轻度降亮 */
+html[data-theme="dark"] .repo-preview[data-preview-tone="light"] {
+  background: #16181d;
+  padding: 10px 10px 0;
+}
+
+html[data-theme="dark"] .repo-preview[data-preview-tone="light"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 58%, rgba(18, 20, 24, 0.44) 100%);
+}
+
+html[data-theme="dark"] .repo-preview[data-preview-tone="light"] .repo-preview-img {
+  position: relative;
+  inset: auto;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  filter: brightness(0.76) contrast(1.06) saturate(0.92);
+  transition: opacity 240ms ease-out, transform 0.36s var(--ease-apple), filter 0.28s ease;
+}
+
+html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"] .repo-preview-img.loaded {
+  filter: brightness(0.86) contrast(1.05) saturate(0.96);
+}
+
 .repo-body {
   padding: 16px 24px 0;
   display: flex;
@@ -1389,14 +1379,13 @@ html[data-theme="dark"] .repo-preview-fallback {
   color: var(--text);
 }
 
-/* 最新动态：近期开发动态（全宽收起前 4 条，展开后内部滚动避免拖长页面） */
+/* 最新动态：近期开发动态 + 近期实况（定高内部滚动，展开时不顶动下游板块） */
 .activity-events-card {
-  grid-column: span 12;
+  grid-column: span 7;
   padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  height: auto;
-  min-height: 0;
+  height: 396px;
 }
 
 .activity-now-card {
@@ -1444,7 +1433,6 @@ html[data-theme="dark"] .repo-preview-fallback {
 
 .event-list.is-expanded,
 .now-timeline.is-expanded {
-  max-height: 360px;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 4px;
@@ -2276,11 +2264,7 @@ to { opacity: 1; transform: translateY(0); }
     margin-bottom: 10px;
   }
 
-.activity-events-card {
-    height: auto;
-    min-height: 0;
-  }
-
+.activity-events-card,
 .activity-now-card {
     height: 396px;
     min-height: 0;

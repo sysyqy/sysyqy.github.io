@@ -62,11 +62,22 @@ function renderNode(node, index) {
   const side = index % 2 === 0 ? "is-above" : "is-below";
 
   if (autoMonth) {
-    const selected = photos.slice(0, 4);
+    const seenSrc = new Set();
+    const selected = [];
+    for (const photo of photos) {
+      if (!photo || !photo.src || seenSrc.has(photo.src)) continue;
+      seenSrc.add(photo.src);
+      selected.push(photo);
+      if (selected.length >= 4) break;
+    }
     const photosHtml = selected.length
-      ? `<div class="timeline-photos">${selected.map(renderPhotoCard).join("")}</div>`
+      ? `<div class="timeline-photos" data-count="${selected.length}">${selected.map(renderPhotoCard).join("")}</div>`
       : "";
     const countChip = count > 0 ? `<span class="timeline-count num">${count} 张</span>` : "";
+    const cities = Array.from(new Set(photos.map((photo) => cityLabel(photo.location)).filter(Boolean))).slice(0, 3);
+    const metaHtml = cities.length
+      ? `<div class="timeline-card-meta"><span class="timeline-cities">${cities.map((city) => `<span class="timeline-city">${escapeHtml(city)}</span>`).join("")}</span></div>`
+      : "";
     return `<article class="timeline-item timeline-item-month ${side}" role="listitem" data-timeline-kind="month" data-timeline-month="${escapeHtml(autoMonth)}">
       <span class="timeline-dot" aria-hidden="true"></span>
       <div class="timeline-card timeline-card-month">
@@ -75,6 +86,7 @@ function renderNode(node, index) {
           ${countChip}
         </header>
         ${photosHtml}
+        ${metaHtml}
       </div>
     </article>`;
   }
@@ -227,7 +239,7 @@ function scrollTimelineBy(dir) {
   armTimelineMedia();
   const track = getTimelineTrack();
   if (!track) return;
-  const item = track.querySelector(".timeline-item-year") || track.querySelector(".timeline-item");
+  const item = track.querySelector(".timeline-item-month") || track.querySelector(".timeline-item");
   const gap = window.innerWidth <= 640 ? 12 : 16;
   const step = item ? item.offsetWidth + gap : Math.round(track.clientWidth * 0.72);
   const max = Math.max(0, track.scrollWidth - track.clientWidth);
@@ -270,11 +282,12 @@ export function renderTimeline() {
   const flatNodes = [];
   nodes.forEach((node) => {
     if (!node) return;
-    flatNodes.push(node);
-    if (Array.isArray(node.months)) {
+    if (Array.isArray(node.months) && node.months.length > 0) {
       node.months.forEach((month) => {
         if (month && month.autoMonth) flatNodes.push(month);
       });
+    } else {
+      flatNodes.push(node);
     }
   });
   track.innerHTML = `<div class="timeline-canvas">${flatNodes.map(renderNode).filter(Boolean).join("")}</div>`;

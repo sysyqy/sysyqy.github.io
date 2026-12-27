@@ -9,8 +9,8 @@ import {
   prefersReducedMotion,
   fetchWithTimeout
 } from "./utils.js";
-import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261227b";
-import { initSky } from "./sky.js?v=20261227b";
+import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261227c";
+import { initSky } from "./sky.js?v=20261227c";
 import {
   initTopbar,
   measureSections,
@@ -40,7 +40,7 @@ import {
   loadPreviews,
   refreshProjectHighlighter,
   applySnapshotProjects
-} from "./social-projects.js?v=20261227b";
+} from "./social-projects.js?v=20261227c";
 
 /* 主页单次轻盈显现：首次进入视口柔和浮现一次后常驻可见，上下翻看稳定不闪烁 */
 const REVEAL_CLASSES = ["reveal-head", "reveal-card", "reveal-stage", "reveal-fade"];
@@ -218,14 +218,15 @@ function formatLibraryDate(value) {
   return m ? `${m[1]}.${m[2]}.${m[3]}` : String(value || "");
 }
 
-async function loadLibraryCard() {
+async function loadLibraryCard(force = false) {
   const card = document.getElementById("library-card");
   if (!card) return;
   let paper = LIBRARY_FALLBACK;
   let count = 1;
   let latestUpdated = LIBRARY_FALLBACK.date;
   try {
-    const resp = await fetch("data/papers.json", { cache: "no-store" });
+    const url = force ? `data/papers.json?_t=${Date.now()}` : "data/papers.json";
+    const resp = await fetch(url, { cache: force ? "no-store" : "default" });
     if (resp.ok) {
       const json = await resp.json();
       const papers = Array.isArray(json.papers) ? json.papers.filter((item) => item && item.slug) : [];
@@ -282,12 +283,13 @@ function applyContentStatus(status, message = "") {
 
 let contentLoadSeq = 0;
 
-async function loadContent() {
+async function loadContent(force = false) {
   const seq = ++contentLoadSeq;
   applyContentStatus("loading");
   updateGalleryStage({ animate: false });
   try {
-    const resp = await fetchWithTimeout("content.json", { cache: "no-store" }, 12000);
+    const url = force ? `content.json?_t=${Date.now()}` : "content.json";
+    const resp = await fetchWithTimeout(url, { cache: force ? "no-store" : "default" }, 12000);
     if (!resp.ok) throw new Error(`content.json ${resp.status}`);
     const json = await resp.json();
     if (!json || !Array.isArray(json.gallery)) throw new Error("content.json 格式不正确");

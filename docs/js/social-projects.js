@@ -153,10 +153,23 @@ export function normalizeHomepageUrl(raw) {
   return `https://${text}`;
 }
 
-const PREVIEW_VERSION = "20261219c";
+const PREVIEW_VERSION = "20261227c";
 const PREVIEWS_CACHE_KEY = "sysyqy-previews-v1";
 const LIVE_REFRESH_MIN_MS = 60 * 1000;
 const decodedPreviewUrls = new Set();
+const DEFAULT_DARK_PREVIEWS = { recframe: "assets/previews/recframe-dark.webp" };
+const DEFAULT_DARK_TONE_REPOS = new Set(["afterglow", "watch-echo"]);
+let repoPreviewsDark = Object.assign({}, DEFAULT_DARK_PREVIEWS);
+let darkToneRepos = new Set(DEFAULT_DARK_TONE_REPOS);
+
+function isDarkThemeNow() {
+  return document.documentElement.getAttribute("data-theme") === "dark";
+}
+
+function getPreviewTone(repoName, hasDarkAsset) {
+  if (hasDarkAsset && isDarkThemeNow()) return "dark";
+  return darkToneRepos.has(String(repoName || "")) ? "dark" : "light";
+}
 
 function isSafePreviewPath(value) {
   return typeof value === "string" && /^assets\/previews\/[A-Za-z0-9._-]+$/.test(value);
@@ -174,6 +187,17 @@ function readPreviewsCache() {
       if (isSafePreviewPath(value)) clean[name] = value;
     });
     if (Object.keys(clean).length) state.repoPreviews = clean;
+    if (parsed.previewsDark && typeof parsed.previewsDark === "object") {
+      const cleanDark = Object.assign({}, DEFAULT_DARK_PREVIEWS);
+      Object.keys(parsed.previewsDark).forEach((name) => {
+        const value = parsed.previewsDark[name];
+        if (isSafePreviewPath(value)) cleanDark[name] = value;
+      });
+      repoPreviewsDark = cleanDark;
+    }
+    if (Array.isArray(parsed.darkToneRepos)) {
+      darkToneRepos = new Set(parsed.darkToneRepos.filter((x) => typeof x === "string" && x));
+    }
     if (typeof parsed.version === "string" && parsed.version.trim()) {
       state.repoPreviewsVersion = parsed.version.trim().replace(/[^0-9A-Za-z._-]/g, "");
     }
@@ -182,9 +206,14 @@ function readPreviewsCache() {
   }
 }
 
-function writePreviewsCache(previews, version) {
+function writePreviewsCache(previews, version, previewsDark, toneRepos) {
   if (!previews || typeof previews !== "object") return;
-  safeStorageSet(PREVIEWS_CACHE_KEY, JSON.stringify({ previews, version: String(version || "") }));
+  safeStorageSet(PREVIEWS_CACHE_KEY, JSON.stringify({
+    previews,
+    previewsDark: previewsDark || repoPreviewsDark,
+    darkToneRepos: Array.from(toneRepos || darkToneRepos),
+    version: String(version || "")
+  }));
 }
 
 function withPreviewVersion(url) {
@@ -196,26 +225,59 @@ function withPreviewVersion(url) {
 
 function getProjectPreviewUrl(p) {
   if (!p) return "";
+  const darkUrl = repoPreviewsDark[p.name] || "";
+  if (isDarkThemeNow() && darkUrl) return withPreviewVersion(darkUrl);
   const raw = p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "";
   return withPreviewVersion(raw);
 }
 
+function syncProjectPreviewThemes() {
+  document.querySelectorAll("#projects-grid > .repo-card[data-repo-name]").forEach((card) => {
+    const name = card.dataset.repoName || "";
+    const previewEl = card.querySelector(".repo-preview");
+    if (!previewEl) return;
+    const hasDark = Boolean(repoPreviewsDark[name]);
+    previewEl.dataset.previewTone = getPreviewTone(name, hasDark);
+    if (!hasDark) return;
+    const p = (state.repos || []).find((r) => r.name === name);
+    const nextUrl = getProjectPreviewUrl(p || { name });
+    const img = previewEl.querySelector(".repo-preview-img");
+    if (img && nextUrl && (img.dataset.previewUrl || img.getAttribute("src") || "") !== nextUrl) {
+      if (decodedPreviewUrls.has(nextUrl)) {
+        img.dataset.previewUrl = nextUrl;
+        img.src = nextUrl;
+      } else {
+        swapPreviewImageSmooth(previewEl, nextUrl);
+      }
+    }
+  });
+}
+
+window.addEventListener("sysyqy:themechange", () => {
+  syncProjectPreviewThemes();
+});
+
 function preloadProjectPreviews(repos) {
   if (!Array.isArray(repos) || !repos.length) return;
   repos.slice(0, COLLAPSE_LIMIT).forEach((p) => {
-    const url = getProjectPreviewUrl(p);
-    if (!url || decodedPreviewUrls.has(url)) return;
-    const pre = new Image();
-    pre.decoding = "async";
-    const markReady = () => {
-      if (pre.naturalWidth > 0) decodedPreviewUrls.add(url);
-    };
-    pre.addEventListener("load", () => {
-      if (typeof pre.decode === "function") pre.decode().then(markReady).catch(markReady);
-      else markReady();
-    }, { once: true });
-    pre.src = url;
-    if (pre.complete && pre.naturalWidth > 0) markReady();
+    const candidates = [getProjectPreviewUrl(p)];
+    if (repoPreviewsDark[p.name]) candidates.push(withPreviewVersion(repoPreviewsDark[p.name]));
+    const lightRaw = p.preview || state.repoPreviews[p.name] || REPO_PREVIEWS[p.name] || "";
+    if (lightRaw) candidates.push(withPreviewVersion(lightRaw));
+    Array.from(new Set(candidates.filter(Boolean))).forEach((url) => {
+      if (decodedPreviewUrls.has(url)) return;
+      const pre = new Image();
+      pre.decoding = "async";
+      const markReady = () => {
+        if (pre.naturalWidth > 0) decodedPreviewUrls.add(url);
+      };
+      pre.addEventListener("load", () => {
+        if (typeof pre.decode === "function") pre.decode().then(markReady).catch(markReady);
+        else markReady();
+      }, { once: true });
+      pre.src = url;
+      if (pre.complete && pre.naturalWidth > 0) markReady();
+    });
   });
 }
 
@@ -998,7 +1060,8 @@ export function applyUserProfile(user) {
 
 export async function loadChannels(force = false) {
   try {
-    const resp = await fetchWithTimeout("data/channels.json", { cache: force ? "no-store" : "no-cache" }, 8000);
+    const url = force ? `data/channels.json?_t=${Date.now()}` : "data/channels.json";
+    const resp = await fetchWithTimeout(url, { cache: force ? "no-store" : "default" }, 8000);
     if (!resp.ok) return false;
     const json = await resp.json();
     const channels = json && json.channels;
@@ -1013,7 +1076,8 @@ export async function loadChannels(force = false) {
 
 export async function loadPreviews(force = false) {
   try {
-    const resp = await fetchWithTimeout("data/previews.json", { cache: force ? "no-store" : "no-cache" }, 8000);
+    const url = force ? `data/previews.json?_t=${Date.now()}` : "data/previews.json";
+    const resp = await fetchWithTimeout(url, { cache: force ? "no-store" : "default" }, 8000);
     if (!resp.ok) return false;
     const json = await resp.json();
     const raw = json && json.previews;
@@ -1023,13 +1087,25 @@ export async function loadPreviews(force = false) {
       const value = raw[name];
       if (isSafePreviewPath(value)) clean[name] = value;
     });
-    const prevSig = JSON.stringify([state.repoPreviews || {}, state.repoPreviewsVersion || ""]);
+    const cleanDark = Object.assign({}, DEFAULT_DARK_PREVIEWS);
+    if (json.previewsDark && typeof json.previewsDark === "object") {
+      Object.keys(json.previewsDark).forEach((name) => {
+        const value = json.previewsDark[name];
+        if (isSafePreviewPath(value)) cleanDark[name] = value;
+      });
+    }
+    const nextDarkTones = Array.isArray(json.darkToneRepos)
+      ? new Set(json.darkToneRepos.filter((x) => typeof x === "string" && x))
+      : new Set(DEFAULT_DARK_TONE_REPOS);
+    const prevSig = JSON.stringify([state.repoPreviews || {}, repoPreviewsDark, Array.from(darkToneRepos), state.repoPreviewsVersion || ""]);
     const nextVer = String((json && json.updatedAt) || PREVIEW_VERSION).replace(/[^0-9A-Za-z._-]/g, "");
     state.repoPreviews = clean;
+    repoPreviewsDark = cleanDark;
+    darkToneRepos = nextDarkTones;
     state.repoPreviewsVersion = nextVer || PREVIEW_VERSION;
-    writePreviewsCache(clean, state.repoPreviewsVersion);
+    writePreviewsCache(clean, state.repoPreviewsVersion, cleanDark, nextDarkTones);
     if (state.repos.length) preloadProjectPreviews(state.repos);
-    const nextSig = JSON.stringify([clean, state.repoPreviewsVersion]);
+    const nextSig = JSON.stringify([clean, cleanDark, Array.from(nextDarkTones), state.repoPreviewsVersion]);
     if (prevSig !== nextSig && state.repos.length) {
       renderProjects(false);
       measureSections();
@@ -1331,6 +1407,7 @@ function patchExistingProjectCards(existingCards, visible, filteredCount) {
     if (previewEl) {
       previewEl.style.setProperty("--lang-color", langDotColor);
       previewEl.style.setProperty("--lang-rgb", langRgb);
+      previewEl.dataset.previewTone = getPreviewTone(p.name, Boolean(repoPreviewsDark[p.name]));
       swapPreviewImageSmooth(previewEl, previewUrl);
     }
     const kickerEl = card.querySelector(".repo-kicker");
@@ -1412,7 +1489,7 @@ export function renderProjects(animate = true, options = {}) {
 
     return `
       <article class="card repo-card ${soloClass}" data-repo-name="${escapeHtml(p.name)}" data-href="${escapeHtml(primaryUrl)}" role="link" tabindex="0" aria-label="${escapeHtml(p.name)}，点击打开 GitHub 仓库">
-        <div class="repo-preview${previewUrl ? "" : " is-fallback"}" style="--lang-color:${escapeHtml(langDotColor)};--lang-rgb:${langRgb};">
+        <div class="repo-preview${previewUrl ? "" : " is-fallback"}" data-preview-tone="${escapeHtml(getPreviewTone(p.name, Boolean(repoPreviewsDark[p.name])))}" style="--lang-color:${escapeHtml(langDotColor)};--lang-rgb:${langRgb};">
           <div class="repo-preview-fallback" aria-hidden="true">
             <span class="repo-fallback-meta">
               <span class="repo-fallback-name">${escapeHtml(p.name)}</span>

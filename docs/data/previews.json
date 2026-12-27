@@ -6,5 +6,12 @@
     "livephoto": "assets/previews/livephoto.webp",
     "recframe": "assets/previews/recframe.webp",
     "watch-echo": "assets/previews/watch-echo.webp"
-  }
+  },
+  "previewsDark": {
+    "recframe": "assets/previews/recframe-dark.webp"
+  },
+  "darkToneRepos": [
+    "afterglow",
+    "watch-echo"
+  ]
 }

@@ -608,7 +608,11 @@ function computeGalaxy(date, lat, lon, metrics) {
 }
 
 
-function getMetrics() {
+let cachedMetrics = null;
+let themeMeteorTimer = 0;
+
+function getMetrics(skipReflow = false) {
+  if (skipReflow && cachedMetrics) return cachedMetrics;
   const width = window.innerWidth || root.clientWidth || 1440;
   const height = window.innerHeight || root.clientHeight || 900;
   const main = document.querySelector("main");
@@ -623,7 +627,8 @@ function getMetrics() {
   }
   const topbarWrap = document.querySelector(".topbar-wrap");
   const topbarBottom = topbarWrap ? topbarWrap.getBoundingClientRect().bottom : 0;
-  return { width, height, left, right, topbarBottom };
+  cachedMetrics = { width, height, left, right, topbarBottom };
+  return cachedMetrics;
 }
 
 function pickSlotIndex(metrics, random) {
@@ -727,10 +732,11 @@ function applyWash(gradient, key, instant) {
     if (prev && prev !== next) prev.style.transition = "none";
     next.classList.add("is-active");
     if (prev && prev !== next) prev.classList.remove("is-active");
-    void next.offsetWidth;
     requestAnimationFrame(() => {
-      next.style.transition = "";
-      if (prev && prev !== next) prev.style.transition = "";
+      requestAnimationFrame(() => {
+        next.style.transition = "";
+        if (prev && prev !== next) prev.style.transition = "";
+      });
     });
   } else {
     next.classList.add("is-active");
@@ -783,11 +789,11 @@ function resolveEvent(dateKey, forced) {
   return { eclipse, shower, label, solarEvent, showerDate };
 }
 
-function computeState(now, instant = false) {
+function computeState(now, instant = false, options = {}) {
   const theme = themeNow();
   const tz = resolveTimezone(now);
   const solar = computeSolar(now, tz.lat, tz.lon, tz.offsetHours);
-  const metrics = getMetrics();
+  const metrics = getMetrics(Boolean(options.skipMetricsReflow));
   const dateKey = localDateKey(now);
   const forced = forcedSky;
   let phase;
@@ -1244,11 +1250,11 @@ function armRefreshTimer() {
   }, 60000);
 }
 
-function refresh(instant = false) {
+function refresh(instant = false, options = {}) {
   const now = new Date();
-  const snapshot = computeState(now, instant);
+  const snapshot = computeState(now, instant, options);
   runtime = snapshot;
-  ensureMeteorScheduler(false);
+  if (!options.deferMeteors) ensureMeteorScheduler(false);
   return getState();
 }
 
@@ -1278,7 +1284,12 @@ function onReducedMotionChange() {
 }
 
 function onThemeChange() {
-  refresh(true);
+  refresh(true, { skipMetricsReflow: true, deferMeteors: true });
+  if (themeMeteorTimer) clearTimeout(themeMeteorTimer);
+  themeMeteorTimer = setTimeout(() => {
+    themeMeteorTimer = 0;
+    ensureMeteorScheduler(false);
+  }, 380);
 }
 
 function getState() {

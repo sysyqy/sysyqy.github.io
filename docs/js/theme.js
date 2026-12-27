@@ -75,16 +75,19 @@ function applyTheme(theme, instant = false) {
     if (instant) {
       themeBtn.classList.add("is-instant");
       setToggleRaw(target);
-      void themeBtn.offsetWidth;
-      themeBtn.classList.remove("is-instant");
+      requestAnimationFrame(() => {
+        if (themeBtn) themeBtn.classList.remove("is-instant");
+      });
     } else {
       setToggleRaw(target);
       themeBtn.classList.remove("is-switching");
-      void themeBtn.offsetWidth;
-      themeBtn.classList.add("is-switching");
-      window.setTimeout(() => {
-        if (themeBtn) themeBtn.classList.remove("is-switching");
-      }, 360);
+      requestAnimationFrame(() => {
+        if (!themeBtn) return;
+        themeBtn.classList.add("is-switching");
+        window.setTimeout(() => {
+          if (themeBtn) themeBtn.classList.remove("is-switching");
+        }, 360);
+      });
     }
   }
   document.querySelectorAll(".theme-switch, .reader-dock-theme").forEach((btn) => {
@@ -199,8 +202,8 @@ export function switchTheme(nextTheme, options = {}) {
             ]
           },
           {
-            duration: 420,
-            easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+            duration: 340,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
             fill: "both",
             pseudoElement: "::view-transition-new(root)"
           }

@@ -1,5 +1,5 @@
-/* 站点本地缓存：页面、代码与数据文件网络优先（数据每次取最新，离线回退缓存），缩略图与字体缓存优先（二次打开毫秒直出） */
-const SW_VERSION = "20261227b";
+/* 站点本地缓存：带版本号资源与媒体缓存优先，无版本静态资产与常规数据走秒开后静默更新（stale-while-revalidate），导航 450ms 超时兜底 */
+const SW_VERSION = "20261227c";
 const SHELL_CACHE = `sysyqy-shell-${SW_VERSION}`;
 const THUMB_CACHE = "sysyqy-thumbs-v1";
 const FONT_CACHE = "sysyqy-fonts-v1";
@@ -32,10 +32,31 @@ async function cacheFirst(request, cacheName, maxEntries) {
   return response;
 }
 
-const NETWORK_FIRST_TIMEOUT = 1500;
+const NETWORK_FIRST_TIMEOUT = 450;
 
-/* 页面：有缓存时最多等网络 1.5 秒，超时先给缓存并后台继续更新；
-   代码与样式：必须等网络新版本，失败才回退缓存，避免新旧 HTML/JS 混用造成偶发交互异常。 */
+/* 有缓存时 0ms 直接返回，后台静默 fetch 更新缓存；无缓存时直连网络并写入 */
+async function staleWhileRevalidate(request, cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  const networkPromise = fetch(request).then((response) => {
+    if (response && response.ok) {
+      return cache
+        .put(request, response.clone())
+        .then(() => trimCache(cacheName, maxEntries))
+        .then(() => response);
+    }
+    return response;
+  }).catch(() => null);
+  if (cached) {
+    networkPromise.catch(() => {});
+    return cached;
+  }
+  const fresh = await networkPromise;
+  if (fresh) return fresh;
+  return fetch(request);
+}
+
+/* 页面：有缓存时最多等网络 450ms，超时先给缓存并后台继续更新 */
 async function networkFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
   const cachedPromise = cache.match(request);
@@ -122,14 +143,32 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(request, PHOTO_CACHE, MAX_PHOTOS));
     return;
   }
-  const isData = path.includes("/data/") && /\.json$/i.test(path);
+  const isData = (path.includes("/data/") && /\.json$/i.test(path)) || path.endsWith("/content.json");
   if (isData) {
-    event.respondWith(networkFirstData(request));
+    if (url.searchParams.has("_t")) {
+      event.respondWith(networkFirstData(request));
+    } else {
+      event.respondWith(staleWhileRevalidate(request, SHELL_CACHE, MAX_SHELL));
+    }
+    return;
+  }
+  const isVersionedAsset = url.searchParams.has("v") && (
+    /\.(?:css|js|mjs)$/i.test(path) ||
+    path.includes("/assets/previews/") ||
+    path.includes("/avatars/")
+  );
+  if (isVersionedAsset) {
+    event.respondWith(cacheFirst(request, SHELL_CACHE, MAX_SHELL));
     return;
   }
   const isDocument = request.mode === "navigate" || path.endsWith("/") || /\.html?$/i.test(path);
   const isTextAsset = /\.(?:css|js|mjs|json|webmanifest)$/i.test(path);
-  if (isDocument || isTextAsset) {
+  const isPreviewOrAvatar = path.includes("/assets/previews/") || path.includes("/avatars/");
+  if (isDocument) {
     event.respondWith(networkFirst(request));
+    return;
+  }
+  if (isTextAsset || isPreviewOrAvatar) {
+    event.respondWith(staleWhileRevalidate(request, SHELL_CACHE, MAX_SHELL));
   }
 });

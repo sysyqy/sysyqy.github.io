@@ -42,22 +42,14 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 离屏板块渲染隔离：#gallery 需保持尺寸测算精确，不使用 content-visibility */
+/* 板块渲染隔离：#activity 紧邻首屏不使用 content-visibility，避免首屏附近延迟绘制 */
+#activity,
 #projects,
 #gallery,
 #library,
-#timeline {
-  contain: layout style;
-}
-
+#timeline,
 #social {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 460px;
-}
-
-#activity {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 760px;
+  contain: layout style;
 }
 
 html[data-theme="dark"] {
@@ -353,6 +345,7 @@ html:not(.reduce-motion) .kpi-grid .kpi-cell:nth-child(6) { animation-delay: 315
 
 ::view-transition-new(root) {
   z-index: 9999;
+  will-change: clip-path;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -361,7 +354,13 @@ html:not(.reduce-motion) .kpi-grid .kpi-cell:nth-child(6) { animation-delay: 315
   }
 }
 
-/* 切主题圆扩散期间暂停重度模糊与子孙元素渐变，保证 60fps 顺滑 */
+/* 切主题圆扩散期间仅暂停相关容器与天空层的过渡，避免全文档通配符选择器扫遍所有节点引发掉帧 */
+html.theme-vt-running,
+html.theme-switching {
+  --motion-fast: 0s;
+  --motion-mid: 0s;
+}
+
 html.theme-vt-running .topbar,
 html.theme-vt-running .reader-bar,
 html.theme-vt-running .reader-dock,
@@ -371,23 +370,20 @@ html.theme-vt-running .social-arrow {
   -webkit-backdrop-filter: none;
 }
 
-html.theme-vt-running.theme-vt-running,
-html.theme-vt-running.theme-vt-running body,
-html.theme-vt-running.theme-vt-running body *:not([class^="theme-"]):not([class*=" theme-"]),
-html.theme-vt-running.theme-vt-running body *::before,
-html.theme-vt-running.theme-vt-running body *::after {
-  transition-duration: 0s;
-  transition-delay: 0s;
-}
-
-/* 切主题时整页颜色直接落定，只保留昼夜拨钮自己的短补间 */
-html.theme-switching.theme-switching.theme-switching,
-html.theme-switching.theme-switching.theme-switching body,
-html.theme-switching.theme-switching.theme-switching body *:not([class^="theme-"]):not([class*=" theme-"]),
-html.theme-switching.theme-switching.theme-switching body *::before,
-html.theme-switching.theme-switching.theme-switching body *::after {
-  transition-duration: 0s;
-  transition-delay: 0s;
+html.theme-vt-running .card,
+html.theme-vt-running .topbar,
+html.theme-vt-running .btn,
+html.theme-vt-running .repo-preview,
+html.theme-vt-running .repo-preview-img,
+html.theme-vt-running .sky-wash,
+html.theme-vt-running .sky-stars::before,
+html.theme-vt-running .sky-milkyway,
+html.theme-vt-running .sky-eclipse-glow,
+html.theme-switching .sky-wash,
+html.theme-switching .sky-stars::before,
+html.theme-switching .sky-milkyway,
+html.theme-switching .sky-eclipse-glow {
+  transition: none !important;
 }
 
 /* 系统开启“减弱动效”时由入口脚本挂到 html 上，用更高特异性覆盖动画 */

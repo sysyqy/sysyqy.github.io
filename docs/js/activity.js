@@ -1,7 +1,7 @@
-import { applySnapshotProjects } from "./social-projects.js?v=20261227b";
+import { applySnapshotProjects } from "./social-projects.js?v=20261227c";
 import { animateNumber, cleanEventTitle, curateEvents, escapeHtml, fetchWithTimeout, formatLocalDateTime, hideTooltip, relativeTime, safeStorageGet, safeStorageSet, showTooltip, trimEndPeriod } from "./utils.js";
 import { EVENTS_CACHE_KEY, EVENTS_CACHE_TTL_MS, EVENTS_COLLAPSED, EVENTS_LIMIT, GITHUB_EVENTS_API, GITHUB_USER, MAX_EVENTS_PER_REPO, emitAppEvent, state } from "./state.js";
-import { getCurrentTheme } from "./theme.js?v=20261227b";
+import { getCurrentTheme } from "./theme.js?v=20261227c";
 import { measureSections } from "./topbar.js";
 let liveApiBlocked = false;
 let activityReqSeq = 0;
@@ -510,14 +510,12 @@ export function readableLangColor(name, hex) {
 
 export function renderLanguages(data) {
   if (!data) return;
-  const langs = Array.isArray(data.languages) ? data.languages.slice(0, 5) : [];
-  const wrap = document.getElementById("heatmap-langs");
+  const langs = Array.isArray(data.languages) ? data.languages : [];
   const bar = document.getElementById("lang-bar");
   const list = document.getElementById("lang-list");
   const pills = document.getElementById("activity-pills");
 
   if (langs.length) {
-    if (wrap) wrap.hidden = false;
     if (bar) {
       bar.innerHTML = langs
         .map((l) => {
@@ -544,16 +542,13 @@ export function renderLanguages(data) {
     }
   } else {
     if (bar) bar.innerHTML = "";
-    if (list) list.innerHTML = "";
-    if (wrap) wrap.hidden = true;
+    if (list) list.innerHTML = `<span style="font-size:13px;color:var(--text-muted);">暂无公开语言统计</span>`;
   }
 
   if (pills) {
-    const items = [
-      `最长连续 <strong>${data.longestStreak ?? 0}</strong> 天`,
-      `合并请求 <strong>${data.totalPRs ?? 0}</strong>`,
-      `议题 <strong>${data.totalIssues ?? 0}</strong>`
-    ];
+    const items = [`最长连续 <strong>${data.longestStreak ?? 0}</strong> 天`];
+    if (Number(data.totalPRs) > 0) items.push(`合并请求 <strong>${data.totalPRs}</strong>`);
+    if (Number(data.totalIssues) > 0) items.push(`议题 <strong>${data.totalIssues}</strong>`);
     pills.innerHTML = items.map((html) => `<span class="mini-pill">${html}</span>`).join("");
   }
 }
@@ -903,7 +898,8 @@ export function loadActivity(force = false) {
   activityController = controller;
   activityPromise = (async () => {
     try {
-      const resp = await fetchWithTimeout("data/activity.json", { cache: "no-store", signal });
+      const dataUrl = force ? `data/activity.json?_t=${Date.now()}` : "data/activity.json";
+      const resp = await fetchWithTimeout(dataUrl, { cache: force ? "no-store" : "default", signal });
       if (!resp.ok) throw new Error("activity load failed");
       const data = await resp.json();
       if (seq !== activityReqSeq || signal.aborted) return data;

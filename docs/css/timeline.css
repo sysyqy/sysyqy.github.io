@@ -402,24 +402,52 @@
   }
 }
 
-/* 年月层级：月份节点卡 + 时间轴两端渐隐 */
+/* 年月层级：纯粹按月排列的自适应网格卡 + 时间轴两端渐隐 */
 .timeline-item-month {
-  width: 236px;
+  width: 252px;
 }
 
 .timeline-item-month .timeline-card {
-  padding: 8px 12px;
+  padding: 10px 12px;
   gap: 8px;
 }
 
-.timeline-item-month .timeline-photos {
+.timeline-item-month .timeline-photos[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.timeline-item-month .timeline-photos[data-count="1"] .timeline-photo {
+  aspect-ratio: 16 / 10;
+}
+
+.timeline-item-month .timeline-photos[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.timeline-item-month .timeline-photos[data-count="2"] .timeline-photo {
+  aspect-ratio: 4 / 3;
+}
+
+.timeline-item-month .timeline-photos[data-count="3"] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.timeline-item-month .timeline-year-chip {
-  background: var(--glass-tag-bg);
-  border-color: var(--glass-tag-border);
-  color: var(--text-secondary);
+.timeline-item-month .timeline-photos[data-count="3"] .timeline-photo {
+  aspect-ratio: 1 / 1;
+}
+
+.timeline-item-month .timeline-photos[data-count="4"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.timeline-item-month .timeline-photos[data-count="4"] .timeline-photo {
+  aspect-ratio: 3 / 2;
+}
+
+@media (max-width: 640px) {
+  .timeline-item-month {
+    width: 228px;
+  }
 }
 
 .timeline-track {

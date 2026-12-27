@@ -40,16 +40,16 @@
   <link rel="preload" href="./fonts/caveat-sig.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261227b" />
-  <link rel="stylesheet" href="./css/base.css?v=20261227b" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261227b" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261227b" />
-  <link rel="stylesheet" href="./css/sections.css?v=20261227b" />
-  <link rel="stylesheet" href="./css/project-demo.css?v=20261227b" />
-  <link rel="stylesheet" href="./css/gallery.css?v=20261227b" />
-  <link rel="stylesheet" href="./css/timeline.css?v=20261227b" />
-  <link rel="stylesheet" href="./css/sky.css?v=20261227b" />
-  <script type="module" src="./js/main.js?v=20261227b"></script>
+  <link rel="stylesheet" href="./css/tokens.css?v=20261227c" />
+  <link rel="stylesheet" href="./css/base.css?v=20261227c" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261227c" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261227c" />
+  <link rel="stylesheet" href="./css/sections.css?v=20261227c" />
+  <link rel="stylesheet" href="./css/project-demo.css?v=20261227c" />
+  <link rel="stylesheet" href="./css/gallery.css?v=20261227c" />
+  <link rel="stylesheet" href="./css/timeline.css?v=20261227c" />
+  <link rel="stylesheet" href="./css/sky.css?v=20261227c" />
+  <script type="module" src="./js/main.js?v=20261227c"></script>
 </head>
 <body>
   <div id="sky-layer" class="sky-layer" aria-hidden="true">
@@ -92,12 +92,12 @@
       <nav class="nav-center" id="nav-center" aria-label="主导航">
         <span class="liquid-thumb nav-glass-pill" id="nav-glass-pill" aria-hidden="true"></span>
         <a class="nav-link active" href="#home">首页</a>
-        <a class="nav-link" href="#projects">项目</a>
-        <a class="nav-link" href="#gallery">摄影</a>
-        <a class="nav-link" href="#library">文库</a>
-        <a class="nav-link" href="#timeline">这些年</a>
-        <a class="nav-link" href="#social">频道</a>
         <a class="nav-link" href="#activity">动态</a>
+        <a class="nav-link" href="#timeline">这些年</a>
+        <a class="nav-link" href="#gallery">摄影</a>
+        <a class="nav-link" href="#social">频道</a>
+        <a class="nav-link" href="#projects">项目</a>
+        <a class="nav-link" href="#library">文库</a>
       </nav>
 
       <div class="nav-right">
@@ -163,12 +163,12 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="板块快捷导航">
       <span class="liquid-thumb mobile-nav-pill" id="mobile-nav-pill" aria-hidden="true"></span>
       <a class="mobile-nav-link active" href="#home">首页</a>
-      <a class="mobile-nav-link" href="#projects">项目</a>
-      <a class="mobile-nav-link" href="#gallery">摄影</a>
-      <a class="mobile-nav-link" href="#library">文库</a>
-      <a class="mobile-nav-link" href="#timeline">这些年</a>
-      <a class="mobile-nav-link" href="#social">频道</a>
       <a class="mobile-nav-link" href="#activity">动态</a>
+      <a class="mobile-nav-link" href="#timeline">这些年</a>
+      <a class="mobile-nav-link" href="#gallery">摄影</a>
+      <a class="mobile-nav-link" href="#social">频道</a>
+      <a class="mobile-nav-link" href="#projects">项目</a>
+      <a class="mobile-nav-link" href="#library">文库</a>
     </nav>
   </div>
 
@@ -253,26 +253,116 @@
         </aside>
       </section>
 
-      <!-- 开源项目 -->
-      <section id="projects" class="section" aria-label="开源项目">
+      <!-- 活跃动态：热力图 + 近 30 天趋势曲线 + 常用代码语言 + 最新动态 + 近期实况 -->
+      <section id="activity" class="section" aria-label="活跃动态">
         <div class="section-head">
           <div class="section-heading">
-            <h2 class="section-title">开源项目</h2>
+            <h2 class="section-title">活跃动态</h2>
             <span class="section-rule" aria-hidden="true"></span>
           </div>
-          <button id="refresh-btn" class="icon-btn" type="button" title="刷新 GitHub 实时数据" aria-label="刷新项目">
-            <svg id="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 11a8 8 0 10-2.3 5.6"/>
-              <path d="M20 4v7h-7"/>
-            </svg>
+          <span class="section-sub num" id="activity-updated">同步自 GitHub</span>
+        </div>
+
+        <div class="grid">
+          <div class="card activity-heatmap-card">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">近一年贡献热力图</h3>
+                <span class="panel-stat num" id="heatmap-summary">近一年贡献统计中…</span>
+              </div>
+              <div class="heatmap-head-right">
+                <div class="heatmap-legend" aria-hidden="true">
+                  <span>少</span>
+                  <span class="legend-sq" style="background:var(--hm-0);"></span>
+                  <span class="legend-sq" style="background:var(--hm-1);"></span>
+                  <span class="legend-sq" style="background:var(--hm-2);"></span>
+                  <span class="legend-sq" style="background:var(--hm-3);"></span>
+                  <span class="legend-sq" style="background:var(--hm-4);"></span>
+                  <span>多</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="heatmap-scroll">
+              <svg id="heatmap-svg" class="heatmap-svg" viewBox="0 0 886 132" role="img" aria-label="近一年 GitHub 每日贡献热力图"></svg>
+            </div>
+
+            <div class="heatmap-foot num">
+              <div class="foot-metrics">
+                <span>近一年提交 <strong id="hm-commits">--</strong></span>
+                <span>连续活跃 <strong id="hm-streak">--</strong></span>
+                <span>单日最高 <strong id="hm-best">--</strong></span>
+              </div>
+              <span class="hm-hover-hint" id="hm-hover-hint">热力图：近一年每日贡献</span>
+            </div>
+          </div>
+
+          <div class="card activity-curve-card">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">近 30 天公开动态趋势</h3>
+                <span class="panel-stat num" id="curve-summary">近 30 天公开动态统计中…</span>
+              </div>
+              <span class="curve-hint num" id="curve-hover-hint">公开动态走势</span>
+            </div>
+            <svg id="curve-svg" class="curve-svg" viewBox="0 0 540 154" role="img" aria-label="近 30 天公开动态趋势曲线"></svg>
+          </div>
+
+          <div class="card activity-lang-card">
+            <div>
+              <div class="panel-head">
+                <h3 class="panel-title">常用代码语言</h3>
+                <span class="panel-stat">公开仓库统计</span>
+              </div>
+              <div id="lang-bar" class="lang-bar" aria-label="语言占比条"></div>
+              <div id="lang-list" class="lang-list num"></div>
+            </div>
+            <div class="mini-pills num" id="activity-pills"></div>
+          </div>
+
+          <!-- 最新动态：近期开发动态 -->
+          <article class="card activity-events-card" aria-label="近期开发动态">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">近期开发动态</h3>
+              </div>
+              <a class="panel-stat panel-link" href="https://github.com/sysyqy" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+            <ul class="event-list is-collapsed" id="events-list" aria-live="polite">
+              <li class="event-empty">正在同步公开动态…</li>
+            </ul>
+            <div class="events-foot">
+              <button type="button" class="events-more" id="events-toggle" aria-expanded="false" aria-controls="events-list" hidden>展开更多动态</button>
+            </div>
+          </article>
+
+          <!-- 最新动态：近期实况 -->
+          <article class="card activity-now-card">
+            <div class="panel-head">
+              <h3 class="panel-title">近期实况</h3>
+            </div>
+            <ol class="now-timeline" id="now-timeline"><li class="now-empty">正在同步近期项目…</li></ol>
+          </article>
+        </div>
+      </section>
+
+      <!-- 这些年：个人时间轴（里程碑 + 按月去重照片节点） -->
+      <section id="timeline" class="section timeline-section" aria-label="这些年">
+        <div class="section-head">
+          <div class="section-heading">
+            <h2 class="section-title">这些年</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="timeline-rail" id="timeline-rail">
+          <button type="button" class="timeline-nav timeline-nav-prev" id="timeline-prev" aria-label="向左查看上一段时间轴" title="向左">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <div id="timeline-track" class="timeline-track" role="list" tabindex="0" aria-label="这些年横向时间轴" aria-live="polite"></div>
+          <button type="button" class="timeline-nav timeline-nav-next" id="timeline-next" aria-label="向右查看下一段时间轴" title="向右">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
         </div>
-
-        <div id="works-toolbar" class="toolbar">
-          <div class="filter-pills" id="filter-pills"></div>
-        </div>
-
-        <div id="projects-grid" class="grid"></div>
       </section>
 
       <!-- 摄影集：纯 2D 原比例水平长廊 + 液态玻璃控制条 + 胶片缩略图 -->
@@ -321,6 +411,39 @@
         </div>
       </section>
 
+      <!-- 我的频道 -->
+      <section id="social" class="section" aria-label="我的频道">
+        <div class="section-head">
+          <div class="section-heading">
+            <h2 class="section-title">我的频道</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div id="social-grid" class="grid"></div>
+      </section>
+
+      <!-- 开源项目 -->
+      <section id="projects" class="section" aria-label="开源项目">
+        <div class="section-head">
+          <div class="section-heading">
+            <h2 class="section-title">开源项目</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
+          <button id="refresh-btn" class="icon-btn" type="button" title="刷新 GitHub 实时数据" aria-label="刷新项目">
+            <svg id="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 11a8 8 0 10-2.3 5.6"/>
+              <path d="M20 4v7h-7"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="works-toolbar" class="toolbar">
+          <div class="filter-pills" id="filter-pills"></div>
+        </div>
+
+        <div id="projects-grid" class="grid"></div>
+      </section>
+
       <!-- 文库：方案 B 精简横卡，读取 data/papers.json 首篇 -->
       <section id="library" class="section library-section" aria-label="文库">
         <div class="section-head">
@@ -340,102 +463,6 @@
         <div class="library-actions">
           <a class="library-all-link" href="./papers.html">查看全部文章 <span aria-hidden="true">→</span></a>
           <span class="library-hint" id="library-hint">目前 2 篇 · 最近更新 2026.12.20</span>
-        </div>
-      </section>
-
-      <!-- 这些年：个人时间轴（手动里程碑 + 年度照片节点） -->
-      <section id="timeline" class="section timeline-section" aria-label="这些年">
-        <div class="section-head">
-          <div class="section-heading">
-            <h2 class="section-title">这些年</h2>
-            <span class="section-rule" aria-hidden="true"></span>
-          </div>
-        </div>
-        <div class="timeline-rail" id="timeline-rail">
-          <button type="button" class="timeline-nav timeline-nav-prev" id="timeline-prev" aria-label="向左查看上一段时间轴" title="向左">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-          </button>
-          <div id="timeline-track" class="timeline-track" role="list" tabindex="0" aria-label="这些年横向时间轴" aria-live="polite"></div>
-          <button type="button" class="timeline-nav timeline-nav-next" id="timeline-next" aria-label="向右查看下一段时间轴" title="向右">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-          </button>
-        </div>
-      </section>
-
-      <!-- 我的频道 -->
-      <section id="social" class="section" aria-label="我的频道">
-        <div class="section-head">
-          <div class="section-heading">
-            <h2 class="section-title">我的频道</h2>
-            <span class="section-rule" aria-hidden="true"></span>
-          </div>
-        </div>
-        <div id="social-grid" class="grid"></div>
-      </section>
-
-      <!-- 活跃动态：近一年贡献热力图（内嵌语言条） + 近期开发动态 -->
-      <section id="activity" class="section" aria-label="活跃动态">
-        <div class="section-head">
-          <div class="section-heading">
-            <h2 class="section-title">活跃动态</h2>
-            <span class="section-rule" aria-hidden="true"></span>
-          </div>
-          <span class="section-sub num" id="activity-updated">同步自 GitHub</span>
-        </div>
-
-        <div class="grid">
-          <div class="card activity-heatmap-card">
-            <div class="panel-head">
-              <div class="panel-title-wrap">
-                <h3 class="panel-title">近一年贡献热力图</h3>
-                <span class="panel-stat num" id="heatmap-summary">近一年贡献统计中…</span>
-              </div>
-              <div class="heatmap-head-right">
-                <div class="heatmap-legend" aria-hidden="true">
-                  <span>少</span>
-                  <span class="legend-sq" style="background:var(--hm-0);"></span>
-                  <span class="legend-sq" style="background:var(--hm-1);"></span>
-                  <span class="legend-sq" style="background:var(--hm-2);"></span>
-                  <span class="legend-sq" style="background:var(--hm-3);"></span>
-                  <span class="legend-sq" style="background:var(--hm-4);"></span>
-                  <span>多</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="heatmap-scroll">
-              <svg id="heatmap-svg" class="heatmap-svg" viewBox="0 0 886 132" role="img" aria-label="近一年 GitHub 每日贡献热力图"></svg>
-            </div>
-
-            <div class="heatmap-foot num">
-              <div class="foot-metrics">
-                <span>近一年提交 <strong id="hm-commits">--</strong></span>
-                <span>连续活跃 <strong id="hm-streak">--</strong></span>
-                <span>单日最高 <strong id="hm-best">--</strong></span>
-              </div>
-              <span class="hm-hover-hint" id="hm-hover-hint">热力图：近一年每日贡献</span>
-            </div>
-
-            <div class="heatmap-langs" id="heatmap-langs" aria-label="常用代码语言">
-              <div id="lang-bar" class="lang-bar" aria-label="语言占比条"></div>
-              <div id="lang-list" class="lang-list num"></div>
-            </div>
-          </div>
-
-          <article class="card activity-events-card" aria-label="近期开发动态">
-            <div class="panel-head">
-              <div class="panel-title-wrap">
-                <h3 class="panel-title">近期开发动态</h3>
-              </div>
-              <a class="panel-stat panel-link" href="https://github.com/sysyqy" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-            </div>
-            <ul class="event-list is-collapsed" id="events-list" aria-live="polite">
-              <li class="event-empty">正在同步公开动态…</li>
-            </ul>
-            <div class="events-foot">
-              <button type="button" class="events-more" id="events-toggle" aria-expanded="false" aria-controls="events-list" hidden>展开更多动态</button>
-            </div>
-          </article>
         </div>
       </section>
 
