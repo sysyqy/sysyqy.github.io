@@ -45,7 +45,7 @@ function renderPhotoCard(photo) {
   const title = (photo && photo.title) || meta;
   return `<button type="button" class="timeline-photo" data-timeline-src="${escapeHtml(src)}" aria-label="在相册中查看 ${escapeHtml(meta)} 的照片" title="${escapeHtml(title)}">
     <span class="timeline-photo-media">
-      <img src="${escapeHtml(thumb)}" alt="" loading="lazy" decoding="async" draggable="false" />
+      <img class="timeline-photo-img" data-src="${escapeHtml(thumb)}" alt="" decoding="async" draggable="false" />
     </span>
   </button>`;
 }
@@ -125,8 +125,54 @@ let suppressTimelineClick = false;
 let suppressTimelineTimer = 0;
 let timelineNavRaf = 0;
 let timelineCardObserver = null;
+let timelineMediaArmed = false;
+let timelineSectionObserver = null;
+let timelineHydrateRaf = 0;
 const TIMELINE_AXIS_OFFSET = 20;
 const TIMELINE_CARD_BREATHING = 10;
+
+function hydrateTimelineImages() {
+  timelineHydrateRaf = 0;
+  if (!timelineMediaArmed) return;
+  const track = getTimelineTrack();
+  if (!track) return;
+  const viewW = track.clientWidth;
+  if (viewW <= 0) return;
+  const minX = track.scrollLeft - 520;
+  const maxX = track.scrollLeft + viewW + 520;
+  track.querySelectorAll("img.timeline-photo-img[data-src]").forEach((img) => {
+    const item = img.closest(".timeline-item");
+    const left = item ? item.offsetLeft : 0;
+    const width = item ? item.offsetWidth : 0;
+    if (left + width < minX || left > maxX) return;
+    const src = img.dataset.src || "";
+    img.removeAttribute("data-src");
+    if (!src) return;
+    const markReady = () => img.classList.add("is-loaded");
+    img.addEventListener("load", markReady, { once: true });
+    img.addEventListener("error", markReady, { once: true });
+    img.src = src;
+    if (img.complete && img.naturalWidth > 0) markReady();
+  });
+}
+
+function scheduleTimelineHydrate() {
+  if (!timelineMediaArmed || timelineHydrateRaf) return;
+  timelineHydrateRaf = requestAnimationFrame(hydrateTimelineImages);
+}
+
+function armTimelineMedia() {
+  if (timelineMediaArmed) {
+    scheduleTimelineHydrate();
+    return;
+  }
+  timelineMediaArmed = true;
+  if (timelineSectionObserver) {
+    timelineSectionObserver.disconnect();
+    timelineSectionObserver = null;
+  }
+  hydrateTimelineImages();
+}
 
 function getTimelineTrack() {
   return document.getElementById("timeline-track");
@@ -178,6 +224,7 @@ function scheduleTimelineNav() {
 }
 
 function scrollTimelineBy(dir) {
+  armTimelineMedia();
   const track = getTimelineTrack();
   if (!track) return;
   const item = track.querySelector(".timeline-item-year") || track.querySelector(".timeline-item");
@@ -235,6 +282,7 @@ export function renderTimeline() {
   syncTimelineHeight();
   observeTimelineCards(canvas);
   scheduleTimelineNav();
+  if (timelineMediaArmed) hydrateTimelineImages();
 }
 
 export function initTimeline() {
@@ -247,7 +295,21 @@ export function initTimeline() {
   if (prev) prev.addEventListener("click", () => scrollTimelineBy(-1));
   if (next) next.addEventListener("click", () => scrollTimelineBy(1));
 
-  track.addEventListener("scroll", scheduleTimelineNav, { passive: true });
+  const sec = document.getElementById("timeline");
+  if (typeof IntersectionObserver !== "undefined" && sec) {
+    timelineSectionObserver = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (entry && entry.isIntersecting) armTimelineMedia();
+    }, { rootMargin: "500px 0px" });
+    timelineSectionObserver.observe(sec);
+  } else {
+    armTimelineMedia();
+  }
+
+  track.addEventListener("scroll", () => {
+    scheduleTimelineNav();
+    scheduleTimelineHydrate();
+  }, { passive: true });
 
   track.addEventListener("wheel", (event) => {
     if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
@@ -333,6 +395,7 @@ export function initTimeline() {
   window.addEventListener("resize", () => {
     syncTimelineHeight();
     scheduleTimelineNav();
+    scheduleTimelineHydrate();
   }, { passive: true });
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => syncTimelineHeight()).catch(() => {});

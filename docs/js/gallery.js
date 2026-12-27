@@ -33,6 +33,8 @@ let galleryWrapTimer = 0;
 let galleryWrapTarget = -1;
 let galleryWrapEndHandler = null;
 let galleryWrapClone = null;
+let galleryMediaArmed = false;
+let gallerySectionObserver = null;
 /* 性能缓存：卡片/缩略图元素索引、已挂图的卡片集合、激活卡片与卡片几何缓存。
    189 张空卡片如果每切换一张都 querySelectorAll 遍历一遍，主线程全花在无效 DOM 读写上 */
 let galleryShotEls = new Map();
@@ -76,9 +78,23 @@ function cancelGalleryWrapSnap(snapToReal = true) {
   const items = state.galleryList || [];
   state.galleryIndex = targetIdx;
   syncGalleryShotClasses(items, targetIdx);
-  syncGalleryShotWindow(items, targetIdx);
+  if (galleryMediaArmed) syncGalleryShotWindow(items, targetIdx);
   centerGalleryStage(targetIdx, false);
+  if (galleryMediaArmed) scheduleGalleryNeighbors();
+}
+
+export function armGalleryMedia() {
+  if (galleryMediaArmed) return;
+  galleryMediaArmed = true;
+  if (gallerySectionObserver) {
+    gallerySectionObserver.disconnect();
+    gallerySectionObserver = null;
+  }
+  const items = state.galleryList || [];
+  if (!items.length) return;
+  syncGalleryShotWindow(items, state.galleryIndex);
   scheduleGalleryNeighbors();
+  restartGalleryAuto();
 }
 
 const galleryPreloadLru = createImagePreloadCache(GALLERY_PRELOAD_MAX);
@@ -180,6 +196,7 @@ export function pauseGalleryAuto() {
 
 export function restartGalleryAuto() {
   stopGalleryAuto();
+  if (!galleryMediaArmed) return;
   if (isGalleryAutoBlocked()) return;
   if ((state.galleryList || []).length < 2) return;
   galleryAutoTimer = setTimeout(() => {
@@ -242,6 +259,7 @@ export function renderGalleryFilters() {
     btn.addEventListener("click", () => {
       const key = btn.dataset.filter || "all";
       if (key === state.galleryFilter) return;
+      armGalleryMedia();
       state.galleryFilter = key;
       state.galleryIndex = 0;
       setGalleryThumbsOpen(false);
@@ -804,7 +822,10 @@ export function setGalleryThumbsOpen(open) {
   const next = Boolean(open);
   if (galleryThumbsOpen === next) return;
   galleryThumbsOpen = next;
-  if (next) fillGalleryThumbsSrc();
+  if (next) {
+    armGalleryMedia();
+    fillGalleryThumbsSrc();
+  }
   thumbs.classList.toggle("open", next);
   thumbs.setAttribute("aria-hidden", next ? "false" : "true");
   statusBtn.setAttribute("aria-expanded", next ? "true" : "false");
@@ -847,7 +868,7 @@ export function updateGalleryStage(options = {}) {
   state.galleryIndex = ((state.galleryIndex % n) + n) % n;
   const cur = state.galleryIndex;
   syncGalleryShotClasses(items, cur);
-  syncGalleryShotWindow(items, cur);
+  if (galleryMediaArmed) syncGalleryShotWindow(items, cur);
   if (!skipCenter) centerGalleryStage(cur, animate);
   const label = state.galleryFilter === "all" ? "全部" : state.galleryFilter;
   const text = `${label} · ${pad2(cur + 1)} / ${pad2(n)}`;
@@ -866,8 +887,10 @@ export function updateGalleryStage(options = {}) {
     if (b) b.disabled = n < 2;
   });
   updateGalleryThumbsActive(cur);
-  scheduleGalleryNeighbors();
-  restartGalleryAuto();
+  if (galleryMediaArmed) {
+    scheduleGalleryNeighbors();
+    restartGalleryAuto();
+  }
 }
 
 function animateGalleryWrap(cloneEl, targetIdx, animate) {
@@ -932,6 +955,7 @@ function animateGalleryWrap(cloneEl, targetIdx, animate) {
 export function setGalleryIndex(next, options = {}) {
   const n = (state.galleryList || []).length;
   if (!n) return;
+  armGalleryMedia();
   const raw = Number(next) || 0;
   const target = ((raw % n) + n) % n;
   const animate = options.animate !== false;
@@ -1059,15 +1083,32 @@ export function initGallery() {
     });
   }
 
+  const maybeArmFromObserver = (entry) => {
+    if (!entry || !entry.isIntersecting) return;
+    const projectsGrid = document.getElementById("projects-grid");
+    const projectsEmpty = Boolean(projectsGrid && !projectsGrid.children.length);
+    if (window.scrollY < 40 && projectsEmpty) return;
+    armGalleryMedia();
+  };
   galleryInView = isGalleryVisibleNow();
   if (typeof IntersectionObserver !== "undefined" && sec) {
+    gallerySectionObserver = new IntersectionObserver((entries) => {
+      maybeArmFromObserver(entries[entries.length - 1]);
+    }, { rootMargin: "220px 0px" });
+    gallerySectionObserver.observe(sec);
     const observer = new IntersectionObserver((entries) => {
       const entry = entries[entries.length - 1];
       galleryInView = Boolean(entry && entry.isIntersecting);
-      if (galleryInView) restartGalleryAuto();
-      else pauseGalleryAuto();
+      if (galleryInView) {
+        maybeArmFromObserver(entry);
+        restartGalleryAuto();
+      } else {
+        pauseGalleryAuto();
+      }
     }, { threshold: 0.12 });
     observer.observe(sec);
+  } else {
+    armGalleryMedia();
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pauseGalleryAuto();
@@ -1079,6 +1120,7 @@ export function initGallery() {
 
   const activateGalleryShot = (shot) => {
     if (!shot) return;
+    armGalleryMedia();
     const idx = Number(shot.dataset.index) || 0;
     if (shot.classList.contains("gallery-clone")) {
       const clonePos = Number(shot.dataset.clonePos);
@@ -1342,9 +1384,9 @@ export function initGallery() {
       if (galleryWrapTarget >= 0) cancelGalleryWrapSnap(true);
       applyGalleryShotSizes(items);
       syncGalleryShotClasses(items, state.galleryIndex);
-      syncGalleryShotWindow(items, state.galleryIndex);
+      if (galleryMediaArmed) syncGalleryShotWindow(items, state.galleryIndex);
       centerGalleryStage(state.galleryIndex, false);
-      scheduleGalleryNeighbors();
+      if (galleryMediaArmed) scheduleGalleryNeighbors();
     });
   });
   if (document.fonts && document.fonts.ready) {

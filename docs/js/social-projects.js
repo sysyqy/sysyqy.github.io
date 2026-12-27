@@ -1213,43 +1213,29 @@ export function cleanProjectDescription(raw, homepage) {
 
 let projectsSwapGen = 0;
 
-function buildProjectBadgesHtml(p, langDotColor) {
-  return `
-              <span class="badge accent">${escapeHtml(p.category)}</span>
-              ${p.language ? `<span class="badge"><span class="badge-dot" style="background:${escapeHtml(langDotColor)};"></span>${escapeHtml(p.language)}</span>` : ""}
-              ${p.license ? `<span class="badge">${escapeHtml(p.license)}</span>` : ""}`;
-}
-
-function buildProjectMetaLineHtml(p, updatedExact, timeTitle) {
-  const sizeBadgeHtml = p.sizeKb > 0
-    ? `<span class="stat-item muted" title="仓库体积">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.2L12 13l8.7-4.8M12 13v9"/></svg>
-              <span>${formatRepoSize(p.sizeKb)}</span>
-            </span>`
-    : "";
-  return `
-            <span class="stat-item muted" title="${escapeHtml(timeTitle)}">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              <span>更新于 ${escapeHtml(updatedExact)}</span>
-            </span>
-            ${sizeBadgeHtml}`;
+function buildProjectKickerHtml(p, langDotColor, updatedShort, timeTitle) {
+  const parts = [];
+  if (p.language) {
+    parts.push(`<span class="repo-kicker-lang"><span class="badge-dot" style="background:${escapeHtml(langDotColor)};"></span>${escapeHtml(p.language)}</span>`);
+  }
+  if (p.license) {
+    parts.push(`<span class="repo-kicker-item">${escapeHtml(p.license)}</span>`);
+  }
+  if (updatedShort) {
+    parts.push(`<span class="repo-kicker-item" title="${escapeHtml(timeTitle)}">更新于 ${escapeHtml(updatedShort)}</span>`);
+  }
+  return parts.join('<span class="repo-kicker-sep" aria-hidden="true">·</span>');
 }
 
 function buildProjectStatsHtml(p) {
-  const starLit = p.stars > 0 ? "star-lit" : "";
-  return `
-              <span class="stat-item ${starLit}" title="星标数">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>
+  const starHtml = p.stars > 0
+    ? `<span class="stat-item star-lit" title="星标数">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>
                 <span>${p.stars}</span>
-              </span>
-              <span class="stat-item" title="分支数">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v2.5c0 2 2 3 6 3s6-1 6-3V8.5M12 14v1.5"/></svg>
-                <span>${p.forks}</span>
-              </span>
-              <span class="stat-item" title="讨论与议题">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 01-12.4 7.5L4 20.5l1.2-4.2A8.5 8.5 0 1121 12z"/></svg>
-                <span>${p.openIssues}</span>
-              </span>`;
+              </span>`
+    : "";
+  const catHtml = p.category ? `<span class="repo-cat-label">${escapeHtml(p.category)}</span>` : "";
+  return `${starHtml}${catHtml}`;
 }
 
 function buildProjectActionsHtml(p) {
@@ -1332,6 +1318,7 @@ function patchExistingProjectCards(existingCards, visible, filteredCount) {
     const p = visible[idx];
     if (!p) return;
     const updatedExact = formatLocalDateTime(p.updatedAt || p.updated);
+    const updatedShort = updatedExact ? updatedExact.slice(0, 10) : "";
     const createdExact = formatLocalDateTime(p.createdAt);
     const timeTitle = createdExact ? `创建于 ${createdExact}，更新于 ${updatedExact}` : `更新于 ${updatedExact}`;
     const langDotColor = readableLangColor(p.language, fallbackLang);
@@ -1346,15 +1333,13 @@ function patchExistingProjectCards(existingCards, visible, filteredCount) {
       previewEl.style.setProperty("--lang-rgb", langRgb);
       swapPreviewImageSmooth(previewEl, previewUrl);
     }
-    const badgeGroup = card.querySelector(".badge-group");
-    if (badgeGroup) badgeGroup.innerHTML = buildProjectBadgesHtml(p, langDotColor);
+    const kickerEl = card.querySelector(".repo-kicker");
+    if (kickerEl) kickerEl.innerHTML = buildProjectKickerHtml(p, langDotColor, updatedShort, timeTitle);
     const descEl = card.querySelector(".project-desc");
     if (descEl) {
       descEl.textContent = descText;
       descEl.title = descText;
     }
-    const metaLine = card.querySelector(".repo-meta-line");
-    if (metaLine) metaLine.innerHTML = buildProjectMetaLineHtml(p, updatedExact, timeTitle);
     const statsEl = card.querySelector(".repo-stats");
     if (statsEl) statsEl.innerHTML = buildProjectStatsHtml(p);
     const actionsEl = card.querySelector(".repo-actions");
@@ -1416,6 +1401,7 @@ export function renderProjects(animate = true, options = {}) {
   const cardsHtml = visible.map((p) => {
     const primaryUrl = p.url;
     const updatedExact = formatLocalDateTime(p.updatedAt || p.updated);
+    const updatedShort = updatedExact ? updatedExact.slice(0, 10) : "";
     const createdExact = formatLocalDateTime(p.createdAt);
     const timeTitle = createdExact ? `创建于 ${createdExact}，更新于 ${updatedExact}` : `更新于 ${updatedExact}`;
     const langDotColor = readableLangColor(p.language, fallbackLang);
@@ -1437,17 +1423,12 @@ export function renderProjects(animate = true, options = {}) {
           ${previewUrl ? `<img class="repo-preview-img${alreadyReady ? " is-instant loaded" : ""}" src="${escapeHtml(previewUrl)}" data-preview-url="${escapeHtml(previewUrl)}" alt="" loading="eager" decoding="auto" draggable="false" />` : ""}
         </div>
         <div class="repo-body">
-          <div class="project-top">
-            <div class="badge-group">${buildProjectBadgesHtml(p, langDotColor)}
-            </div>
-          </div>
           <h3 class="project-name">${escapeHtml(p.name)}</h3>
+          <div class="repo-kicker num">${buildProjectKickerHtml(p, langDotColor, updatedShort, timeTitle)}</div>
           <p class="project-desc" title="${escapeHtml(descText)}">${escapeHtml(descText)}</p>
           ${renderProjectDemo(p.name)}
         </div>
         <div class="repo-bottom">
-          <div class="repo-meta-line num">${buildProjectMetaLineHtml(p, updatedExact, timeTitle)}
-          </div>
           <div class="repo-footer">
             <div class="repo-stats num">${buildProjectStatsHtml(p)}
             </div>

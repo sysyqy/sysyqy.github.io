@@ -1,7 +1,7 @@
-import { applySnapshotProjects } from "./social-projects.js?v=20261227a";
+import { applySnapshotProjects } from "./social-projects.js?v=20261227b";
 import { animateNumber, cleanEventTitle, curateEvents, escapeHtml, fetchWithTimeout, formatLocalDateTime, hideTooltip, relativeTime, safeStorageGet, safeStorageSet, showTooltip, trimEndPeriod } from "./utils.js";
 import { EVENTS_CACHE_KEY, EVENTS_CACHE_TTL_MS, EVENTS_COLLAPSED, EVENTS_LIMIT, GITHUB_EVENTS_API, GITHUB_USER, MAX_EVENTS_PER_REPO, emitAppEvent, state } from "./state.js";
-import { getCurrentTheme } from "./theme.js?v=20261227a";
+import { getCurrentTheme } from "./theme.js?v=20261227b";
 import { measureSections } from "./topbar.js";
 let liveApiBlocked = false;
 let activityReqSeq = 0;
@@ -510,12 +510,14 @@ export function readableLangColor(name, hex) {
 
 export function renderLanguages(data) {
   if (!data) return;
-  const langs = Array.isArray(data.languages) ? data.languages : [];
+  const langs = Array.isArray(data.languages) ? data.languages.slice(0, 5) : [];
+  const wrap = document.getElementById("heatmap-langs");
   const bar = document.getElementById("lang-bar");
   const list = document.getElementById("lang-list");
   const pills = document.getElementById("activity-pills");
 
   if (langs.length) {
+    if (wrap) wrap.hidden = false;
     if (bar) {
       bar.innerHTML = langs
         .map((l) => {
@@ -542,15 +544,18 @@ export function renderLanguages(data) {
     }
   } else {
     if (bar) bar.innerHTML = "";
-    if (list) list.innerHTML = `<span style="font-size:13px;color:var(--text-muted);">暂无公开语言统计</span>`;
+    if (list) list.innerHTML = "";
+    if (wrap) wrap.hidden = true;
   }
 
-  const items = [
-    `最长连续 <strong>${data.longestStreak ?? 0}</strong> 天`,
-    `合并请求 <strong>${data.totalPRs ?? 0}</strong>`,
-    `议题 <strong>${data.totalIssues ?? 0}</strong>`
-  ];
-  if (pills) pills.innerHTML = items.map((html) => `<span class="mini-pill">${html}</span>`).join("");
+  if (pills) {
+    const items = [
+      `最长连续 <strong>${data.longestStreak ?? 0}</strong> 天`,
+      `合并请求 <strong>${data.totalPRs ?? 0}</strong>`,
+      `议题 <strong>${data.totalIssues ?? 0}</strong>`
+    ];
+    pills.innerHTML = items.map((html) => `<span class="mini-pill">${html}</span>`).join("");
+  }
 }
 
 /* 将 GitHub 公开事件规整成前端统一结构 */

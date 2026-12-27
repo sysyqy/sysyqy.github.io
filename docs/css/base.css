@@ -34,13 +34,30 @@
 html {
   background-color: var(--bg);
   color-scheme: light;
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* 离屏板块渲染隔离：#gallery 需保持尺寸测算精确，不使用 content-visibility */
+#projects,
+#gallery,
+#library,
+#timeline {
+  contain: layout style;
+}
+
+#social {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 460px;
+}
+
+#activity {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 html[data-theme="dark"] {

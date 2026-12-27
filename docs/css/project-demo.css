@@ -5,10 +5,9 @@
   flex: 0 0 auto;
   margin: auto 0 16px;
   padding: 12px;
-  border: 1px solid var(--demo-border);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
   background: var(--demo-bg);
-  box-shadow: var(--glass-tag-shadow);
   height: 176px;
   display: flex;
   flex-direction: column;
