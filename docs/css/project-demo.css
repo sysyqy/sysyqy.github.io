@@ -3,8 +3,8 @@
 
 .project-demo {
   flex: 0 0 auto;
-  margin: auto 0 14px;
-  padding: 10px 12px 11px;
+  margin: auto 0 16px;
+  padding: 12px;
   border: 1px solid var(--demo-border);
   border-radius: var(--radius-md);
   background: var(--demo-bg);
@@ -12,7 +12,7 @@
   height: 176px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   overflow: hidden;
   cursor: default;
 }
@@ -88,7 +88,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 10px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--demo-border);
   background: var(--demo-panel-bg);
@@ -97,14 +97,14 @@
 
 /* 1) Afterglow 天象预报 */
 .demo-ag-stage {
-  gap: 10px;
+  gap: 8px;
 }
 
 .demo-sky-band {
   position: relative;
   height: 44px;
   border-radius: 8px;
-  padding: 0 10px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -147,9 +147,9 @@
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 24px;
-  padding: 0 9px;
+  padding: 0 8px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--demo-pill-active-border);
   background: var(--demo-pill-active-bg);
@@ -247,7 +247,7 @@
   grid-template-columns: 154px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
-  gap: 10px;
+  gap: 12px;
   padding: 8px;
   min-height: 0;
   height: 100%;
@@ -344,14 +344,14 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
 }
 
 .demo-live-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
 }
 
 .demo-frame-group {
@@ -392,12 +392,12 @@
     radial-gradient(90% 80% at 50% 45%, rgba(46, 109, 164, 0.10), transparent 72%),
     var(--surface-solid);
   color: var(--text-secondary);
-  padding: 10px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -544,7 +544,7 @@
   appearance: none;
   -webkit-appearance: none;
   height: 22px;
-  padding: 0 9px;
+  padding: 0 12px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--demo-pill-active-border);
   background: var(--demo-pill-active-bg);
@@ -573,11 +573,11 @@
 .demo-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
 
 .demo-step {
-  padding: 6px 7px;
+  padding: 8px;
   border-radius: 6px;
   border: 1px solid var(--demo-border);
   background: var(--demo-pill-bg);
@@ -625,7 +625,7 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: end;
-  gap: 6px;
+  gap: 8px;
   padding-top: 2px;
 }
 
@@ -697,7 +697,7 @@
   .project-demo {
     height: auto;
     min-height: 0;
-    padding: 9px 10px 10px;
+    padding: 12px;
   }
 
   .demo-lp-stage,
@@ -716,10 +716,26 @@
   }
 
   .demo-step {
-    padding: 5px 5px;
+    padding: 4px 8px;
   }
 
   .demo-step-v {
     font-size: 10.5px;
   }
+}
+
+/* 演示区读数变更因果反馈：200ms 轻上浮落定，无过冲 */
+@keyframes demo-causal-tick {
+  from {
+    opacity: 0.32;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.is-ticking {
+  animation: demo-causal-tick 200ms var(--ease-apple) both;
 }

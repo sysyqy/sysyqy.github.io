@@ -295,6 +295,27 @@
   animation: refresh-spin 0.9s linear infinite;
 }
 
+#refresh-btn.is-done {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+#refresh-btn.is-done #refresh-icon {
+  animation: refresh-check-in 240ms var(--ease-apple) both;
+}
+
+@keyframes refresh-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @keyframes refresh-spin {
   to { transform: rotate(360deg); }
 }

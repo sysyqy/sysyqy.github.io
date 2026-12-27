@@ -1,5 +1,5 @@
 import { readableLangColor, renderNow } from "./activity.js";
-import { animateNumber, bindSpotlight, classifyRepo, escapeHtml, fetchWithTimeout, formatLocalDateTime, formatRepoSize, safeSessionGet, safeSessionSet, safeStorageGet, safeStorageSet, showToast } from "./utils.js";
+import { animateNumber, bindSpotlight, classifyRepo, escapeHtml, fetchWithTimeout, formatLocalDateTime, formatRepoSize, prefersReducedMotion, safeSessionGet, safeSessionSet, safeStorageGet, safeStorageSet, showToast } from "./utils.js";
 import { CACHE_KEY, CACHE_TTL_MS, COLLAPSE_LIMIT, DEFAULT_CONTENT, EXCLUDE_REPOS, FEATURED_REPOS, GITHUB_REPOS_API, GITHUB_USER, REPOS_CACHE_KEY, REPOS_CACHE_TTL_MS, REPO_PREVIEWS, emitAppEvent, state } from "./state.js";
 import { measureSections } from "./topbar.js";
 import { createLiquidHighlighter } from "./liquid.js";
@@ -540,6 +540,21 @@ function initLiveVideoBindings(grid) {
   });
 }
 
+const causalTickTimers = new WeakMap();
+
+function triggerCausalTick(el) {
+  if (!el || prefersReducedMotion()) return;
+  const prev = causalTickTimers.get(el);
+  if (prev) clearTimeout(prev);
+  el.classList.remove("is-ticking");
+  void el.offsetWidth;
+  el.classList.add("is-ticking");
+  causalTickTimers.set(el, window.setTimeout(() => {
+    el.classList.remove("is-ticking");
+    causalTickTimers.delete(el);
+  }, 240));
+}
+
 function applyAfterglowMode(box, key) {
   const m = AFTERGLOW_MODES[key];
   if (!m || !box) return;
@@ -560,8 +575,8 @@ function applyAfterglowMode(box, key) {
     band.dataset.tone = m.tone;
     band.style.setProperty("--sun-pos", m.pos);
   }
-  if (winEl) winEl.textContent = cm.window;
-  if (scoreEl) scoreEl.textContent = cm.score;
+  if (winEl) { winEl.textContent = cm.window; triggerCausalTick(winEl); }
+  if (scoreEl) { scoreEl.textContent = cm.score; triggerCausalTick(scoreEl); }
   if (tipEl) tipEl.textContent = cm.tip;
 }
 
@@ -576,8 +591,8 @@ function applyWatchEchoBar(box, idx) {
   });
   const tagEl = box.querySelector('[data-role="we-tag"]');
   const peakEl = box.querySelector('[data-role="we-peak"]');
-  if (tagEl) tagEl.textContent = `${m.labels[clamped] || "21"}:00`;
-  if (peakEl) peakEl.textContent = m.notes[clamped] || "";
+  if (tagEl) { tagEl.textContent = `${m.labels[clamped] || "21"}:00`; triggerCausalTick(tagEl); }
+  if (peakEl) { peakEl.textContent = m.notes[clamped] || ""; triggerCausalTick(peakEl); }
 }
 
 function bindInteractiveHoverScrub(grid) {
@@ -644,9 +659,9 @@ function bindProjectDemos(grid) {
       const winEl = box.querySelector('[data-role="sky-window"]');
       const scoreEl = box.querySelector('[data-role="sky-score"]');
       const tipEl = box.querySelector('[data-role="sky-tip"]');
-      if (cityEl) cityEl.textContent = city.name;
-      if (winEl) winEl.textContent = cm.window;
-      if (scoreEl) scoreEl.textContent = cm.score;
+      if (cityEl) { cityEl.textContent = city.name; triggerCausalTick(cityEl); }
+      if (winEl) { winEl.textContent = cm.window; triggerCausalTick(winEl); }
+      if (scoreEl) { scoreEl.textContent = cm.score; triggerCausalTick(scoreEl); }
       if (tipEl) tipEl.textContent = cm.tip;
       btn.classList.remove("is-cycling");
       void btn.offsetWidth;
@@ -663,7 +678,7 @@ function bindProjectDemos(grid) {
         t.setAttribute("aria-pressed", on ? "true" : "false");
       });
       const outEl = box.querySelector('[data-role="lp-out"]');
-      if (outEl) outEl.textContent = m.out;
+      if (outEl) { outEl.textContent = m.out; triggerCausalTick(outEl); }
       return;
     }
 
@@ -679,7 +694,7 @@ function bindProjectDemos(grid) {
       const video = box.querySelector("video");
       const hint = box.querySelector('[data-role="lp-hint"]');
       const bar = box.querySelector('[data-role="lp-progress"]');
-      if (hint) hint.textContent = `封面帧 ${sec.toFixed(1)}s`;
+      if (hint) { hint.textContent = `封面帧 ${sec.toFixed(1)}s`; triggerCausalTick(hint); }
       if (video) {
         pauseLiveVideo(video, frame);
         const seek = () => {
@@ -714,7 +729,7 @@ function bindProjectDemos(grid) {
       });
       const badgeEl = box.querySelector('[data-role="rf-badge"]');
       const tipEl = box.querySelector('[data-role="rf-tip"]');
-      if (badgeEl) badgeEl.textContent = m.badge;
+      if (badgeEl) { badgeEl.textContent = m.badge; triggerCausalTick(badgeEl); }
       if (tipEl && box.dataset.rfState !== "rec") tipEl.textContent = m.tip;
       return;
     }
@@ -731,7 +746,7 @@ function bindProjectDemos(grid) {
         box.dataset.rfState = "rec";
         box.classList.add("is-recording");
         const started = performance.now();
-        if (statusEl) statusEl.textContent = "REC";
+        if (statusEl) { statusEl.textContent = "REC"; triggerCausalTick(statusEl); }
         if (timeEl) timeEl.textContent = "00:00.0";
         if (tipEl) tipEl.textContent = "纯直角红框录制中，再按停止";
         if (btnEl) btnEl.textContent = "停止试录";
@@ -749,7 +764,7 @@ function bindProjectDemos(grid) {
         box.dataset.rfTimer = "";
         box.classList.remove("is-recording");
         const modeInfo = RECFRAME_MODES[box.dataset.rfMode || "h264"] || RECFRAME_MODES.h264;
-        if (statusEl) statusEl.textContent = "演示结束";
+        if (statusEl) { statusEl.textContent = "演示结束"; triggerCausalTick(statusEl); }
         if (tipEl) tipEl.textContent = "网页演示，不会生成文件；实际文件大小按画面内容和时长变化";
         if (btnEl) btnEl.textContent = "再录一段";
       }
@@ -771,7 +786,7 @@ function bindProjectDemos(grid) {
           `<button type="button" class="demo-step${s.lit ? " is-lit" : ""}" data-demo-action="workflow-step" data-demo-key="${idx}" aria-label="${escapeHtml(s.k)} ${escapeHtml(s.v)}"><span class="demo-step-k">${escapeHtml(s.k)}</span><span class="demo-step-v">${escapeHtml(s.v)}</span></button>`
         ).join("");
       }
-      if (tipEl) tipEl.textContent = m.tip;
+      if (tipEl) { tipEl.textContent = m.tip; triggerCausalTick(tipEl); }
       return;
     }
 
@@ -783,7 +798,7 @@ function bindProjectDemos(grid) {
         el.classList.toggle("is-lit", i <= idx);
       });
       const tipEl = box.querySelector('[data-role="wf-tip"]');
-      if (tipEl && m.steps[idx]) tipEl.textContent = `${m.steps[idx].k}：${m.steps[idx].v}`;
+      if (tipEl && m.steps[idx]) { tipEl.textContent = `${m.steps[idx].k}：${m.steps[idx].v}`; triggerCausalTick(tipEl); }
       return;
     }
 
@@ -805,8 +820,8 @@ function bindProjectDemos(grid) {
       });
       const tagEl = box.querySelector('[data-role="we-tag"]');
       const peakEl = box.querySelector('[data-role="we-peak"]');
-      if (tagEl) tagEl.textContent = `${m.labels[barIdx] || "21"}:00`;
-      if (peakEl) peakEl.textContent = m.notes[barIdx] || "";
+      if (tagEl) { tagEl.textContent = `${m.labels[barIdx] || "21"}:00`; triggerCausalTick(tagEl); }
+      if (peakEl) { peakEl.textContent = m.notes[barIdx] || ""; triggerCausalTick(peakEl); }
       return;
     }
 

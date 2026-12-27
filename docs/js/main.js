@@ -9,8 +9,8 @@ import {
   prefersReducedMotion,
   fetchWithTimeout
 } from "./utils.js";
-import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261225c";
-import { initSky } from "./sky.js?v=20261225c";
+import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261227a";
+import { initSky } from "./sky.js?v=20261227a";
 import {
   initTopbar,
   measureSections,
@@ -40,7 +40,7 @@ import {
   loadPreviews,
   refreshProjectHighlighter,
   applySnapshotProjects
-} from "./social-projects.js?v=20261225c";
+} from "./social-projects.js?v=20261227a";
 
 /* 主页单次轻盈显现：首次进入视口柔和浮现一次后常驻可见，上下翻看稳定不闪烁 */
 const REVEAL_CLASSES = ["reveal-head", "reveal-card", "reveal-stage", "reveal-fade"];
@@ -368,21 +368,41 @@ window.addEventListener("resize", () => {
 
 const refreshBtn = document.getElementById("refresh-btn");
 if (refreshBtn) {
+  const refreshIcon = document.getElementById("refresh-icon");
+  const refreshSvgOrig = refreshIcon ? refreshIcon.innerHTML : "";
+  const refreshSvgDone = '<path d="M5 13l4 4L19 7"/>';
   let refreshBusy = false;
+  let refreshDoneTimer = 0;
+  const resetRefreshIcon = () => {
+    if (refreshDoneTimer) {
+      clearTimeout(refreshDoneTimer);
+      refreshDoneTimer = 0;
+    }
+    refreshBtn.classList.remove("is-done");
+    if (refreshIcon && refreshSvgOrig) refreshIcon.innerHTML = refreshSvgOrig;
+  };
   refreshBtn.addEventListener("click", async () => {
     if (refreshBusy) return;
+    resetRefreshIcon();
     refreshBusy = true;
     refreshBtn.setAttribute("aria-busy", "true");
     const startedAt = performance.now();
     lastActivityFetchAt = Date.now();
+    let succeeded = false;
     try {
-      await Promise.allSettled([loadGitHub(true), loadActivity(true), loadRecentEvents(true), loadChannels(true), loadPreviews(true)]);
+      const results = await Promise.allSettled([loadGitHub(true), loadActivity(true), loadRecentEvents(true), loadChannels(true), loadPreviews(true)]);
+      succeeded = results.some((item) => item.status === "fulfilled" && item.value !== false);
       const minSpin = prefersReducedMotion() ? 0 : 420;
       const remain = Math.max(0, minSpin - (performance.now() - startedAt));
       if (remain > 0) await new Promise((resolve) => setTimeout(resolve, remain));
     } finally {
       refreshBusy = false;
       refreshBtn.removeAttribute("aria-busy");
+      if (succeeded && refreshIcon) {
+        refreshIcon.innerHTML = refreshSvgDone;
+        refreshBtn.classList.add("is-done");
+        refreshDoneTimer = window.setTimeout(resetRefreshIcon, 1100);
+      }
     }
   });
 }

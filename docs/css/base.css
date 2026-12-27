@@ -177,6 +177,25 @@ button,
   max-width: calc(var(--content-max-width) + var(--page-gutter) + var(--page-gutter));
   margin: 0 auto;
   padding: var(--space-4) var(--page-gutter) 0;
+  transform-origin: 50% var(--modal-origin-y, 50vh);
+  transition: transform 320ms var(--ease-apple), opacity 280ms ease;
+}
+
+.topbar-wrap {
+  transition: transform 300ms var(--ease-apple), opacity 260ms ease;
+}
+
+/* 弹层展开时的克制空间景深：围绕当前视口中心轻微缩退，可随时打断回弹 */
+html.gallery-wall-lock .page,
+html.lightbox-open .page {
+  transform: scale(0.975);
+  opacity: 0.72;
+}
+
+html.gallery-wall-lock .topbar-wrap,
+html.lightbox-open .topbar-wrap {
+  transform: translate3d(0, -6px, 0) scale(0.985);
+  opacity: 0.52;
 }
 
 .grid {
@@ -200,7 +219,7 @@ button,
   }
 
 .page {
-    padding: 26px var(--page-gutter) 0;
+    padding: var(--space-3) var(--page-gutter) 0;
   }
 }
 
@@ -388,4 +407,28 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion .reveal-stage,
 html.reduce-motion.reduce-motion.reduce-motion.reduce-motion .reveal-fade {
   opacity: 1;
   transform: none;
+}
+
+html.reduce-motion.gallery-wall-lock .page,
+html.reduce-motion.lightbox-open .page,
+html.reduce-motion.gallery-wall-lock .topbar-wrap,
+html.reduce-motion.lightbox-open .topbar-wrap,
+html.reduce-motion .page,
+html.reduce-motion .topbar-wrap {
+  transform: none;
+  opacity: 1;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.gallery-wall-lock .page,
+  html.lightbox-open .page,
+  html.gallery-wall-lock .topbar-wrap,
+  html.lightbox-open .topbar-wrap,
+  .page,
+  .topbar-wrap {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
 }

@@ -544,12 +544,12 @@ html.page-scroll-locked {
   width: min(100%, 1240px);
   height: 100%;
   margin: 0 auto;
-  gap: 14px;
+  gap: 16px;
   opacity: 0;
-  transform: translate3d(0, 8px, 0) scale(0.97);
+  transform: translate3d(0, 18px, 0) scale(0.985);
   transform-origin: center top;
   pointer-events: none;
-  transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 260ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .gallery-wall.open .gallery-wall-shell {
@@ -872,6 +872,29 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
+}
+
+/* 共享元素 FLIP 过渡期：shell 保持无缩放以便精确计算目标矩形，字幕错峰淡入不随图片拉伸 */
+.lightbox.is-flipping .lightbox-shell {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.lightbox-caption,
+.lightbox-exif {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.lightbox.open .lightbox-caption,
+.lightbox.open .lightbox-exif {
+  opacity: 1;
+  transition: opacity 240ms ease 50ms;
+}
+
+.lightbox-media {
+  transform-origin: 0 0;
 }
 
 .lightbox-figure {

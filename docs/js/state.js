@@ -100,16 +100,22 @@ export const state = {
 /* 页面滚动锁：引用计数 + 滚动条占位补偿，避免弹窗开关引起横向偏移 */
 export const pageScrollLockOwners = new Set();
 export let pageScrollLockSnapshot = null;
+let modalOriginResetTimer = 0;
 
 export function lockPageScroll(owner = "overlay") {
   const key = String(owner || "overlay");
   const html = document.documentElement;
+  if (modalOriginResetTimer) {
+    clearTimeout(modalOriginResetTimer);
+    modalOriginResetTimer = 0;
+  }
   if (key === "lightbox") html.classList.add("lightbox-open");
   if (key === "gallery-wall") html.classList.add("gallery-wall-lock");
   if (pageScrollLockOwners.has(key)) return;
   pageScrollLockOwners.add(key);
   if (pageScrollLockSnapshot) return;
   const scrollTop = window.scrollY || html.scrollTop || 0;
+  html.style.setProperty("--modal-origin-y", `${Math.round(scrollTop + window.innerHeight * 0.5)}px`);
   const beforeClientWidth = html.clientWidth;
   const stableGutter = typeof getComputedStyle === "function" && getComputedStyle(html).scrollbarGutter.includes("stable");
   html.classList.add("page-scroll-locked");
@@ -137,6 +143,11 @@ export function unlockPageScroll(owner = "overlay") {
   html.classList.remove("page-scroll-locked");
   const snapshot = pageScrollLockSnapshot;
   pageScrollLockSnapshot = null;
+  if (modalOriginResetTimer) clearTimeout(modalOriginResetTimer);
+  modalOriginResetTimer = window.setTimeout(() => {
+    modalOriginResetTimer = 0;
+    if (pageScrollLockOwners.size === 0) html.style.removeProperty("--modal-origin-y");
+  }, 340);
   if (!snapshot) return;
   if (snapshot.hadGutter) html.style.setProperty("--scroll-lock-gutter", snapshot.scrollbarGap);
   else html.style.removeProperty("--scroll-lock-gutter");

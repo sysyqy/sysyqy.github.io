@@ -9,8 +9,31 @@ let lightboxCloseShell = null;
 let lightboxNeighborTimer = null;
 let lightboxZoomTimer = null;
 let resetLightboxGestures = null;
+let activeLightboxFlipAnim = null;
 const lightboxThumbSeen = new Set();
 const LIGHTBOX_CLOSE_FALLBACK_MS = 380;
+
+function cancelLightboxFlip() {
+  if (activeLightboxFlipAnim) {
+    try { activeLightboxFlipAnim.cancel(); } catch {}
+    activeLightboxFlipAnim = null;
+  }
+  const lb = document.getElementById("lightbox");
+  if (lb) lb.classList.remove("is-flipping");
+}
+
+function findLightboxOriginRect(source, idx) {
+  const el = source === "wall"
+    ? document.querySelector(`#gallery-wall-grid .gallery-wall-item[data-wall-index="${idx}"]`)
+    : document.querySelector(`.gallery-shot:not(.gallery-clone)[data-index="${idx}"]`);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  if (!r || r.width < 16 || r.height < 16) return null;
+  const vw = window.innerWidth || document.documentElement.clientWidth || 1440;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+  if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return null;
+  return r;
+}
 const LIGHTBOX_ZOOM_MAX = 3.5;
 const LIGHTBOX_ZOOM_DOUBLE = 2.2;
 const lightboxZoom = { scale: 1, tx: 0, ty: 0 };
@@ -321,6 +344,7 @@ export function openLightbox(index, options = {}) {
   const lb = document.getElementById("lightbox");
   if (!lb) return;
   cancelLightboxPendingClose();
+  cancelLightboxFlip();
   if (resetLightboxGestures) resetLightboxGestures();
   const fromWall = options.source === "wall" && state.galleryWallOpen;
   const items = fromWall
@@ -328,6 +352,8 @@ export function openLightbox(index, options = {}) {
     : (state.galleryList && state.galleryList.length ? state.galleryList : getFilteredGallery());
   if (!items.length) return;
   const safeIndex = Math.max(0, Math.min(items.length - 1, Number(index) || 0));
+  const nextSource = fromWall ? "wall" : "gallery";
+  const originRect = findLightboxOriginRect(nextSource, safeIndex);
   if (fromWall) {
     state.lightboxSource = "wall";
     state.lightboxList = items.slice();
@@ -353,8 +379,36 @@ export function openLightbox(index, options = {}) {
   lb.setAttribute("aria-hidden", "false");
   lockPageScroll("lightbox");
   renderLightbox();
+  const media = document.getElementById("lightbox-media");
+  const canFlip = Boolean(originRect && !prefersReducedMotion() && media && typeof media.animate === "function");
+  if (canFlip) lb.classList.add("is-flipping");
   void lb.offsetWidth;
   lb.classList.add("open");
+  if (canFlip) {
+    const targetRect = media.getBoundingClientRect();
+    if (targetRect.width > 16 && targetRect.height > 16) {
+      const dx = originRect.left - targetRect.left;
+      const dy = originRect.top - targetRect.top;
+      const sx = originRect.width / targetRect.width;
+      const sy = originRect.height / targetRect.height;
+      const anim = media.animate(
+        [
+          { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`, borderRadius: "14px" },
+          { transform: "translate3d(0, 0, 0) scale(1, 1)", borderRadius: "20px" }
+        ],
+        { duration: 310, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+      activeLightboxFlipAnim = anim;
+      const clearFlip = () => {
+        if (activeLightboxFlipAnim !== anim) return;
+        activeLightboxFlipAnim = null;
+        if (state.lightboxOpen) lb.classList.remove("is-flipping");
+      };
+      anim.finished.then(clearFlip, clearFlip);
+    } else {
+      lb.classList.remove("is-flipping");
+    }
+  }
   pauseGalleryAuto();
   const closeBtn = document.getElementById("lightbox-close");
   setTimeout(() => { if (state.lightboxOpen && closeBtn) closeBtn.focus(); }, 60);
@@ -365,9 +419,21 @@ export function closeLightbox() {
   if (!lb || !state.lightboxOpen) return;
   const source = state.lightboxSource;
   const wallIndex = state.lightboxIndex;
+  const currentIdx = source === "wall" ? wallIndex : state.galleryIndex;
   const lastFocus = state.lightboxLastFocus;
+  const media = document.getElementById("lightbox-media");
+  const fromRect = media ? media.getBoundingClientRect() : null;
+  const toRect = findLightboxOriginRect(source, currentIdx);
+  const canFlipBack = Boolean(
+    !prefersReducedMotion()
+    && lightboxZoom.scale <= 1.05
+    && fromRect && fromRect.width > 16 && fromRect.height > 16
+    && toRect
+    && media && typeof media.animate === "function"
+  );
+  // 若打开动画仍在进行，先记住屏幕当前真实位置，再取消旧动画并无缝缩回原位
+  cancelLightboxFlip();
   state.lightboxOpen = false;
-  lb.classList.remove("open");
   cancelLightboxPendingClose();
   let finished = false;
   const finish = () => {
@@ -375,6 +441,7 @@ export function closeLightbox() {
     finished = true;
     cancelLightboxPendingClose();
     if (state.lightboxOpen) return;
+    cancelLightboxFlip();
     lb.setAttribute("aria-hidden", "true");
     lb.inert = true;
     releaseLightboxMedia();
@@ -406,6 +473,31 @@ export function closeLightbox() {
     }
     restartGalleryAuto();
   };
+  if (canFlipBack) {
+    lb.classList.add("is-flipping");
+    lb.classList.remove("open");
+    const baseRect = media.getBoundingClientRect();
+    const dxStart = fromRect.left - baseRect.left;
+    const dyStart = fromRect.top - baseRect.top;
+    const sxStart = fromRect.width / baseRect.width;
+    const syStart = fromRect.height / baseRect.height;
+    const dxEnd = toRect.left - baseRect.left;
+    const dyEnd = toRect.top - baseRect.top;
+    const sxEnd = toRect.width / baseRect.width;
+    const syEnd = toRect.height / baseRect.height;
+    const anim = media.animate(
+      [
+        { transform: `translate3d(${dxStart.toFixed(1)}px, ${dyStart.toFixed(1)}px, 0) scale(${sxStart.toFixed(4)}, ${syStart.toFixed(4)})`, borderRadius: "20px", opacity: 1 },
+        { transform: `translate3d(${dxEnd.toFixed(1)}px, ${dyEnd.toFixed(1)}px, 0) scale(${sxEnd.toFixed(4)}, ${syEnd.toFixed(4)})`, borderRadius: "14px", opacity: 0.72 }
+      ],
+      { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+    );
+    activeLightboxFlipAnim = anim;
+    anim.finished.then(finish, finish);
+    lightboxCloseTimer = setTimeout(finish, LIGHTBOX_CLOSE_FALLBACK_MS);
+    return;
+  }
+  lb.classList.remove("open");
   const shell = lb.querySelector(".lightbox-shell");
   if (shell && !prefersReducedMotion()) {
     const onEnd = (e) => {
