@@ -1,7 +1,7 @@
-import { applySnapshotProjects } from "./social-projects.js?v=20261227c";
+import { applySnapshotProjects } from "./social-projects.js?v=20261227d";
 import { animateNumber, cleanEventTitle, curateEvents, escapeHtml, fetchWithTimeout, formatLocalDateTime, hideTooltip, relativeTime, safeStorageGet, safeStorageSet, showTooltip, trimEndPeriod } from "./utils.js";
 import { EVENTS_CACHE_KEY, EVENTS_CACHE_TTL_MS, EVENTS_COLLAPSED, EVENTS_LIMIT, GITHUB_EVENTS_API, GITHUB_USER, MAX_EVENTS_PER_REPO, emitAppEvent, state } from "./state.js";
-import { getCurrentTheme } from "./theme.js?v=20261227c";
+import { getCurrentTheme } from "./theme.js?v=20261227d";
 import { measureSections } from "./topbar.js";
 let liveApiBlocked = false;
 let activityReqSeq = 0;
@@ -19,9 +19,9 @@ function isAbortError(err) {
 }
 
 export const EVENT_ICONS = {
-  push: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></svg>',
-  create: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-  release: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg>'
+  push: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></svg>',
+  create: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  release: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg>'
 };
 
 /* 近期实况：直接跟随公开仓库的最近更新时间 */
@@ -266,7 +266,7 @@ export function renderHeatmap(data) {
   const bestEl = document.getElementById("hm-best");
   if (commitsEl) commitsEl.textContent = `${data.totalCommits ?? 0} 次`;
   if (streakEl) streakEl.textContent = `${data.currentStreak ?? 0} 天`;
-  if (bestEl) bestEl.textContent = best.count > 0 ? `${best.count} 次 (${best.date.slice(5)})` : "0 次";
+  if (bestEl) bestEl.textContent = best.count > 0 ? `${best.count} 次 (${best.date.slice(5).replaceAll("-", ".")})` : "0 次";
 
   const cell = 13;
   const gap = 3;
@@ -324,11 +324,11 @@ export function renderHeatmap(data) {
       if (activeCell && activeCell !== target) activeCell.classList.remove("hovered");
       activeCell = target;
       activeCell.classList.add("hovered");
-      const text = `${target.dataset.date} · ${target.dataset.count} 次贡献`;
+      const text = `${target.dataset.date.replaceAll("-", ".")} · ${target.dataset.count} 次贡献`;
       hoverHint.textContent = text;
       showTooltip(text, e.clientX, e.clientY);
     } else if (activeCell) {
-      showTooltip(`${activeCell.dataset.date} · ${activeCell.dataset.count} 次贡献`, e.clientX, e.clientY);
+      showTooltip(`${activeCell.dataset.date.replaceAll("-", ".")} · ${activeCell.dataset.count} 次贡献`, e.clientX, e.clientY);
     }
   };
 
@@ -432,7 +432,7 @@ export function renderTrendCurve(data) {
   const xLabels = tickIndices.map((idx) => {
     const p = pts[idx];
     const anchor = idx === 0 ? "start" : (idx === series.length - 1 ? "end" : "middle");
-    return `<text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-sans)">${p.date.slice(5)}</text>`;
+    return `<text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" fill="var(--text-muted)" font-size="11" font-family="var(--font-sans)">${p.date.slice(5).replaceAll("-", ".")}</text>`;
   }).join("");
 
   const activeDots = pts
@@ -476,7 +476,7 @@ export function renderTrendCurve(data) {
       dot.setAttribute("cy", p.y.toFixed(1));
       dot.setAttribute("visibility", "visible");
     }
-    const text = `${p.date} · ${p.count} 次贡献`;
+    const text = `${p.date.replaceAll("-", ".")} · ${p.count} 次贡献`;
     if (hint) hint.textContent = text;
     showTooltip(text, e.clientX, e.clientY);
   };

@@ -9,8 +9,8 @@ import {
   prefersReducedMotion,
   fetchWithTimeout
 } from "./utils.js";
-import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261227c";
-import { initSky } from "./sky.js?v=20261227c";
+import { initTheme, switchTheme, getCurrentTheme } from "./theme.js?v=20261227d";
+import { initSky } from "./sky.js?v=20261227d";
 import {
   initTopbar,
   measureSections,
@@ -40,7 +40,7 @@ import {
   loadPreviews,
   refreshProjectHighlighter,
   applySnapshotProjects
-} from "./social-projects.js?v=20261227c";
+} from "./social-projects.js?v=20261227d";
 
 /* 主页单次轻盈显现：首次进入视口柔和浮现一次后常驻可见，上下翻看稳定不闪烁 */
 const REVEAL_CLASSES = ["reveal-head", "reveal-card", "reveal-stage", "reveal-fade"];

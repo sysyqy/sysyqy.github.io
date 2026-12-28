@@ -29,11 +29,11 @@
   </script>
   <link rel="preload" href="./fonts/serif-cn-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/newsreader-latin-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./css/tokens.css?v=20261227c" />
-  <link rel="stylesheet" href="./css/base.css?v=20261227c" />
-  <link rel="stylesheet" href="./css/topbar.css?v=20261227c" />
-  <link rel="stylesheet" href="./css/liquid.css?v=20261227c" />
-  <link rel="stylesheet" href="./css/papers.css?v=20261227c" />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261227d" />
+  <link rel="stylesheet" href="./css/base.css?v=20261227d" />
+  <link rel="stylesheet" href="./css/topbar.css?v=20261227d" />
+  <link rel="stylesheet" href="./css/liquid.css?v=20261227d" />
+  <link rel="stylesheet" href="./css/papers.css?v=20261227d" />
 </head>
 <body class="library-page paper-page">
   <div class="ambient-glow" aria-hidden="true"></div>
@@ -59,7 +59,7 @@
 
       <div class="reader-bar-right">
         <button class="reader-toc-toggle" id="toc-toggle" type="button" aria-controls="paper-toc-wrap" aria-expanded="false" disabled>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h10"/>
           </svg>
           <span>目录</span>
@@ -136,13 +136,13 @@
       </span>
     </a>
     <a class="reader-dock-btn" href="./papers.html" data-tip="返回书架" aria-label="返回书架">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
       </svg>
     </a>
     <button type="button" class="reader-dock-btn" id="reader-dock-top" data-tip="回到顶部" aria-label="回到顶部">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 19V5M6 11l6-6 6 6"/>
       </svg>
     </button>
@@ -153,10 +153,10 @@
     </a>
     <span class="reader-dock-sep" aria-hidden="true"></span>
     <button type="button" class="reader-dock-btn reader-dock-theme" id="reader-dock-theme" role="switch" aria-checked="false" data-tip="切换主题" aria-label="切换深浅主题">
-      <svg class="dock-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg class="dock-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
       </svg>
-      <svg class="dock-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg class="dock-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
       </svg>
     </button>
@@ -209,7 +209,7 @@
     <div class="library-footer"><span>阅读页需要 JavaScript 读取文章数据，请开启后刷新。</span></div>
   </noscript>
 
-  <script type="module" src="./js/paper.js?v=20261227c"></script>
+  <script type="module" src="./js/paper.js?v=20261227d"></script>
   <script>
     window.setTimeout(function () {
       if (window.__paperState && window.__paperState !== "loading") return;

@@ -210,15 +210,16 @@ export function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-/* 统一本地时间格式化：带时分的 ISO 自动转本地 YYYY-MM-DD HH:mm */
+/* 统一本地时间格式化：带时分的 ISO 自动转本地 YYYY.MM.DD HH:mm */
 export function formatLocalDateTime(isoStr) {
   if (!isoStr) return "";
   const raw = String(isoStr).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw.replaceAll("-", ".");
+  if (/^\d{4}\.\d{2}\.\d{2}$/.test(raw)) return raw;
   const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return raw.slice(0, 16).replace("T", " ");
+  if (Number.isNaN(d.getTime())) return raw.slice(0, 16).replace("T", " ").replaceAll("-", ".");
   const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export function formatRepoSize(kb) {

@@ -223,7 +223,7 @@
   text-decoration: none;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   padding: 6px 16px;
   border-radius: var(--radius-pill);
@@ -621,7 +621,7 @@ html[data-theme="dark"] .theme-switch.is-pressing .theme-switch-track {
 
 .brand {
     padding: 4px 8px 4px 4px;
-    font-size: 14.5px;
+    font-size: 14px;
   }
 
 .brand-avatar-ring {
@@ -642,7 +642,7 @@ html[data-theme="dark"] .theme-switch.is-pressing .theme-switch-track {
 @media (max-width: 640px) {
 .mobile-nav-link {
     padding: 7px 9px;
-    font-size: 12.5px;
+    font-size: 12px;
   }
 }
 

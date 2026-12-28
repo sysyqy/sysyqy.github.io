@@ -16,16 +16,16 @@
           theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
         document.documentElement.setAttribute("data-theme", theme);
-        document.documentElement.style.backgroundColor = theme === "dark" ? "#171615" : "#f3f0ea";
+        document.documentElement.style.backgroundColor = theme === "dark" ? "#151413" : "#f4f1ea";
         var meta = document.getElementById("meta-theme-color");
-        if (meta) meta.setAttribute("content", theme === "dark" ? "#171615" : "#f3f0ea");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#151413" : "#f4f1ea");
       } catch (err) {}
     })();
   </script>
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
-  <link rel="stylesheet" href="/css/tokens.css?v=20261217r" />
-  <link rel="stylesheet" href="/css/base.css?v=20261217r" />
-  <link rel="stylesheet" href="/css/sections.css?v=20261217r" />
+  <link rel="stylesheet" href="/css/tokens.css?v=20261227d" />
+  <link rel="stylesheet" href="/css/base.css?v=20261227d" />
+  <link rel="stylesheet" href="/css/sections.css?v=20261227d" />
   <style>
     .notfound-body {
       min-height: 100vh;
@@ -48,7 +48,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 14px;
+      gap: 12px;
     }
 
     .notfound-card::before {
@@ -63,7 +63,7 @@
       color: var(--sig-color);
       text-decoration: none;
       padding: 2px 8px 8px 0;
-      margin-bottom: clamp(18px, 4vw, 36px);
+      margin-bottom: clamp(16px, 4vw, 36px);
     }
 
     .notfound-code {
@@ -86,29 +86,29 @@
     .notfound-desc {
       max-width: 28em;
       font-family: var(--font-sans);
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.7;
       color: var(--text-secondary);
     }
 
     .notfound-btn {
       margin-top: 12px;
-      height: 42px;
-      padding: 0 22px;
+      height: 40px;
+      padding: 0 20px;
     }
 
     @media (max-width: 640px) {
       .notfound-page {
-        padding: 24px 18px;
+        padding: 24px 16px;
       }
 
       .notfound-card {
-        padding: 30px 24px;
+        padding: 24px;
         gap: 12px;
       }
 
       .notfound-brand {
-        margin-bottom: 22px;
+        margin-bottom: 20px;
       }
     }
   </style>
@@ -122,7 +122,7 @@
       <h1 class="notfound-title" id="notfound-title">这个页面不存在</h1>
       <p class="notfound-desc">地址有误，或者这里的内容已经搬走。</p>
       <a class="btn btn-primary notfound-btn" href="/">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
         <span>返回首页</span>
       </a>
     </section>

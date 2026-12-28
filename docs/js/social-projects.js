@@ -110,7 +110,7 @@ export function renderSocial() {
           <span class="social-cover-mark">${watermark}</span>
         </span>
         <span class="social-arrow" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
         </span>
         <span class="social-body">
           <span class="social-identity">
@@ -153,7 +153,7 @@ export function normalizeHomepageUrl(raw) {
   return `https://${text}`;
 }
 
-const PREVIEW_VERSION = "20261227c";
+const PREVIEW_VERSION = "20261227d";
 const PREVIEWS_CACHE_KEY = "sysyqy-previews-v1";
 const LIVE_REFRESH_MIN_MS = 60 * 1000;
 const decodedPreviewUrls = new Set();
@@ -385,7 +385,7 @@ function renderProjectDemo(repoName) {
           <div class="demo-ag-meta">
             <button type="button" class="demo-city-btn" data-demo-action="afterglow-city" aria-label="切换预览城市">
               <span data-role="ag-city">${escapeHtml(city.name)}</span>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
             </button>
             <span class="demo-ag-tip" data-role="sky-tip">${escapeHtml(cm.tip)}</span>
           </div>
@@ -409,7 +409,7 @@ function renderProjectDemo(repoName) {
         <div class="project-demo-stage demo-lp-stage">
           <div class="demo-live-frame" data-demo-action="livephoto-play" role="button" tabindex="0" aria-label="播放或暂停实况视频预览">
             <video class="demo-live-video" src="assets/demos/livephoto-bird.mp4?v=${PREVIEW_VERSION}" poster="assets/demos/livephoto-bird-poster.webp?v=${PREVIEW_VERSION}" muted playsinline preload="metadata" loop disablepictureinpicture></video>
-            <span class="demo-live-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span>LIVE</span></span>
+            <span class="demo-live-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span>LIVE</span></span>
             <span class="demo-live-bar" aria-hidden="true"><i data-role="lp-progress"></i></span>
           </div>
           <div class="demo-live-side">
@@ -1306,7 +1306,7 @@ function buildProjectKickerHtml(p, langDotColor, updatedShort, timeTitle) {
 function buildProjectStatsHtml(p) {
   const starHtml = p.stars > 0
     ? `<span class="stat-item star-lit" title="星标数">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>
                 <span>${p.stars}</span>
               </span>`
     : "";
@@ -1316,7 +1316,7 @@ function buildProjectStatsHtml(p) {
 
 function buildProjectActionsHtml(p) {
   return `
-              ${p.homepage ? `<a class="repo-demo-btn" href="${escapeHtml(p.homepage)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} 在线演示"><span>在线演示</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : ""}
+              ${p.homepage ? `<a class="repo-demo-btn" href="${escapeHtml(p.homepage)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} 在线演示"><span>在线演示</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>` : ""}
               <a class="repo-source-btn" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" aria-label="打开 ${escapeHtml(p.name)} GitHub 源码">
                 ${GITHUB_MARK_SOLID_16}
                 <span>源码</span>

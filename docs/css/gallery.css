@@ -23,7 +23,7 @@
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -65,7 +65,7 @@
   box-shadow: var(--glass-track-shadow);
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -249,7 +249,7 @@
   background: rgba(16, 18, 22, 0.62);
   color: #f7f5f0;
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -584,7 +584,7 @@ html.page-scroll-locked {
 .gallery-wall-title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 27px;
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: 0.015em;
   line-height: 1.25;
@@ -800,7 +800,7 @@ html.page-scroll-locked {
   background: var(--badge-on-image-bg);
   color: var(--badge-on-image-text);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.3;
   letter-spacing: 0.02em;
   pointer-events: none;
@@ -1003,7 +1003,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 
 .lightbox-index {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--text-muted);
@@ -1021,13 +1021,13 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 
 .lightbox-meta {
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
 .lightbox-location {
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -1120,7 +1120,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 
 .lightbox-exif-shoot {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   letter-spacing: 0.01em;
@@ -1268,13 +1268,13 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 .gallery-filter {
     height: 27px;
     padding: 0 10px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
 .gallery-wall-open {
     height: 33px;
     padding: 0 11px 0 9px;
-    font-size: 11.5px;
+    font-size: 12px;
     gap: 5px;
   }
 
@@ -1305,13 +1305,13 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   }
 
 .gallery-wall-title {
-    font-size: 23px;
+    font-size: 24px;
   }
 
 .gallery-wall-count {
     height: 20px;
     padding: 0 8px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
 .gallery-wall-tools {
@@ -1323,7 +1323,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 .gallery-wall-filters .gallery-filter {
     height: 27px;
     padding: 0 10px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
 .gallery-wall-close {
@@ -1342,7 +1342,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 .gallery-wall-num {
     right: 5px;
     bottom: 5px;
-    font-size: 10px;
+    font-size: 11px;
     padding: 1px 5px;
   }
 
@@ -1383,7 +1383,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 
 .lightbox-exif {
     padding: 7px 11px;
-    font-size: 11.5px;
+    font-size: 12px;
     gap: 4px 12px;
     justify-content: flex-start;
   }
@@ -1415,7 +1415,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 
 .lightbox-zoom-btn.lightbox-zoom-reset {
     min-width: 48px;
-    font-size: 10.5px;
+    font-size: 11px;
   }
 }
 
@@ -1646,7 +1646,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   background: var(--glass-surface-hover);
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.5;
   white-space: nowrap;
@@ -1665,7 +1665,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   background: var(--map-count-bg);
   color: var(--map-count-text);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
   display: inline-flex;
@@ -1736,7 +1736,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   background: var(--glass-track);
   border: 1px solid var(--glass-track-border);
   color: var(--text-muted);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.4;
   pointer-events: none;
 }
@@ -1749,7 +1749,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: 12px;
   background: var(--map-ocean-a);
   z-index: 4;
 }
@@ -1789,7 +1789,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
 
 .map-place-count {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-muted);
   letter-spacing: 0.02em;
@@ -1882,7 +1882,7 @@ html[data-theme="dark"] .gallery-wall-item:hover {
   .map-place-pill {
     height: 44px;
     padding: 0 13px;
-    font-size: 12.5px;
+    font-size: 12px;
   }
 
   .map-control {

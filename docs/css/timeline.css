@@ -163,9 +163,9 @@
   padding: 0 8px;
   border-radius: var(--radius-pill);
   background: var(--timeline-year-chip-bg);
-  border: 1px solid var(--timeline-year-chip-border);
+  border: 0;
   color: var(--timeline-year-chip-text);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -193,7 +193,7 @@
 
 .timeline-text {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
@@ -270,7 +270,7 @@
   flex-wrap: wrap;
   gap: 4px 8px;
   min-height: 17px;
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.3;
   color: var(--text-muted);
 }
@@ -290,19 +290,19 @@
 .timeline-city {
   display: inline-flex;
   align-items: center;
-  height: 17px;
+  height: 18px;
   padding: 0 8px;
   border-radius: var(--radius-pill);
-  background: var(--glass-tag-bg);
-  border: 1px solid var(--glass-tag-border);
+  background: var(--surface-subtle);
+  border: 0;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
 .timeline-empty {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
   color: var(--text-muted);
 }

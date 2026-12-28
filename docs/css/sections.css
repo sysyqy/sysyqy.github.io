@@ -23,7 +23,7 @@
   align-items: center;
   gap: 0;
   font-family: var(--font-sans);
-  font-size: 23px;
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.24;
@@ -42,14 +42,14 @@
 
 .section-sub {
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
-  color: var(--text-secondary);
-  background: var(--section-sub-bg);
-  border: 1px solid var(--glass-tag-border);
-  box-shadow: var(--glass-tag-shadow);
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
 }
 
 /* 通用卡片 */
@@ -182,7 +182,7 @@
 .btn-sm {
   height: 34px;
   padding: 0 14px;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .avatar-ring {
@@ -246,7 +246,7 @@
 
 .profile-name {
   font-family: var(--font-sans);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.025em;
   margin-bottom: 4px;
@@ -254,7 +254,7 @@
 
 .profile-sub {
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-secondary);
   margin-bottom: 8px;
 }
@@ -265,7 +265,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-bottom: 16px;
 }
@@ -368,7 +368,7 @@
 
 .kpi-lbl {
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-top: 4px;
   transition: color 0.2s ease;
@@ -441,7 +441,7 @@
 .btn-sm {
   height: 34px;
   padding: 0 12px;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 /* 活跃动态：统一 16px 网格间距与 24px 卡片内边距 */
@@ -554,7 +554,7 @@
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--hairline);
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -597,7 +597,7 @@
 }
 
 .curve-hint {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-secondary);
   min-height: 18px;
 }
@@ -672,7 +672,7 @@
 
 .lang-pct {
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: 12px;
   transition: color 0.18s ease;
 }
 
@@ -694,19 +694,19 @@
   gap: 4px;
   font-size: 12px;
   color: var(--text-secondary);
-  background: var(--glass-tag-bg);
-  border: 1px solid var(--glass-tag-border);
-  box-shadow: var(--glass-tag-shadow);
+  background: var(--surface-subtle);
+  border: 0;
+  box-shadow: none;
   padding: 4px 12px;
   border-radius: var(--radius-pill);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
-  transition: transform 0.22s var(--ease-bounce), border-color 0.2s ease, color 0.2s ease;
+  transition: transform 0.22s var(--ease-bounce), background-color 0.2s ease, color 0.2s ease;
 }
 
 .mini-pill:hover {
   transform: translateY(-1px);
-  border-color: var(--accent-border);
+  background: var(--surface-hover);
   color: var(--text);
 }
 
@@ -743,7 +743,7 @@
 
 .chip {
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   padding: 4px 8px;
   border-radius: var(--radius-pill);
@@ -801,7 +801,7 @@
   box-shadow: none;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -984,7 +984,7 @@ html[data-theme="dark"] .repo-preview-fallback {
   background: rgba(var(--lang-rgb, var(--lang-default-rgb)), 0.09);
   border: 1px solid rgba(var(--lang-rgb, var(--lang-default-rgb)), 0.16);
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -1128,7 +1128,7 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
   align-items: center;
   gap: 5px;
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   padding: 2px 9px;
   border-radius: var(--radius-pill);
@@ -1175,7 +1175,7 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
 
 .project-name {
   font-family: var(--font-sans);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.025em;
   margin-bottom: 4px;
@@ -1237,7 +1237,7 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-bottom: 12px;
 }
@@ -1295,9 +1295,9 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
   height: 30px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--glass-tag-border);
-  background: var(--glass-tag-bg);
-  box-shadow: var(--glass-tag-shadow);
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  box-shadow: none;
   color: var(--text);
   text-decoration: none;
   font-family: var(--font-sans);
@@ -1483,18 +1483,17 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--glass-tag-bg);
-  border: 1px solid var(--glass-tag-border);
-  box-shadow: var(--glass-tag-shadow);
+  background: var(--surface-subtle);
+  border: 0;
+  box-shadow: none;
   color: var(--text-secondary);
-  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  transition: color 0.18s ease, background-color 0.18s ease, transform 0.2s var(--ease-apple);
 }
 
 .event-link:hover .event-icon {
   color: var(--accent);
-  border-color: var(--accent-border);
   background: var(--accent-soft);
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
 .event-body {
@@ -1519,11 +1518,11 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
 .event-repo {
   font-weight: 600;
   color: var(--text-secondary);
-  background: var(--glass-tag-bg);
-  border: 1px solid var(--glass-tag-border);
-  box-shadow: var(--glass-tag-shadow);
+  background: var(--surface-subtle);
+  border: 0;
+  box-shadow: none;
   border-radius: var(--radius-pill);
-  padding: 1px 8px;
+  padding: 2px 8px;
   max-width: 170px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1551,7 +1550,7 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
 
 .event-title {
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text);
   white-space: nowrap;
@@ -1567,7 +1566,7 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
 .event-time {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -1616,12 +1615,12 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
   justify-content: center;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--glass-tag-border);
-  background: var(--glass-tag-bg);
-  box-shadow: var(--glass-tag-shadow);
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  box-shadow: none;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   transition: color 0.18s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.26s var(--ease-bounce);
@@ -1761,7 +1760,7 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
 
 .now-date {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -1785,7 +1784,7 @@ html[data-theme="dark"] .repo-card:hover .repo-preview[data-preview-tone="light"
 
 .now-desc {
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.58;
   color: var(--text-secondary);
   display: -webkit-box;
@@ -2052,30 +2051,43 @@ html[data-theme="dark"] .social-cover-mark {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: 8px;
+  gap: 0;
   width: 100%;
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
 }
 
 .social-metric {
+  position: relative;
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
   gap: 4px;
   min-width: 0;
-  padding: 4px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-tag-bg);
-  border: 1px solid var(--glass-tag-border);
-  box-shadow: var(--glass-tag-shadow);
+  padding: 4px 6px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   line-height: 1.2;
   white-space: nowrap;
 }
 
+.social-metric + .social-metric::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  background: var(--hairline);
+  pointer-events: none;
+}
+
 .social-metric-label {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.01em;
   color: var(--text-muted);
@@ -2083,7 +2095,7 @@ html[data-theme="dark"] .social-cover-mark {
 
 .social-metric-value {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text);
@@ -2205,7 +2217,7 @@ to { opacity: 1; transform: translateY(0); }
   }
 
 .section-title {
-    font-size: 22px;
+    font-size: 20px;
     letter-spacing: 0.03em;
   }
 
@@ -2256,7 +2268,7 @@ to { opacity: 1; transform: translateY(0); }
   }
 
 .project-desc {
-    font-size: 12.5px;
+    font-size: 12px;
     margin-bottom: 12px;
   }
 
@@ -2312,7 +2324,7 @@ to { opacity: 1; transform: translateY(0); }
   }
 
 .social-name {
-    font-size: 15.5px;
+    font-size: 16px;
   }
 
 .social-logo[data-logo="youtube"] svg { width: 24px; height: 18px; }
@@ -2356,7 +2368,7 @@ to { opacity: 1; transform: translateY(0); }
   }
 
 .social-metric-label {
-    font-size: 10px;
+    font-size: 11px;
   }
 
 .social-metric-value {
@@ -2364,12 +2376,12 @@ to { opacity: 1; transform: translateY(0); }
   }
 
 .now-date {
-    font-size: 10px;
+    font-size: 11px;
   }
 
 .hero-motto {
     max-width: 100%;
-    font-size: 16.5px;
+    font-size: 16px;
     line-height: 1.8;
     letter-spacing: 0.02em;
   }
@@ -2496,7 +2508,7 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-profile
 .library-card-meta {
   order: 3;
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--text-muted);
 }
@@ -2512,7 +2524,7 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-profile
 .library-card-title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.01em;
@@ -2523,7 +2535,7 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-profile
 .library-card-summary {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.65;
   color: var(--text-secondary);
   max-width: 74ch;
@@ -2542,7 +2554,7 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-profile
   border: 1px solid var(--accent-border);
   color: var(--accent);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease;
@@ -2572,7 +2584,7 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-profile
   }
 
 .library-card-title {
-    font-size: 19px;
+    font-size: 18px;
   }
 
 .library-card-summary {
@@ -2606,7 +2618,7 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-profile
   background: var(--content-card-bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   transition: border-color var(--motion-fast) ease, transform var(--motion-fast) var(--ease-apple);
@@ -2623,7 +2635,7 @@ html.reduce-motion.reduce-motion.reduce-motion.reduce-motion #home .hero-profile
 }
 
 .library-hint {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
