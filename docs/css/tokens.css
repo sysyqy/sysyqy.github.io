@@ -62,7 +62,7 @@
   --accent-border: rgba(46, 109, 164, 0.26);
   --sig-color: #2a639b;
   --rose: #e11d48;
-  --aurora-grad: conic-gradient(from 0deg, #2e6da4 0deg, #6677c8 78deg, #b07cd6 152deg, #e78aa0 224deg, #55b7e0 300deg, #2e6da4 360deg);
+  --aurora-grad: conic-gradient(from 180deg, rgba(46, 109, 164, 0.34) 0deg, rgba(122, 134, 152, 0.22) 140deg, rgba(46, 109, 164, 0.42) 260deg, rgba(46, 109, 164, 0.34) 360deg);
   --avatar-glow-opacity: 0.22;
   --spotlight: rgba(46, 109, 164, 0.055);
   --toast-bg: rgba(29, 29, 31, 0.92);
@@ -247,14 +247,12 @@
   --paper-bg-glow:
     radial-gradient(58% 46% at 12% 0%, rgba(46, 109, 164, 0.11), transparent 72%),
     radial-gradient(50% 42% at 90% 4%, rgba(102, 127, 158, 0.10), transparent 74%);
-  --paper-fiber:
-    repeating-linear-gradient(90deg, rgba(46, 109, 164, 0.022) 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(0deg, rgba(92, 120, 150, 0.018) 0 1px, transparent 1px 7px);
-  --paper-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(248, 246, 241, 0.58) 100%);
-  --paper-card: linear-gradient(160deg, rgba(255, 255, 255, 0.80) 0%, rgba(242, 246, 250, 0.68) 56%, rgba(231, 239, 247, 0.62) 100%);
+  --paper-fiber: none;
+  --paper-surface: rgba(38, 33, 26, 0.024);
+  --paper-card: var(--content-card-bg);
   --paper-card-solid: #fbfaf7;
-  --paper-border: rgba(49, 95, 140, 0.16);
-  --paper-border-strong: rgba(49, 95, 140, 0.30);
+  --paper-border: var(--hairline);
+  --paper-border-strong: var(--content-card-border);
   --paper-ink: var(--text);
   --paper-accent: #315f8c;
   --paper-accent-strong: #234c75;
@@ -268,11 +266,11 @@
   --paper-spine: linear-gradient(180deg, #2c5885 0%, #487aa8 46%, #89a9c4 100%);
   --paper-cover-veil: linear-gradient(112deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 32%, rgba(49, 95, 140, 0.08) 100%);
   --paper-glint: radial-gradient(circle at center, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 68%);
-  --paper-shelf: linear-gradient(180deg, rgba(49, 95, 140, 0.07) 0%, rgba(49, 95, 140, 0.015) 44%, rgba(49, 95, 140, 0.13) 100%);
-  --paper-shelf-edge: rgba(49, 95, 140, 0.24);
+  --paper-shelf: none;
+  --paper-shelf-edge: var(--hairline);
   --paper-toc-bg: rgba(248, 246, 241, 0.72);
-  --paper-toc-pill: rgba(49, 95, 140, 0.11);
-  --paper-toc-pill-border: rgba(49, 95, 140, 0.22);
+  --paper-toc-pill: rgba(49, 95, 140, 0.09);
+  --paper-toc-pill-border: transparent;
   --paper-code-bg: rgba(49, 95, 140, 0.075);
   --paper-code-border: rgba(49, 95, 140, 0.16);
   --paper-code-text: #244d78;
@@ -367,7 +365,7 @@ html[data-theme="dark"] {
   --accent-border: rgba(120, 167, 216, 0.32);
   --sig-color: #4e93e6;
   --rose: #f27c83;
-  --aurora-grad: conic-gradient(from 0deg, #4e93e6 0deg, #6d7fe0 82deg, #b184dd 156deg, #ef8a8e 226deg, #64b7d9 302deg, #4e93e6 360deg);
+  --aurora-grad: conic-gradient(from 180deg, rgba(139, 183, 228, 0.40) 0deg, rgba(180, 186, 198, 0.16) 150deg, rgba(139, 183, 228, 0.48) 270deg, rgba(139, 183, 228, 0.40) 360deg);
   --avatar-glow-opacity: 0.20;
   --spotlight: rgba(78, 147, 230, 0.09);
   --toast-bg: rgba(236, 234, 228, 0.94);
@@ -492,14 +490,12 @@ html[data-theme="dark"] {
   --paper-bg-glow:
     radial-gradient(58% 46% at 12% 0%, rgba(78, 126, 178, 0.17), transparent 72%),
     radial-gradient(50% 42% at 90% 4%, rgba(94, 120, 150, 0.10), transparent 74%);
-  --paper-fiber:
-    repeating-linear-gradient(90deg, rgba(236, 234, 228, 0.018) 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(0deg, rgba(236, 234, 228, 0.014) 0 1px, transparent 1px 7px);
-  --paper-surface: linear-gradient(180deg, rgba(35, 34, 32, 0.92) 0%, rgba(29, 28, 27, 0.92) 100%);
-  --paper-card: linear-gradient(160deg, rgba(40, 38, 36, 0.94) 0%, rgba(32, 31, 29, 0.92) 100%);
+  --paper-fiber: none;
+  --paper-surface: rgba(255, 252, 246, 0.025);
+  --paper-card: var(--content-card-bg);
   --paper-card-solid: #1d1d1e;
-  --paper-border: rgba(120, 167, 216, 0.16);
-  --paper-border-strong: rgba(120, 167, 216, 0.33);
+  --paper-border: var(--hairline);
+  --paper-border-strong: var(--content-card-border);
   --paper-ink: var(--text);
   --paper-accent: #8bb7e4;
   --paper-accent-strong: #b3d2f2;
@@ -513,11 +509,11 @@ html[data-theme="dark"] {
   --paper-spine: linear-gradient(180deg, #8ab7e3 0%, #46729c 48%, #263c54 100%);
   --paper-cover-veil: linear-gradient(112deg, rgba(236, 234, 228, 0.07) 0%, rgba(236, 234, 228, 0) 34%, rgba(120, 167, 216, 0.10) 100%);
   --paper-glint: radial-gradient(circle at center, rgba(176, 210, 244, 0.30) 0%, rgba(176, 210, 244, 0) 68%);
-  --paper-shelf: linear-gradient(180deg, rgba(120, 167, 216, 0.12) 0%, rgba(120, 167, 216, 0.025) 46%, rgba(120, 167, 216, 0.14) 100%);
-  --paper-shelf-edge: rgba(120, 167, 216, 0.24);
+  --paper-shelf: none;
+  --paper-shelf-edge: var(--hairline);
   --paper-toc-bg: rgba(27, 29, 33, 0.72);
-  --paper-toc-pill: rgba(120, 167, 216, 0.14);
-  --paper-toc-pill-border: rgba(120, 167, 216, 0.30);
+  --paper-toc-pill: rgba(120, 167, 216, 0.12);
+  --paper-toc-pill-border: transparent;
   --paper-code-bg: rgba(120, 167, 216, 0.10);
   --paper-code-border: rgba(120, 167, 216, 0.20);
   --paper-code-text: #a9c9ec;

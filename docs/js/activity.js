@@ -1,7 +1,7 @@
-import { applySnapshotProjects } from "./social-projects.js?v=20261227d";
+import { applySnapshotProjects } from "./social-projects.js?v=20261227f";
 import { animateNumber, cleanEventTitle, curateEvents, escapeHtml, fetchWithTimeout, formatLocalDateTime, hideTooltip, relativeTime, safeStorageGet, safeStorageSet, showTooltip, trimEndPeriod } from "./utils.js";
 import { EVENTS_CACHE_KEY, EVENTS_CACHE_TTL_MS, EVENTS_COLLAPSED, EVENTS_LIMIT, GITHUB_EVENTS_API, GITHUB_USER, MAX_EVENTS_PER_REPO, emitAppEvent, state } from "./state.js";
-import { getCurrentTheme } from "./theme.js?v=20261227d";
+import { getCurrentTheme } from "./theme.js?v=20261227f";
 import { measureSections } from "./topbar.js";
 let liveApiBlocked = false;
 let activityReqSeq = 0;
@@ -10,7 +10,7 @@ let eventsAbort = null;
 
 /* 近期实况默认收起的条数：和左侧动态卡的折叠思路一致，超出的条目由展开按钮接管。
    展开状态不写进 state.js（那个文件不归本模块改），模块内自持一份即可。 */
-const NOW_COLLAPSED = 3;
+const NOW_COLLAPSED = 4;
 let nowExpanded = false;
 let nowTotal = 0;
 

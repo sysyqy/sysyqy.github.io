@@ -1,5 +1,5 @@
 /* 站点本地缓存：带版本号资源与媒体缓存优先，无版本静态资产与常规数据走秒开后静默更新（stale-while-revalidate），导航 450ms 超时兜底 */
-const SW_VERSION = "20261227d";
+const SW_VERSION = "20261227f";
 const SHELL_CACHE = `sysyqy-shell-${SW_VERSION}`;
 const THUMB_CACHE = "sysyqy-thumbs-v1";
 const FONT_CACHE = "sysyqy-fonts-v1";

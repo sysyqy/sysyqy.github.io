@@ -1,4 +1,4 @@
-import { getCurrentTheme, initTheme, switchTheme } from "./theme.js?v=20261227d";
+import { getCurrentTheme, initTheme, switchTheme } from "./theme.js?v=20261227f";
 import { createLiquidHighlighter } from "./liquid.js";
 import { safeStorageGet } from "./utils.js";
 

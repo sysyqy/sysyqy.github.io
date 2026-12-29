@@ -153,7 +153,7 @@ export function normalizeHomepageUrl(raw) {
   return `https://${text}`;
 }
 
-const PREVIEW_VERSION = "20261227d";
+const PREVIEW_VERSION = "20261227f";
 const PREVIEWS_CACHE_KEY = "sysyqy-previews-v1";
 const LIVE_REFRESH_MIN_MS = 60 * 1000;
 const decodedPreviewUrls = new Set();
@@ -1284,6 +1284,10 @@ export function cleanProjectDescription(raw, homepage) {
     return home && (norm === home || norm.startsWith(`${home}/`)) ? " " : match;
   });
   text = text.replace(/\s*[·|｜:：\-–—]\s*$/g, "").replace(/[。.；;，,\s]+$/g, "").replace(/\s{2,}/g, " ").trim();
+  // 若中文完整句后紧跟英文镜像翻译简介，仅保留中文，避免两行截断露出半截英文
+  if (/[\u3400-\u9fff]/.test(text)) {
+    text = text.replace(/。[\s]*[A-Za-z][A-Za-z0-9\s,.\-&/()':;+]{16,}$/, "。");
+  }
   return text;
 }
 
@@ -1311,6 +1315,7 @@ function buildProjectStatsHtml(p) {
               </span>`
     : "";
   const catHtml = p.category ? `<span class="repo-cat-label">${escapeHtml(p.category)}</span>` : "";
+  if (starHtml && catHtml) return `${starHtml}<span class="repo-kicker-sep" aria-hidden="true">·</span>${catHtml}`;
   return `${starHtml}${catHtml}`;
 }
 

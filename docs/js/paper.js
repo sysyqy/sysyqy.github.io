@@ -1,4 +1,4 @@
-import { initLibraryShell } from "./library-shell.js?v=20261227d";
+import { initLibraryShell } from "./library-shell.js?v=20261227f";
 import { escapeHtml, prefersReducedMotion, fetchWithTimeout } from "./utils.js";
 
 initLibraryShell();
